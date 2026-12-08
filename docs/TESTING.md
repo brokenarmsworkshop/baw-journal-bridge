@@ -23,3 +23,6 @@ Associate a synthetic chat, create TX A03, copy and manually submit test prompt,
 
 ## Status dashboard (0.5.1)
 40 Node tests passed (including static header controls); SVG rendered by Inkscape at 16, 32 and 64 px. Browser acceptance pending: associated vs unassociated tabs, Git always unverified, storage access failure, keyboard focus and compact sidebar. A local Chromium simulation could not launch because its binary was unavailable.
+
+## Compact badges (0.5.2)
+Five simulated DOM tests: exact marker retained, restore, exclusion of user/malformed/mixed prose, repeat operation, route/registry change and mutated nodes. Total 45 Node tests; syntax checks. Real Firefox acceptance pending: expand/collapse, scan while compact, restore, route change, reload, keyboard and light/dark. Refresh page after extension disable if display remains.

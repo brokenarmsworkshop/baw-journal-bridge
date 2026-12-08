@@ -4,7 +4,8 @@
 | 0.4.7 | Alpha, native sidebar; listener real test not qualified | Real Firefox Windows and Linux test, opt-in and revocation |
 | 0.5.0 | Alpha, unit tests passed; Firefox acceptance pending | Strict BJB/1 generator/parser, route scope, explicit scan of rendered chat, unverified proposals |
 | 0.5.1 | Alpha, visual dashboard; browser acceptance pending | New icon, active project and role, Git unverified, ChatGPT association, local storage read status, legacy listener state |
-| 0.5.x | Planned | Compact BJB/1 badges, automatic BJB/1 listener, editable profiles, import/export, Git verification |
+| 0.5.2 | Alpha, compact display; browser acceptance pending | Explicit local BJB/1 compact/restore, expanded raw signal, no change to original text |
+| 0.5.x | Planned | automatic BJB/1 listener, editable profiles, import/export, Git verification |
 | 0.6 | Planned | Optional account creation, sync, tenant isolation, deletion |
 | 0.7 | Planned | Selected repository GitHub App access; least privilege |
 | 0.8 | Planned | Admin and community workflows |

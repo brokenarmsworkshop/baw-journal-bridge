@@ -43,3 +43,6 @@ Le pictogramme n'est pas une signature cryptographique ; même des UUID exacts p
 
 ## État
 V0.5.0 : générateur et parseur stricts, registre local des 100 dernières émissions, lecture manuelle explicite du chat actif associé. Les correspondances sont dédupliquées et affichées comme non attribuées et non vérifiées. La lecture se limite aux lignes rendues visibles dans une zone de conversation unique et écarte les blocs utilisateur identifiables, le composeur et les blocs de code/citation. Une ligne copiée dans une structure ambiguë reste non authentifiée. La détection automatique BJB/1, la vérification Git, l’import/export et la synchronisation restent à développer. Le moteur historique v0.4.7 reste non qualifié sur Firefox réel.
+
+### Représentation compacte (0.5.2)
+Sur action explicite, le Bridge peut masquer visuellement une ligne autonome exacte émise localement et afficher un badge dépliable. Texte original inchangé, pas de secret ni de preuve d'authenticité. Le badge reste non vérifié. Révocation via rétablissement ou rechargement ; aucune détection automatique introduite.

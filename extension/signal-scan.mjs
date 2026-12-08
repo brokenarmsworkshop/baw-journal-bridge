@@ -8,7 +8,8 @@ export function scanIssuedSignals(expectedUrl,markers){
  if(!roots.length)roots=[...document.querySelectorAll("main")].filter(visible);
  if(roots.length!==1)return {status:"unavailable",matches:[]};
  const root=roots[0],allowed=new Set(markers),matches=new Set();
- const exclude='[class~="group/user-message"],[data-message-author-role="user"],[data-author-role="user"],[data-turn="user"],form,textarea,[contenteditable="true"],pre,code,blockquote,[hidden],[aria-hidden="true"]';
+ for(const marker of (globalThis.__bjbCompactV1?.matches?.()||[]))if(allowed.has(marker))matches.add(marker);
+ const exclude='[class~="group/user-message"],[data-message-author-role="user"],[data-author-role="user"],[data-turn="user"],form,textarea,[contenteditable="true"],pre,code,blockquote,details,[hidden],[aria-hidden="true"]';
  for(const el of root.querySelectorAll("p,li,div")){
  if(!visible(el)||el.closest(exclude)||el.querySelector("p,li,div,pre,code,blockquote,form,textarea,[contenteditable=true]"))continue;
  for(const line of String(el.innerText||"").split("\n"))if(allowed.has(line))matches.add(line);

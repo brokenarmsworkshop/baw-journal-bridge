@@ -35,3 +35,6 @@ The previous assistant-role detector remained unqualified on real Firefox. The a
 
 ## 0.5.1 — BJB-UX-0002
 Original bridge icon and compact header status dashboard. Git access remains unverified, local DB means Firefox storage only; ChatGPT association is not listener confirmation. Real Firefox acceptance remains pending.
+
+## 0.5.2 — BJB-UX-0003
+Explicit compact native details for exact local issued BJB/1 markers, reversible display-only. 45 Node tests passed; Firefox acceptance pending. No new permission, no automatic listener or Git confirmation.

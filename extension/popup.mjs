@@ -3,6 +3,7 @@ import {conversationUrl,registerRoute,identifyRoute,findRoute,normalizeRole} fro
 import {scanLastAssistant,probeStructure,probeSelection} from "./scan.mjs";
 import {issueSignal,issuedFor,parseSignal} from "./protocol.mjs";
 import {scanIssuedSignals} from "./signal-scan.mjs";
+import {setSignalBadges} from "./signal-badges.mjs";
 const $=id=>document.getElementById(id);
 function renderProjects(){const selected=$("project").value;$("project").replaceChildren();for(const [id,p] of Object.entries(projects)){const o=document.createElement("option");o.value=id;o.textContent=p.name;$("project").append(o);}if(Object.hasOwn(projects,selected))$("project").value=selected;}
 renderProjects();
@@ -185,3 +186,17 @@ function setHeader(route,kind,label,storageOk){
 $("header-git").addEventListener("click",async()=>{try{const c=await signalContext();if(!headerRoute||c.route.url!==headerRoute.url||c.route.project!==headerRoute.project)throw Error("Conversation modifiée.");await browser.tabs.create({url:journalUrl(c.route.project)});}catch(e){status(e.message);}});
 $("header-chat").addEventListener("click",()=>{$("listener-state").scrollIntoView({block:"center"});$("listener-state").focus();});
 $("header-db").addEventListener("click",()=>{const el=$("diagnostic-log");el.closest("details").open=true;el.scrollIntoView({block:"center"});el.focus();status("Stockage Firefox local uniquement. Aucune base distante configurée.");});
+
+async function presentation(mode){try{
+ const c=await signalContext(),markers=mode==="compact"?issuedFor(c.state,c.route):[];
+ if(mode==="compact"&&!markers.length)throw Error("Crée d’abord un signal pour ce chat.");
+ await checkSignalContext(c);
+ const res=await browser.scripting.executeScript({target:{tabId:c.t.id},func:setSignalBadges,args:[c.route.url,markers,mode]});
+ const result=res[0]?.result;
+ await checkSignalContext(c);
+ if(result?.status!=="ok"||!Number.isInteger(result.count))throw Error("Affichage compact indisponible.");
+ log(mode==="compact"?"BJB_COMPACT_"+result.count:"BJB_RESTORED");
+ status(mode==="restore"?"Affichage original rétabli.":result.count?result.count+" balise(s) compactée(s) — non vérifiées.":"Aucune balise autonome compatible trouvée.");
+}catch(e){status(e.message);log("BJB_PRESENTATION_FAILED");}}
+$("signal-compact").addEventListener("click",()=>presentation("compact"));
+$("signal-restore").addEventListener("click",()=>presentation("restore"));

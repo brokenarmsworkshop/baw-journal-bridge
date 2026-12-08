@@ -1,4 +1,4 @@
-# BJB/1 — protocole de signalisation (spécification v1, brouillon)
+# BJB/1 — protocole de signalisation (spécification v1, implémentation alpha partielle)
 English summary: an explicit Unicode pictogram, versioned prefix and suffix, four opaque UUIDs, a strict event type and destination. Recognition is not authentication. Git remains authoritative. No automatic action.
 
 ## Pourquoi un protocole ?
@@ -42,4 +42,4 @@ Destination : A00–A99, 00–99, PILOTE ; GIT uniquement pour JR. Ne pas accept
 Le pictogramme n'est pas une signature cryptographique ; même des UUID exacts peuvent être copiés. La validation Git et le contrôle humain restent nécessaires.
 
 ## État
-Spécification, non implémentée. Le moteur v0.4.7 reste non qualifié sur Firefox réel. La V0.5 doit introduire le générateur, un parseur strict, contrôle de contexte, déduplication, affichage et tests. La vérification Git automatique et la synchronisation sont des lots distincts.
+V0.5.0 : générateur et parseur stricts, registre local des 100 dernières émissions, lecture manuelle explicite du chat actif associé. Les correspondances sont dédupliquées et affichées comme non attribuées et non vérifiées. La lecture se limite aux lignes rendues visibles dans une zone de conversation unique et écarte les blocs utilisateur identifiables, le composeur et les blocs de code/citation. Une ligne copiée dans une structure ambiguë reste non authentifiée. La détection automatique BJB/1, la vérification Git, l’import/export et la synchronisation restent à développer. Le moteur historique v0.4.7 reste non qualifié sur Firefox réel.

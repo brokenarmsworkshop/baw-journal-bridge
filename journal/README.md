@@ -1,5 +1,6 @@
 # Project journal
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.
+- [2026-12-08 — BJB/1 local signals 0.5.0](2026-12-08-bjb1-local.md)
 - [2026-12-08 — documentation and nomenclature](2026-12-08-documentation-nomenclature.md)
 - [2026-12-08 — protocol identifiers](2026-12-08-protocol-identifiers.md)
 - [2026-12-08 — thread guard diagnostics 0.4.7](2026-12-08-thread-guards.md)

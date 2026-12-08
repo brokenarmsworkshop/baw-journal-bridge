@@ -1,6 +1,8 @@
 import {projects,addProject,journalUrl,makePrompt} from "./core.mjs";
 import {conversationUrl,registerRoute,identifyRoute,findRoute,normalizeRole} from "./routing.mjs";
 import {scanLastAssistant,probeStructure,probeSelection} from "./scan.mjs";
+import {issueSignal,issuedFor,parseSignal} from "./protocol.mjs";
+import {scanIssuedSignals} from "./signal-scan.mjs";
 const $=id=>document.getElementById(id);
 function renderProjects(){const selected=$("project").value;$("project").replaceChildren();for(const [id,p] of Object.entries(projects)){const o=document.createElement("option");o.value=id;o.textContent=p.name;$("project").append(o);}if(Object.hasOwn(projects,selected))$("project").value=selected;}
 renderProjects();
@@ -69,7 +71,7 @@ async function refreshListener(){
  currentTab=t;routes=Array.isArray(saved.routes)?saved.routes:[];
  for(const [id,p] of Object.entries(saved.profiles||{})){if(!Object.hasOwn(projects,id)){try{addProject(id,p);renderProjects();}catch{}}}
  const url=conversationUrl(t?.url),route=!t?.incognito?identifyRoute(routes,url):null;
- const key=JSON.stringify([t?.id,url,route?.project,route?.role,route?.listener===true]);if(key!==contextKey){contextKey=key;manualResult=false;clear();handoffKey="";renderHandoffs(null,[]);if(route&&Object.hasOwn(projects,route.project)){$("project").value=route.project;$("role").value=route.role;}renderAgents();}
+ const key=JSON.stringify([t?.id,url,route?.project,route?.role,route?.listener===true]);if(key!==contextKey){contextKey=key;manualResult=false;$("signal-marker").value="";$("signal-copy").disabled=true;$("signal-results").replaceChildren();clear();handoffKey="";renderHandoffs(null,[]);if(route&&Object.hasOwn(projects,route.project)){$("project").value=route.project;$("role").value=route.role;}renderAgents();}
  const permitted=await browser.permissions.contains({origins:[host]});if(seq!==refreshSeq)return;
  $("grant-host").hidden=permitted;
  $("tab-context").textContent=t?.incognito?"Navigation privée exclue":route?"Agent actif : "+route.role:url?"Conversation non associée":"Onglet non reconnu — ouvrir ChatGPT ou autoriser l’accès";
@@ -134,3 +136,38 @@ $("probe-selection").addEventListener("click",async()=>{try{
  for(const [i,l] of data.levels.slice(0,28).entries()){if(!/^[A-Z0-9-]{1,21}$/.test(l.tag)||!Number.isInteger(l.children)||!Number.isInteger(l.siblings))continue;log("SEL_"+i+"_"+l.tag.replace(/-/g,"_")+"_CHILDREN_"+l.children+"_SIBLINGS_"+l.siblings);for(const token of (l.tokens||[]).slice(0,30))if(/^[A-Z_0-9]+$/.test(token))log("SEL_"+i+"_"+token);}
  log("SEL_COMPLETE");status("Diagnostic de la réponse terminé — copie le journal.");
 }catch{log("SEL_FAILED");status("Diagnostic de sélection impossible.");}});
+
+async function signalContext(){
+ const t=await active(),saved=await browser.storage.local.get(["routes","bjbState"]);
+ const all=Array.isArray(saved.routes)?saved.routes:[],route=identifyRoute(all,t?.url);
+ if(t?.incognito||!route)throw Error("Associe le chat actif hors navigation privée.");
+ return {t,all,route,state:saved.bjbState};
+}
+async function checkSignalContext(c){
+ const live=await signalContext();
+ if(live.t.id!==c.t.id||live.route.url!==c.route.url||live.route.project!==c.route.project||live.route.role!==c.route.role||live.route.conversationId!==c.route.conversationId)throw Error("Association modifiée.");
+}
+$("signal-create").addEventListener("click",async()=>{try{
+ const c=await signalContext(),dest=$("signal-target").value.trim().toUpperCase();
+ const next=issueSignal(c.state,c.route,$("signal-type").value,dest);
+ await checkSignalContext(c);
+ await browser.storage.local.set({routes:c.all.map(r=>r===c.route?next.route:r),bjbState:next.state});
+ $("signal-marker").value=next.marker;$("signal-copy").disabled=false;log("BJB_CREATED");status("Signal créé localement, non transmis.");
+}catch(e){status(e.message);log("BJB_CREATE_FAILED");}});
+$("signal-copy").addEventListener("click",async()=>{try{
+ const c=await signalContext(),marker=$("signal-marker").value;
+ if(!issuedFor(c.state,c.route).includes(marker))throw Error("Signal hors contexte.");
+ await navigator.clipboard.writeText("Test BAW Journal Bridge : restitue exactement le marqueur suivant sur une ligne seule, sans bloc de code. Ceci est un signal de test, pas une transmission validée.\n\n"+marker);
+ status("Consigne copiée. Colle-la dans ce chat.");log("BJB_COPIED");
+}catch(e){status(e.message);}});
+$("signal-scan").addEventListener("click",async()=>{try{
+ $("signal-results").replaceChildren();log("BJB_SCAN_START");const c=await signalContext(),markers=issuedFor(c.state,c.route);
+ if(!markers.length)throw Error("Crée d’abord un signal pour ce chat.");
+ const res=await browser.scripting.executeScript({target:{tabId:c.t.id},func:scanIssuedSignals,args:[c.route.url,markers]});
+ await checkSignalContext(c);
+ const d=res[0]?.result;if(d?.status!=="ok"||!Array.isArray(d.matches))throw Error("Zone de conversation indisponible.");
+ const valid=[...new Set(d.matches)].filter(x=>markers.includes(x)).map(parseSignal);
+ for(const p of valid){const row=document.createElement("p");row.textContent=p.type+" → "+p.destination+" · Signal non attribué, non vérifié";$("signal-results").append(row);
+ if(p.destination!=="GIT"){const btn=document.createElement("button");btn.textContent="Ouvrir "+p.destination+" (navigation uniquement)";btn.addEventListener("click",()=>openAgent(c.route.project,p.destination).catch(e=>status(e.message)));$("signal-results").append(btn);}}
+ log("BJB_MATCH_"+valid.length);status(valid.length?valid.length+" proposition(s) à vérifier dans Git.":"Aucun signal émis retrouvé dans le chat visible.");
+}catch(e){log("BJB_SCAN_FAILED");status(e.message);}});

@@ -23,7 +23,7 @@ flowchart LR
 
 The Bridge prepares a journal-reading prompt for you to review and submit. It does not submit prompts or execute instructions automatically. The ChatGPT GitHub connector, if available and authorized, performs actual repository reads.
 
-## Experimental alpha 0.4.7
+## Experimental alpha 0.5.0
 
 - Native docked Firefox sidebar, responsive and theme-aware; click the toolbar icon to open or close it.
 - Configurable GitHub project profiles and local conversation-role associations.
@@ -53,10 +53,14 @@ Local mode stores project profiles, conversation URLs, roles and opt-in flags on
 
 ## Open development
 
-Follow the [creation history](docs/DEVELOPMENT-HISTORY.md), [BJB/1 protocol draft](docs/PROTOCOL-BJB1.md), [versioning and naming convention](docs/VERSIONING.md), [test strategy](docs/TESTING.md), and [development process](docs/DEVELOPMENT-PROCESS.md). Failures and limitations are documented as openly as successes. The 0.4.7 listener remains unqualified on the real Firefox test environment.
+Follow the [creation history](docs/DEVELOPMENT-HISTORY.md), [BJB/1 protocol draft](docs/PROTOCOL-BJB1.md), [versioning and naming convention](docs/VERSIONING.md), [test strategy](docs/TESTING.md), and [development process](docs/DEVELOPMENT-PROCESS.md). Failures and limitations are documented as openly as successes. The 0.5.0 listener remains unqualified on the real Firefox test environment.
 
 ## Community
 
 This is an experimental independent project, not affiliated with OpenAI, GitHub or Mozilla. Feedback and contributions are welcome through [Issues](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues).
 
 **Broken Arms Workshop — building tools for collaborative creation.**
+
+## BJB/1 · 0.5.0 alpha
+Create an issued marker, copy the test instruction, submit manually and explicitly scan the associated active chat. Results are unverified proposals, never automatic actions. Real Firefox acceptance pending.
+[Protocol / Protocole](docs/PROTOCOL-BJB1.md)

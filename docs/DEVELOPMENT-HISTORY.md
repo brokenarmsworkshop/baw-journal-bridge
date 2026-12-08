@@ -29,3 +29,6 @@ Les chiffres représentent les tests Node exécutés dans l'environnement de dé
 
 ## Prochaine étape
 Implémenter BJB/1 avec parser, générateur et contrôles d'identité ; prototypes testés hors navigateur avant essai réel. Maintenir les anciennes détections comme non vérifiées. Séparer lecture de signal, identification d'auteur, validation Git et navigation.
+
+## 0.5.0 — BJB-FEAT-0001
+The previous assistant-role detector remained unqualified on real Firefox. The alternative is a locally issued strict envelope and explicit scan of the active conversation. Recognition does not authenticate authorship. Local 100-event registry and scoped matching; no new permissions. 39 automated tests, browser acceptance pending. See [run](../journal/2026-12-08-bjb1-local.md).

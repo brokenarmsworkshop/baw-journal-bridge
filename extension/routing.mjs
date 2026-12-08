@@ -8,6 +8,7 @@ export function conversationUrl(raw) {
 export function normalizeRole(raw){const r=String(raw).trim().toUpperCase();if(!/^(A[0-9]{2}|[0-9]{2}|PILOTE)$/.test(r))throw new Error("Agent invalide");return r;}
 export function registerRoute(routes,project,role,url){
   getProject(project);role=normalizeRole(role);url=conversationUrl(url);if(!url)throw new Error("Ouvre une conversation ChatGPT existante.");
+  const existing=routes.find(x=>x.project===project&&x.role===role&&x.url===url);if(existing)return routes;
   return [...routes.filter(x=>!(x.project===project&&x.role===role)&&x.url!==url),{project,role,url}];
 }
 export function findRoute(routes,project,role){return routes.find(x=>x.project===project&&x.role===normalizeRole(role))||null;}

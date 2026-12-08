@@ -17,3 +17,6 @@
 
 ## Protocole réel
 Firefox Windows et Linux, relever version navigateur/extension et commit. Charger temporairement, associer deux conversations fictives, autoriser l'accès explicitement, activer listener, tester transmission dans réponse et dans message utilisateur, vérifier absence de fausse attribution, navigation, rechargement, désactivation, révocation, absence de données brutes dans le log. Vérifier mode dégradé et retour au Git. Le module temporaire ne persiste pas au redémarrage : distinguer rechargement page et redémarrage Firefox. Conserver uniquement résultats techniques minimaux et codes ; ne pas publier les journaux utilisateur bruts. Résultat KO doit rester visible.
+
+## BJB/1 manual acceptance (0.5.0)
+Associate a synthetic chat, create TX A03, copy and manually submit test prompt, scan active chat. Expect one unverified/unattributed proposal. Repeat scan (no duplicate), switch to another associated route (no match), reload sidebar (registry persists), check malformed and isolated pictograms are ignored. Record version and fixed BJB_* diagnostic codes only. This acceptance is pending on real Firefox.

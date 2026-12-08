@@ -44,3 +44,5 @@ Real user feedback confirmed V0.5.2 detection, compact badge and expanded exact 
 
 ## 0.5.4 — BJB-FIX-0005
 Firefox real test failed at automatic activation because permission request followed an asynchronous context read. Direct gesture call, post-grant scope revalidation and stage-specific diagnostics; 56 Node tests, real acceptance pending.
+
+Follow-up 2026-12-08: user confirmed 0.5.4 activation correction works in Firefox. Full automatic regression remains open.

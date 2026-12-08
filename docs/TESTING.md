@@ -32,3 +32,5 @@ Previous manual acceptance: detection, compact rendering and expansion observed 
 
 ## Firefox activation regression (0.5.4)
 0.5.3 real activation failed with user gesture restriction; manual detection/compact/restore worked. Four tests simulate immediate permission request, denial/exception, route change and injection rollback. 56 Node tests passed; real Firefox retry pending.
+
+0.5.4 follow-up: user confirmed correction works on Firefox; detailed fresh-signal, stop/revocation and cross-platform checks remain open.

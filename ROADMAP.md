@@ -6,7 +6,7 @@
 | 0.5.1 | Alpha, visual dashboard; browser acceptance pending | New icon, active project and role, Git unverified, ChatGPT association, local storage read status, legacy listener state |
 | 0.5.2 | Alpha, compact and expand observed in Firefox; full regression pending | Explicit local BJB/1 compact/restore, expanded raw signal, no change to original text |
 | 0.5.3 | Alpha, activation failed on real Firefox (user-gesture restriction) | New signals, no duplicate badge, route and permission revocation |
-| 0.5.4 | Alpha, Firefox permission activation fix; acceptance pending | Direct user-gesture permission request, stage diagnostics, same route validation |
+| 0.5.4 | Alpha, Firefox permission activation fix; user confirmed working | Direct user-gesture permission request, stage diagnostics, same route validation |
 | 0.5.x | Planned | Navigation from badges, editable profiles, import/export, Git verification |
 | 0.6 | Planned | Optional account creation, sync, tenant isolation, deletion |
 | 0.7 | Planned | Selected repository GitHub App access; least privilege |
@@ -15,4 +15,4 @@
 | 1.0 | Planned | Signed Firefox package and documentation |
 No promised dates or unlimited hosted service. Local mode must remain usable without accounts.
 
-See [naming and versioning](docs/VERSIONING.md), [testing](docs/TESTING.md), and [creation history](docs/DEVELOPMENT-HISTORY.md). BJB/1 manual recognition and automatic detection are implemented; the latter still requires real Firefox acceptance. Authentication is not implemented.
+See [naming and versioning](docs/VERSIONING.md), [testing](docs/TESTING.md), and [creation history](docs/DEVELOPMENT-HISTORY.md). BJB/1 manual recognition and automatic detection are implemented; the user confirmed the corrected activation works; detailed automatic regression remains pending. Authentication is not implemented.

@@ -49,3 +49,6 @@ Follow-up 2026-12-08: user confirmed 0.5.4 activation correction works in Firefo
 
 ## 0.5.5 — BJB-FEAT-0006
 Trusted-click navigation in expanded badges. Revalidation in background, same-project target only, journal opening distinct from verification. 62 Node tests; real Firefox acceptance pending.
+
+## 2026-12-08 — BJB-DOC-0007
+Documented graphics design and asset licenses, with reference attribution and proposed AI chip. No change to 0.5.5 runtime. Reprioritized navigation acceptance then database/auth/sync.

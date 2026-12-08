@@ -1,5 +1,6 @@
 # Project journal
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.
+- [2026-12-08 — visual design, sources and licenses](2026-12-08-design-credits.md)
 - [2026-12-08 — badge navigation 0.5.5](2026-12-08-badge-navigation.md)
 - [2026-12-08 — Firefox activation fix 0.5.4 — user confirmed](2026-12-08-bjb-activation-fix.md)
 - [2026-12-08 — automatic BJB/1 0.5.3 and manual acceptance](2026-12-08-auto-bjb.md)

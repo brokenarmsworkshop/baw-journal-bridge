@@ -1,0 +1,10 @@
+# Charte graphique V0.6 — proposition validée, intégration différée
+Priorité fonctionnelle : terminer la recette de navigation 0.5.5, puis PostgreSQL/Supabase, authentification et synchronisation multiposte. La charte est intégrée à ce lot, sans nouvelle version uniquement esthétique.
+
+- Identité générale : noir et blanc, pont stylisé, pas de dégradés.
+- Git : logo GitHub sous réserve des conditions d'utilisation ; IA : puce générique avec AI ; base : cylindre générique.
+- Taille optique équivalente, environ 32 px ; traits épais 2,5–3 px, marge intérieure nette, notamment autour du I. Le dessin du [pictogramme AI](design/ai-chip.svg) garde ses lettres centrées et une marge de 2 px minimum jusqu'au cadre intérieur.
+- Vert opérationnel vérifié ; orange attente/dégradé ; rouge erreur ; gris désactivé/non configuré. Noir/blanc pour les éléments neutres selon le thème. Pas de vert pour une connexion non vérifiée.
+- La couleur s'applique à l'icône ; état écrit et nom accessible, infobulle du fournisseur réel, texte de secours si rendu impossible. Clic vers diagnostic ou administration pertinente.
+- Ressources embarquées, sans dépendance de rendu distante. Rubrique « Licences et crédits » dans le futur panneau À propos; [attributions et licences](../CREDITS.md).
+- Les prototypes graphiques dans docs/design ne sont pas inclus dans le manifest de l'extension 0.5.5.

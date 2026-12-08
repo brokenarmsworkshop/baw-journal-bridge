@@ -74,3 +74,6 @@ Automatic BJB/1: separately opt in on the associated chat; detect and compact is
 0.5.5 fixes Firefox user-gesture permission activation. Automatic acceptance pending.
 
 Expanded badges provide click-only navigation to registered same-project recipient and project journal. No Git verification.
+
+## Licenses and credits
+[Software license](LICENSE) · [Asset credits and sources](CREDITS.md) · [Visual design](docs/DESIGN.md).

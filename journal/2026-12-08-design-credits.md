@@ -1,0 +1,4 @@
+# BJB-DOC-0007 — Visual design and credits (2026-12-08)
+Baseline: a59714546254ccaf17b6871a5ee6e242fdd65dc2.
+Decision: retain navigation acceptance as P0; next functional cycle prioritizes Supabase/PostgreSQL, credentials, sync and tenant isolation, not more aesthetic releases. Document visual design and attribution now. The Surprizi bridge reference was reviewed on Wikimedia Commons, CC BY-SA 4.0; not yet bundled. Keep code MIT and external assets separately attributed. Proposed original AI chip SVG places its I inside a clear margin, same monochrome icon family. No extension changes or version bump. The future in-app credits section links to this inventory. Actual navigation acceptance still pending. 
+Deliverables: CREDITS.md, docs/DESIGN.md, docs/design/ai-chip.svg, readme links. No runtime tests required for doc-only changes; no claim of Firefox acceptance.

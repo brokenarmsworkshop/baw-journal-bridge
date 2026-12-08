@@ -24,3 +24,6 @@ Surveillance BJB/1 : activer séparément pour le chat associé ; détection et 
 0.5.5 corrige l’autorisation Firefox déclenchée par clic direct. Recette automatique en attente.
 
 Les badges dépliés permettent d’ouvrir l’agent associé du même projet et le journal Git sur clic explicite. Pas de vérification Git automatique.
+
+## Licences et crédits
+[Licence du logiciel](../LICENSE) · [Sources, attributions et licences des ressources](../CREDITS.md) · [Charte graphique](DESIGN.md).

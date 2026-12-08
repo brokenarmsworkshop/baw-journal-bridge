@@ -52,3 +52,6 @@ Trusted-click navigation in expanded badges. Revalidation in background, same-pr
 
 ## 2026-12-08 — BJB-DOC-0007
 Documented graphics design and asset licenses, with reference attribution and proposed AI chip. No change to 0.5.5 runtime. Reprioritized navigation acceptance then database/auth/sync.
+
+## 0.6.1 — BJB-FIX-0009
+Corrects 0.6.0 local alpha regression: visible project creation, independent persisted project selection, explicit navigation between workspace, agents, transmissions and settings; protected route association. Monochrome original icons and explicit credit for the non-bundled bridge reference. 69 Node tests pass; real Firefox pending.

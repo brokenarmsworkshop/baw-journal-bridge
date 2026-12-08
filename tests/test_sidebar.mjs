@@ -1,6 +1,6 @@
 import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";import {scanLastAssistant,probeStructure,probeSelection} from "../extension/scan.mjs";
 const read=n=>fs.readFileSync(new URL("../extension/"+n,import.meta.url),"utf8");
-test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.5.5");});
+test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.6.1");});
 test("all sidebar controls exist exactly once",()=>{const html=read("popup.html"),js=read("popup.mjs");for(const [,id] of js.matchAll(/\$\("([^"]+)"\)/g)){assert.equal([...html.matchAll(new RegExp('id="'+id+'"',"g"))].length,1,id);}});
 test("manual scan refuses a changed URL before DOM access",()=>{globalThis.location={origin:"https://chatgpt.com",pathname:"/c/other"};try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"wrong-conversation",roles:[]});}finally{delete globalThis.location;}});
 
@@ -34,4 +34,23 @@ test("nested and hidden roots are handled without crossing independent threads",
  try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"ok",roles:["A02"],code:"DOM_OK_THREAD_PROSE"});roots=[root,{...root}];assert.match(scanLastAssistant("https://chatgpt.com/c/expected").code,/_Q2_S0_A0$/);}finally{delete globalThis.location;delete globalThis.document;}
 });
 
-test("status header has three indicators, textual states and a local listener",()=>{const html=read("popup.html");for(const id of ["git","chat","db"]){assert.match(html,new RegExp('id="header-'+id+'"'));assert.match(html,new RegExp('id="header-'+id+'-state"'));}assert.match(html,/id="header-listener-state"/);assert.match(html,/Non vérifié/);assert.match(html,/Base locale/);});
+test("status header has three indicators, textual states and a local listener",()=>{const html=read("popup.html");for(const id of ["git","chat","db"]){assert.match(html,new RegExp('id="header-'+id+'"'));assert.match(html,new RegExp('id="header-'+id+'-state"'));}assert.match(html,/id="header-listener-state"/);assert.match(html,/Non vérifié/);assert.match(html,/Base de données/);});
+
+test("workspace exposes project selection, creation and navigation",()=>{
+ const html=read("popup.html");
+ const workspace=html.match(/<main id="main-panel">([\s\S]*?)<\/main>/)[1];
+ for(const id of ["project","journal","open-pilot","add-project","workspace-agents"]) assert.match(workspace,new RegExp('id="'+id+'"'));
+ assert.match(html,/<div id="bridge-menu" class="panel">/);
+ assert.match(html,/<main id="settings-panel" hidden>/);
+ assert.match(html,/<section id="manage-panel" class="panel" hidden/);
+});
+
+test("project controls are on the workspace and the transmission/settings tabs are distinct",()=>{
+ const html=read("popup.html"),js=read("popup.mjs");
+ const workspace=html.match(/<main id="main-panel">([\s\S]*?)<\/main>/)[1];
+ assert.match(workspace,/id="project-config"/);assert.match(workspace,/id="add-project"/);
+ assert.match(html,/<main id="transmissions-panel" hidden>/);
+ assert.match(js,/selectedProject/);
+ assert.match(html,/id="license-panel"/);
+ assert.match(read("popup.css"),/data-state=on\] svg/);
+});

@@ -1,7 +1,9 @@
-# Roles (public examples)
-- A00: coordination and scope.
-- A01: extension implementation.
-- A02: privacy and security review.
-- A03: browser QA and accessibility.
-- A04: user documentation and community.
-These are role definitions, not proof of running autonomous agents.
+# Mandats des agents
+
+- A00: Coordination et pilotage
+- A01: Développement de l’extension
+- A02: Confidentialité et sécurité
+- A03: Recette navigateur et accessibilité
+- A04: Documentation et communauté
+
+Le Bridge lit la liste sur la branche configurée. Chaque ligne commence par le code de l’agent suivi de deux-points et de son libellé. Un code ne peut apparaître qu’une fois.

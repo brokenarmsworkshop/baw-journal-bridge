@@ -37,3 +37,6 @@ Previous manual acceptance: detection, compact rendering and expansion observed 
 
 ## Badge navigation (0.5.5)
 Six additional tests check trusted click, exact local target, focus, cross-project and invalid URL, sender/route/private denial, journal URL construction. 62 Node tests, both generated bundles checked. Real Firefox: click expanded TX recipient, try existing and missing association, journal link, switch route, no automatic navigation or prompt.
+
+## 0.6.1 hotfix
+69 automated Node tests pass, generated bundle parity and syntax checked. Test on Firefox without clearing storage: select project, reopen sidebar, add another, activate agents, return to A00, attempt to associate A03 to the same conversation (must reject), open separate A03, test old valid signal then fresh signal. Check four views, icon status, credits and remote DB shown unconfigured.

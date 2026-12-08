@@ -19,3 +19,11 @@ export function detectHandoffs(text){
   for(const x of String(text).slice(-20000).matchAll(re)){const r=x[1].toUpperCase();if(!found.includes(r))found.push(r);if(found.length>=10)break;}
   return found;
 }
+
+// An intentional unlink is separate from association. Never silently replace a route.
+export function registerRouteSafely(routes,project,role,url){
+ role=normalizeRole(role);url=conversationUrl(url);if(!url)throw new Error("Conversation invalide");
+ const prior=identifyRoute(routes,url),target=findRoute(routes,project,role);
+ if((prior&&(prior.project!==project||prior.role!==role))||(target&&target.url!==url))throw new Error("Association existante : aucun remplacement automatique.");
+ return registerRoute(routes,project,role,url);
+}

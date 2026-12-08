@@ -1,5 +1,7 @@
 # Project journal
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.
+- [2026-12-08 — activation Git des agents et espace de travail 0.6.0](2026-12-08-git-agents.md)
+- [2026-12-08 — correctif projets et menu 0.6.1](2026-12-08-project-hotfix.md)
 - [2026-12-08 — visual design, sources and licenses](2026-12-08-design-credits.md)
 - [2026-12-08 — badge navigation 0.5.5](2026-12-08-badge-navigation.md)
 - [2026-12-08 — Firefox activation fix 0.5.4 — user confirmed](2026-12-08-bjb-activation-fix.md)

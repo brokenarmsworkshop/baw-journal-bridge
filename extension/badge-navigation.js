@@ -80,6 +80,14 @@ function detectHandoffs(text){
   return found;
 }
 
+// An intentional unlink is separate from association. Never silently replace a route.
+function registerRouteSafely(routes,project,role,url){
+ role=normalizeRole(role);url=conversationUrl(url);if(!url)throw new Error("Conversation invalide");
+ const prior=identifyRoute(routes,url),target=findRoute(routes,project,role);
+ if((prior&&(prior.project!==project||prior.role!==role))||(target&&target.url!==url))throw new Error("Association existante : aucun remplacement automatique.");
+ return registerRoute(routes,project,role,url);
+}
+
 // Background-only navigation. Never trust a URL or role supplied by the page.
 async function navigateBadge(api,msg,sender){
  const result=code=>({code});

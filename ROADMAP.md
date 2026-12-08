@@ -8,8 +8,10 @@
 | 0.5.3 | Alpha, activation failed on real Firefox (user-gesture restriction) | New signals, no duplicate badge, route and permission revocation |
 | 0.5.4 | Alpha, Firefox permission activation fix; user confirmed working | Direct user-gesture permission request, stage diagnostics, same route validation |
 | 0.5.5 | Alpha, badge navigation implemented; Firefox acceptance pending | Trusted click, source scope, same-project target, no automatic navigation or extra permission |
-| 0.5.5 QA | P0, pending | Real badge navigation acceptance before next development cycle |
-| 0.6 | P0, planned | Supabase/PostgreSQL, optional account creation, sync, tenant isolation, deletion; accessible status icons and credits |
+| 0.5.5 QA | User confirmed A00 → A03 | Complete remaining browser acceptance scenarios |
+| 0.6.0 | Alpha, implemented locally | Git mandates, preparation and association of missing chats, separate workspace and management; Firefox acceptance pending |
+| 0.6.1 | Alpha, hotfix tested automatically | Project choice/addition, distinct views, association protection and graphic integration; Firefox acceptance pending |
+| 0.6.x | P0, planned | Supabase/PostgreSQL, optional account creation, sync, tenant isolation and deletion |
 | 0.6.x | Planned | Editable profiles, import/export, Git verification after database foundation |
 | 0.7 | Planned | Selected repository GitHub App access; least privilege |
 | 0.8 | Planned | Admin and community workflows |

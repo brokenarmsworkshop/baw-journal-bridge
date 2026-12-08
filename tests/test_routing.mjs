@@ -6,3 +6,12 @@ test("association et reconnaissance",()=>{const r=registerRoute([],"demo","a07",
 test("remplacement association",()=>{let r=registerRoute([],"demo","A07",url);r=registerRoute(r,"demo","A10",url);assert.equal(r.length,1);assert.equal(r[0].role,"A10")});
 test("transmission explicite",()=>assert.deepEqual(detectHandoffs("Texte\n**Transmission à l’agent A07**\nTransmission vers A10\nTransmission à agent A07"),["A07","A10"]));
 test("mention non explicite ignorée",()=>assert.deepEqual(detectHandoffs("Je pense à A07. Pas de transmission à A10."),[]));
+
+test("safe association never replaces A00 with A03 or loses identity",async()=>{
+ const {registerRouteSafely}=await import("../extension/routing.mjs");
+ const routes=[{project:"demo",role:"A00",url:"https://chatgpt.com/c/first",conversationId:"identity",bjbAuto:true}];
+ assert.throws(()=>registerRouteSafely(routes,"demo","A03",routes[0].url));
+ assert.throws(()=>registerRouteSafely(routes,"demo","A00","https://chatgpt.com/c/second"));
+ assert.equal(registerRouteSafely(routes,"demo","A00",routes[0].url),routes);
+ assert.deepEqual(registerRouteSafely(routes,"demo","A03","https://chatgpt.com/c/second")[0],routes[0]);
+});

@@ -8,3 +8,6 @@ Priorité fonctionnelle : terminer la recette de navigation 0.5.5, puis PostgreS
 - La couleur s'applique à l'icône ; état écrit et nom accessible, infobulle du fournisseur réel, texte de secours si rendu impossible. Clic vers diagnostic ou administration pertinente.
 - Ressources embarquées, sans dépendance de rendu distante. Rubrique « Licences et crédits » dans le futur panneau À propos; [attributions et licences](../CREDITS.md).
 - Les prototypes graphiques dans docs/design ne sont pas inclus dans le manifest de l'extension 0.5.5.
+
+## Intégration 0.6.1
+Pont original monochrome, icônes Git générique, AI et base de données intégrées; état sur l'icône et texte, crédits dans Paramètres. Le logo officiel GitHub et la dérivation Wikimedia restent non embarqués. La base distante reste non configurée.

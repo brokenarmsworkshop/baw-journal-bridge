@@ -27,3 +27,11 @@ Les badges dépliés permettent d’ouvrir l’agent associé du même projet et
 
 ## Licences et crédits
 [Licence du logiciel](../LICENSE) · [Sources, attributions et licences des ressources](../CREDITS.md) · [Charte graphique](DESIGN.md).
+
+## Activer les agents d’un projet
+
+Dans **Menu du Bridge → Gestion**, choisis le projet et clique sur **Activer le projet Git et préparer les chats**. Le Bridge lit `agents/MANDATS.md` sur la branche configurée et prépare un onglet par agent sans conversation associée. Pour chaque onglet préparé, copie la phrase d’ouverture dans Gestion, colle-la et envoie-la dans ChatGPT. Le Bridge enregistre le lien lorsqu’il reconnaît la phrase dans la conversation créée.
+
+Dans Gestion, **Associer ou modifier** permet de rattacher une conversation existante à un agent déclaré. **Copier le titre du chat actif** fournit le code et le libellé Git à utiliser dans **Renommer** sur ChatGPT. Pour ajouter un agent ou modifier son libellé, enregistre le changement dans le fichier Git puis relance l’activation.
+
+La lecture directe des mandats couvre les dépôts GitHub publics. Elle utilise une permission Firefox optionnelle vers l’API GitHub. Les associations et les onglets préparés sont stockés localement. Les liens établis persistent et les onglets préparés sont suivis pendant la session du navigateur.

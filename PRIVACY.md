@@ -3,3 +3,6 @@ Alpha local mode stores Git profile settings, ChatGPT conversation URLs, role co
 
 ## 0.6.5 — GitHub and first-run guide
 A user may connect GitHub with a fine-grained read-only personal access token. The token and validated login are kept only in Firefox extension session memory, not local or synchronized storage; the input is cleared on submission. The token is sent only to api.github.com, in an Authorization header over HTTPS, never to ChatGPT, logs or project files. GitHub calls are read-only and explicit. Local project configuration persists repository name, branch and paths (not fetched documents). Disconnect removes the local session; revoke the token on GitHub if desired. ChatGPT session confirmation records only the user's declaration in session memory; it is not OAuth and no account identity/password is read. No database or cloud synchronization is available in this alpha.
+
+## 0.6.8
+Multiple labeled tokens, validated accounts and short-lived repository lists are stored only in extension session storage. Only one token is active. Neutralized tokens are not automatically reactivated or queried. Removing a token from the Bridge does not revoke it on GitHub. Repository lists are not synchronized or exported.

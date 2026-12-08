@@ -15,6 +15,9 @@
 | 0.6.3 | Alpha, automated tests passing | Automatic and explicit theme, official marks, restored Git icon, visible settings; Firefox acceptance pending |
 | 0.6.4 | Alpha, automated tests passing | Official compact B! on narrow panels, visual Firefox acceptance pending |
 | 0.6.5 | Alpha, automated tests passing | First-run guide, read-only GitHub account and repo checks, actionable status and retractable settings; real Firefox pending |
+| 0.6.6 | Alpha, automated tests passing | Token creation guidance and explicit copy feedback, GitHub token status and named ChatGPT session, automatic repository listing and direct import; real Firefox pending |
+| 0.6.7 | Alpha, automated tests passing | Workspace after import, persisted Git mandates and verification, start or link agent conversations; real Firefox pending |
+| 0.6.8 | Alpha, automated tests passing | Editable name, session-only multi-account tokens, contextual repository compatibility, switches and GitHub status icon; real Firefox pending |
 | 0.6.x | P0, planned | Supabase/PostgreSQL, optional account creation, sync, tenant isolation and deletion |
 | 0.6.x | Planned | Editable profiles, import/export, Git verification after database foundation |
 | 0.7 | Planned | Selected repository GitHub App access; least privilege |

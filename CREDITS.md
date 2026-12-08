@@ -10,7 +10,7 @@ BAW Journal Bridge — Broken Arms Workshop, 2026. Code sous [licence MIT](LICEN
 | Map bridge icon.png | Surprizi, Wikimedia Commons | CC BY-SA 4.0 | Référence retenue pour V0.6 ; non embarquée |
 | Puce AI, docs/design/ai-chip.svg | Création vectorielle interne BAW | MIT | Embarquée dans popup.html en 0.6.1 |
 | Cylindre base de données | Pictogramme générique interne | MIT | Embarqué en 0.6.1 |
-| Logo GitHub | Marque de GitHub ; vérifier les conditions d’usage officielles avant intégration | Droits de marque / conditions du titulaire | Prévu, non embarqué |
+| Logo GitHub | Marque de GitHub ; vérifier les conditions d’usage officielles avant intégration | Droits de marque / conditions du titulaire | Intégré en 0.6.8 via Lucide, ISC (voir ci-dessous) |
 
 ### Attribution du pont de référence
 **Map bridge icon.png — Surprizi**, œuvre publiée le 24 juin 2016, Wikimedia Commons. 
@@ -35,3 +35,12 @@ La version 0.6.1 utilise un pont original BAW distinct et un pictogramme de bran
 
 ### Variante compacte B! (0.6.4)
 `extension/icons/baw-compact.webp` : logo officiel compact fourni par Broken Arms Workshop pour intégration, identité de marque réservée. Fichier inchangé ; affichage CSS recadré pour masquer le cercle et le texte périphériques dans les panneaux étroits, inversion en thème sombre. Les autres logos et crédits sont inchangés.
+
+### Pictogramme GitHub (0.6.8)
+Source : [Lucide 0.456.0, github.svg](https://github.com/lucide-icons/lucide/blob/0.456.0/icons/github.svg). Tracés inchangés, taille et couleur adaptées par CSS ; marque GitHub, identification du service uniquement, aucune affiliation. Licence ISC :
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

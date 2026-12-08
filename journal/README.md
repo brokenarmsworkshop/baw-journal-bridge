@@ -1,6 +1,9 @@
 # Project journal
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.
 - [2026-12-08 — activation Git des agents et espace de travail 0.6.0](2026-12-08-git-agents.md)
+- [2026-12-08 — nom du jeton GitHub modifiable 0.6.8](2026-12-08-editable-token-name.md)
+- [2026-12-08 — continuité du parcours projet et agents 0.6.7](2026-12-08-workspace-continuity.md)
+- [2026-12-08 — état des connexions GitHub et ChatGPT 0.6.6](2026-12-08-connection-status.md)
 - [2026-12-08 — parcours de démarrage Git et connexions 0.6.5](2026-12-08-onboarding.md)
 - [2026-12-08 — variante B! compacte 0.6.4](2026-12-08-compact-brand.md)
 - [2026-12-08 — thème et identité 0.6.3](2026-12-08-theme-brand.md)

@@ -67,3 +67,8 @@ Official B! compact wordmark, narrow-sidebar responsive switching and display-on
 
 ## 0.6.5 — BJB-UX-0013
 First-run Git wizard, session-only fine-grained token, project checks, contextual status and exclusive retractable settings. ChatGPT user-confirmed session; remote DB pending. 79 tests pass, actual Firefox and GitHub account recipe pending.
+
+## 0.6.8 — BJB-FIX-0016
+Editable suggested token name, session-only customization retained during refresh. 80 tests pass; real Firefox acceptance pending.
+
+0.6.8 complément : gestion multicomptes, interrupteurs exclusifs, choix du projet en tête et pictogramme GitHub Lucide ; 80 tests Node.

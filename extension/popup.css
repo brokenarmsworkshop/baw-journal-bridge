@@ -82,3 +82,17 @@
 .setup-notice button{min-height:30px;font-size:12px;padding:4px;margin-top:5px}
 #header-chat[data-attention=true]{border:2px solid var(--state-warn);cursor:pointer}
 #header-chat[data-attention=true] small{font-weight:700;color:var(--state-warn)}
+
+.connection-state{border-inline-start:3px solid var(--state-warn);padding-inline-start:8px;font-weight:650}
+.connection-state[data-state="on"]{border-color:var(--state-on)}
+.connection-state[data-state="error"]{border-color:var(--state-error)}
+
+.token-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.token-toolbar h3{margin:0}.token-toolbar button{width:auto;margin:0}.token-list{display:grid;gap:6px;margin:6px 0}.token-row{border:1px solid var(--line);border-radius:7px;padding:8px;background:var(--sub);overflow-wrap:anywhere}.token-row[data-active=true]{border:2px solid var(--state-on)}.token-row p{margin:3px 0;font-size:12px}.token-row .token-actions{display:flex;gap:5px}.token-row .token-actions button{margin:3px 0 0;min-height:32px;font-size:12px;padding:4px}.token-row .token-actions button:last-child{flex:0 0 36px}.token-row strong{display:block;font-size:13px}
+
+.token-row[data-compatibility=compatible]{border-color:var(--state-on);background:color-mix(in srgb,var(--state-on) 9%,var(--sub))}.token-row[data-compatibility=unlisted],.token-row[data-compatibility=neutralized]{border-color:var(--line);background:var(--sub);color:var(--muted)}.token-row[data-compatibility=unknown]{border-style:dashed}.token-row[data-compatibility=error]{border-color:var(--state-error)}
+
+.token-row .token-switch{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--card);color:var(--text);border-color:var(--line)}
+.token-switch::before{content:"";width:36px;height:20px;flex:none;border-radius:20px;background:radial-gradient(circle at 10px 10px,#fff 0 7px,transparent 7.5px),var(--state-off)}
+.token-switch[aria-checked=true]::before{background:radial-gradient(circle at 26px 10px,#fff 0 7px,transparent 7.5px),var(--state-on)}
+.token-row[data-compatibility=unlisted] .token-switch[aria-checked=true]::before,.token-row[data-compatibility=unknown] .token-switch[aria-checked=true]::before{background:radial-gradient(circle at 26px 10px,#fff 0 7px,transparent 7.5px),var(--state-warn)}
+.token-row[data-compatibility=error] .token-switch[aria-checked=true]::before{background:radial-gradient(circle at 26px 10px,#fff 0 7px,transparent 7.5px),var(--state-error)}

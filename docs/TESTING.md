@@ -48,3 +48,22 @@ Six additional tests check trusted click, exact local target, focus, cross-proje
 0.6.4: verify logo switching at 280 px and above/below, circle and peripheral text not displayed, light/dark contrast, no overflow. 73 automated tests pass; visual Firefox acceptance pending.
 
 0.6.5: 79 automated tests including mocked fresh-sidebar runtime, GitHub validation/pagination, project file checks, session token deletion and settings close. Actual Firefox: fresh setup without clearing an existing install, open Git, connect a fine-grained read-only token, list repositories, select/configure, confirm ChatGPT session, verify files and activate agents. Never paste a real token into the test log or chat.
+
+## 0.6.6 connection status
+79 Node tests pass. Simulated onboarding verifies the GitHub login and expiration display, a rejected recheck and successful retry, named ChatGPT confirmation, tab closure and clearing confirmation. Bundle parity and script syntax checked. Actual GitHub token and clipboard acceptance on Firefox remain pending.
+The simulated import also verifies automatic repository listing and local registration without manual data entry.
+
+## 0.6.7 workspace continuity
+79 Node tests pass. The simulated onboarding covers import, journal navigation, prepared opening instructions, linking and reopening an existing chat, and restoring project state on sidebar reload. Live ChatGPT DOM recognition and Firefox acceptance remain pending.
+
+0.6.8: verify editing the proposed token name, refresh, copying and reopening the sidebar. 80 automated tests pass.
+
+### Recette manuelle 0.6.8 — GitHub
+1. Ouvrir GitHub : sans projet, le panneau indique la connexion et l’import.
+2. Créer un jeton GitHub de test en lecture seule (Metadata, Contents), sélectionner un dépôt, définir une durée, copier le nom proposé puis coller le jeton uniquement dans le Bridge.
+3. Vérifier : login, valeur masquée, échéance si GitHub la communique, liste des dépôts.
+4. Importer le projet, vérifier ses fichiers, revenir à l’espace de travail. Pictogramme vert si accès connu et projet vérifié.
+5. Ajouter un autre jeton (autre compte ou autre dépôt), sélectionner le premier projet, vérifier classement et couleur.
+6. Activer le premier interrupteur, vérifier que le second s’éteint. Neutraliser, contrôler le bandeau ; réactiver.
+7. Retirer un jeton inactif, vérifier que l’autre demeure. Révoquer un jeton de test sur GitHub puis revérifier : rouge si refusé.
+8. Fermer et rouvrir le panneau : projet et jetons de session conservés. Redémarrer Firefox : secrets oubliés, projet conservé. Ne jamais copier les secrets dans les logs.

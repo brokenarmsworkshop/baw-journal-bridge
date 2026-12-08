@@ -1,6 +1,6 @@
 import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";import {scanLastAssistant,probeStructure,probeSelection} from "../extension/scan.mjs";
 const read=n=>fs.readFileSync(new URL("../extension/"+n,import.meta.url),"utf8");
-test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.6.5");});
+test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.6.8");});
 test("all sidebar controls exist exactly once",()=>{const html=read("popup.html"),js=read("popup.mjs");for(const [,id] of js.matchAll(/\$\("([^"]+)"\)/g)){assert.equal([...html.matchAll(new RegExp('id="'+id+'"',"g"))].length,1,id);}});
 test("manual scan refuses a changed URL before DOM access",()=>{globalThis.location={origin:"https://chatgpt.com",pathname:"/c/other"};try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"wrong-conversation",roles:[]});}finally{delete globalThis.location;}});
 
@@ -55,7 +55,7 @@ test("configuration is reachable from Git and views remain distinct",()=>{
  assert.match(read("popup.css"),/data-state=on\] svg/);
 });
 
-test("native sidebar title is not repeated in content",()=>{const html=read("popup.html");assert.doesNotMatch(html,/<h1>Journal Bridge<\/h1>/);assert.match(html,/class="version">0.6.5/);});
+test("native sidebar title is not repeated in content",()=>{const html=read("popup.html");assert.doesNotMatch(html,/<h1>Journal Bridge<\/h1>/);assert.match(html,/class="version">0.6.8/);});
 
 test("appearance follows Firefox by default and has explicit persistent overrides",()=>{
  const html=read("popup.html"),js=read("popup.mjs"),css=read("popup.css");
@@ -66,7 +66,7 @@ test("appearance follows Firefox by default and has explicit persistent override
  assert.match(css,/@media\(prefers-color-scheme:dark\)/);
  assert.match(css,/:root\[data-theme=light\]/);
  assert.match(css,/:root\[data-theme=dark\]/);
- assert.match(html,/<button id="header-git"[^>]*><svg viewBox="0 0 24 24"[^>]*stroke-width="1.8"/);
+ assert.match(html,/<button id="header-git"[^>]*><svg viewBox="0 0 24 24"[^>]*stroke-width="2"/);
 });
 
 test("official BAW and attributed bridge marks are packaged locally",()=>{
@@ -95,6 +95,8 @@ test("first run highlights Git and settings is a mutually exclusive retractable 
  assert.match(js,/if\(!\$\("project"\).value\)setView\("git"\)/);
  assert.match(css,/#header-git\[data-attention=true\]/);
  assert.match(js,/else view=lastView/);assert.match(js,/other.open=false/);
- assert.match(js,/storage.session.set\(\{gitToken:token,gitAccount:account\}\)/);
+ assert.match(js,/gitToken:active.token,gitAccount:active.account/);
  assert.doesNotMatch(js,/storage.local.set\(\{gitToken/);
 });
+
+test("Git token suggested name is editable",()=>{const html=read("popup.html"),js=read("popup.mjs");const input=html.match(/<input id="git-token-name"[^>]*>/)[0];assert.doesNotMatch(input,/readonly|disabled/);assert.match(js,/if\(!tokenNameEdited\)/);});

@@ -23,13 +23,13 @@ flowchart LR
 
 The Bridge prepares a journal-reading prompt for you to review and submit. It does not submit prompts or execute instructions automatically. The ChatGPT GitHub connector, if available and authorized, performs actual repository reads.
 
-## Experimental alpha 0.4.1
+## Experimental alpha 0.4.2
 
 - Native docked Firefox sidebar, responsive and theme-aware; click the toolbar icon to open or close it.
 - Configurable GitHub project profiles and local conversation-role associations.
 - Opt-in native Firefox listener; detects explicit handoff markers in the latest assistant message.
 - Click to locate or open the recipient conversation.
-- Listener status and manual diagnostic.
+- Listener status and manual diagnostic; local timestamped event codes, copy/clear on demand.
 - No account, external server or paid AI API required for local mode.
 
 **Not yet published on Firefox Add-ons.** The listener relies on ChatGPT's changing DOM; browser-level validation is pending. No synchronization or account management is implemented yet.

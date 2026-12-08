@@ -12,7 +12,11 @@ $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.write
 $("journal").addEventListener("click",async()=>{try{await browser.tabs.create({url:journalUrl($("project").value)});}catch{$("status").textContent="Impossible d’ouvrir GitHub.";}});
 $("chat").addEventListener("click",async()=>{try{await browser.tabs.create({url:"https://chatgpt.com/"});}catch{$("status").textContent="Impossible d’ouvrir ChatGPT.";}});
 
-let routes=[],currentTab=null,contextKey="",handoffKey="",refreshSeq=0;
+let routes=[],currentTab=null,contextKey="",handoffKey="",refreshSeq=0,manualResult=false;
+const logEntries=[];let lastLog="",lastAutoCode="";
+function log(code){if(!/^[A-Z_0-9]+$/.test(code)||code===lastLog)return;lastLog=code;logEntries.push(new Date().toISOString()+" "+code);if(logEntries.length>80)logEntries.shift();$("diagnostic-log").value=logEntries.join("\n");}
+$("copy-log").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("diagnostic-log").value);status("Journal technique copié (aucune URL ni texte de conversation).");}catch{status("Copie impossible.");}});
+$("clear-log").addEventListener("click",()=>{logEntries.length=0;lastLog="";$("diagnostic-log").value="";});
 const status=s=>$("status").textContent=s;
 async function active(){return (await browser.tabs.query({active:true,currentWindow:true}))[0];}
 function identity(){return {project:$("project").value,role:normalizeRole($("role").value)};}
@@ -42,22 +46,22 @@ async function openAgent(project,role){
 }
 $("target").addEventListener("click",async()=>{try{const i=identity();await openAgent(i.project,i.role);}catch(e){status(e.message);}});
 $("scan").addEventListener("click",async()=>{try{
- handoffKey="";$("handoffs").replaceChildren();const t=await active();if(!conversationUrl(t?.url))throw new Error("Ouvre une conversation ChatGPT.");
+ manualResult=true;handoffKey="";$("handoffs").replaceChildren();log("MANUAL_START");const t=await active();if(!conversationUrl(t?.url))throw new Error("Ouvre une conversation ChatGPT.");
  const sender=identifyRoute(routes,t.url);if(!sender)throw new Error("Associe d’abord cette conversation à son agent.");
  if(t.incognito)throw new Error("Navigation privée exclue.");
  const result=await browser.scripting.executeScript({target:{tabId:t.id},func:scanLastAssistant,args:[sender.url]});
  const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==sender.url)throw new Error("Conversation modifiée.");
- const data=result[0]?.result;if(data?.status!=="ok")throw new Error("Dernier message non détectable : interface ChatGPT possiblement modifiée.");
- if(!data.roles.length){status("Aucune transmission explicite détectée.");return;}
+ const data=result[0]?.result;if(data?.status!=="ok"){log(data?.status==="unavailable"?"MANUAL_DOM_NO_ASSISTANT":data?.status==="wrong-conversation"?"MANUAL_ROUTE_CHANGED":"MANUAL_NO_RESULT");throw new Error("Dernier message non détectable — consulter le journal technique.");}
+ if(!data.roles.length){log("MANUAL_DOM_OK_NO_HANDOFF");renderHandoffs(sender,[],true);status("Lecture réussie : aucune transmission explicite détectée.");return;}log("MANUAL_HANDOFF_FOUND");
  renderHandoffs(sender,data.roles,true);
  status("Destinataires détectés. Aucun message ni journal transmis automatiquement.");
-}catch(e){status(e.message);}});
+}catch(e){log("MANUAL_FAILED");status(e.message);}});
 
 const host="https://chatgpt.com/*";
 function renderAgents(){const root=$("agent-list");root.replaceChildren();const list=routes.filter(r=>r.project===$("project").value);if(!list.length){const p=document.createElement("p");p.textContent="Aucun agent associé à ce projet.";root.append(p);}
  for(const r of list){const b=document.createElement("button");b.textContent=r.role+" · Ouvrir la conversation";b.addEventListener("click",()=>openAgent(r.project,r.role).catch(e=>status(e.message)));root.append(b);}}
 function renderHandoffs(route,roles,manual=false){const key=JSON.stringify([route?.url,roles,manual]);if(key===handoffKey)return;handoffKey=key;const root=$("handoffs");root.replaceChildren();
- if(!route||!roles.length){const p=document.createElement("p");p.textContent="Aucune transmission affichée.";root.append(p);return;}
+ if(!route||!roles.length){const p=document.createElement("p");p.textContent=manual?"Lecture réussie : aucun destinataire détecté.":"Aucune transmission affichée.";root.append(p);return;}
  for(const role of roles){const b=document.createElement("button");b.textContent="→ "+role+" · Transmission proposée";b.addEventListener("click",()=>openAgent(route.project,role).catch(e=>status(e.message)));root.append(b);}}
 $("grant-host").addEventListener("click",async()=>{try{const ok=await browser.permissions.request({origins:[host]});status(ok?"Accès autorisé. Le listener reste désactivé sans accord par conversation.":"Accès refusé.");await refreshListener();}catch(e){status(e.message);}});
 async function refreshListener(){
@@ -65,16 +69,17 @@ async function refreshListener(){
  currentTab=t;routes=Array.isArray(saved.routes)?saved.routes:[];
  for(const [id,p] of Object.entries(saved.profiles||{})){if(!Object.hasOwn(projects,id)){try{addProject(id,p);renderProjects();}catch{}}}
  const url=conversationUrl(t?.url),route=!t?.incognito?identifyRoute(routes,url):null;
- const key=JSON.stringify([t?.id,url,route?.project,route?.role,route?.listener===true]);if(key!==contextKey){contextKey=key;clear();handoffKey="";renderHandoffs(null,[]);if(route&&Object.hasOwn(projects,route.project)){$("project").value=route.project;$("role").value=route.role;}renderAgents();}
+ const key=JSON.stringify([t?.id,url,route?.project,route?.role,route?.listener===true]);if(key!==contextKey){contextKey=key;manualResult=false;clear();handoffKey="";renderHandoffs(null,[]);if(route&&Object.hasOwn(projects,route.project)){$("project").value=route.project;$("role").value=route.role;}renderAgents();}
  const permitted=await browser.permissions.contains({origins:[host]});if(seq!==refreshSeq)return;
  $("grant-host").hidden=permitted;
  $("tab-context").textContent=t?.incognito?"Navigation privée exclue":route?"Agent actif : "+route.role:url?"Conversation non associée":"Onglet non reconnu — ouvrir ChatGPT ou autoriser l’accès";
- let label="Arrêté — conversation non autorisée",kind="off",roles=null;
- if(route?.listener===true){if(!permitted){label="Permission Firefox manquante";kind="warn";}
- else{try{const data=await browser.tabs.sendMessage(t.id,{type:"BAW_STATUS"});if(data?.status==="active"&&Array.isArray(data.roles)){label="Actif — "+data.roles.length+" destinataire(s)";kind="on";roles=data.roles;}else{label="En attente / interface non détectée";kind="warn";}}catch{label="En attente — recharge la conversation si nécessaire";kind="warn";}}}
+ let label="Arrêté — conversation non autorisée",kind="off",roles=null,code="AUTO_OFF";
+ if(route?.listener===true){if(!permitted){label="Permission Firefox manquante";kind="warn";code="AUTO_PERMISSION_MISSING";}
+ else{try{const data=await browser.tabs.sendMessage(t.id,{type:"BAW_STATUS"});if(data?.status==="active"&&Array.isArray(data.roles)){label="Actif — "+data.roles.length+" destinataire(s)";kind="on";roles=data.roles;code="AUTO_DOM_OK";}else{label=data?.code==="DOM_NO_ASSISTANT"?"Page détectée — aucun message assistant reconnu":data?.code==="CHECK_DENIED"?"Autorisation interne refusée":"En attente — "+(data?.code||"état indéterminé");kind="warn";code=["DOM_NO_ASSISTANT","CHECK_DENIED","SCAN_ERROR","INIT_ERROR","STARTING","STOPPED","ROUTE_CHANGED"].includes(data?.code)?data.code:"AUTO_UNKNOWN";}}catch{label="Listener non joignable — réactiver ou recharger";kind="warn";code="AUTO_NO_RECEIVER";}}}
  if(seq!==refreshSeq)return;
  $("listener-state").textContent=label;$("listener-state").dataset.state=kind;
- if(roles!==null)renderHandoffs(route,roles);else if(kind==="warn")renderHandoffs(null,[]);
+ if(roles!==null){renderHandoffs(route,roles);manualResult=false;}else if(!manualResult&&kind==="warn")renderHandoffs(null,[]);
+ if(code!==lastAutoCode){lastAutoCode=code;log(code);}
  $("listen").disabled=!route;$("stop-listen").disabled=!route?.listener;$("scan").disabled=!route;$("associate").disabled=!url||!!t?.incognito;
 }
 $("listener-state").addEventListener("click",()=>refreshListener().catch(()=>status("Diagnostic indisponible.")));
@@ -85,7 +90,7 @@ $("listen").addEventListener("click",async()=>{try{
  const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==route.url)throw new Error("Conversation modifiée.");
  const current=identifyRoute(routes,t.url);if(!current||current.project!==route.project||current.role!==route.role)throw new Error("Association modifiée.");
  routes=routes.map(r=>r===current?{...r,listener:true}:r);await browser.storage.local.set({routes});
- await browser.scripting.executeScript({target:{tabId:t.id},files:["auto-listener.js"]});
+ log("AUTO_INJECT_START");try{await browser.scripting.executeScript({target:{tabId:t.id},files:["auto-listener.js"]});log("AUTO_INJECT_OK");}catch{log("AUTO_INJECT_FAILED");throw new Error("Échec d’injection — journal technique disponible.");}
  status("Surveillance autorisée pour "+route.role+" ; reprise automatique après rechargement.");await refreshListener();
 }catch(e){status(e.message);}});
 $("stop-listen").addEventListener("click",async()=>{try{

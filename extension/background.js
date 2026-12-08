@@ -15,15 +15,18 @@ browser.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&change
 browser.permissions.onRemoved.addListener(()=>safe((async()=>{if(await browser.permissions.contains({origins:[origin]}))return;
  const {routes}=await browser.storage.local.get("routes");if(Array.isArray(routes))await browser.storage.local.set({routes:routes.map(r=>({...r,listener:false}))});
  await Promise.allSettled((await browser.tabs.query({})).map(t=>badge(t.id,"stopped")));})()));
-browser.runtime.onMessage.addListener(async(msg,sender)=>{
+browser.runtime.onMessage.addListener((msg,sender)=>{
+ if(!["BAW_CHECK","BAW_STATE"].includes(msg?.type))return false;
+ return (async()=>{
  if(!sender.tab||sender.tab.incognito||sender.frameId!==0)return;
- const url=urlOf(sender.url);if(!url||url!==msg?.url)return;
+ const url=urlOf(sender.url);const tabUrl=urlOf(sender.tab.url);if(!url||url!==msg?.url||(tabUrl&&tabUrl!==url))return false;
  const route=await approved(url);
  if(msg.type==="BAW_CHECK")return Boolean(route&&route.role===msg.role&&route.project===msg.project);
  if(msg.type!=="BAW_STATE")return;
  if(!route||route.role!==msg.role||route.project!==msg.project)return;
  if(!["active","unavailable"].includes(msg.status)||!Array.isArray(msg.roles)||msg.roles.length>10||msg.roles.some(r=>typeof r!=="string"||!/^(A\d{2}|\d{2}|PILOTE)$/.test(r)))return;
- await badge(sender.tab.id,msg.status,[...new Set(msg.roles)]);
+ await badge(sender.tab.id,msg.status,[...new Set(msg.roles)]).catch(()=>{});
+ })();
 });
 
 // User gesture required for Firefox native sidebar.

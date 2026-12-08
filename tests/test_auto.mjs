@@ -18,3 +18,5 @@ test("navigation arrête sans nouvelle lecture",async()=>{const f=fixture();awai
 test("révocation de route arrête",async()=>{const f=fixture();await tick();for(const fn of f.changes)fn({routes:{newValue:[{...f.route,listener:false}]}},"local");assert.equal(f.observers(),0);f.scan();await tick();assert.equal(f.reads(),1);});
 test("permission révoquée avant scan suivant",async()=>{const f=fixture();await tick();f.deny();f.scan();await tick();assert.equal(f.reads(),1);assert.equal(f.observers(),0);});
 test("injection répétée sans deuxième observateur",async()=>{const f=fixture();await tick();vm.runInContext(code,f.ctx);await tick();assert.equal(f.observers(),1);});
+
+test("refus interne diagnostiquable sans lire le DOM",async()=>{const f=fixture({allowed:false});await tick();const q=[...f.queries][0];assert.equal((await q({type:"BAW_STATUS"})).code,"CHECK_DENIED");assert.equal(f.reads(),0);});

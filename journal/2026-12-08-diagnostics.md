@@ -1,0 +1,2 @@
+# 2026-12-08 — Diagnostics 0.4.2
+User reported listener waiting and no visible manual transmission. Distinguish missing receiver, internal refusal, DOM no assistant, scan error; maintain manual result independently from auto polling; support explicit assistant turn markers. Local bounded technical log, timestamps and codes only, manual copy and clear. No network or raw content. Root cause not confirmed; real Firefox retest required.

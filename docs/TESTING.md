@@ -34,3 +34,6 @@ Previous manual acceptance: detection, compact rendering and expansion observed 
 0.5.3 real activation failed with user gesture restriction; manual detection/compact/restore worked. Four tests simulate immediate permission request, denial/exception, route change and injection rollback. 56 Node tests passed; real Firefox retry pending.
 
 0.5.4 follow-up: user confirmed correction works on Firefox; detailed fresh-signal, stop/revocation and cross-platform checks remain open.
+
+## Badge navigation (0.5.5)
+Six additional tests check trusted click, exact local target, focus, cross-project and invalid URL, sender/route/private denial, journal URL construction. 62 Node tests, both generated bundles checked. Real Firefox: click expanded TX recipient, try existing and missing association, journal link, switch route, no automatic navigation or prompt.

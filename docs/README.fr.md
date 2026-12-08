@@ -4,14 +4,14 @@
 
 Une extension Firefox indépendante, créée par Broken Arms Workshop pour retrouver le contexte de projets répartis entre plusieurs conversations ChatGPT et un dépôt GitHub.
 
-## Essayer l'alpha 0.5.4
+## Essayer l'alpha 0.5.5
 Télécharger le ZIP du dépôt, décompresser, ouvrir Firefox 128+ à `about:debugging#/runtime/this-firefox`, charger temporairement `extension/manifest.json`. Cliquer sur l’icône du Bridge pour ouvrir ou fermer le panneau latéral natif Firefox, redimensionnable. Autoriser l’accès à ChatGPT si nécessaire (sans activation automatique du listener). Ajouter son dépôt, sa branche et les chemins du journal, du pilotage et des instructions. Associer une conversation à un agent. Autoriser le listener si souhaité. Le badge détecte les destinataires explicites, pas la réalisation effective du travail. Cliquer pour retrouver le destinataire, préparer et copier une consigne de reprise. Le connecteur GitHub ChatGPT est nécessaire à la lecture automatique des fichiers par l'assistant ; à défaut, lecture manuelle.
 
 Le mode local ne demande ni inscription, ni serveur ni API IA payante. Les comptes et la synchronisation sont prévus mais non réalisés. La recette Firefox réelle et la signature restent nécessaires. Le module temporaire disparaît au redémarrage.
 
 [Mettre en place son dépôt](SETUP-REPOSITORY.md) · [Feuille de route](../ROADMAP.md) · [Contribuer](../CONTRIBUTING.md)
 
-## BJB/1 · 0.5.4 alpha
+## BJB/1 · 0.5.5 alpha
 Créer un signal, copier la consigne de test, la soumettre manuellement puis parcourir le chat actif associé. Résultat non attribué et non vérifié, aucune action automatique. Recette Firefox réelle en attente.
 [Protocole](PROTOCOL-BJB1.md)
 
@@ -21,4 +21,6 @@ Badges BJB/1 : compacter explicitement les lignes autonomes émises, déplier po
 
 Surveillance BJB/1 : activer séparément pour le chat associé ; détection et compactage des marqueurs émis, arrêt pour rétablir. Aucune navigation ni action Git automatique.
 
-0.5.4 corrige l’autorisation Firefox déclenchée par clic direct. Recette automatique en attente.
+0.5.5 corrige l’autorisation Firefox déclenchée par clic direct. Recette automatique en attente.
+
+Les badges dépliés permettent d’ouvrir l’agent associé du même projet et le journal Git sur clic explicite. Pas de vérification Git automatique.

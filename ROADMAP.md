@@ -7,7 +7,8 @@
 | 0.5.2 | Alpha, compact and expand observed in Firefox; full regression pending | Explicit local BJB/1 compact/restore, expanded raw signal, no change to original text |
 | 0.5.3 | Alpha, activation failed on real Firefox (user-gesture restriction) | New signals, no duplicate badge, route and permission revocation |
 | 0.5.4 | Alpha, Firefox permission activation fix; user confirmed working | Direct user-gesture permission request, stage diagnostics, same route validation |
-| 0.5.x | Planned | Navigation from badges, editable profiles, import/export, Git verification |
+| 0.5.5 | Alpha, badge navigation implemented; Firefox acceptance pending | Trusted click, source scope, same-project target, no automatic navigation or extra permission |
+| 0.5.x | Planned | editable profiles, import/export, Git verification |
 | 0.6 | Planned | Optional account creation, sync, tenant isolation, deletion |
 | 0.7 | Planned | Selected repository GitHub App access; least privilege |
 | 0.8 | Planned | Admin and community workflows |

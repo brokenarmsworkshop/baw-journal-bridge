@@ -42,6 +42,23 @@ export function setSignalBadges(expectedUrl,markers,mode){
  full.textContent="Signal non attribué, non vérifié.\n"+marker;
  const note=document.createElement("div");note.textContent="Proposition non vérifiée";note.style.cssText="font:400 11px/1.4 system-ui;color:#ffd69a";
  badge.append(summary,note,full);
+ // Only a genuine click can request navigation; the background revalidates the issued marker.
+ const feedback=document.createElement("div");feedback.style.cssText="font:400 11px/1.5 system-ui;color:#ffd69a";
+ const addAction=(label,action)=>{
+ const button=document.createElement("button");button.type="button";button.textContent=label;
+ button.style.cssText="display:block;margin:7px 0;padding:6px 9px;border:1px solid #579da3;border-radius:6px;background:#213a4b;color:#edf9ff;font:600 12px system-ui;cursor:pointer;white-space:normal";
+ button.addEventListener("click",async event=>{
+ if(!event.isTrusted||!active||here()!==expectedUrl||!valid())return;
+ event.stopPropagation();event.preventDefault();button.disabled=true;
+ try{const response=await browser.runtime.sendMessage({type:"BAW_BJB_NAVIGATE",url:expectedUrl,marker,action});
+ const labels={FOCUSED:"Onglet retrouvé.",OPENED:"Onglet ouvert.",NO_AGENT:"Agent non associé à ce projet.",NO_PROJECT:"Profil du projet absent.",DENIED:"Signal ou contexte non autorisé.",ERROR:"Navigation impossible."};
+ feedback.textContent=labels[response?.code]||"Navigation indisponible.";
+ }catch{feedback.textContent="Navigation indisponible.";}finally{button.disabled=false;}
+ });
+ badge.append(button);
+ };
+ if(m[2]==="TX"&&m[3]!=="GIT")addAction("Ouvrir l’agent "+m[3],"agent");
+ addAction("Ouvrir le journal Git du projet","journal");badge.append(feedback);
  const r={el,badge,marker,display:el.style.getPropertyValue("display"),priority:el.style.getPropertyPriority("display")};
  records.push(r);el.after(badge);el.style.setProperty("display","none","important");
  }

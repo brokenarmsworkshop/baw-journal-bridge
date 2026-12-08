@@ -25,3 +25,6 @@ browser.runtime.onMessage.addListener(async(msg,sender)=>{
  if(!["active","unavailable"].includes(msg.status)||!Array.isArray(msg.roles)||msg.roles.length>10||msg.roles.some(r=>typeof r!=="string"||!/^(A\d{2}|\d{2}|PILOTE)$/.test(r)))return;
  await badge(sender.tab.id,msg.status,[...new Set(msg.roles)]);
 });
+
+// User gesture required for Firefox native sidebar.
+browser.action.onClicked.addListener(()=>browser.sidebarAction.toggle().catch(()=>{}));

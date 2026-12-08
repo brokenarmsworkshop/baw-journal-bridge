@@ -1,5 +1,6 @@
 // Explicitly invoked on current ChatGPT tab only. Return destination codes, never text.
-export function scanLastAssistant(){
+export function scanLastAssistant(expectedUrl){
+ if(location.origin+location.pathname.replace(/\/$/,"")!==expectedUrl)return {status:"wrong-conversation",roles:[]};
   const nodes=document.querySelectorAll('[data-message-author-role="assistant"]');
   if(!nodes.length)return {status:"unavailable",roles:[]};
   const text=(nodes[nodes.length-1].innerText||"").slice(-20000);

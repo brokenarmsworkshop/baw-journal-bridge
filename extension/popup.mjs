@@ -6,13 +6,13 @@ function renderProjects(){const selected=$("project").value;$("project").replace
 renderProjects();
 
 function clear(){ $("prompt").value=""; $("copy").disabled=true; $("status").textContent=""; }
-for(const id of ["project","role","mode"]) $(id).addEventListener("input",clear);
+for(const id of ["project","role","mode"]) $(id).addEventListener("input",()=>{clear();renderAgents();});
 $("generate").addEventListener("click",()=>{clear();try{$("prompt").value=makePrompt($("project").value,$("role").value.trim().toUpperCase(),$("mode").value);$("copy").disabled=false;$("status").textContent="Consigne préparée, non envoyée.";}catch(e){$("status").textContent=e.message;}});
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("prompt").value);$("status").textContent="Copiée. Colle-la dans le projet ChatGPT approprié.";}catch{$("status").textContent="Copie impossible : sélectionne le texte manuellement.";}});
 $("journal").addEventListener("click",async()=>{try{await browser.tabs.create({url:journalUrl($("project").value)});}catch{$("status").textContent="Impossible d’ouvrir GitHub.";}});
 $("chat").addEventListener("click",async()=>{try{await browser.tabs.create({url:"https://chatgpt.com/"});}catch{$("status").textContent="Impossible d’ouvrir ChatGPT.";}});
 
-let routes=[],currentTab=null;
+let routes=[],currentTab=null,contextKey="",handoffKey="",refreshSeq=0;
 const status=s=>$("status").textContent=s;
 async function active(){return (await browser.tabs.query({active:true,currentWindow:true}))[0];}
 function identity(){return {project:$("project").value,role:normalizeRole($("role").value)};}
@@ -24,13 +24,13 @@ async function boot(){
 }
 boot().then(refreshListener).catch(()=>status("Registre indisponible."));
 $("associate").addEventListener("click",async()=>{try{
- const t=await active(),i=identity();const prior=identifyRoute(routes,t?.url);const target=findRoute(routes,i.project,i.role);
+ const t=await active(),i=identity();if(t?.incognito||!conversationUrl(t?.url))throw new Error("Ouvre une conversation ChatGPT et autorise son accès.");const saved=await browser.storage.local.get("routes");routes=Array.isArray(saved.routes)?saved.routes:[];const prior=identifyRoute(routes,t?.url);const target=findRoute(routes,i.project,i.role);
  if((prior&&(prior.project!==i.project||prior.role!==i.role))||(target&&target.url!==conversationUrl(t?.url))){
   if(!confirm("Remplacer l’association existante ?"))return;
  }
  routes=registerRoute(routes,i.project,i.role,t?.url);await browser.storage.local.set({routes});status("Conversation associée à "+i.role+".");await refreshListener();
 }catch(e){status(e.message);}});
-$("forget").addEventListener("click",async()=>{try{const i=identity();routes=routes.filter(x=>!(x.project===i.project&&x.role===i.role));await browser.storage.local.set({routes});status("Association oubliée.");await refreshListener();}catch(e){status(e.message);}});
+$("forget").addEventListener("click",async()=>{try{const i=identity();const saved=await browser.storage.local.get("routes");routes=Array.isArray(saved.routes)?saved.routes:[];routes=routes.filter(x=>!(x.project===i.project&&x.role===i.role));await browser.storage.local.set({routes});status("Association oubliée.");await refreshListener();}catch(e){status(e.message);}});
 async function openAgent(project,role){
  const target=findRoute(routes,project,role);if(!target){status("Agent "+role+" non associé : ouvre sa conversation et associe-la.");return;}
  if(!conversationUrl(target.url)){status("Adresse invalide.");return;}
@@ -42,22 +42,40 @@ async function openAgent(project,role){
 }
 $("target").addEventListener("click",async()=>{try{const i=identity();await openAgent(i.project,i.role);}catch(e){status(e.message);}});
 $("scan").addEventListener("click",async()=>{try{
- $("handoffs").replaceChildren();const t=await active();if(!conversationUrl(t?.url))throw new Error("Ouvre une conversation ChatGPT.");
+ handoffKey="";$("handoffs").replaceChildren();const t=await active();if(!conversationUrl(t?.url))throw new Error("Ouvre une conversation ChatGPT.");
  const sender=identifyRoute(routes,t.url);if(!sender)throw new Error("Associe d’abord cette conversation à son agent.");
- const result=await browser.scripting.executeScript({target:{tabId:t.id},func:scanLastAssistant});
+ if(t.incognito)throw new Error("Navigation privée exclue.");
+ const result=await browser.scripting.executeScript({target:{tabId:t.id},func:scanLastAssistant,args:[sender.url]});
+ const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==sender.url)throw new Error("Conversation modifiée.");
  const data=result[0]?.result;if(data?.status!=="ok")throw new Error("Dernier message non détectable : interface ChatGPT possiblement modifiée.");
  if(!data.roles.length){status("Aucune transmission explicite détectée.");return;}
- for(const role of data.roles){const btn=document.createElement("button");btn.textContent="Transmission proposée → "+role;btn.addEventListener("click",()=>openAgent(sender.project,role).catch(e=>status(e.message)));$("handoffs").append(btn);}
+ renderHandoffs(sender,data.roles,true);
  status("Destinataires détectés. Aucun message ni journal transmis automatiquement.");
 }catch(e){status(e.message);}});
 
 const host="https://chatgpt.com/*";
+function renderAgents(){const root=$("agent-list");root.replaceChildren();const list=routes.filter(r=>r.project===$("project").value);if(!list.length){const p=document.createElement("p");p.textContent="Aucun agent associé à ce projet.";root.append(p);}
+ for(const r of list){const b=document.createElement("button");b.textContent=r.role+" · Ouvrir la conversation";b.addEventListener("click",()=>openAgent(r.project,r.role).catch(e=>status(e.message)));root.append(b);}}
+function renderHandoffs(route,roles,manual=false){const key=JSON.stringify([route?.url,roles,manual]);if(key===handoffKey)return;handoffKey=key;const root=$("handoffs");root.replaceChildren();
+ if(!route||!roles.length){const p=document.createElement("p");p.textContent="Aucune transmission affichée.";root.append(p);return;}
+ for(const role of roles){const b=document.createElement("button");b.textContent="→ "+role+" · Transmission proposée";b.addEventListener("click",()=>openAgent(route.project,role).catch(e=>status(e.message)));root.append(b);}}
+$("grant-host").addEventListener("click",async()=>{try{const ok=await browser.permissions.request({origins:[host]});status(ok?"Accès autorisé. Le listener reste désactivé sans accord par conversation.":"Accès refusé.");await refreshListener();}catch(e){status(e.message);}});
 async function refreshListener(){
- const t=await active(),saved=await browser.storage.local.get("routes");currentTab=t;routes=Array.isArray(saved.routes)?saved.routes:[];
- const route=identifyRoute(routes,t?.url);let label="Arrêté — conversation non autorisée",kind="off";
- if(route?.listener===true){if(!await browser.permissions.contains({origins:[host]})){label="Permission Firefox manquante";kind="warn";}
- else{try{const data=await browser.tabs.sendMessage(t.id,{type:"BAW_STATUS"});if(data?.status==="active"){label="Actif — "+data.roles.length+" destinataire(s) distinct(s)";kind="on";}else{label="En attente / interface non détectée";kind="warn";}}catch{label="En attente — recharge la conversation si nécessaire";kind="warn";}}}
+ const seq=++refreshSeq,t=await active(),saved=await browser.storage.local.get(["routes","profiles"]);if(seq!==refreshSeq)return;
+ currentTab=t;routes=Array.isArray(saved.routes)?saved.routes:[];
+ for(const [id,p] of Object.entries(saved.profiles||{})){if(!Object.hasOwn(projects,id)){try{addProject(id,p);renderProjects();}catch{}}}
+ const url=conversationUrl(t?.url),route=!t?.incognito?identifyRoute(routes,url):null;
+ const key=JSON.stringify([t?.id,url,route?.project,route?.role,route?.listener===true]);if(key!==contextKey){contextKey=key;clear();handoffKey="";renderHandoffs(null,[]);if(route&&Object.hasOwn(projects,route.project)){$("project").value=route.project;$("role").value=route.role;}renderAgents();}
+ const permitted=await browser.permissions.contains({origins:[host]});if(seq!==refreshSeq)return;
+ $("grant-host").hidden=permitted;
+ $("tab-context").textContent=t?.incognito?"Navigation privée exclue":route?"Agent actif : "+route.role:url?"Conversation non associée":"Onglet non reconnu — ouvrir ChatGPT ou autoriser l’accès";
+ let label="Arrêté — conversation non autorisée",kind="off",roles=null;
+ if(route?.listener===true){if(!permitted){label="Permission Firefox manquante";kind="warn";}
+ else{try{const data=await browser.tabs.sendMessage(t.id,{type:"BAW_STATUS"});if(data?.status==="active"&&Array.isArray(data.roles)){label="Actif — "+data.roles.length+" destinataire(s)";kind="on";roles=data.roles;}else{label="En attente / interface non détectée";kind="warn";}}catch{label="En attente — recharge la conversation si nécessaire";kind="warn";}}}
+ if(seq!==refreshSeq)return;
  $("listener-state").textContent=label;$("listener-state").dataset.state=kind;
+ if(roles!==null)renderHandoffs(route,roles);else if(kind==="warn")renderHandoffs(null,[]);
+ $("listen").disabled=!route;$("stop-listen").disabled=!route?.listener;$("scan").disabled=!route;$("associate").disabled=!url||!!t?.incognito;
 }
 $("listener-state").addEventListener("click",()=>refreshListener().catch(()=>status("Diagnostic indisponible.")));
 $("listen").addEventListener("click",async()=>{try{
@@ -79,5 +97,12 @@ $("stop-listen").addEventListener("click",async()=>{try{
 
 $("add-project").addEventListener("click",async()=>{try{
  const id=crypto.randomUUID();const p=addProject(id,{name:$("new-name").value,repo:$("new-repo").value,branch:$("new-branch").value,journal:$("new-journal").value,pilot:$("new-pilot").value,rules:$("new-rules").value});
- const saved=await browser.storage.local.get("profiles");await browser.storage.local.set({profiles:{...(saved.profiles||{}),[id]:p}});renderProjects();$("project").value=id;status("Profil local ajouté.");
+ const saved=await browser.storage.local.get("profiles");await browser.storage.local.set({profiles:{...(saved.profiles||{}),[id]:p}});renderProjects();$("project").value=id;status("Profil local ajouté.");renderAgents();
 }catch(e){status(e.message);}});
+
+// A sidebar lives across tab changes; never reuse an old tab context.
+const update=()=>refreshListener().catch(()=>{});
+browser.tabs.onActivated.addListener(update);
+browser.tabs.onUpdated.addListener((id,change)=>{if(id===currentTab?.id&&(change.url||change.status==="complete"))update();});
+browser.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&(changes.routes||changes.profiles)){update();renderAgents();}});
+setInterval(update,2500);

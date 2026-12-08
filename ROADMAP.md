@@ -1,7 +1,7 @@
 # Roadmap
 | Milestone | Status | Exit criteria |
 |---|---|---|
-| 0.4.0 | Alpha, unit tests | Real Firefox Windows and Linux test, opt-in and revocation |
+| 0.4.1 | Alpha, native sidebar | Real Firefox Windows and Linux test, opt-in and revocation |
 | 0.5 | Planned | Editable profiles, export/import, reliable handoff identifiers |
 | 0.6 | Planned | Optional account creation, sync, tenant isolation, deletion |
 | 0.7 | Planned | Selected repository GitHub App access; least privilege |

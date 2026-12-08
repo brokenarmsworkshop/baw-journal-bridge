@@ -23,8 +23,9 @@ flowchart LR
 
 The Bridge prepares a journal-reading prompt for you to review and submit. It does not submit prompts or execute instructions automatically. The ChatGPT GitHub connector, if available and authorized, performs actual repository reads.
 
-## Experimental alpha 0.4.0
+## Experimental alpha 0.4.1
 
+- Native docked Firefox sidebar, responsive and theme-aware; click the toolbar icon to open or close it.
 - Configurable GitHub project profiles and local conversation-role associations.
 - Opt-in native Firefox listener; detects explicit handoff markers in the latest assistant message.
 - Click to locate or open the recipient conversation.
@@ -42,7 +43,7 @@ Start with the [repository setup guide](docs/SETUP-REPOSITORY.md) and [copyable 
 1. Download this repository via **Code → Download ZIP** and extract it.
 2. Open Firefox 128+ and navigate to `about:debugging#/runtime/this-firefox`.
 3. Choose **Load Temporary Add-on**, then select `extension/manifest.json`.
-4. Open an existing ChatGPT conversation. In the Bridge, add a project or select the example, enter an agent code (e.g. A01), and associate the conversation.
+4. Open an existing ChatGPT conversation. Click the Bridge icon to open the Firefox sidebar. In the Bridge, add a project or select the example, enter an agent code (e.g. A01), and associate the conversation.
 5. Explicitly enable the listener if you want automatic monitoring of that conversation. Firefox asks for optional access to chatgpt.com. Temporary installations disappear on browser restart.
 6. Ask the assistant to use a standalone line such as **Transmission à A02** or **Handoff to A02** once the journal handoff has been prepared. The Bridge only recognizes a marker, not a verified Git write.
 

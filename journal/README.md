@@ -1,5 +1,6 @@
 # Project journal
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.
+- [2026-12-08 — selection probe 0.4.4](2026-12-08-selection-probe.md)
 - [2026-12-08 — structure probe 0.4.3](2026-12-08-structure-probe.md)
 - [2026-12-08 — diagnostics 0.4.2](2026-12-08-diagnostics.md)
 - [2026-12-08 — sidebar 0.4.1](2026-12-08-sidebar.md)

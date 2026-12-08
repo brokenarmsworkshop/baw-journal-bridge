@@ -1,6 +1,6 @@
 import {projects,addProject,journalUrl,makePrompt} from "./core.mjs";
 import {conversationUrl,registerRoute,identifyRoute,findRoute,normalizeRole} from "./routing.mjs";
-import {scanLastAssistant,probeStructure} from "./scan.mjs";
+import {scanLastAssistant,probeStructure,probeSelection} from "./scan.mjs";
 const $=id=>document.getElementById(id);
 function renderProjects(){const selected=$("project").value;$("project").replaceChildren();for(const [id,p] of Object.entries(projects)){const o=document.createElement("option");o.value=id;o.textContent=p.name;$("project").append(o);}if(Object.hasOwn(projects,selected))$("project").value=selected;}
 renderProjects();
@@ -122,3 +122,15 @@ $("probe-dom").addEventListener("click",async()=>{try{
  for(const key of keys){const n=data.counts?.[key];if(Number.isInteger(n)&&n>=0&&n<=99999)log("PROBE_"+key+"_"+n);}
  log("PROBE_COMPLETE");status("Diagnostic terminé. Copie le journal technique.");
 }catch{log("PROBE_FAILED");status("Diagnostic impossible — vérifie l’association et l’autorisation.");}});
+
+$("probe-selection").addEventListener("click",async()=>{try{
+ log("SEL_START");const t=await active(),saved=await browser.storage.local.get("routes");const route=identifyRoute(Array.isArray(saved.routes)?saved.routes:[],t?.url);
+ if(t?.incognito||!route){log("SEL_NOT_ASSOCIATED");return;}
+ const result=await browser.scripting.executeScript({target:{tabId:t.id},func:probeSelection,args:[route.url]});
+ const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==route.url){log("SEL_ROUTE_CHANGED");return;}
+ const data=result[0]?.result;
+ if(data?.status==="no-selection"){log("SEL_NO_SELECTION");for(const key of ["total","accessible"]){const n=data.frames?.[key];if(Number.isInteger(n)&&n>=0&&n<=99999)log("SEL_FRAMES_"+key.toUpperCase()+"_"+n);}status("Aucune sélection visible. Sélectionne un mot de la réponse.");return;}
+ if(data?.status!=="ok"||!Array.isArray(data.levels)){log("SEL_NO_RESULT");return;}
+ for(const [i,l] of data.levels.slice(0,16).entries()){if(!/^[A-Z0-9-]{1,21}$/.test(l.tag)||!Number.isInteger(l.children)||!Number.isInteger(l.siblings))continue;log("SEL_"+i+"_"+l.tag.replace(/-/g,"_")+"_CHILDREN_"+l.children+"_SIBLINGS_"+l.siblings);for(const token of (l.tokens||[]).slice(0,30))if(/^[A-Z_0-9]+$/.test(token))log("SEL_"+i+"_"+token);}
+ log("SEL_COMPLETE");status("Diagnostic de la réponse terminé — copie le journal.");
+}catch{log("SEL_FAILED");status("Diagnostic de sélection impossible.");}});

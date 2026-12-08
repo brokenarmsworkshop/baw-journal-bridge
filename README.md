@@ -23,7 +23,7 @@ flowchart LR
 
 The Bridge prepares a journal-reading prompt for you to review and submit. It does not submit prompts or execute instructions automatically. The ChatGPT GitHub connector, if available and authorized, performs actual repository reads.
 
-## Experimental alpha 0.4.3
+## Experimental alpha 0.4.4
 
 - Native docked Firefox sidebar, responsive and theme-aware; click the toolbar icon to open or close it.
 - Configurable GitHub project profiles and local conversation-role associations.

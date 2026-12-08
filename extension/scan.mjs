@@ -17,3 +17,21 @@ export function probeStructure(expectedUrl){
  counts.OPEN_SHADOW_ROOTS=Math.min(99999,Array.from(document.querySelectorAll("*")).filter(e=>e.shadowRoot).length);
  return {status:"ok",counts};
 }
+
+/* User-selected element ancestry only. Never read Selection.toString, textContent, HTML, href or arbitrary attribute values. */
+export function probeSelection(expectedUrl){
+ if(location.origin+location.pathname.replace(/\/$/,"")!==expectedUrl)return {status:"wrong-conversation"};
+ const selection=document.getSelection();
+ if(!selection||selection.isCollapsed||!selection.anchorNode)return {status:"no-selection",frames:{total:document.querySelectorAll("iframe").length,accessible:Array.from(document.querySelectorAll("iframe")).filter(f=>{try{return !!f.contentDocument;}catch{return false;}}).length}};
+ let el=selection.anchorNode.nodeType===1?selection.anchorNode:selection.anchorNode.parentElement;
+ const levels=[],words=["assistant","user","message","messages","turn","conversation","response","answer","reply","chat","markdown","prose","thread","bubble","content","group","sender","author","human","bot","model","ai","sr-only"];
+ const attributes=["data-message-author-role","data-turn","data-author-role","data-role","data-testid","data-message-id","data-turn-id","data-message-type","data-author","data-sender","data-speaker","data-type","role","aria-label","aria-roledescription"];
+ for(let i=0;el&&i<16;i++,el=el.parentElement){
+ const tag=/^[A-Z][A-Z0-9-]{0,20}$/.test(el.tagName)?el.tagName:"OTHER";
+ const tokens=new Set();
+ for(const a of attributes){if(!el.hasAttribute(a))continue;tokens.add("HAS_"+a.toUpperCase().replace(/-/g,"_"));const value=el.getAttribute(a)||"";for(const w of words){if(new RegExp("(^|[^a-z])"+w+"([^a-z]|$)","i").test(value))tokens.add(a.toUpperCase().replace(/-/g,"_")+"_"+w.toUpperCase().replace(/-/g,"_"));}}
+ const classes=el.getAttribute("class")||"";for(const w of words){if(new RegExp("(^|[^a-z])"+w+"([^a-z]|$)","i").test(classes))tokens.add("CLASS_"+w.toUpperCase().replace(/-/g,"_"));}
+ levels.push({tag,children:Math.min(99999,el.children.length),siblings:Math.min(99999,el.parentElement?.children.length||0),tokens:[...tokens].slice(0,30)});
+ }
+ return {status:"ok",levels};
+}

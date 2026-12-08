@@ -1,0 +1,53 @@
+# BAW Journal Bridge
+
+**One journal to coordinate them all.**  
+*Un journal pour les coordonner tous.*
+
+An independent Firefox extension by [Broken Arms Workshop](https://github.com/brokenarmsworkshop), designed to connect your ChatGPT project conversations with a shared GitHub journal.
+
+[![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](ROADMAP.md) · [Français](docs/README.fr.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
+
+## Why?
+
+When a project spans multiple AI conversations, decisions and handoffs can get lost. Keep a single source of truth in Git, associate each conversation with a role, and move between agents without losing context.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[ChatGPT conversation A] --> B[Firefox Bridge]
+  B --> C[ChatGPT conversation B]
+  B --> D[GitHub project journal]
+  C --> D
+```
+
+The Bridge prepares a journal-reading prompt for you to review and submit. It does not submit prompts or execute instructions automatically. The ChatGPT GitHub connector, if available and authorized, performs actual repository reads.
+
+## Experimental alpha 0.4.0
+
+- Configurable GitHub project profiles and local conversation-role associations.
+- Opt-in native Firefox listener; detects explicit handoff markers in the latest assistant message.
+- Click to locate or open the recipient conversation.
+- Listener status and manual diagnostic.
+- No account, external server or paid AI API required for local mode.
+
+**Not yet published on Firefox Add-ons.** The listener relies on ChatGPT's changing DOM; browser-level validation is pending. No synchronization or account management is implemented yet.
+
+## Try locally
+
+1. Download this repository via **Code → Download ZIP** and extract it.
+2. Open Firefox 128+ and navigate to `about:debugging#/runtime/this-firefox`.
+3. Choose **Load Temporary Add-on**, then select `extension/manifest.json`.
+4. Open an existing ChatGPT conversation. In the Bridge, add a project or select the example, enter an agent code (e.g. A01), and associate the conversation.
+5. Explicitly enable the listener if you want automatic monitoring of that conversation. Firefox asks for optional access to chatgpt.com. Temporary installations disappear on browser restart.
+6. Ask the assistant to use a standalone line such as **Transmission à A02** or **Handoff to A02** once the journal handoff has been prepared. The Bridge only recognizes a marker, not a verified Git write.
+
+## Privacy and trust
+
+Local mode stores project profiles, conversation URLs, roles and opt-in flags on your device. It sends no conversation content to an external server. Do not associate conversations containing sensitive personal or confidential material. The observer stops when the exact authorized route changes or authorization is withdrawn. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
+
+## Community
+
+This is an experimental independent project, not affiliated with OpenAI, GitHub or Mozilla. Feedback and contributions are welcome through [Issues](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues).
+
+**Broken Arms Workshop — building tools for collaborative creation.**

@@ -20,3 +20,6 @@ Firefox Windows et Linux, relever version navigateur/extension et commit. Charge
 
 ## BJB/1 manual acceptance (0.5.0)
 Associate a synthetic chat, create TX A03, copy and manually submit test prompt, scan active chat. Expect one unverified/unattributed proposal. Repeat scan (no duplicate), switch to another associated route (no match), reload sidebar (registry persists), check malformed and isolated pictograms are ignored. Record version and fixed BJB_* diagnostic codes only. This acceptance is pending on real Firefox.
+
+## Status dashboard (0.5.1)
+40 Node tests passed (including static header controls); SVG rendered by Inkscape at 16, 32 and 64 px. Browser acceptance pending: associated vs unassociated tabs, Git always unverified, storage access failure, keyboard focus and compact sidebar. A local Chromium simulation could not launch because its binary was unavailable.

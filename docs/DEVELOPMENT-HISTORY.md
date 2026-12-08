@@ -32,3 +32,6 @@ Implémenter BJB/1 avec parser, générateur et contrôles d'identité ; prototy
 
 ## 0.5.0 — BJB-FEAT-0001
 The previous assistant-role detector remained unqualified on real Firefox. The alternative is a locally issued strict envelope and explicit scan of the active conversation. Recognition does not authenticate authorship. Local 100-event registry and scoped matching; no new permissions. 39 automated tests, browser acceptance pending. See [run](../journal/2026-12-08-bjb1-local.md).
+
+## 0.5.1 — BJB-UX-0002
+Original bridge icon and compact header status dashboard. Git access remains unverified, local DB means Firefox storage only; ChatGPT association is not listener confirmation. Real Firefox acceptance remains pending.

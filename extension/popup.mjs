@@ -67,7 +67,7 @@ function renderHandoffs(route,roles,manual=false){const key=JSON.stringify([rout
  for(const role of roles){const b=document.createElement("button");b.textContent="→ "+role+" · Transmission proposée";b.addEventListener("click",()=>openAgent(route.project,role).catch(e=>status(e.message)));root.append(b);}}
 $("grant-host").addEventListener("click",async()=>{try{const ok=await browser.permissions.request({origins:[host]});status(ok?"Accès autorisé. Le listener reste désactivé sans accord par conversation.":"Accès refusé.");await refreshListener();}catch(e){status(e.message);}});
 async function refreshListener(){
- const seq=++refreshSeq,t=await active(),saved=await browser.storage.local.get(["routes","profiles"]);if(seq!==refreshSeq)return;
+ const seq=++refreshSeq;let t,saved;try{saved=await browser.storage.local.get(["routes","profiles"]);}catch{if(seq===refreshSeq){setHeader(null,"off","État indisponible",false);log("HEADER_STORAGE_UNAVAILABLE");}return;}try{t=await active();}catch{if(seq===refreshSeq){setHeader(null,"warn","Onglet indisponible",true);log("HEADER_TAB_UNAVAILABLE");}return;}if(seq!==refreshSeq)return;
  currentTab=t;routes=Array.isArray(saved.routes)?saved.routes:[];
  for(const [id,p] of Object.entries(saved.profiles||{})){if(!Object.hasOwn(projects,id)){try{addProject(id,p);renderProjects();}catch{}}}
  const url=conversationUrl(t?.url),route=!t?.incognito?identifyRoute(routes,url):null;
@@ -79,7 +79,7 @@ async function refreshListener(){
  if(route?.listener===true){if(!permitted){label="Permission Firefox manquante";kind="warn";code="AUTO_PERMISSION_MISSING";}
  else{try{const data=await browser.tabs.sendMessage(t.id,{type:"BAW_STATUS"});if(data?.status==="active"&&Array.isArray(data.roles)){label="Actif — "+data.roles.length+" destinataire(s)";kind="on";roles=data.roles;code=data.code==="DOM_OK_THREAD_PROSE"?"AUTO_DOM_OK_THREAD_PROSE":"AUTO_DOM_OK";if(data.code==="DOM_OK_THREAD_PROSE")label+=" (compatibilité)";}else{label=data?.code==="DOM_NO_ASSISTANT"?"Page détectée — aucun message assistant reconnu":data?.code==="CHECK_DENIED"?"Autorisation interne refusée":"En attente — "+(data?.code||"état indéterminé");kind="warn";code=(["DOM_NO_ASSISTANT","CHECK_DENIED","SCAN_ERROR","INIT_ERROR","STARTING","STOPPED","ROUTE_CHANGED"].includes(data?.code)||/^THREAD_R\d+_V\d+_U\d+_P\d+_Q\d+_S\d+_A\d+$/.test(data?.code||""))?data.code:"AUTO_UNKNOWN";}}catch{label="Listener non joignable — réactiver ou recharger";kind="warn";code="AUTO_NO_RECEIVER";}}}
  if(seq!==refreshSeq)return;
- $("listener-state").textContent=label;$("listener-state").dataset.state=kind;
+ $("listener-state").textContent=label;$("listener-state").dataset.state=kind;setHeader(route,kind,label,true);
  if(roles!==null){renderHandoffs(route,roles);manualResult=false;}else if(!manualResult&&kind==="warn")renderHandoffs(null,[]);
  if(code!==lastAutoCode){lastAutoCode=code;log(code);}
  $("listen").disabled=!route;$("stop-listen").disabled=!route?.listener;$("scan").disabled=!route;$("associate").disabled=!url||!!t?.incognito;
@@ -171,3 +171,17 @@ $("signal-scan").addEventListener("click",async()=>{try{
  if(p.destination!=="GIT"){const btn=document.createElement("button");btn.textContent="Ouvrir "+p.destination+" (navigation uniquement)";btn.addEventListener("click",()=>openAgent(c.route.project,p.destination).catch(e=>status(e.message)));$("signal-results").append(btn);}}
  log("BJB_MATCH_"+valid.length);status(valid.length?valid.length+" proposition(s) à vérifier dans Git.":"Aucun signal émis retrouvé dans le chat visible.");
 }catch(e){log("BJB_SCAN_FAILED");status(e.message);}});
+
+let headerRoute=null;
+function setHeader(route,kind,label,storageOk){
+ headerRoute=route;
+ $("header-project").textContent=route?projects[route.project]?.name||route.project:"Aucun projet actif";
+ $("header-agent").textContent=route?route.role:"—";
+ $("header-git").dataset.state=route?"warn":"off";$("header-git").disabled=!route;$("header-git-state").textContent=route?"Non vérifié":"Sans projet";
+ $("header-chat").dataset.state=route?"on":"off";$("header-chat-state").textContent=route?"Associé":"Non associé";
+ $("header-db").dataset.state=storageOk?"on":"error";$("header-db-state").textContent=storageOk?"Lisible":"Erreur";
+ $("header-listener-light").dataset.state=kind;$("header-listener-state").textContent="Listener : "+label;
+}
+$("header-git").addEventListener("click",async()=>{try{const c=await signalContext();if(!headerRoute||c.route.url!==headerRoute.url||c.route.project!==headerRoute.project)throw Error("Conversation modifiée.");await browser.tabs.create({url:journalUrl(c.route.project)});}catch(e){status(e.message);}});
+$("header-chat").addEventListener("click",()=>{$("listener-state").scrollIntoView({block:"center"});$("listener-state").focus();});
+$("header-db").addEventListener("click",()=>{const el=$("diagnostic-log");el.closest("details").open=true;el.scrollIntoView({block:"center"});el.focus();status("Stockage Firefox local uniquement. Aucune base distante configurée.");});

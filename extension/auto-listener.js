@@ -10,11 +10,26 @@
  async function scan(){if(stopped||busy)return;if(here()!==url){stop();return;}busy=true;const g=generation;
  try{const allowed=await browser.runtime.sendMessage({type:"BAW_CHECK",url,project:route.project,role:route.role});
  if(stopped||g!==generation||here()!==url){stop();return;}if(!allowed){stop("CHECK_DENIED");return;}
- const nodes=document.querySelectorAll('[data-message-author-role="assistant"],[data-turn="assistant"],[data-author-role="assistant"]');
+ let nodes=Array.from(document.querySelectorAll('[data-message-author-role="assistant"],[data-turn="assistant"],[data-author-role="assistant"]')),compat=false;
+ // Observed ChatGPT layout: thread root + positively identified user groups.
+ // Never infer role by alternating messages or scan the entire thread.
+ if(!nodes.length){
+ const roots=document.querySelectorAll(".thread-scroll-container");
+ if(roots.length===1){const root=roots[0],userSelector='[class~="group/user-message"]';
+ const users=Array.from(root.querySelectorAll(userSelector));
+ if(users.length){const latestUser=users[users.length-1];
+ const candidates=Array.from(root.querySelectorAll('div[class*="prose"]')).filter(el=>
+ /(^|[^a-z])prose([^a-z]|$)/i.test(el.getAttribute("class")||"")&&
+ !el.closest(userSelector)&&!el.querySelector(userSelector)&&
+ Boolean(latestUser.compareDocumentPosition(el)&4)&&!latestUser.contains(el));
+ nodes=candidates.filter(el=>!candidates.some(other=>other!==el&&other.contains(el)));
+ compat=nodes.length>0;
+ }}}
+
  const roles=[];if(nodes.length){const text=(nodes[nodes.length-1].innerText||nodes[nodes.length-1].textContent||"").slice(-20000);
  const re=/^\s*(?:[-*#>]+\s*)?(?:\*\*)?(?:transmission\s+(?:à|a|vers|pour)|handoff\s+to)\s+(?:l['’]agent\s+|agent\s+)?(?:\*\*)?(A\d{2}|\d{2}|PILOTE)\b/gimu;
  for(const x of text.matchAll(re)){const r=x[1].toUpperCase();if(!roles.includes(r))roles.push(r);if(roles.length>=10)break;}}
- state={status:nodes.length?"active":"unavailable",roles,code:nodes.length?"DOM_OK":"DOM_NO_ASSISTANT"};const sig=state.status+":"+roles.join(",");
+ state={status:nodes.length?"active":"unavailable",roles,code:nodes.length?(compat?"DOM_OK_THREAD_PROSE":"DOM_OK"):"DOM_NO_ASSISTANT"};const sig=state.code+":"+roles.join(",");
  if(sig!==last){await browser.runtime.sendMessage({type:"BAW_STATE",url,project:route.project,role:route.role,...state});last=sig;}
  }catch{stop("SCAN_ERROR");}finally{busy=false;}}
  const schedule=()=>{clearTimeout(timer);timer=setTimeout(scan,700);};

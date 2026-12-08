@@ -1,6 +1,6 @@
 import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";import {scanLastAssistant,probeStructure,probeSelection} from "../extension/scan.mjs";
 const read=n=>fs.readFileSync(new URL("../extension/"+n,import.meta.url),"utf8");
-test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.4.5");});
+test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.4.6");});
 test("all sidebar controls exist exactly once",()=>{const html=read("popup.html"),js=read("popup.mjs");for(const [,id] of js.matchAll(/\$\("([^"]+)"\)/g)){assert.equal([...html.matchAll(new RegExp('id="'+id+'"',"g"))].length,1,id);}});
 test("manual scan refuses a changed URL before DOM access",()=>{globalThis.location={origin:"https://chatgpt.com",pathname:"/c/other"};try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"wrong-conversation",roles:[]});}finally{delete globalThis.location;}});
 
@@ -11,3 +11,16 @@ test("probe returns fixed counts only and rejects another URL",()=>{globalThis.l
 test("selection diagnostic never returns chosen text or arbitrary attributes",()=>{const el={tagName:"DIV",children:[],parentElement:null,hasAttribute:a=>a==="data-testid",getAttribute:a=>a==="data-testid"?"conversation-turn-123-secret":"message secret"};globalThis.location={origin:"https://chatgpt.com",pathname:"/c/expected"};globalThis.document={getSelection:()=>({isCollapsed:false,anchorNode:{nodeType:3,parentElement:el},toString:()=>{throw Error("must not read")}})};try{const p=probeSelection("https://chatgpt.com/c/expected");assert.equal(p.status,"ok");assert.ok(p.levels[0].tokens.includes("DATA_TESTID_TURN"));assert.doesNotMatch(JSON.stringify(p),/123|secret/);}finally{delete globalThis.location;delete globalThis.document;}});
 
 test("selected ancestry emits structural class and classified controls but not arbitrary values",()=>{const el={tagName:"DIV",children:[],parentElement:null,hasAttribute:()=>false,getAttribute:a=>a==="class"?"prose-sm group/assistant random-secret-123":"",querySelectorAll:()=>[{getAttribute:a=>a==="aria-label"?"Good response":null}]};globalThis.location={origin:"https://chatgpt.com",pathname:"/c/expected"};globalThis.document={getSelection:()=>({isCollapsed:false,anchorNode:{nodeType:1,...el}})};try{const p=probeSelection("https://chatgpt.com/c/expected");assert.ok(p.levels[0].tokens.includes("EXACT_PROSE_DASH_SM"));assert.ok(p.levels[0].tokens.includes("EXACT_GROUP_SLASH_ASSISTANT"));assert.ok(p.levels[0].tokens.includes("CONTROL_GOOD_1"));assert.doesNotMatch(JSON.stringify(p),/secret|123/);}finally{delete globalThis.location;delete globalThis.document;}});
+
+test("thread compatibility excludes user prose and older responses",()=>{
+ const user={compareDocumentPosition:el=>el.after?4:2,contains:el=>el.user===true};
+ const make=(after,user,text)=>({after,user,innerText:text,getAttribute:()=>"chat-prose_v2",closest:()=>user?{}:null,querySelector:()=>null,contains:()=>false});
+ const old=make(false,false,"Transmission à A99"),own=make(true,true,"Transmission à A98"),newer=make(true,false,"Transmission à A03");
+ const root={querySelectorAll:s=>s.includes("group/user-message")?[user]:[old,own,newer]};
+ globalThis.location={origin:"https://chatgpt.com",pathname:"/c/expected"};globalThis.document={querySelectorAll:s=>s===".thread-scroll-container"?[root]:[]};
+ try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"ok",roles:["A03"],code:"DOM_OK_THREAD_PROSE"});}finally{delete globalThis.location;delete globalThis.document;}
+});
+test("thread layout without identified user group remains unavailable",()=>{
+ const root={querySelectorAll:()=>[]};globalThis.location={origin:"https://chatgpt.com",pathname:"/c/expected"};globalThis.document={querySelectorAll:s=>s===".thread-scroll-container"?[root]:[]};
+ try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"unavailable",roles:[]});}finally{delete globalThis.location;delete globalThis.document;}
+});

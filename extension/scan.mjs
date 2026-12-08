@@ -1,12 +1,27 @@
 // Explicitly invoked on current ChatGPT tab only. Return destination codes, never text.
 export function scanLastAssistant(expectedUrl){
  if(location.origin+location.pathname.replace(/\/$/,"")!==expectedUrl)return {status:"wrong-conversation",roles:[]};
-  const nodes=document.querySelectorAll('[data-message-author-role="assistant"],[data-turn="assistant"],[data-author-role="assistant"]');
+  let nodes=Array.from(document.querySelectorAll('[data-message-author-role="assistant"],[data-turn="assistant"],[data-author-role="assistant"]')),compat=false;
+ // Observed ChatGPT layout: thread root + positively identified user groups.
+ // Never infer role by alternating messages or scan the entire thread.
+ if(!nodes.length){
+ const roots=document.querySelectorAll(".thread-scroll-container");
+ if(roots.length===1){const root=roots[0],userSelector='[class~="group/user-message"]';
+ const users=Array.from(root.querySelectorAll(userSelector));
+ if(users.length){const latestUser=users[users.length-1];
+ const candidates=Array.from(root.querySelectorAll('div[class*="prose"]')).filter(el=>
+ /(^|[^a-z])prose([^a-z]|$)/i.test(el.getAttribute("class")||"")&&
+ !el.closest(userSelector)&&!el.querySelector(userSelector)&&
+ Boolean(latestUser.compareDocumentPosition(el)&4)&&!latestUser.contains(el));
+ nodes=candidates.filter(el=>!candidates.some(other=>other!==el&&other.contains(el)));
+ compat=nodes.length>0;
+ }}}
+
   if(!nodes.length)return {status:"unavailable",roles:[]};
   const text=(nodes[nodes.length-1].innerText||nodes[nodes.length-1].textContent||"").slice(-20000);
   const roles=[];const re=/^\s*(?:[-*#>]+\s*)?(?:\*\*)?(?:transmission\s+(?:à|a|vers|pour)|handoff\s+to)\s+(?:l['’]agent\s+|agent\s+)?(?:\*\*)?(A\d{2}|\d{2}|PILOTE)\b/gimu;
   for(const x of text.matchAll(re)){const r=x[1].toUpperCase();if(!roles.includes(r))roles.push(r);if(roles.length>=10)break;}
-  return {status:"ok",roles};
+  return compat?{status:"ok",roles,code:"DOM_OK_THREAD_PROSE"}:{status:"ok",roles};
 }
 
 // Explicit diagnostic: fixed selectors and counts only; no text or attribute values.

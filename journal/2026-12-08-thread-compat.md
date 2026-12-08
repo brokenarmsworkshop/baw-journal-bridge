@@ -1,0 +1,2 @@
+# 2026-12-08 — Thread compatibility 0.4.6
+User selection evidence: exact thread-scroll-container, user group/user-message, assistant prose-like wrapper outside group. Added fallback limited to single recognized thread, requires user groups, excludes user ancestry and containers containing users, scans only prose candidate following latest user group. Heuristic, not verified assistant identity; proposals only, no automatic actions. Primary explicit role markers retained. Tests simulated; real Firefox retest pending.

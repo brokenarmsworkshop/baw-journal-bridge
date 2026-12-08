@@ -2,10 +2,11 @@
 | Milestone | Status | Exit criteria |
 |---|---|---|
 | 0.4.7 | Alpha, native sidebar; listener real test not qualified | Real Firefox Windows and Linux test, opt-in and revocation |
-| 0.5.0 | Alpha, unit tests passed; Firefox acceptance pending | Strict BJB/1 generator/parser, route scope, explicit scan of rendered chat, unverified proposals |
+| 0.5.0 | Alpha, manual detection observed in Firefox | Strict BJB/1 generator/parser, route scope, explicit scan of rendered chat, unverified proposals |
 | 0.5.1 | Alpha, visual dashboard; browser acceptance pending | New icon, active project and role, Git unverified, ChatGPT association, local storage read status, legacy listener state |
-| 0.5.2 | Alpha, compact display; browser acceptance pending | Explicit local BJB/1 compact/restore, expanded raw signal, no change to original text |
-| 0.5.x | Planned | automatic BJB/1 listener, editable profiles, import/export, Git verification |
+| 0.5.2 | Alpha, compact and expand observed in Firefox; full regression pending | Explicit local BJB/1 compact/restore, expanded raw signal, no change to original text |
+| 0.5.3 | Alpha, separate automatic BJB/1 consent and compacting; Firefox acceptance pending | New signals, no duplicate badge, route and permission revocation |
+| 0.5.x | Planned | Navigation from badges, editable profiles, import/export, Git verification |
 | 0.6 | Planned | Optional account creation, sync, tenant isolation, deletion |
 | 0.7 | Planned | Selected repository GitHub App access; least privilege |
 | 0.8 | Planned | Admin and community workflows |
@@ -13,4 +14,4 @@
 | 1.0 | Planned | Signed Firefox package and documentation |
 No promised dates or unlimited hosted service. Local mode must remain usable without accounts.
 
-See [naming and versioning](docs/VERSIONING.md), [testing](docs/TESTING.md), and [creation history](docs/DEVELOPMENT-HISTORY.md). BJB/1 manual recognition is implemented; authentication and automatic detection are not.
+See [naming and versioning](docs/VERSIONING.md), [testing](docs/TESTING.md), and [creation history](docs/DEVELOPMENT-HISTORY.md). BJB/1 manual recognition and automatic detection are implemented; the latter still requires real Firefox acceptance. Authentication is not implemented.

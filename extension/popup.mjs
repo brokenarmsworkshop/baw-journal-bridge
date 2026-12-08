@@ -72,7 +72,7 @@ async function refreshListener(){
  currentTab=t;routes=Array.isArray(saved.routes)?saved.routes:[];
  for(const [id,p] of Object.entries(saved.profiles||{})){if(!Object.hasOwn(projects,id)){try{addProject(id,p);renderProjects();}catch{}}}
  const url=conversationUrl(t?.url),route=!t?.incognito?identifyRoute(routes,url):null;
- const key=JSON.stringify([t?.id,url,route?.project,route?.role,route?.listener===true]);if(key!==contextKey){contextKey=key;manualResult=false;$("signal-marker").value="";$("signal-copy").disabled=true;$("signal-results").replaceChildren();clear();handoffKey="";renderHandoffs(null,[]);if(route&&Object.hasOwn(projects,route.project)){$("project").value=route.project;$("role").value=route.role;}renderAgents();}
+ const key=JSON.stringify([t?.id,url,route?.project,route?.role,route?.listener===true,route?.bjbAuto===true]);if(key!==contextKey){contextKey=key;manualResult=false;$("signal-marker").value="";$("signal-copy").disabled=true;$("signal-results").replaceChildren();clear();handoffKey="";renderHandoffs(null,[]);if(route&&Object.hasOwn(projects,route.project)){$("project").value=route.project;$("role").value=route.role;}renderAgents();}
  const permitted=await browser.permissions.contains({origins:[host]});if(seq!==refreshSeq)return;
  $("grant-host").hidden=permitted;
  $("tab-context").textContent=t?.incognito?"Navigation privée exclue":route?"Agent actif : "+route.role:url?"Conversation non associée":"Onglet non reconnu — ouvrir ChatGPT ou autoriser l’accès";
@@ -83,6 +83,7 @@ async function refreshListener(){
  $("listener-state").textContent=label;$("listener-state").dataset.state=kind;setHeader(route,kind,label,true);
  if(roles!==null){renderHandoffs(route,roles);manualResult=false;}else if(!manualResult&&kind==="warn")renderHandoffs(null,[]);
  if(code!==lastAutoCode){lastAutoCode=code;log(code);}
+ await refreshBjbAuto(route,t,permitted,seq);if(seq!==refreshSeq)return;
  $("listen").disabled=!route;$("stop-listen").disabled=!route?.listener;$("scan").disabled=!route;$("associate").disabled=!url||!!t?.incognito;
 }
 $("listener-state").addEventListener("click",()=>refreshListener().catch(()=>status("Diagnostic indisponible.")));
@@ -188,6 +189,7 @@ $("header-chat").addEventListener("click",()=>{$("listener-state").scrollIntoVie
 $("header-db").addEventListener("click",()=>{const el=$("diagnostic-log");el.closest("details").open=true;el.scrollIntoView({block:"center"});el.focus();status("Stockage Firefox local uniquement. Aucune base distante configurée.");});
 
 async function presentation(mode){try{
+ if(mode==="restore"){const current=await signalContext();if(current.route.bjbAuto===true){await checkSignalContext(current);await browser.storage.local.set({routes:current.all.map(r=>r===current.route?{...r,bjbAuto:false}:r)});}}
  const c=await signalContext(),markers=mode==="compact"?issuedFor(c.state,c.route):[];
  if(mode==="compact"&&!markers.length)throw Error("Crée d’abord un signal pour ce chat.");
  await checkSignalContext(c);
@@ -200,3 +202,36 @@ async function presentation(mode){try{
 }catch(e){status(e.message);log("BJB_PRESENTATION_FAILED");}}
 $("signal-compact").addEventListener("click",()=>presentation("compact"));
 $("signal-restore").addEventListener("click",()=>presentation("restore"));
+
+let lastBjbKey="",lastBjbAutoCode="";
+async function refreshBjbAuto(route,t,permitted,seq){
+ let code="BJB_AUTO_OFF",state="off",label="BJB/1 : arrêté",events=[];
+ if(route?.bjbAuto===true){
+ if(!permitted){code="BJB_AUTO_PERMISSION";state="warn";label="BJB/1 : autorisation manquante";}
+ else try{
+ const data=await browser.tabs.sendMessage(t.id,{type:"BAW_BJB_STATUS"});
+ const validCodes=["BJB_AUTO_STARTING","BJB_AUTO_READY","BJB_AUTO_DOM_UNAVAILABLE","BJB_AUTO_DENIED","BJB_AUTO_ERROR","BJB_AUTO_OFF"];
+ code=validCodes.includes(data?.code)?data.code:"BJB_AUTO_NO_RECEIVER";
+ if(code==="BJB_AUTO_READY"&&Number.isInteger(data.count)&&data.count>=0&&data.count<=100&&Number.isInteger(data.compact)&&data.compact>=0&&data.compact<=data.count){
+ state="on";label="BJB/1 : actif · "+data.count+" signal(s), "+data.compact+" compacté(s)";code="BJB_AUTO_READY_MATCH_"+data.count+"_COMPACT_"+data.compact;
+ events=Array.isArray(data.events)?data.events.slice(0,100).filter(x=>["TX","OK","BL","VA","JR","PA","RE","SEC"].includes(x?.type)&&/^(A\d{2}|\d{2}|PILOTE|GIT)$/.test(x?.destination)):[];
+ }else{state="warn";label="BJB/1 : en attente / non disponible";}
+ }catch{code="BJB_AUTO_NO_RECEIVER";state="warn";label="BJB/1 : listener non joignable";}
+ }
+ if(seq!==refreshSeq)return;
+ $("bjb-auto-state").textContent=label;$("bjb-auto-state").dataset.state=state;
+ $("bjb-auto-start").disabled=!route||(route.bjbAuto===true&&state==="on");$("bjb-auto-stop").disabled=!route?.bjbAuto;
+ const key=JSON.stringify([route?.url,events]);if(key!==lastBjbKey){lastBjbKey=key;const root=$("bjb-auto-events");root.replaceChildren();for(const e of events){const p=document.createElement("p");p.textContent=e.type+" → "+e.destination+" · non vérifié";root.append(p);}}
+ if(code!==lastBjbAutoCode){lastBjbAutoCode=code;log(code);}
+}
+$("bjb-auto-state").addEventListener("click",()=>refreshListener().catch(()=>{}));
+$("bjb-auto-start").addEventListener("click",async()=>{try{
+ const c=await signalContext();if(!await browser.permissions.request({origins:[host]}))throw Error("Permission refusée.");
+ await checkSignalContext(c);const live=await signalContext();await browser.storage.local.set({routes:live.all.map(r=>r===live.route?{...r,bjbAuto:true}:r)});
+ try{await browser.scripting.executeScript({target:{tabId:c.t.id},files:["auto-bjb.js"]});}catch{const saved=await signalContext();if(saved.route.url===c.route.url)await browser.storage.local.set({routes:saved.all.map(r=>r===saved.route?{...r,bjbAuto:false}:r)});throw Error("Injection BJB/1 impossible.");}
+ status("Surveillance BJB/1 autorisée pour cette conversation.");await refreshListener();
+}catch(e){status(e.message);log("BJB_AUTO_ENABLE_FAILED");}});
+$("bjb-auto-stop").addEventListener("click",async()=>{try{
+ const c=await signalContext();await checkSignalContext(c);await browser.storage.local.set({routes:c.all.map(r=>r===c.route?{...r,bjbAuto:false}:r)});
+ await browser.scripting.executeScript({target:{tabId:c.t.id},func:setSignalBadges,args:[c.route.url,[],"restore"]});status("BJB/1 arrêté ; texte original rétabli.");await refreshListener();
+}catch(e){status(e.message);log("BJB_AUTO_STOP_FAILED");}});

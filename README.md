@@ -23,7 +23,7 @@ flowchart LR
 
 The Bridge prepares a journal-reading prompt for you to review and submit. It does not submit prompts or execute instructions automatically. The ChatGPT GitHub connector, if available and authorized, performs actual repository reads.
 
-## Experimental alpha 0.5.2
+## Experimental alpha 0.5.3
 
 - Native docked Firefox sidebar, responsive and theme-aware; click the toolbar icon to open or close it.
 - Configurable GitHub project profiles and local conversation-role associations.
@@ -53,7 +53,7 @@ Local mode stores project profiles, conversation URLs, roles and opt-in flags on
 
 ## Open development
 
-Follow the [creation history](docs/DEVELOPMENT-HISTORY.md), [BJB/1 protocol draft](docs/PROTOCOL-BJB1.md), [versioning and naming convention](docs/VERSIONING.md), [test strategy](docs/TESTING.md), and [development process](docs/DEVELOPMENT-PROCESS.md). Failures and limitations are documented as openly as successes. The 0.5.2 listener remains unqualified on the real Firefox test environment.
+Follow the [creation history](docs/DEVELOPMENT-HISTORY.md), [BJB/1 protocol draft](docs/PROTOCOL-BJB1.md), [versioning and naming convention](docs/VERSIONING.md), [test strategy](docs/TESTING.md), and [development process](docs/DEVELOPMENT-PROCESS.md). Failures and limitations are documented as openly as successes. The 0.5.3 listener remains unqualified on the real Firefox test environment.
 
 ## Community
 
@@ -61,10 +61,12 @@ This is an experimental independent project, not affiliated with OpenAI, GitHub 
 
 **Broken Arms Workshop — building tools for collaborative creation.**
 
-## BJB/1 · 0.5.2 alpha
+## BJB/1 · 0.5.3 alpha
 Create an issued marker, copy the test instruction, submit manually and explicitly scan the associated active chat. Results are unverified proposals, never automatic actions. Real Firefox acceptance pending.
 [Protocol / Protocole](docs/PROTOCOL-BJB1.md)
 
 Status dashboard: active associated project/agent, Git (not verified), ChatGPT association and readable local browser storage; separate listener status.
 
 Compact BJB/1 badges: explicitly compact exact issued standalone lines, expand to inspect the full marker, restore original display. Browser acceptance pending.
+
+Automatic BJB/1: separately opt in on the associated chat; detect and compact issued markers, stop to restore. No automatic navigation or Git action.

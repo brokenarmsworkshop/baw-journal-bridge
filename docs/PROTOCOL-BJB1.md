@@ -46,3 +46,6 @@ V0.5.0 : générateur et parseur stricts, registre local des 100 dernières émi
 
 ### Représentation compacte (0.5.2)
 Sur action explicite, le Bridge peut masquer visuellement une ligne autonome exacte émise localement et afficher un badge dépliable. Texte original inchangé, pas de secret ni de preuve d'authenticité. Le badge reste non vérifié. Révocation via rétablissement ou rechargement ; aucune détection automatique introduite.
+
+### Surveillance BJB/1 (0.5.3)
+Activation explicite distincte par conversation, vérification routage et permission avant lecture, détection locale des marqueurs émis, compactage automatique. Aucune attribution ou action authentifiée ; aucun envoi, aucune écriture Git. Arrêter BJB/1 ou Rétablir le texte désactive cette surveillance et rétablit l'affichage. Recette automatique réelle en attente.

@@ -1,5 +1,6 @@
 # Project journal
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.
+- [2026-12-08 — automatic BJB/1 0.5.3 and manual acceptance](2026-12-08-auto-bjb.md)
 - [2026-12-08 — compact BJB/1 badges 0.5.2](2026-12-08-compact-badges.md)
 - [2026-12-08 — visual status dashboard 0.5.1](2026-12-08-status-dashboard.md)
 - [2026-12-08 — BJB/1 local signals 0.5.0](2026-12-08-bjb1-local.md)

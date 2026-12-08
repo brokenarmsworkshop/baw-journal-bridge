@@ -38,3 +38,6 @@ Original bridge icon and compact header status dashboard. Git access remains unv
 
 ## 0.5.2 — BJB-UX-0003
 Explicit compact native details for exact local issued BJB/1 markers, reversible display-only. 45 Node tests passed; Firefox acceptance pending. No new permission, no automatic listener or Git confirmation.
+
+## 0.5.3 — BJB-FEAT-0004
+Real user feedback confirmed V0.5.2 detection, compact badge and expanded exact marker. No raw identifiers/screenshot published. Automatic BJB/1 is implemented with separate route opt-in and shared generated bundle; 52 Node tests, real automatic test pending.

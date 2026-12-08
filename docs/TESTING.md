@@ -26,3 +26,6 @@ Associate a synthetic chat, create TX A03, copy and manually submit test prompt,
 
 ## Compact badges (0.5.2)
 Five simulated DOM tests: exact marker retained, restore, exclusion of user/malformed/mixed prose, repeat operation, route/registry change and mutated nodes. Total 45 Node tests; syntax checks. Real Firefox acceptance pending: expand/collapse, scan while compact, restore, route change, reload, keyboard and light/dark. Refresh page after extension disable if display remains.
+
+## Automatic BJB/1 (0.5.3)
+Previous manual acceptance: detection, compact rendering and expansion observed on user's Firefox; not full cross-platform acceptance. Seven additional VM/bundle tests cover consent, permission, scope, new response, repeat/observer deduplication, stop and revocation. Test real browser: enable BJB/1 on associated synthetic chat, issue fresh signal, manually submit test prompt, wait for automatic compact badge, inspect counts, expand, stop, verify original restored. Check other chat remains untouched. `node scripts/build-bjb.mjs --check` checks classic bundle parity.

@@ -1,23 +1,27 @@
 // Explicitly invoked on current ChatGPT tab only. Return destination codes, never text.
 export function scanLastAssistant(expectedUrl){
  if(location.origin+location.pathname.replace(/\/$/,"")!==expectedUrl)return {status:"wrong-conversation",roles:[]};
-  let nodes=Array.from(document.querySelectorAll('[data-message-author-role="assistant"],[data-turn="assistant"],[data-author-role="assistant"]')),compat=false;
- // Observed ChatGPT layout: thread root + positively identified user groups.
- // Never infer role by alternating messages or scan the entire thread.
+  let nodes=Array.from(document.querySelectorAll('[data-message-author-role="assistant"],[data-turn="assistant"],[data-author-role="assistant"]')),compat=false,detail="";
+ // Observed thread layout, with explicit user-group exclusion.
  if(!nodes.length){
- const roots=document.querySelectorAll(".thread-scroll-container");
- if(roots.length===1){const root=roots[0],userSelector='[class~="group/user-message"]';
- const users=Array.from(root.querySelectorAll(userSelector));
- if(users.length){const latestUser=users[users.length-1];
- const candidates=Array.from(root.querySelectorAll('div[class*="prose"]')).filter(el=>
- /(^|[^a-z])prose([^a-z]|$)/i.test(el.getAttribute("class")||"")&&
- !el.closest(userSelector)&&!el.querySelector(userSelector)&&
- Boolean(latestUser.compareDocumentPosition(el)&4)&&!latestUser.contains(el));
- nodes=candidates.filter(el=>!candidates.some(other=>other!==el&&other.contains(el)));
- compat=nodes.length>0;
- }}}
-
-  if(!nodes.length)return {status:"unavailable",roles:[]};
+ const roots=Array.from(document.querySelectorAll(".thread-scroll-container"));
+ const visible=roots.filter(r=>!r.getClientRects||r.getClientRects().length>0);
+ const userSelector='[class~="group/user-message"]';
+ const layouts=visible.map(root=>({root,users:Array.from(root.querySelectorAll(userSelector)),prose:Array.from(root.querySelectorAll('div[class*="prose" i]'))}));
+ const qualified=layouts.filter(x=>x.users.length&&x.prose.length);
+ // Nested matching roots represent a single thread; prefer the innermost qualified root.
+ const innermost=qualified.filter(x=>!qualified.some(y=>y!==x&&x.root.contains?.(y.root)));
+ let safe=0,after=0;
+ if(innermost.length===1){const {users,prose}=innermost[0],latestUser=users[users.length-1];
+ const candidates=prose.filter(el=>/(^|[^a-z])prose([^a-z]|$)/i.test(el.getAttribute("class")||"")&&!el.closest(userSelector)&&!el.querySelector(userSelector)&&!latestUser.contains(el));
+ safe=candidates.length;
+ const later=candidates.filter(el=>Boolean(latestUser.compareDocumentPosition(el)&4));
+ after=later.length;nodes=later.filter(el=>!later.some(other=>other!==el&&other.contains(el)));compat=nodes.length>0;
+ }
+ const n=x=>Math.min(x,99999);
+ detail="THREAD_R"+n(roots.length)+"_V"+n(visible.length)+"_U"+n(layouts.reduce((a,x)=>a+x.users.length,0))+"_P"+n(layouts.reduce((a,x)=>a+x.prose.length,0))+"_Q"+n(innermost.length)+"_S"+n(safe)+"_A"+n(after);
+ }
+if(!nodes.length)return {status:"unavailable",roles:[],code:detail||"DOM_NO_ASSISTANT"};
   const text=(nodes[nodes.length-1].innerText||nodes[nodes.length-1].textContent||"").slice(-20000);
   const roles=[];const re=/^\s*(?:[-*#>]+\s*)?(?:\*\*)?(?:transmission\s+(?:à|a|vers|pour)|handoff\s+to)\s+(?:l['’]agent\s+|agent\s+)?(?:\*\*)?(A\d{2}|\d{2}|PILOTE)\b/gimu;
   for(const x of text.matchAll(re)){const r=x[1].toUpperCase();if(!roles.includes(r))roles.push(r);if(roles.length>=10)break;}

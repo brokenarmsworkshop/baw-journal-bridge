@@ -1,6 +1,6 @@
 import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";import {scanLastAssistant,probeStructure,probeSelection} from "../extension/scan.mjs";
 const read=n=>fs.readFileSync(new URL("../extension/"+n,import.meta.url),"utf8");
-test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.4.6");});
+test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.4.7");});
 test("all sidebar controls exist exactly once",()=>{const html=read("popup.html"),js=read("popup.mjs");for(const [,id] of js.matchAll(/\$\("([^"]+)"\)/g)){assert.equal([...html.matchAll(new RegExp('id="'+id+'"',"g"))].length,1,id);}});
 test("manual scan refuses a changed URL before DOM access",()=>{globalThis.location={origin:"https://chatgpt.com",pathname:"/c/other"};try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"wrong-conversation",roles:[]});}finally{delete globalThis.location;}});
 
@@ -22,5 +22,14 @@ test("thread compatibility excludes user prose and older responses",()=>{
 });
 test("thread layout without identified user group remains unavailable",()=>{
  const root={querySelectorAll:()=>[]};globalThis.location={origin:"https://chatgpt.com",pathname:"/c/expected"};globalThis.document={querySelectorAll:s=>s===".thread-scroll-container"?[root]:[]};
- try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"unavailable",roles:[]});}finally{delete globalThis.location;delete globalThis.document;}
+ try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"unavailable",roles:[],code:"THREAD_R1_V1_U0_P0_Q0_S0_A0"});}finally{delete globalThis.location;delete globalThis.document;}
+});
+
+test("nested and hidden roots are handled without crossing independent threads",()=>{
+ const user={compareDocumentPosition:()=>4,contains:()=>false};
+ const reply={innerText:"Transmission à A02",getAttribute:()=>"chat-PROSE_v2",closest:()=>null,querySelector:()=>null,contains:()=>false};
+ const root={querySelectorAll:s=>s.includes("group/user-message")?[user]:[reply],getClientRects:()=>[{}],contains:()=>false};
+ const outer={...root,contains:r=>r===root};const hidden={...root,getClientRects:()=>[]};
+ let roots=[outer,root,hidden];globalThis.location={origin:"https://chatgpt.com",pathname:"/c/expected"};globalThis.document={querySelectorAll:s=>s===".thread-scroll-container"?roots:[]};
+ try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"ok",roles:["A02"],code:"DOM_OK_THREAD_PROSE"});roots=[root,{...root}];assert.match(scanLastAssistant("https://chatgpt.com/c/expected").code,/_Q2_S0_A0$/);}finally{delete globalThis.location;delete globalThis.document;}
 });

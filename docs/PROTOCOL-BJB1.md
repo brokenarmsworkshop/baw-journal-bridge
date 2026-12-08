@@ -1,20 +1,45 @@
-# BJB/1 — structured signal protocol (draft)
-## Purpose
-Separate the visual pictogram from a strict machine-readable signal. Never recognize an isolated pictogram as an instruction. Signals are proposals, not commands or proof of a Git write.
+# BJB/1 — protocole de signalisation (spécification v1, brouillon)
+English summary: an explicit Unicode pictogram, versioned prefix and suffix, four opaque UUIDs, a strict event type and destination. Recognition is not authentication. Git remains authoritative. No automatic action.
 
-## Identifiers
-- BridgeID: random installation identifier, generated locally. Not a secret and not an authentication credential. Not an exclusive receiving filter across devices.
-- ProjectID: random coordination namespace, stable across devices through explicit profile transfer or future authenticated sync.
-- ConversationID: random opaque route identifier bound to a project and explicitly associated conversation. No URL, personal name or account identifier in the marker.
-- EventID: random event identifier, deduplication scoped to project. An event received twice is one proposal. Generation by Bridge, not guessed by the AI.
-Full identifiers: 128-bit random UUIDs; validate canonical lowercase UUID syntax. Example abbreviations only for illustration.
-## Syntax
-One standalone plain-text line:
-⇄ ⟦BJB/1|BridgeID|ProjectID|ConversationID|TX|A03|EventID⟧
-Types: TX transfer, OK complete, BL blocked, VA validation, JR journal, PA pause, RE resume, SEC security. Role A00–A99, 00–99, PILOTE (for JR the destination may be GIT). Icon must match type; only exact complete grammar; no loose emoji matching. No executable fields, URLs or content.
-## Acceptance
-Current approved route and project must match registered IDs; sender bridge must be recognized in project or flagged unknown, never treated as authority. Deduplicate EventID. Resolve target within project. Verify event and references against canonical Git journal before confirmed state; no automatic prompt submission, execution or write. Markers in examples or quoted user messages may be false positives: no claim of authentication from syntactic match. The local UI may show unverified proposal only. No fallback broad page traversal without explicit approved conversation and safe exclusion of user content.
-## Workflow
-Bridge generates an event ID and a copyable marker template, assistant includes exact marker in response following human-authorized workflow. Git event record contains ID, kind, source role, destination, status and verified references. No credentials. For synchronized projects use authorized membership and server-side RLS; no actual Supabase integration yet.
-## Implementation status
-Draft specification only. Current v0.4.7 listener remains unqualified on user Firefox. Implement and test strict parser, project/route registration, generator, deduplication, verification and explicit opt-in listener. Keep legacy marker display separately as unverified. 
+## Pourquoi un protocole ?
+Les premiers essais reposaient sur une phrase humaine (« Transmission à A03 ») et les marqueurs HTML de l'interface. L'interface a évolué et les marqueurs conventionnels n'étaient pas visibles. Un pictogramme seul peut être employé dans une réponse ordinaire. Nous distinguons donc le repère visuel, l'enveloppe technique, le contexte et l'événement. Les signaux sont des propositions, jamais des commandes.
+
+## Identifiants
+- BridgeID : installation, UUID aléatoire local ; pas un secret ni un moyen d'authentification.
+- ProjectID : namespace du projet, stable entre postes après transfert explicitement autorisé ou synchronisation authentifiée.
+- ConversationID : route opaque associée à un projet et un agent ; nouveau si dissociation/recréation. Pas d'URL.
+- EventID : événement généré par le Bridge, unique dans le projet ; utilisé pour la déduplication.
+Format : UUID v4 canonique en minuscules, 36 caractères, généré par crypto.randomUUID(). Aucun nom, identifiant de compte ni donnée métier. Le BridgeID ne doit pas interdire les autres installations autorisées du même projet.
+
+## Enveloppe exacte
+Une seule ligne de texte, pictogramme Unicode suivi d'un espace ASCII, préfixe et suffixe explicites :
+```text
+⇄ ⟦BJB/1|BridgeID|ProjectID|ConversationID|TX|A03|EventID|END:BJB/1⟧
+```
+Les noms d'identifiants ci-dessus sont des placeholders, jamais des signaux valides. Le préfixe littéral est ⟦BJB/1| ; le suffixe littéral est |END:BJB/1⟧. Les barres verticales et séparateurs sont obligatoires. Pas de champ libre, URL, commande, texte métier, saut de ligne ou caractères invisibles. Le pictogramme doit correspondre au type. Comparaison exacte, sans normalisation Unicode permissive. Lecture des lignes rendues, non du HTML brut. Les exemples ci-dessous sont synthétiques et non enregistrés.
+
+| Pictogramme | Type | Sens |
+|---|---|---|
+| ⇄ | TX | Transmission |
+| ✓ | OK | Travail terminé |
+| ⚠ | BL | Blocage |
+| ◆ | VA | Validation requise |
+| ↻ | JR | Consultation Git |
+| ⏸ | PA | Pause |
+| ▶ | RE | Reprise |
+| ⛨ | SEC | Alerte sécurité |
+
+Destination : A00–A99, 00–99, PILOTE ; GIT uniquement pour JR. Ne pas accepter les variantes emoji ou caractères visuellement similaires. Un pictogramme isolé est décoratif. Préfixe/suffixe incorrects, champ manquant, type inconnu, UUID invalide et caractère invisible sont refusés.
+
+## Traitement et sécurité
+1. Le Bridge génère le marqueur avec le contexte et un EventID, puis donne la consigne à copier.
+2. L'agent le restitue lorsqu'il a préparé une transmission ; un exemple dans un message ne vaut pas événement réel.
+3. Listener activé seulement pour une conversation explicitement associée ; écarter les blocs utilisateur lorsqu'identifiables, ne jamais prétendre vérifier le rôle sur une mise en page ambiguë. Un scan de marqueur dans une structure non attribuable ne peut au mieux fournir qu'un signal non attribué, sur activation explicite distincte à définir.
+4. Valider syntaxe, identifiants du projet et de la route, installation reconnue ou inconnue, destination. Dédoublonner sur ProjectID/EventID. Une collision de contenu pour le même ID est une anomalie.
+5. Afficher proposition non vérifiée. Valider référence de journal et droits avant de marquer confirmé. Aucune écriture Git, exécution, ni soumission de prompt automatique.
+6. Synchronisation future authentifiée ; RLS et minimisation. Pas de compte Supabase opérationnel.
+
+Le pictogramme n'est pas une signature cryptographique ; même des UUID exacts peuvent être copiés. La validation Git et le contrôle humain restent nécessaires.
+
+## État
+Spécification, non implémentée. Le moteur v0.4.7 reste non qualifié sur Firefox réel. La V0.5 doit introduire le générateur, un parseur strict, contrôle de contexte, déduplication, affichage et tests. La vérification Git automatique et la synchronisation sont des lots distincts.

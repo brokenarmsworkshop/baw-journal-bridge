@@ -1,0 +1,2 @@
+# 2026-12-08 — Documentation ouverte et nomenclature
+Décision: documenter largement le processus de création, tests et échecs, et normaliser versions/correctifs/étapes/sécurité. Le protocole BJB/1 reçoit un préfixe et un suffixe littéraux, pictogramme et identifiants distincts. Voir docs/PROTOCOL-BJB1.md, DEVELOPMENT-HISTORY.md, VERSIONING.md, TESTING.md, DEVELOPMENT-PROCESS.md. Aucun code modifié, aucun nouveau test exécuté dans ce lot documentaire. Le listener réel reste à qualifier. Les informations privées et journaux bruts ne sont pas publiés.

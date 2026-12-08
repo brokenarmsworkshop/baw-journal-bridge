@@ -1,0 +1,31 @@
+# Carnet de création — BAW Journal Bridge
+Ce document explique le cheminement, les erreurs, les hypothèses écartées et les décisions. Il est complémentaire aux entrées chronologiques de [journal](../journal/README.md) et n'est pas un journal brut de conversations.
+
+## Origine et architecture
+L'objectif est de coordonner plusieurs conversations et projets Git sans serveur imposé ni API IA payante. Le navigateur observe uniquement les conversations autorisées ; Git conserve le canon. Un service de synchronisation optionnel pourra être développé ; n8n est facultatif. Développement public indépendant, usages et profils internes séparés. MIT. Le modèle de dépôt est fourni en exemple. Le module est alpha, non signé et non publié sur Mozilla Add-ons.
+
+## Cycle d'expérimentation du 8 décembre 2026
+| Version | Modification | Tests automatisés locaux | Observation réelle / état |
+|---|---|---:|---|
+| 0.4.0 | Première alpha publique, profils génériques, listener natif | 22 | Chargement temporaire déclaré par le testeur ; listener non qualifié |
+| 0.4.1 | Panneau latéral natif, navigation, état, thème clair/sombre | 25 | Mise à jour déclarée ; association initialement grisée, puis surveillance en attente |
+| 0.4.2 | Journal technique local, distinction injection/DOM, protection du résultat manuel | 27 | Injection réussie et DOM_NO_ASSISTANT en automatique et manuel |
+| 0.4.3 | Comptage de 25 catégories de marqueurs HTML, sans texte | 28 | main=1, iframe=1, articles=0, marqueurs usuels=0, shadow roots ouverts=0. L'iframe n'a pas été identifiée comme conversation |
+| 0.4.4 | Diagnostic de l'ascendance du message sélectionné | 29 | Classes à sémantique prose et group observées, aucun attribut de rôle identifié |
+| 0.4.5 | Ascendance 28 niveaux, classes structurelles et commandes classifiées | 30 | Comparaison : thread-scroll-container partagé, group/user-message chez utilisateur, prose chez assistant ; boutons modifier/copier aussi dans des ancêtres communs |
+| 0.4.6 | Compatibilité thread et exclusion des groupes utilisateur | 32 | DOM_NO_ASSISTANT persiste dans les logs réels |
+| 0.4.7 | Racines imbriquées/masquées, compteurs des gardes R/V/U/P/Q/S/A | 33 | Pas de nouveau résultat réel confirmé |
+| 0.5 (prévu) | BJB/1 : protocole indépendant de la présentation, identité et événements | — | Spécification uniquement |
+
+Les chiffres représentent les tests Node exécutés dans l'environnement de développement, pas une recette Firefox complète. Les observations réelles proviennent de retours de test, pas d'une inspection directe du poste. Aucun succès du listener réel n'est établi. Les journaux publics ne contiennent ni données privées, ni URLs de conversation ni logs bruts.
+
+## Leçons
+- L'interface du site n'est pas une API stable : prouver l'injection ne prouve pas l'identification du rôle.
+- Préférer des diagnostics explicites à des échecs silencieux. Ne pas réduire les protections du navigateur.
+- Les heuristiques DOM doivent échouer prudemment. La présence d'un conteneur prose ou d'un bouton copier ne garantit pas la provenance.
+- Un protocole textuel avec préfixe/suffixe et identifiants réduit les faux positifs, mais ne prouve pas l'authenticité.
+- Les tests simulés doivent être complétés par une recette reproduisant la structure réellement observée et une recette physique Windows/Linux.
+- Une mise à jour doit préserver le même dossier temporaire et ID extension. Le ZIP main reste le canal pratique en alpha ; les instantanés versionnés se distinguent des publications signées.
+
+## Prochaine étape
+Implémenter BJB/1 avec parser, générateur et contrôles d'identité ; prototypes testés hors navigateur avant essai réel. Maintenir les anciennes détections comme non vérifiées. Séparer lecture de signal, identification d'auteur, validation Git et navigation.

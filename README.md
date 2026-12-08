@@ -51,6 +51,10 @@ Start with the [repository setup guide](docs/SETUP-REPOSITORY.md) and [copyable 
 
 Local mode stores project profiles, conversation URLs, roles and opt-in flags on your device. It sends no conversation content to an external server. Do not associate conversations containing sensitive personal or confidential material. The observer stops when the exact authorized route changes or authorization is withdrawn. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
 
+## Open development
+
+Follow the [creation history](docs/DEVELOPMENT-HISTORY.md), [BJB/1 protocol draft](docs/PROTOCOL-BJB1.md), [versioning and naming convention](docs/VERSIONING.md), [test strategy](docs/TESTING.md), and [development process](docs/DEVELOPMENT-PROCESS.md). Failures and limitations are documented as openly as successes. The 0.4.7 listener remains unqualified on the real Firefox test environment.
+
 ## Community
 
 This is an experimental independent project, not affiliated with OpenAI, GitHub or Mozilla. Feedback and contributions are welcome through [Issues](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues).

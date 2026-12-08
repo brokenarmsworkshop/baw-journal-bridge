@@ -1,0 +1,19 @@
+# Stratégie de test et recette
+## Unit tests
+`node --test tests/*.mjs` et `node --check` sur les scripts. Les tests Node emploient des fixtures synthétiques et DOM simulé ; ils ne prouvent pas la compatibilité au site. Exécuter avant chaque versement de code.
+
+## Matrice
+| Domaine | Cas à couvrir | État |
+|---|---|---|
+| Profils | dépôt/branche/chemins, rejet traversal, inconnus | simulé |
+| Routage | association exacte, remplacement, domaine étranger, séparation projet | simulé |
+| Permissions | pas de lecture sans opt-in, révocation, changement URL, double injection | simulé |
+| Détection | marqueur explicite, doublons, absence de rôle, racines imbriquées/indépendantes, exclusion utilisateur | simulé ; réel KO/non qualifié |
+| Diagnostics | codes, compteurs, sélection sans texte brut, copie manuelle | simulé et retours réels |
+| Sidebar | manifest natif, contrôle présent, clavier, clair/sombre, changement onglet | contrôle statique ; recette complète à faire |
+| BJB/1 | pictogramme seul, mauvais préfixe/suffixe, UUID, mauvais projet/route, doublon, types, GIT, variation Unicode, faux signal cité | prévu |
+| Git | lecture HEAD et SHA, refus accès, vérification événement, aucune écriture automatique | à qualifier |
+| Multi-poste | comptes et isolation, révocation, panne réseau | prévu, non implémenté |
+
+## Protocole réel
+Firefox Windows et Linux, relever version navigateur/extension et commit. Charger temporairement, associer deux conversations fictives, autoriser l'accès explicitement, activer listener, tester transmission dans réponse et dans message utilisateur, vérifier absence de fausse attribution, navigation, rechargement, désactivation, révocation, absence de données brutes dans le log. Vérifier mode dégradé et retour au Git. Le module temporaire ne persiste pas au redémarrage : distinguer rechargement page et redémarrage Firefox. Conserver uniquement résultats techniques minimaux et codes ; ne pas publier les journaux utilisateur bruts. Résultat KO doit rester visible.

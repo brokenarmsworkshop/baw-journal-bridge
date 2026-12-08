@@ -1,0 +1,8 @@
+import test from "node:test";import assert from "node:assert/strict";import {conversationUrl,registerRoute,identifyRoute,findRoute,detectHandoffs} from "../extension/routing.mjs";
+const url="https://chatgpt.com/g/g-example/c/abc-123";
+test("URL normalisée",()=>assert.equal(conversationUrl(url+"?foo=1#x"),url));
+test("domaines et routes refusés",()=>{for(const x of ["https://evil.com/c/abc","https://chatgpt.com.evil.com/c/a","https://chatgpt.com/","file:///c/a"])assert.equal(conversationUrl(x),null)});
+test("association et reconnaissance",()=>{const r=registerRoute([],"demo","a07",url);assert.equal(identifyRoute(r,url).role,"A07");assert.equal(findRoute(r,"other","A07"),null)});
+test("remplacement association",()=>{let r=registerRoute([],"demo","A07",url);r=registerRoute(r,"demo","A10",url);assert.equal(r.length,1);assert.equal(r[0].role,"A10")});
+test("transmission explicite",()=>assert.deepEqual(detectHandoffs("Texte\n**Transmission à l’agent A07**\nTransmission vers A10\nTransmission à agent A07"),["A07","A10"]));
+test("mention non explicite ignorée",()=>assert.deepEqual(detectHandoffs("Je pense à A07. Pas de transmission à A10."),[]));

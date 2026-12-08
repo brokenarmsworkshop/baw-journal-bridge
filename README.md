@@ -33,6 +33,10 @@ The Bridge prepares a journal-reading prompt for you to review and submit. It do
 
 **Not yet published on Firefox Add-ons.** The listener relies on ChatGPT's changing DOM; browser-level validation is pending. No synchronization or account management is implemented yet.
 
+## Prepare your own repository
+
+Start with the [repository setup guide](docs/SETUP-REPOSITORY.md) and [copyable template](templates/repository/). This repository itself demonstrates the structure.
+
 ## Try locally
 
 1. Download this repository via **Code → Download ZIP** and extract it.

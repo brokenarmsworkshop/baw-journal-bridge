@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "BAW Journal Bridge",
+  "version": "0.4.0",
+  "description": "Coordinate ChatGPT conversations with a shared GitHub journal.",
+  "permissions": [
+    "clipboardWrite",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "BAW Journal Bridge",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "public-journal-bridge@broken-arms-workshop.fr",
+      "strict_min_version": "128.0"
+    }
+  },
+  "optional_permissions": [
+    "tabs"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "optional_host_permissions": [
+    "https://chatgpt.com/*"
+  ]
+}

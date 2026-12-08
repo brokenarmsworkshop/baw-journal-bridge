@@ -1,0 +1,2 @@
+# Contributing
+Open an issue describing the problem, expected behavior, Firefox version and reproducible steps with synthetic data. Submit focused pull requests and add tests. Run `node --test tests/*.mjs` and syntax checks. No external dependencies or telemetry without review. Keep accessibility, opt-in and strict route checks. Do not copy private records into issues. Community contributions are welcome under the repository license.

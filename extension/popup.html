@@ -1,0 +1,16 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BAW Journal Bridge</title><link rel="stylesheet" href="popup.css"></head><body>
+<h1>BAW Journal Bridge</h1><p>Un journal pour les coordonner tous.</p>
+<label for="project">Projet</label><select id="project"></select><details><summary>Ajouter un projet GitHub</summary>
+<label for="new-name">Nom</label><input id="new-name" maxlength="80">
+<label for="new-repo">Dépôt (propriétaire/nom)</label><input id="new-repo" placeholder="organisation/projet">
+<label for="new-branch">Branche</label><input id="new-branch" value="main">
+<label for="new-journal">Journal</label><input id="new-journal" value="journal/README.md">
+<label for="new-pilot">Pilotage</label><input id="new-pilot" value="ROADMAP.md">
+<label for="new-rules">Instructions</label><input id="new-rules" value="AGENTS.md">
+<button id="add-project">Ajouter le profil local</button></details>
+<label for="role">Agent (A00, 07 ou PILOTE)</label><input id="role" value="A00" maxlength="6" autocomplete="off">
+<label for="mode">Action</label><select id="mode"><option value="resume">Consulter et reprendre</option><option value="handoff">Préparer une transmission</option></select>
+<button id="associate">Associer cet onglet à cet agent</button><button id="listener-state" data-state="off" aria-label="État du listener, actualiser le diagnostic">État inconnu — vérifier</button><button id="listen">Autoriser le listener automatique pour cette conversation</button><button id="stop-listen">Arrêter le listener</button><button id="scan">Détecter les transmissions du dernier message</button><div id="handoffs" aria-live="polite"></div><button id="target">Ouvrir ou retrouver l’agent sélectionné</button><button id="forget">Oublier l’association sélectionnée</button><button id="journal">Ouvrir le journal Git</button><button id="generate">Préparer la consigne</button>
+<label for="prompt">Consigne à vérifier puis copier</label><textarea id="prompt" rows="8" readonly></textarea>
+<button id="copy" disabled>Copier la consigne</button><button id="chat">Ouvrir ChatGPT</button>
+<p id="status" role="status" aria-live="polite"></p><small>Listener automatique uniquement après autorisation par conversation : seules les transmissions du dernier message sont détectées, sans conserver son texte. Aucun envoi automatique ni clé API. La consultation réelle dépend du connecteur ChatGPT.</small><script type="module" src="popup.mjs"></script></body></html>

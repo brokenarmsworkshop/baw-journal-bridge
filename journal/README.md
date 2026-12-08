@@ -1,5 +1,6 @@
 # Project journal
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.
+- [2026-12-08 — protocol identifiers](2026-12-08-protocol-identifiers.md)
 - [2026-12-08 — thread guard diagnostics 0.4.7](2026-12-08-thread-guards.md)
 - [2026-12-08 — thread compatibility 0.4.6](2026-12-08-thread-compat.md)
 - [2026-12-08 — refined probe 0.4.5](2026-12-08-refined-probe.md)

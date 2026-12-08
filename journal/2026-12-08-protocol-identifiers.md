@@ -1,0 +1,2 @@
+# 2026-12-08 — BJB/1 identifiers
+Philippe requests unique process markers with Bridge and project/conversation identity to avoid incidental icons. Draft [protocol](../docs/PROTOCOL-BJB1.md) defines installation, project, route and event IDs; exact grammar, local generation, project and route validation, deduplication, Git verification. No parser or sync implementation yet. Existing DOM issue remains open.

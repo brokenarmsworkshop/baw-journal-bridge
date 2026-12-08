@@ -60,3 +60,10 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--logo-filter:invert(1)}}
 :root[data-theme=dark]{--logo-filter:invert(1)}
 @media(max-width:260px){.brand-top .baw-logo{width:53px}.brand-top .bridge-logo{width:32px}.product-title{font-size:12px}}
+/* Compact official B! mark. Clip the display only: the source artwork stays intact. */
+.baw-compact{display:none;position:relative;width:34px;height:34px;overflow:hidden;flex:none;mix-blend-mode:var(--baw-blend,multiply)}
+.baw-compact img{position:absolute;width:56px;height:56px;max-width:none;left:-11px;top:-11px;filter:var(--logo-filter,none);clip-path:polygon(19% 19%,60% 19%,79% 25%,68% 77%,19% 80%)}
+:root,:root[data-theme=light]{--baw-blend:multiply}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--baw-blend:screen}}
+:root[data-theme=dark]{--baw-blend:screen}
+@media(max-width:280px){.brand-top .baw-logo{display:none}.brand-top .baw-compact{display:block}}

@@ -61,3 +61,6 @@ Remove duplicated native sidebar title. Compact header, 70 tests pass; Firefox a
 
 ## 0.6.3 — BJB-UX-0011
 Unified theme system, visible settings shortcut, official BAW identity and attributed Surprizi bridge artwork, restored previous Git icon. 72 tests pass; browser validation remains pending.
+
+## 0.6.4 — BJB-UX-0012
+Official B! compact wordmark, narrow-sidebar responsive switching and display-only crop; 73 automated tests pass.

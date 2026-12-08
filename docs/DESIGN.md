@@ -14,3 +14,5 @@ Pont original monochrome, icônes Git générique, AI et base de données intég
 
 ## Intégration 0.6.3
 Le bandeau et la navigation partagent la palette claire ou sombre; CSS `prefers-color-scheme` suit l'environnement exposé par Firefox, avec choix local automatique/clair/sombre. Le titre assemble le logo officiel BAW, Journal Bridge et le pont de Surprizi (CC BY-SA 4.0). Les deux marques sont des ressources locales monochromes, adaptées à la largeur et inversées en sombre. Le titre natif de Firefox reste sous contrôle du navigateur. Le pictogramme Git d'avant 0.6.1 est rétabli. Raccourci Paramètres visible dans le bandeau.
+
+0.6.4 : sous 280 px, le B! officiel fourni remplace automatiquement le logo BAW complet. Le cercle et la petite inscription périphérique sont masqués uniquement à l'affichage; le fichier original est préservé.

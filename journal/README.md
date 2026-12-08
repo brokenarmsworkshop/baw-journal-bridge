@@ -1,6 +1,7 @@
 # Project journal
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.
 - [2026-12-08 — activation Git des agents et espace de travail 0.6.0](2026-12-08-git-agents.md)
+- [2026-12-08 — parcours de démarrage Git et connexions 0.6.5](2026-12-08-onboarding.md)
 - [2026-12-08 — variante B! compacte 0.6.4](2026-12-08-compact-brand.md)
 - [2026-12-08 — thème et identité 0.6.3](2026-12-08-theme-brand.md)
 - [2026-12-08 — correctif projets et menu 0.6.1](2026-12-08-project-hotfix.md)

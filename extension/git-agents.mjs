@@ -8,16 +8,16 @@ export function mandatesUrl(profile) {
   return `https://github.com/${profile.repo}/edit/${branch}/${mandatesPath}`;
 }
 
-export async function readGitAgents(profile, request = fetch) {
+export async function readGitAgents(profile, request = fetch, token = "") {
   const url = new URL(`https://api.github.com/repos/${profile.repo}/contents/${mandatesPath}`);
   url.searchParams.set("ref", profile.branch);
   const response = await request(url, {
-    headers: {Accept: "application/vnd.github.raw+json"},
+    headers: {Accept: "application/vnd.github.raw+json", ...(token?{Authorization:"Bearer "+token}:{})},
     credentials: "omit",
     redirect: "error",
     cache: "no-store"
   });
-  if (!response.ok) throw new Error("Mandats Git inaccessibles. Vérifie le dépôt public, la branche et agents/MANDATS.md.");
+  if (!response.ok) throw new Error("Mandats Git inaccessibles. Vérifie les droits, le dépôt, la branche et agents/MANDATS.md.");
   const agents = [];
   const seen = new Set();
   for (const line of (await response.text()).split(/\r?\n/)) {

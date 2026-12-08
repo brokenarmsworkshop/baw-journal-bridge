@@ -64,3 +64,6 @@ Unified theme system, visible settings shortcut, official BAW identity and attri
 
 ## 0.6.4 — BJB-UX-0012
 Official B! compact wordmark, narrow-sidebar responsive switching and display-only crop; 73 automated tests pass.
+
+## 0.6.5 — BJB-UX-0013
+First-run Git wizard, session-only fine-grained token, project checks, contextual status and exclusive retractable settings. ChatGPT user-confirmed session; remote DB pending. 79 tests pass, actual Firefox and GitHub account recipe pending.

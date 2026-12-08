@@ -46,3 +46,5 @@ Six additional tests check trusted click, exact local target, focus, cross-proje
 0.6.3: 72 tests pass; theme selection wiring, header access, original Git SVG and local PNG assets. Chromium launcher cannot start (missing binary). Firefox recipe: automatic light/dark, manual overrides and persistence, readable icons and logo at narrow widths; confirm profile and associations unchanged.
 
 0.6.4: verify logo switching at 280 px and above/below, circle and peripheral text not displayed, light/dark contrast, no overflow. 73 automated tests pass; visual Firefox acceptance pending.
+
+0.6.5: 79 automated tests including mocked fresh-sidebar runtime, GitHub validation/pagination, project file checks, session token deletion and settings close. Actual Firefox: fresh setup without clearing an existing install, open Git, connect a fine-grained read-only token, list repositories, select/configure, confirm ChatGPT session, verify files and activate agents. Never paste a real token into the test log or chat.

@@ -59,6 +59,8 @@ function makePrompt(id, role, mode) {
   return prefix+read+(mode==="resume"?"Restitue le dernier état, les preuves, blocages et la prochaine action autorisée. Ne démarre pas de mission non attribuée.":"Prépare une transmission datée : mandat, baseline, travaux réellement effectués, fichiers, tests, limites, revue, destinataire et prochaine action. Aucun versement sans autorisation et contrôle du HEAD.")+" Aucun secret, donnée confidentielle ni accès aux coffres. Ne modifie pas les autres dépôts.";
 }
 
+function updateProject(id,p){const prior=getProject(id);if(id==="demo"||prior.repo!==p.repo||prior.branch!==p.branch)throw Error("Identité du projet inchangée requise.");delete projects[id];try{return addProject(id,p);}catch(e){projects[id]=prior;throw e;}}
+
 function conversationUrl(raw) {
   try {const u=new URL(raw);if(u.origin!=="https://chatgpt.com"||u.username||u.password)return null;
     const match=u.pathname.match(/^\/(?:g\/[A-Za-z0-9_-]+\/)?c\/[A-Za-z0-9_-]+\/?$/);

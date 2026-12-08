@@ -1,6 +1,6 @@
 import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";import {scanLastAssistant,probeStructure,probeSelection} from "../extension/scan.mjs";
 const read=n=>fs.readFileSync(new URL("../extension/"+n,import.meta.url),"utf8");
-test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.6.4");});
+test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.6.5");});
 test("all sidebar controls exist exactly once",()=>{const html=read("popup.html"),js=read("popup.mjs");for(const [,id] of js.matchAll(/\$\("([^"]+)"\)/g)){assert.equal([...html.matchAll(new RegExp('id="'+id+'"',"g"))].length,1,id);}});
 test("manual scan refuses a changed URL before DOM access",()=>{globalThis.location={origin:"https://chatgpt.com",pathname:"/c/other"};try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"wrong-conversation",roles:[]});}finally{delete globalThis.location;}});
 
@@ -34,33 +34,33 @@ test("nested and hidden roots are handled without crossing independent threads",
  try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"ok",roles:["A02"],code:"DOM_OK_THREAD_PROSE"});roots=[root,{...root}];assert.match(scanLastAssistant("https://chatgpt.com/c/expected").code,/_Q2_S0_A0$/);}finally{delete globalThis.location;delete globalThis.document;}
 });
 
-test("status header has three indicators, textual states and a local listener",()=>{const html=read("popup.html");for(const id of ["git","chat","db"]){assert.match(html,new RegExp('id="header-'+id+'"'));assert.match(html,new RegExp('id="header-'+id+'-state"'));}assert.match(html,/id="header-listener-state"/);assert.match(html,/Non vérifié/);assert.match(html,/Base de données/);});
+test("status header has three indicators, textual states and a local listener",()=>{const html=read("popup.html");for(const id of ["git","chat","db"]){assert.match(html,new RegExp('id="header-'+id+'"'));assert.match(html,new RegExp('id="header-'+id+'-state"'));}assert.match(html,/id="header-listener-state"/);assert.match(html,/Commencer ici/);assert.match(html,/Base de données/);});
 
 test("workspace exposes project selection, creation and navigation",()=>{
  const html=read("popup.html");
  const workspace=html.match(/<main id="main-panel">([\s\S]*?)<\/main>/)[1];
- for(const id of ["project","journal","open-pilot","add-project","workspace-agents"]) assert.match(workspace,new RegExp('id="'+id+'"'));
+ for(const id of ["project","journal","open-pilot","workspace-agents","start-git"]) assert.match(workspace,new RegExp('id="'+id+'"'));
  assert.match(html,/<div id="bridge-menu" class="panel">/);
- assert.match(html,/<main id="settings-panel" hidden>/);
+ assert.match(html,/<section id="settings-panel" class="settings-menu" hidden/);
  assert.match(html,/<section id="manage-panel" class="panel" hidden/);
 });
 
-test("project controls are on the workspace and the transmission/settings tabs are distinct",()=>{
+test("configuration is reachable from Git and views remain distinct",()=>{
  const html=read("popup.html"),js=read("popup.mjs");
  const workspace=html.match(/<main id="main-panel">([\s\S]*?)<\/main>/)[1];
- assert.match(workspace,/id="project-config"/);assert.match(workspace,/id="add-project"/);
+ assert.doesNotMatch(workspace,/id="project-config"/);assert.match(html,/<main id="git-panel" hidden>[\s\S]*?id="project-config"/);assert.match(html,/id="add-project"/);
  assert.match(html,/<main id="transmissions-panel" hidden>/);
  assert.match(js,/selectedProject/);
  assert.match(html,/id="license-panel"/);
  assert.match(read("popup.css"),/data-state=on\] svg/);
 });
 
-test("native sidebar title is not repeated in content",()=>{const html=read("popup.html");assert.doesNotMatch(html,/<h1>Journal Bridge<\/h1>/);assert.match(html,/class="version">0.6.4/);});
+test("native sidebar title is not repeated in content",()=>{const html=read("popup.html");assert.doesNotMatch(html,/<h1>Journal Bridge<\/h1>/);assert.match(html,/class="version">0.6.5/);});
 
 test("appearance follows Firefox by default and has explicit persistent overrides",()=>{
  const html=read("popup.html"),js=read("popup.mjs"),css=read("popup.css");
  assert.match(html,/<select id="theme-choice"><option value="auto">/);
- assert.match(html,/<header class="brand">[\s\S]*?id="settings-view"[\s\S]*?<\/header>/);
+ assert.match(html,/id="settings-view"[^>]*aria-expanded="false"/);
  assert.match(js,/dataset.theme=theme/);
  assert.match(js,/storage.local.set\(\{appearance:theme\}\)/);
  assert.match(css,/@media\(prefers-color-scheme:dark\)/);
@@ -73,7 +73,7 @@ test("official BAW and attributed bridge marks are packaged locally",()=>{
  const html=read("popup.html"),m=JSON.parse(read("manifest.json"));
  assert.match(html,/src="icons\/baw-mark.png"/);
  assert.match(html,/src="icons\/bridge-mark.png"/);
- assert.match(html,/class="product-title">Journal Bridge/);
+ assert.doesNotMatch(html,/class="product-title">Journal Bridge/);
  for(const name of ["baw-mark.png","bridge-mark.png","bridge-toolbar.png"])assert.equal(fs.readFileSync(new URL("../extension/icons/"+name,import.meta.url)).subarray(1,4).toString(),"PNG");
  assert.equal(m.action.default_icon,"icons/bridge-toolbar.png");
  assert.match(html,/Surprizi/);assert.match(html,/CC BY-SA 4.0/);
@@ -85,4 +85,16 @@ test("official compact B! is available at narrow widths without changing the ful
  assert.equal(fs.readFileSync(new URL("../extension/icons/baw-compact.webp",import.meta.url)).subarray(8,12).toString(),"WEBP");
  assert.match(css,/@media\(max-width:280px\)\{\.brand-top \.baw-logo\{display:none\}\.brand-top \.baw-compact\{display:block\}\}/);
  assert.match(css,/\.baw-compact img\{[^}]*clip-path:polygon/);
+});
+
+test("first run highlights Git and settings is a mutually exclusive retractable menu",()=>{
+ const html=read("popup.html"),js=read("popup.mjs"),css=read("popup.css");
+ assert.doesNotMatch(html.match(/<header class="brand">[\s\S]*?<\/header>/)[0],/product-title|brand-top|brand-controls/);
+ assert.doesNotMatch(html.match(/<button id="header-git"[^>]*>/)[0],/disabled/);
+ assert.match(html,/id="git-panel"/);assert.match(html,/id="git-connect"/);assert.match(html,/id="git-repos"/);
+ assert.match(js,/if\(!\$\("project"\).value\)setView\("git"\)/);
+ assert.match(css,/#header-git\[data-attention=true\]/);
+ assert.match(js,/else view=lastView/);assert.match(js,/other.open=false/);
+ assert.match(js,/storage.session.set\(\{gitToken:token,gitAccount:account\}\)/);
+ assert.doesNotMatch(js,/storage.local.set\(\{gitToken/);
 });

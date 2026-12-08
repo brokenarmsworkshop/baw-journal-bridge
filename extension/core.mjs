@@ -24,3 +24,5 @@ export function makePrompt(id, role, mode) {
   const read="Utilise le connecteur GitHub autorisé. Relève le HEAD courant et lis au même SHA "+[...new Set([p.journal,p.pilot,p.rules])].join(", ")+". Lis les transmissions et le mandat applicable; respecte le canon et les permissions du projet. Si Git est inaccessible, annonce-le; ne suppose pas l’état courant. ";
   return prefix+read+(mode==="resume"?"Restitue le dernier état, les preuves, blocages et la prochaine action autorisée. Ne démarre pas de mission non attribuée.":"Prépare une transmission datée : mandat, baseline, travaux réellement effectués, fichiers, tests, limites, revue, destinataire et prochaine action. Aucun versement sans autorisation et contrôle du HEAD.")+" Aucun secret, donnée confidentielle ni accès aux coffres. Ne modifie pas les autres dépôts.";
 }
+
+export function updateProject(id,p){const prior=getProject(id);if(id==="demo"||prior.repo!==p.repo||prior.branch!==p.branch)throw Error("Identité du projet inchangée requise.");delete projects[id];try{return addProject(id,p);}catch(e){projects[id]=prior;throw e;}}

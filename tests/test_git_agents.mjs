@@ -48,3 +48,12 @@ test("the prepared phrase must match in a user message on the exact chat", () =>
   delete globalThis.document;
  }
 });
+
+test("recognizes only ChatGPT project home pages for new agent tabs",async()=>{
+ const {projectHomeUrl}=await import("../extension/git-agents.mjs");
+ const home="https://chatgpt.com/g/g-p-example-atelier/project";
+ assert.equal(projectHomeUrl(home+"/?source=test#top"),home);
+ for(const other of ["https://chatgpt.com/",home.replace("/project","/c/example"),home.replace("chatgpt.com","example.org"),home.replace("g-p-","g-"),home.replace("https:","http:")]){
+  assert.equal(projectHomeUrl(other),null);
+ }
+});

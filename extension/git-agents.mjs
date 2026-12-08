@@ -44,3 +44,13 @@ export function hasOpeningMessage(url, message) {
   const selectors = '[data-message-author-role="user"],[data-author-role="user"],[data-turn="user"],[class~="group/user-message"]';
   return Array.from(document.querySelectorAll(selectors)).some(node => node.innerText?.trim() === message);
 }
+
+export function projectHomeUrl(raw) {
+  try {
+    const url = new URL(raw);
+    const path = url.pathname.replace(/\/$/, "");
+    if (url.origin === "https://chatgpt.com" && !url.username && !url.password &&
+        /^\/g\/g-p-[a-zA-Z0-9_-]+\/project$/.test(path)) return url.origin + path;
+  } catch { /* An empty or unavailable tab has no project. */ }
+  return null;
+}

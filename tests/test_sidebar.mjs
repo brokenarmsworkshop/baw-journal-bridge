@@ -1,6 +1,6 @@
 import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";import {scanLastAssistant,probeStructure,probeSelection} from "../extension/scan.mjs";
 const read=n=>fs.readFileSync(new URL("../extension/"+n,import.meta.url),"utf8");
-test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.6.8");});
+test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.6.9");});
 test("all sidebar controls exist exactly once",()=>{const html=read("popup.html"),js=read("popup.mjs");for(const [,id] of js.matchAll(/\$\("([^"]+)"\)/g)){assert.equal([...html.matchAll(new RegExp('id="'+id+'"',"g"))].length,1,id);}});
 test("manual scan refuses a changed URL before DOM access",()=>{globalThis.location={origin:"https://chatgpt.com",pathname:"/c/other"};try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"wrong-conversation",roles:[]});}finally{delete globalThis.location;}});
 
@@ -42,7 +42,7 @@ test("workspace exposes project selection, creation and navigation",()=>{
  for(const id of ["project","journal","open-pilot","workspace-agents","start-git"]) assert.match(workspace,new RegExp('id="'+id+'"'));
  assert.match(html,/<div id="bridge-menu" class="panel">/);
  assert.match(html,/<section id="settings-panel" class="settings-menu" hidden/);
- assert.match(html,/<section id="manage-panel" class="panel" hidden/);
+ assert.match(html,/<main id="ai-panel" hidden/);
 });
 
 test("configuration is reachable from Git and views remain distinct",()=>{
@@ -55,7 +55,7 @@ test("configuration is reachable from Git and views remain distinct",()=>{
  assert.match(read("popup.css"),/data-state=on\] svg/);
 });
 
-test("native sidebar title is not repeated in content",()=>{const html=read("popup.html");assert.doesNotMatch(html,/<h1>Journal Bridge<\/h1>/);assert.match(html,/class="version">0.6.8/);});
+test("native sidebar title is not repeated in content",()=>{const html=read("popup.html");assert.doesNotMatch(html,/<h1>Journal Bridge<\/h1>/);assert.match(html,/class="version">0.6.9/);});
 
 test("appearance follows Firefox by default and has explicit persistent overrides",()=>{
  const html=read("popup.html"),js=read("popup.mjs"),css=read("popup.css");
@@ -93,10 +93,25 @@ test("first run highlights Git and settings is a mutually exclusive retractable 
  assert.doesNotMatch(html.match(/<button id="header-git"[^>]*>/)[0],/disabled/);
  assert.match(html,/id="git-panel"/);assert.match(html,/id="git-connect"/);assert.match(html,/id="git-repos"/);
  assert.match(js,/if\(!\$\("project"\).value\)setView\("git"\)/);
- assert.match(css,/#header-git\[data-attention=true\]/);
- assert.match(js,/else view=lastView/);assert.match(js,/other.open=false/);
+ assert.doesNotMatch(css,/#header-(git|chat)\[data-attention=true\]/);
+ assert.match(js,/toggleConfig\("settings"\)/);assert.match(js,/other.open=false/);
  assert.match(js,/gitToken:active.token,gitAccount:active.account/);
  assert.doesNotMatch(js,/storage.local.set\(\{gitToken/);
 });
 
 test("Git token suggested name is editable",()=>{const html=read("popup.html"),js=read("popup.mjs");const input=html.match(/<input id="git-token-name"[^>]*>/)[0];assert.doesNotMatch(input,/readonly|disabled/);assert.match(js,/if\(!tokenNameEdited\)/);});
+
+test("Git ends at project selection, IA owns the account, project and agents",()=>{
+ const html=read("popup.html");
+ const panel=id=>html.match(new RegExp('<main id="'+id+'-panel"[^>]*>([\\s\\S]*?)</main>'))[1];
+ const git=panel("git"),ai=panel("ai");
+ assert.deepEqual([...git.matchAll(/<h2>(\d)\./g)].map(m=>m[1]),["1","2","3","4"]);
+ for(const id of ["chat-confirm","ai-use-project","activate-project","manage-role"]){
+  assert.ok(ai.includes('id="'+id+'"'));assert.ok(!git.includes('id="'+id+'"'));
+ }
+ for(const id of ["git","chat","db"]){
+  assert.ok(html.includes('aria-describedby="'+id+'-tip"'));
+  assert.ok(html.includes('id="'+id+'-tip" role="tooltip"'));
+ }
+ assert.match(read("popup.css"),/\.service:hover \+ \.service-tip,\.service:focus-visible \+ \.service-tip/);
+});

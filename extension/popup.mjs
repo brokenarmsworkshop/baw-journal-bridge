@@ -1,6 +1,6 @@
 import {projects,addProject,journalUrl,makePrompt} from "./core.mjs";
 import {conversationUrl,registerRoute,identifyRoute,findRoute,normalizeRole} from "./routing.mjs";
-import {scanLastAssistant} from "./scan.mjs";
+import {scanLastAssistant,probeStructure} from "./scan.mjs";
 const $=id=>document.getElementById(id);
 function renderProjects(){const selected=$("project").value;$("project").replaceChildren();for(const [id,p] of Object.entries(projects)){const o=document.createElement("option");o.value=id;o.textContent=p.name;$("project").append(o);}if(Object.hasOwn(projects,selected))$("project").value=selected;}
 renderProjects();
@@ -111,3 +111,14 @@ browser.tabs.onActivated.addListener(update);
 browser.tabs.onUpdated.addListener((id,change)=>{if(id===currentTab?.id&&(change.url||change.status==="complete"))update();});
 browser.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&(changes.routes||changes.profiles)){update();renderAgents();}});
 setInterval(update,2500);
+
+$("probe-dom").addEventListener("click",async()=>{try{
+ log("PROBE_START");const t=await active(),saved=await browser.storage.local.get("routes");const route=identifyRoute(Array.isArray(saved.routes)?saved.routes:[],t?.url);
+ if(t?.incognito||!route){log("PROBE_NOT_ASSOCIATED");throw new Error("Associe la conversation avant le diagnostic.");}
+ const result=await browser.scripting.executeScript({target:{tabId:t.id},func:probeStructure,args:[route.url]});
+ const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==route.url){log("PROBE_ROUTE_CHANGED");return;}
+ const data=result[0]?.result;if(data?.status!=="ok"){log("PROBE_NO_RESULT");return;}
+ const keys=["MAIN","ARTICLES","ROLE_ASSISTANT","TURN_ASSISTANT","AUTHOR_ASSISTANT","ROLE_USER","TURN_USER","MESSAGE_ROLE","TURN_ATTRIBUTE","AUTHOR_ROLE","TURN_TESTID","MESSAGE_TESTID","ASSISTANT_TESTID","MARKDOWN","PROSE","IFRAMES","CHAT_REGION","LIVE_REGION","ASSISTANT_LABEL","MESSAGE_ID","ARTICLE_ROLE","TURN_ID","TURN_ROLE","ASSISTANT_CLASS","OPEN_SHADOW_ROOTS"];
+ for(const key of keys){const n=data.counts?.[key];if(Number.isInteger(n)&&n>=0&&n<=99999)log("PROBE_"+key+"_"+n);}
+ log("PROBE_COMPLETE");status("Diagnostic terminé. Copie le journal technique.");
+}catch{log("PROBE_FAILED");status("Diagnostic impossible — vérifie l’association et l’autorisation.");}});

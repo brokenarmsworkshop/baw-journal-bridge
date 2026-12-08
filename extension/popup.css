@@ -16,3 +16,47 @@
 .brand,.status-dashboard{background:#171717;color:#fff}.brand p,.version{color:#ddd}.brand-context{background:#232323;border-color:#555}.brand-context span{color:#fff}.service{background:#252525;border-color:#555;color:#fff;min-height:76px}.service svg{width:32px;height:32px;color:#b5b5b5}.service[data-state=on] svg{color:#5ce69a}.service[data-state=warn] svg{color:#ffb950}.service[data-state=error] svg{color:#ff7777}.service small{color:#eee}.service-light{display:none}.brand-listener{color:#eee}#bridge-menu nav{align-items:stretch}#bridge-menu button[aria-pressed=true]{background:var(--accent);color:var(--accent-text)}#license-panel a{color:inherit}#project-config summary{font-weight:700}#listener-state,#diagnostic-log{scroll-margin-top:260px}
 #bridge-menu nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#bridge-menu nav button{margin:0;font-size:12px}
 .brand{padding:6px 10px}.brand-top{gap:4px}.brand-top .version{font-size:10px}.status-dashboard{padding:3px 0}.brand-context{margin:4px 0}.brand-listener{padding-top:4px}
+/* One palette for the whole sidebar; auto follows Firefox's preferred color scheme. */
+:root,:root[data-theme=light]{
+ color-scheme:light;--bg:#f4f4f4;--card:#fff;--text:#202020;--muted:#555;--line:#c8c8c8;--accent:#303030;--accent-text:#fff;--focus:#995100;--sub:#ededed;--shadow:none;
+ --logo-bg:#202020;--logo-fg:#fff;--state-off:#626262;--state-on:#08783e;--state-warn:#995000;--state-error:#b92020;
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme=light]){
+ color-scheme:dark;--bg:#171717;--card:#232323;--text:#f4f4f4;--muted:#c0c0c0;--line:#525252;--accent:#e5e5e5;--accent-text:#202020;--focus:#ffc47a;--sub:#303030;--shadow:none;
+ --logo-bg:#f4f4f4;--logo-fg:#171717;--state-off:#b5b5b5;--state-on:#5ce69a;--state-warn:#ffb950;--state-error:#ff7777;
+ }
+}
+:root[data-theme=dark]{
+ color-scheme:dark;--bg:#171717;--card:#232323;--text:#f4f4f4;--muted:#c0c0c0;--line:#525252;--accent:#e5e5e5;--accent-text:#202020;--focus:#ffc47a;--sub:#303030;--shadow:none;
+ --logo-bg:#f4f4f4;--logo-fg:#171717;--state-off:#b5b5b5;--state-on:#5ce69a;--state-warn:#ffb950;--state-error:#ff7777;
+}
+.brand,.status-dashboard,#bridge-menu,.brand-context{background:var(--card);color:var(--text);border-color:var(--line);box-shadow:none}
+.brand-context span,.version,.brand-listener,.service small{color:var(--muted)}
+.service{background:var(--sub);border-color:var(--line);color:var(--text)}
+.service svg{color:var(--state-off)}
+.service[data-state=on] svg{color:var(--state-on)}
+.service[data-state=warn] svg{color:var(--state-warn)}
+.service[data-state=error] svg{color:var(--state-error)}
+.service:focus-visible{outline-color:var(--focus)}
+.brand-top .version{margin-left:4px;display:inline}
+.brand-top .settings-shortcut{width:auto;min-width:36px;margin:0 0 0 auto;display:flex;align-items:center;gap:4px;color:var(--text);padding:4px}
+.brand-top .settings-shortcut[aria-pressed=true]{background:var(--sub);border-color:var(--line)}
+.brand-logo{flex:none}
+#bridge-menu nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:240px){#bridge-menu nav{grid-template-columns:1fr}}
+
+/* Official BAW wordmark and attributed bridge, one compact title strip. */
+.brand-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.brand-top .baw-logo{width:68px;height:auto;max-height:35px;object-fit:contain}
+.brand-top .bridge-logo{width:40px;height:auto;object-fit:contain}
+.brand-top .brand-logo{filter:var(--logo-filter,none);flex:none}
+.product-title{font-size:13px;font-weight:700;line-height:1.15;text-align:center;min-width:0}
+.brand-controls{display:flex;align-items:center;gap:6px}
+.brand-controls .version{margin-left:0;display:inline}
+.brand-controls .settings-shortcut{width:auto;min-width:36px;margin:0 0 0 auto;display:flex;align-items:center;gap:4px;color:var(--text);padding:4px}
+.brand-controls .settings-shortcut[aria-pressed=true]{background:var(--sub);border-color:var(--line)}
+:root,:root[data-theme=light]{--logo-filter:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--logo-filter:invert(1)}}
+:root[data-theme=dark]{--logo-filter:invert(1)}
+@media(max-width:260px){.brand-top .baw-logo{width:53px}.brand-top .bridge-logo{width:32px}.product-title{font-size:12px}}

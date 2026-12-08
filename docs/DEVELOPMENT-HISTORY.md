@@ -58,3 +58,6 @@ Corrects 0.6.0 local alpha regression: visible project creation, independent per
 
 ## 0.6.2 — BJB-UX-0010
 Remove duplicated native sidebar title. Compact header, 70 tests pass; Firefox acceptance pending.
+
+## 0.6.3 — BJB-UX-0011
+Unified theme system, visible settings shortcut, official BAW identity and attributed Surprizi bridge artwork, restored previous Git icon. 72 tests pass; browser validation remains pending.

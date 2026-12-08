@@ -42,3 +42,5 @@ Six additional tests check trusted click, exact local target, focus, cross-proje
 69 automated Node tests pass, generated bundle parity and syntax checked. Test on Firefox without clearing storage: select project, reopen sidebar, add another, activate agents, return to A00, attempt to associate A03 to the same conversation (must reject), open separate A03, test old valid signal then fresh signal. Check four views, icon status, credits and remote DB shown unconfigured.
 
 0.6.2: 70 tests pass, including no duplicate content header; visual Firefox acceptance still required.
+
+0.6.3: 72 tests pass; theme selection wiring, header access, original Git SVG and local PNG assets. Chromium launcher cannot start (missing binary). Firefox recipe: automatic light/dark, manual overrides and persistence, readable icons and logo at narrow widths; confirm profile and associations unchanged.

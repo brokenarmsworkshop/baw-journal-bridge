@@ -1,6 +1,6 @@
 import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";import {scanLastAssistant,probeStructure,probeSelection} from "../extension/scan.mjs";
 const read=n=>fs.readFileSync(new URL("../extension/"+n,import.meta.url),"utf8");
-test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.6.2");});
+test("native sidebar manifest, no popup",()=>{const m=JSON.parse(read("manifest.json"));assert.equal(m.sidebar_action.default_panel,"popup.html");assert.equal(m.action.default_popup,undefined);assert.equal(m.sidebar_action.open_at_install,false);assert.equal(m.version,"0.6.3");});
 test("all sidebar controls exist exactly once",()=>{const html=read("popup.html"),js=read("popup.mjs");for(const [,id] of js.matchAll(/\$\("([^"]+)"\)/g)){assert.equal([...html.matchAll(new RegExp('id="'+id+'"',"g"))].length,1,id);}});
 test("manual scan refuses a changed URL before DOM access",()=>{globalThis.location={origin:"https://chatgpt.com",pathname:"/c/other"};try{assert.deepEqual(scanLastAssistant("https://chatgpt.com/c/expected"),{status:"wrong-conversation",roles:[]});}finally{delete globalThis.location;}});
 
@@ -55,4 +55,26 @@ test("project controls are on the workspace and the transmission/settings tabs a
  assert.match(read("popup.css"),/data-state=on\] svg/);
 });
 
-test("native sidebar title is not repeated in content",()=>{const html=read("popup.html");assert.doesNotMatch(html,/<h1>Journal Bridge<\/h1>/);assert.match(html,/class="version">0.6.2/);});
+test("native sidebar title is not repeated in content",()=>{const html=read("popup.html");assert.doesNotMatch(html,/<h1>Journal Bridge<\/h1>/);assert.match(html,/class="version">0.6.3/);});
+
+test("appearance follows Firefox by default and has explicit persistent overrides",()=>{
+ const html=read("popup.html"),js=read("popup.mjs"),css=read("popup.css");
+ assert.match(html,/<select id="theme-choice"><option value="auto">/);
+ assert.match(html,/<header class="brand">[\s\S]*?id="settings-view"[\s\S]*?<\/header>/);
+ assert.match(js,/dataset.theme=theme/);
+ assert.match(js,/storage.local.set\(\{appearance:theme\}\)/);
+ assert.match(css,/@media\(prefers-color-scheme:dark\)/);
+ assert.match(css,/:root\[data-theme=light\]/);
+ assert.match(css,/:root\[data-theme=dark\]/);
+ assert.match(html,/<button id="header-git"[^>]*><svg viewBox="0 0 24 24"[^>]*stroke-width="1.8"/);
+});
+
+test("official BAW and attributed bridge marks are packaged locally",()=>{
+ const html=read("popup.html"),m=JSON.parse(read("manifest.json"));
+ assert.match(html,/src="icons\/baw-mark.png"/);
+ assert.match(html,/src="icons\/bridge-mark.png"/);
+ assert.match(html,/class="product-title">Journal Bridge/);
+ for(const name of ["baw-mark.png","bridge-mark.png","bridge-toolbar.png"])assert.equal(fs.readFileSync(new URL("../extension/icons/"+name,import.meta.url)).subarray(1,4).toString(),"PNG");
+ assert.equal(m.action.default_icon,"icons/bridge-toolbar.png");
+ assert.match(html,/Surprizi/);assert.match(html,/CC BY-SA 4.0/);
+});

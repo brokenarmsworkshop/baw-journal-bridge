@@ -7,6 +7,19 @@ import {setSignalBadges} from "./signal-badges.mjs";
 import {githubOrigin, mandatesUrl, readGitAgents, linkNewConversation, hasOpeningMessage} from "./git-agents.mjs";
 import {enableBjb} from "./bjb-enable.mjs";
 const $=id=>document.getElementById(id);
+function applyTheme(value) {
+ const theme=["auto","light","dark"].includes(value)?value:"auto";
+ document.documentElement.dataset.theme=theme;
+ $("theme-choice").value=theme;
+}
+let themeEdited=false;
+$("theme-choice").addEventListener("change",()=>{
+ themeEdited=true;
+ const theme=$("theme-choice").value;applyTheme(theme);
+ browser.storage.local.set({appearance:theme}).catch(()=>status("Préférence d’apparence non enregistrée."));
+});
+browser.storage.local.get("appearance").then(saved=>{if(!themeEdited) applyTheme(saved.appearance);}).catch(()=>{});
+
 function renderProjects() {
  for (const id of ["project", "manage-project"]) {
   const select = $(id);

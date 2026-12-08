@@ -11,3 +11,6 @@ Priorité fonctionnelle : terminer la recette de navigation 0.5.5, puis PostgreS
 
 ## Intégration 0.6.1
 Pont original monochrome, icônes Git générique, AI et base de données intégrées; état sur l'icône et texte, crédits dans Paramètres. Le logo officiel GitHub et la dérivation Wikimedia restent non embarqués. La base distante reste non configurée.
+
+## Intégration 0.6.3
+Le bandeau et la navigation partagent la palette claire ou sombre; CSS `prefers-color-scheme` suit l'environnement exposé par Firefox, avec choix local automatique/clair/sombre. Le titre assemble le logo officiel BAW, Journal Bridge et le pont de Surprizi (CC BY-SA 4.0). Les deux marques sont des ressources locales monochromes, adaptées à la largeur et inversées en sombre. Le titre natif de Firefox reste sous contrôle du navigateur. Le pictogramme Git d'avant 0.6.1 est rétabli. Raccourci Paramètres visible dans le bandeau.

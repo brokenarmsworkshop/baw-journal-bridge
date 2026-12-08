@@ -26,11 +26,18 @@ export function probeSelection(expectedUrl){
  let el=selection.anchorNode.nodeType===1?selection.anchorNode:selection.anchorNode.parentElement;
  const levels=[],words=["assistant","user","message","messages","turn","conversation","response","answer","reply","chat","markdown","prose","thread","bubble","content","group","sender","author","human","bot","model","ai","sr-only"];
  const attributes=["data-message-author-role","data-turn","data-author-role","data-role","data-testid","data-message-id","data-turn-id","data-message-type","data-author","data-sender","data-speaker","data-type","role","aria-label","aria-roledescription"];
- for(let i=0;el&&i<16;i++,el=el.parentElement){
+ for(let i=0;el&&i<28;i++,el=el.parentElement){
  const tag=/^[A-Z][A-Z0-9-]{0,20}$/.test(el.tagName)?el.tagName:"OTHER";
  const tokens=new Set();
  for(const a of attributes){if(!el.hasAttribute(a))continue;tokens.add("HAS_"+a.toUpperCase().replace(/-/g,"_"));const value=el.getAttribute(a)||"";for(const w of words){if(new RegExp("(^|[^a-z])"+w+"([^a-z]|$)","i").test(value))tokens.add(a.toUpperCase().replace(/-/g,"_")+"_"+w.toUpperCase().replace(/-/g,"_"));}}
  const classes=el.getAttribute("class")||"";for(const w of words){if(new RegExp("(^|[^a-z])"+w+"([^a-z]|$)","i").test(classes))tokens.add("CLASS_"+w.toUpperCase().replace(/-/g,"_"));}
+ // Only structural class tokens from a narrow, fixed vocabulary; never arbitrary classes.
+ const known=/^(?:[a-z]+:)*(?:not-)?(?:prose(?:-[a-z]+)*|group(?:\/[a-z-]+)?|(?:assistant|user|message|conversation|turn|response|chat|thread|bubble)(?:[-_/][a-z]+)*)$/;
+ for(const cls of classes.split(/\s+/)){if(cls.length<=60&&known.test(cls))tokens.add("EXACT_"+cls.toUpperCase().replace(/-/g,"_DASH_").replace(/\//g,"_SLASH_").replace(/:/g,"_COLON_"));}
+ // Classify only familiar controls by fixed labels, not arbitrary title or text.
+ const labels={COPY:/^(?:copy|copier)(?: response| message| la réponse)?$/i,GOOD:/^(?:good response|thumbs up|bonne réponse|réponse utile|j'aime)$/i,BAD:/^(?:bad response|thumbs down|mauvaise réponse|réponse inutile|je n'aime pas)$/i,READ:/^(?:read aloud|lire à voix haute|lecture à voix haute)$/i,RETRY:/^(?:retry|regenerate|réessayer|régénérer)$/i,EDIT:/^(?:edit|modifier)(?: message| le message)?$/i};
+ const controls={};for(const b of Array.from(el.querySelectorAll?.("button,[role=button]")||[]).slice(0,200)){for(const label of [b.getAttribute("aria-label"),b.getAttribute("title")]){if(!label)continue;for(const [k,re] of Object.entries(labels)){if(re.test(label.trim()))controls[k]=(controls[k]||0)+1;}}}
+ for(const [k,n] of Object.entries(controls))tokens.add("CONTROL_"+k+"_"+n);
  levels.push({tag,children:Math.min(99999,el.children.length),siblings:Math.min(99999,el.parentElement?.children.length||0),tokens:[...tokens].slice(0,30)});
  }
  return {status:"ok",levels};

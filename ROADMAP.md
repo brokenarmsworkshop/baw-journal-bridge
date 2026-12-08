@@ -11,6 +11,7 @@
 | 0.5.5 QA | User confirmed A00 → A03 | Complete remaining browser acceptance scenarios |
 | 0.6.0 | Alpha, implemented locally | Git mandates, preparation and association of missing chats, separate workspace and management; Firefox acceptance pending |
 | 0.6.1 | Alpha, hotfix tested automatically | Project choice/addition, distinct views, association protection and graphic integration; Firefox acceptance pending |
+| 0.6.2 | Alpha, automated tests passing | Compact non-redundant header; same functional hotfix |
 | 0.6.x | P0, planned | Supabase/PostgreSQL, optional account creation, sync, tenant isolation and deletion |
 | 0.6.x | Planned | Editable profiles, import/export, Git verification after database foundation |
 | 0.7 | Planned | Selected repository GitHub App access; least privilege |

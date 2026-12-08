@@ -55,3 +55,6 @@ Documented graphics design and asset licenses, with reference attribution and pr
 
 ## 0.6.1 — BJB-FIX-0009
 Corrects 0.6.0 local alpha regression: visible project creation, independent persisted project selection, explicit navigation between workspace, agents, transmissions and settings; protected route association. Monochrome original icons and explicit credit for the non-bundled bridge reference. 69 Node tests pass; real Firefox pending.
+
+## 0.6.2 — BJB-UX-0010
+Remove duplicated native sidebar title. Compact header, 70 tests pass; Firefox acceptance pending.

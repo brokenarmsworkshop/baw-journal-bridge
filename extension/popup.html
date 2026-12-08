@@ -1,22 +1,21 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BAW Journal Bridge</title><link rel="stylesheet" href="popup.css"></head>
 <body>
-<header class="brand"><div class="status-dashboard"><div class="brand-context"><strong id="header-project">Aucun projet actif</strong><span id="header-agent">—</span></div>
+<header class="brand"><div class="bridge-version">BAW Journal Bridge <small>Version 0.6.9 · alpha</small></div><div class="status-dashboard"><div class="brand-context"><strong id="header-project">Aucun projet actif</strong><span id="header-agent">—</span></div>
 <div class="status-grid" aria-label="État des services">
-<button id="header-git" class="service" data-state="off" title="Configurer GitHub et choisir un projet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><small id="header-git-state">Commencer ici</small></button>
-<button id="header-chat" class="service" data-state="off" title="Configurer l’agent ou vérifier la surveillance"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-label="AI">
-  <title>AI chip — BAW Journal Bridge</title>
+<button id="header-git" class="service" data-state="off" aria-labelledby="git-label header-git-state" aria-describedby="git-tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span id="git-label">GitHub</span><small id="header-git-state">Commencer ici</small></button><span class="service-tip" id="git-tip" role="tooltip"></span>
+<button id="header-chat" aria-controls="ai-panel" aria-pressed="false" class="service" data-state="off" aria-labelledby="chat-label header-chat-state" aria-describedby="chat-tip"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-label="AI">
   <rect x="6" y="6" width="20" height="20" rx="4" stroke-width="2.8"/>
   <path d="M12 2.5V6M20 2.5V6M12 26V29.5M20 26V29.5M2.5 12H6M2.5 20H6M26 12H29.5M26 20H29.5" stroke-width="2.8"/>
   <path d="M10.5 20.25 14 11.75 17.5 20.25M12 17.25h4M21 11.75v8.5" stroke-width="2.3"/>
-</svg><span>IA</span><small id="header-chat-state">Non associé</small></button>
-<button id="header-db" class="service" data-state="off" title="Consulter le journal technique et l’état du stockage local"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><ellipse cx="16" cy="7" rx="10" ry="4"/><path d="M6 7v18c0 5 20 5 20 0V7M6 16c0 5 20 5 20 0"/></svg><span>Base de données</span><small id="header-db-state">Non configurée</small></button>
-</div><div class="brand-listener"><span id="header-listener-light" class="mini-light" data-state="off" aria-hidden="true"></span><span id="header-listener-state">Listener : arrêté</span></div>
+</svg><span id="chat-label">IA</span><small id="header-chat-state">Non associé</small></button><span class="service-tip" id="chat-tip" role="tooltip"></span>
+<button id="header-db" class="service" data-state="off" aria-labelledby="db-label header-db-state" aria-describedby="db-tip"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><ellipse cx="16" cy="7" rx="10" ry="4"/><path d="M6 7v18c0 5 20 5 20 0V7M6 16c0 5 20 5 20 0"/></svg><span id="db-label">Base de données</span><small id="header-db-state">Non configurée</small></button><span class="service-tip" id="db-tip" role="tooltip"></span>
+</div><div id="header-listener-row" class="brand-listener"><span id="header-listener-light" class="mini-light" data-state="off" aria-hidden="true"></span><span id="header-listener-state">Listener : arrêté</span></div>
 </div><div id="setup-notice" class="setup-notice" role="status" aria-live="polite"><strong id="setup-message">Commencer par les connexions.</strong><button id="setup-next" class="primary">Configurer Git</button></div></header>
 <div id="bridge-menu" class="panel">
 <nav class="pair" aria-label="Vues du Bridge">
 <button id="main-view" class="secondary" aria-pressed="true">Espace de travail</button>
-<button id="manage-view" class="secondary" aria-pressed="false">Agents</button>
+
 <button id="transmissions-view" class="secondary" aria-pressed="false">Transmissions</button>
 
 <button id="settings-view" class="secondary" aria-expanded="false" aria-controls="settings-panel">Paramètres</button></nav></div>
@@ -30,14 +29,8 @@
 <section id="workspace-links" class="panel"><h2>Conversations du projet</h2><p id="workspace-agent-state" class="hint" role="status"></p><div id="workspace-agents" class="agents"></div><button id="workspace-configure-agents" class="secondary">Configurer les agents</button></section>
 </main>
 <main id="git-panel" hidden>
-<section class="panel"><h2>Git · Démarrage</h2><ol class="onboarding-steps"><li>Choisis un espace de travail existant, ou connecte GitHub pour en créer un.</li><li>Active le jeton du bon compte puis importe un dépôt si nécessaire.</li><li>Confirme ta session ChatGPT.</li><li>Active les agents depuis l’espace Agents.</li></ol><p id="git-feedback" role="status" aria-live="polite">Aucun compte connecté.</p></section>
-<section class="panel">
-<h2>1. Espace de travail</h2><label for="git-project">Projets déjà ajoutés au Bridge</label>
-<select id="git-project"></select>
-<button id="git-open-project" class="primary">Utiliser ce projet</button>
-<button id="git-edit-project" class="quiet">Modifier ses réglages</button>
-<p class="hint">Aucun projet disponible ? Connecte un compte GitHub ci-dessous, puis importe un dépôt.</p></section><section class="panel"><h2>2. Comptes et jetons GitHub</h2>
-<p id="git-account-state" class="connection-state" role="status">Mode public disponible.</p>
+<section class="panel"><h2>1. Choisir le compte GitHub</h2>
+<p class="hint">Pour un dépôt public, tu peux passer directement au choix du projet.</p><p id="git-feedback" role="status"></p><p id="git-account-state" class="connection-state" role="status">Mode public disponible.</p>
 <div class="token-toolbar"><h3>Mes jetons</h3><button id="git-add-token" class="secondary" title="Ajouter un jeton" aria-label="Ajouter un jeton">+ Ajouter</button></div><p id="git-token-context" class="hint" role="status"></p><div id="git-token-list" class="token-list" aria-live="polite"></div><p class="hint">Un seul jeton actif à la fois. Les accès connus sont comparés au projet choisi ; active un jeton pour actualiser ses accès. Les valeurs restent masquées et sont oubliées à la fermeture de Firefox.</p><details id="git-connect-options" open><summary>Ajouter un jeton / changer de compte GitHub</summary>
 <h3>Créer le jeton sur GitHub</h3>
 <label for="git-token-name">Nom à saisir sur GitHub</label>
@@ -62,7 +55,8 @@
 <button id="git-manage-account" class="secondary">Voir les jetons sur GitHub</button>
 <button id="git-disconnect" class="quiet" hidden>Neutraliser le jeton actif</button>
 </section>
-<section class="panel"><h2>3. Importer ou créer un projet</h2><h3>Importer un dépôt GitHub</h3>
+<section class="panel"><h2>2. Choisir le projet Git</h2><label for="git-project">Projets déjà ajoutés au Bridge</label>
+<select id="git-project"></select><button id="git-edit-project" class="quiet">Modifier ses réglages</button><h3>Importer un dépôt GitHub</h3>
 <label for="git-repos">Dépôts accessibles avec ton jeton</label>
 <select id="git-repos"><option value="">Connecte GitHub pour charger tes dépôts</option></select>
 <p id="git-repo-feedback" class="hint" role="status">La liste se charge après la connexion à GitHub.</p>
@@ -92,25 +86,14 @@
 <button id="git-new-repo" class="primary">Créer le dépôt sur GitHub</button>
 <button id="git-template" class="secondary">Voir les fichiers du modèle</button>
 </details>
-<section class="panel"><h2>4. Vérification du projet</h2><p id="git-check-status">Sélectionne un projet.</p><div id="git-check-results"></div><button id="git-verify" class="secondary">Vérifier les fichiers Git</button><button id="git-next" class="primary">Continuer vers Agents</button></section><section class="panel">
-<h2>5. Session ChatGPT</h2>
-<p id="chat-session-state" class="connection-state" role="status">Session à confirmer.</p>
-<button id="chat-login" class="secondary">Ouvrir ChatGPT</button>
-<label for="chat-session-name">Nom de la session dans le Bridge</label>
-<input id="chat-session-name" maxlength="60" placeholder="Ex. Compte atelier" autocomplete="off">
-<p class="hint">Utilise le nom affiché dans ton profil ChatGPT ou un libellé de ton choix. Firefox permet au Bridge de voir si un onglet ChatGPT est ouvert. Tu confirmes toi-même le compte utilisé.</p>
-<button id="chat-confirm" class="primary">Confirmer ma session ChatGPT</button>
-<button id="chat-clear" class="quiet" hidden>Retirer la confirmation</button>
-<p id="chat-feedback" class="hint" role="status"></p>
-</section>
-<section class="panel"><h2>Base de données (facultative)</h2><p>Non disponible dans cette alpha. Le mode local fonctionne sans base distante.</p></section></main>
-<main id="transmissions-panel" hidden><section class="panel" aria-labelledby="trans-heading"><h2 id="trans-heading">Transmissions</h2><div id="handoffs" class="handoffs" aria-live="polite"></div><button id="scan" class="secondary">Vérifier le dernier message</button></section>
+<section class="panel"><h2>3. Vérifier les fichiers du projet</h2><p id="git-check-status">Sélectionne un projet.</p><div id="git-check-results"></div><button id="git-verify" class="secondary">Vérifier les fichiers Git</button></section>
+<section class="panel"><h2>4. Valider le projet</h2><button id="git-open-project" class="primary">Utiliser ce projet et continuer vers IA</button></section></main><main id="transmissions-panel" hidden><section class="panel" aria-labelledby="trans-heading"><h2 id="trans-heading">Transmissions</h2><div id="handoffs" class="handoffs" aria-live="polite"></div><button id="scan" class="secondary">Vérifier le dernier message</button></section>
 <section class="panel"><h2>Signaux structurés BJB/1</h2><button id="bjb-auto-state" class="indicator" data-state="off" aria-label="État surveillance BJB/1">BJB/1 : arrêté</button><div class="pair"><button id="bjb-auto-start" class="primary">Automatiser BJB/1</button><button id="bjb-auto-stop" class="secondary">Arrêter BJB/1</button></div><div id="bjb-auto-events" class="handoffs" aria-live="polite"></div><p class="hint">Propositions locales non vérifiées. Lecture explicite du chat associé ; aucun envoi automatique.</p><label for="signal-type">Type</label><select id="signal-type"><option>TX</option><option>OK</option><option>BL</option><option>VA</option><option>JR</option><option>PA</option><option>RE</option><option>SEC</option></select><label for="signal-target">Destination</label><input id="signal-target" value="A03" maxlength="6"><button id="signal-create" class="primary">Créer le signal</button><textarea id="signal-marker" rows="5" readonly aria-label="Marqueur généré"></textarea><button id="signal-copy" class="secondary" disabled>Copier la consigne de test</button><button id="signal-scan" class="primary">Parcourir le chat actif (BJB/1)</button><div class="pair"><button id="signal-compact" class="secondary">Compacter les balises</button><button id="signal-restore" class="quiet">Rétablir le texte</button></div><p class="hint">Affichage local uniquement. Clique sur un badge pour lire son signal complet. Recharge la page pour revenir à l’affichage original.</p><div id="signal-results" aria-live="polite"></div></section><section class="panel" aria-labelledby="prompt-heading"><h2 id="prompt-heading">Reprendre le travail</h2><label for="mode">Consigne</label><select id="mode"><option value="resume">Consulter et reprendre</option><option value="handoff">Préparer une transmission</option></select><button id="generate" class="primary">Préparer la consigne</button>
 <label for="prompt">À vérifier avant envoi</label><textarea id="prompt" rows="5" readonly></textarea><button id="copy" class="secondary" disabled>Copier la consigne</button></section>
 
 </main>
 <section id="settings-panel" class="settings-menu" hidden aria-label="Menu des paramètres">
-<details class="panel settings-group" id="appearance-group"><summary>Apparence <span class="version">0.6.8</span></summary>
+<details class="panel settings-group" id="appearance-group"><summary>Apparence <span class="version">0.6.9</span></summary>
 <label for="theme-choice">Apparence</label><select id="theme-choice"><option value="auto">Automatique — Firefox</option><option value="light">Claire</option><option value="dark">Sombre</option></select><p class="hint">Par défaut, le Bridge suit le thème de l’environnement signalé par Firefox.</p>
 <p id="tab-context" class="context-label" role="status">Identification de l’onglet…</p>
 <label for="role">Agent de travail</label><input id="role" value="A00" maxlength="6" autocomplete="off">
@@ -123,9 +106,23 @@
 <details class="panel settings-group" id="diagnostics-group"><summary>Journal technique local</summary><p class="hint">Codes d’état et heures uniquement. Aucun contenu, URL ni identifiant. Effacé à la fermeture du panneau.</p><button id="probe-dom" class="secondary">Diagnostiquer la structure ChatGPT</button><button id="probe-selection" class="primary">Analyser le message sélectionné (structure et commandes)</button><label for="diagnostic-log">Derniers événements</label><textarea id="diagnostic-log" rows="5" readonly></textarea><div class="pair"><button id="copy-log" class="secondary">Copier</button><button id="clear-log" class="quiet">Effacer</button></div></details>
 <details class="panel settings-group" id="license-panel"><summary>Licences et crédits</summary><div class="credits-marks"><img class="brand-logo baw-logo" src="icons/baw-mark.png" alt="Broken Arms Workshop"><span class="baw-compact" role="img" aria-label="Broken Arms Workshop"><img src="icons/baw-compact.webp" alt=""></span><img class="brand-logo bridge-logo" src="icons/bridge-mark.png" alt="Pont"></div><p>Code et pictogrammes originaux BAW : MIT. Pictogramme GitHub : <a href="https://github.com/lucide-icons/lucide/blob/0.456.0/icons/github.svg" target="_blank" rel="noopener noreferrer">Lucide 0.456.0</a>, ISC (voir crédits), marque GitHub ; aucune affiliation. Logo officiel BAW : identité de marque, réservée à Broken Arms Workshop. <a href="https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licence</a>.</p><p>Pont intégré (recadrage, transparence, noir/blanc, redimensionnement) : <a href="https://commons.wikimedia.org/wiki/File:Map_bridge_icon.png" target="_blank" rel="noopener noreferrer">Surprizi, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. <a href="https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">Attributions complètes</a>.</p></details>
 </section>
-<section id="manage-panel" class="panel" hidden aria-labelledby="manage-heading">
-<h2 id="manage-heading">Gestion du projet</h2>
-<label for="manage-project">Projet</label><select id="manage-project"></select>
+<main id="ai-panel" hidden aria-labelledby="ai-heading">
+<section class="panel"><h2 id="ai-heading" tabindex="-1">Configuration IA</h2><p id="ai-context"></p></section>
+<details id="ai-session" class="panel" open><summary id="ai-session-summary">1. Compte ChatGPT</summary>
+<p id="chat-session-state" class="connection-state" role="status">Session à confirmer.</p>
+<button id="chat-login" class="secondary">Ouvrir ChatGPT</button>
+<label for="chat-session-name">Nom de la session dans le Bridge</label>
+<input id="chat-session-name" maxlength="60" placeholder="Ex. Compte atelier" autocomplete="off">
+<p class="hint">Utilise le nom affiché dans ton profil ChatGPT ou un libellé de ton choix. Firefox permet au Bridge de voir si un onglet ChatGPT est ouvert. Tu confirmes toi-même le compte utilisé.</p>
+<button id="chat-confirm" class="primary">Confirmer ma session ChatGPT</button>
+<button id="chat-clear" class="quiet" hidden>Retirer la confirmation</button>
+<p id="chat-feedback" class="hint" role="status"></p>
+</details>
+<details class="panel" id="ai-project-step" hidden><summary id="ai-project-summary">2. Projet ChatGPT</summary>
+<p>Dans ChatGPT, ouvre la page d’accueil du projet. Si tu dois le créer, choisis « Nouveau projet » dans ChatGPT. Reviens ensuite à ce panneau en gardant la page du projet active.</p>
+<button id="ai-use-project" class="primary">Utiliser le projet ChatGPT de l’onglet actif</button>
+<p id="ai-project-state" role="status"></p></details>
+<section class="panel" id="ai-agents" hidden><h2>3. Configurer les agents et leurs chats</h2>
 <button id="activate-project" class="primary">Synchroniser les agents et préparer les chats manquants</button>
 <button id="edit-agents" class="secondary">Modifier les agents sur GitHub</button>
 <p class="hint">Les agents sont lus dans agents/MANDATS.md. Pour réutiliser un chat, ouvre-le, choisis son agent ci-dessous et associe-le. Pour démarrer un chat préparé, ouvre son onglet, copie la consigne du Bridge et envoie-la dans ChatGPT.</p>
@@ -135,6 +132,6 @@
 <label for="manage-role">Agent à associer à la conversation active</label><select id="manage-role"></select>
 <button id="associate" class="secondary">Associer la conversation active</button>
 <button id="forget" class="quiet">Oublier l’association</button>
-</section>
+</section></main>
 <footer><p id="status" role="status" aria-live="polite">Prêt.</p><small>Mode local · sans télémétrie</small></footer>
 <script type="module" src="popup.mjs"></script></body></html>

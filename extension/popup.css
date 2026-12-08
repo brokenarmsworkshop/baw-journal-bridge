@@ -8,7 +8,7 @@
 #listener-state,#diagnostic-log{scroll-margin-top:220px}@media(max-height:500px){.brand{position:static}#listener-state,#diagnostic-log{scroll-margin-top:10px}}
 
 [hidden]{display:none!important}
-#bridge-menu,#manage-panel{margin:8px 10px}
+#bridge-menu{margin:8px 10px}
 .status-dashboard{padding:8px;background:#152a38;color:#fff;border-radius:8px}
 .status-dashboard .brand-context{flex-wrap:wrap}
 .status-dashboard .brand-context span{white-space:normal;overflow-wrap:anywhere}
@@ -70,8 +70,6 @@
 /* One compact status strip under Firefox's own native title. */
 .brand{padding:5px 10px;position:static}.brand-context{margin-top:0}.status-dashboard{padding:0}.brand .status-grid{gap:4px}.brand .service{min-height:62px;padding:4px 2px}.brand .service svg{width:26px;height:26px}
 #bridge-menu nav{grid-template-columns:repeat(2,minmax(0,1fr))}
-#header-git[data-attention=true]{border:2px solid var(--state-warn);background:var(--sub);box-shadow:0 0 0 2px var(--state-warn);cursor:pointer}
-#header-git[data-attention=true] small{font-weight:700;color:var(--state-warn)}
 #first-run{border:2px solid var(--state-warn)}.onboarding-steps{padding-left:20px;margin:6px 0}.onboarding-steps li{margin:5px 0}
 #git-connect-options{margin:8px 0}#git-check-results p{margin:4px 0;font-size:12px}
 .credits-marks{display:flex;align-items:center;gap:12px;margin:8px 0}.credits-marks .baw-logo{width:75px}.credits-marks .bridge-logo{width:40px}.credits-marks .brand-logo{filter:var(--logo-filter,none)}
@@ -80,8 +78,6 @@
 .setup-notice{margin:6px 0 2px;padding:7px;border:1px solid var(--state-warn);border-radius:7px;color:var(--text);background:var(--card);font-size:12px}
 .setup-notice[data-ready=true]{border-color:var(--state-on)}
 .setup-notice button{min-height:30px;font-size:12px;padding:4px;margin-top:5px}
-#header-chat[data-attention=true]{border:2px solid var(--state-warn);cursor:pointer}
-#header-chat[data-attention=true] small{font-weight:700;color:var(--state-warn)}
 
 .connection-state{border-inline-start:3px solid var(--state-warn);padding-inline-start:8px;font-weight:650}
 .connection-state[data-state="on"]{border-color:var(--state-on)}
@@ -96,3 +92,10 @@
 .token-switch[aria-checked=true]::before{background:radial-gradient(circle at 26px 10px,#fff 0 7px,transparent 7.5px),var(--state-on)}
 .token-row[data-compatibility=unlisted] .token-switch[aria-checked=true]::before,.token-row[data-compatibility=unknown] .token-switch[aria-checked=true]::before{background:radial-gradient(circle at 26px 10px,#fff 0 7px,transparent 7.5px),var(--state-warn)}
 .token-row[data-compatibility=error] .token-switch[aria-checked=true]::before{background:radial-gradient(circle at 26px 10px,#fff 0 7px,transparent 7.5px),var(--state-error)}
+
+.bridge-version{align-self:stretch;font-weight:650}.bridge-version small{display:block;color:var(--muted);font-weight:400}.service[aria-pressed=true]{background:var(--card)}
+.service small{overflow-wrap:anywhere}
+
+.status-grid{position:relative}
+.service-tip{position:absolute;inset:calc(100% + 3px) 0 auto;z-index:5;visibility:hidden;opacity:0;pointer-events:none;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--text);box-shadow:var(--shadow);font-size:12px;line-height:1.45;text-align:left;white-space:pre-line}
+.service:hover + .service-tip,.service:focus-visible + .service-tip{visibility:visible;opacity:1;transition:opacity .1s .5s,visibility 0s .5s}

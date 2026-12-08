@@ -4,7 +4,7 @@ import {scanLastAssistant,probeStructure,probeSelection} from "./scan.mjs";
 import {issueSignal,issuedFor,parseSignal} from "./protocol.mjs";
 import {scanIssuedSignals} from "./signal-scan.mjs";
 import {setSignalBadges} from "./signal-badges.mjs";
-import {githubOrigin, mandatesUrl, readGitAgents, linkNewConversation, hasOpeningMessage} from "./git-agents.mjs";
+import {projectHomeUrl, githubOrigin, mandatesUrl, readGitAgents, linkNewConversation, hasOpeningMessage} from "./git-agents.mjs";
 import {normalizeToken,readAccount,listRepos,checkProfile} from "./git-account.mjs";
 import {enableBjb} from "./bjb-enable.mjs";
 const $=id=>document.getElementById(id);
@@ -22,7 +22,7 @@ $("theme-choice").addEventListener("change",()=>{
 browser.storage.local.get("appearance").then(saved=>{if(!themeEdited) applyTheme(saved.appearance);}).catch(()=>{});
 
 function renderProjects() {
- for (const id of ["project", "manage-project", "git-project"]) {
+ for (const id of ["project", "git-project"]) {
   const select = $(id);
   const selected = select.value;
   select.replaceChildren(new Option("— Choisir un projet —",""));
@@ -34,7 +34,7 @@ function renderProjects() {
 }
 renderProjects();
 
-$("project").addEventListener("change",()=>{ $("manage-project").value=$("project").value; $("git-project").value=$("project").value; renderOnboarding(); browser.storage.local.set({selectedProject:$("project").value}).catch(()=>status("Sélection non enregistrée.")); clear(); renderAgents(); refreshListener().catch(()=>{}); refreshGitPanel().catch(()=>{}); });
+$("project").addEventListener("change",()=>{ $("git-project").value=$("project").value; renderOnboarding(); browser.storage.local.set({selectedProject:$("project").value}).catch(()=>status("Sélection non enregistrée.")); clear(); renderAgents(); refreshListener().catch(()=>{}); refreshGitPanel().catch(()=>{}); });
 function clear(){ $("prompt").value=""; $("copy").disabled=true; }
 for(const id of ["role","mode"]) $(id).addEventListener("input",()=>{clear();renderAgents();});
 $("generate").addEventListener("click",()=>{clear();try{$("prompt").value=makePrompt($("project").value,$("role").value.trim().toUpperCase(),$("mode").value);$("copy").disabled=false;$("status").textContent="Consigne préparée, non envoyée.";}catch(e){$("status").textContent=e.message;}});
@@ -49,12 +49,12 @@ $("clear-log").addEventListener("click",()=>{logEntries.length=0;lastLog="";$("d
 const status=s=>$("status").textContent=s;
 async function active(){return (await browser.tabs.query({active:true,currentWindow:true}))[0];}
 function identity(){return {project:$("project").value,role:normalizeRole($("role").value)};}
-function managedIdentity(){return {project:$("manage-project").value,role:normalizeRole($("manage-role").value)};}
+function managedIdentity(){return {project:$("project").value,role:normalizeRole($("manage-role").value)};}
 async function boot(){
   const saved=await browser.storage.local.get(["routes","profiles","selectedProject","verifiedProjects","gitAgents"]);verifiedProjects=saved.verifiedProjects||{};gitRegistry=saved.gitAgents||{};routes=Array.isArray(saved.routes)?saved.routes:[];
   for(const [id,p] of Object.entries(saved.profiles||{})){try{addProject(id,p);}catch{/* invalid saved profile ignored */}}renderProjects();
   const t=await active();currentTab=t;const match=identifyRoute(routes,t?.url);
-  if(Object.hasOwn(projects,saved.selectedProject)) $("project").value=saved.selectedProject; else if(match) $("project").value=match.project; $("manage-project").value=$("project").value; $("git-project").value=$("project").value; if(match){$("role").value=match.role;status("Agent reconnu : "+match.role);} renderAgents(); renderOnboarding(); await refreshGitPanel(); if(!$("project").value)setView("git");
+  if(Object.hasOwn(projects,saved.selectedProject)) $("project").value=saved.selectedProject; else if(match) $("project").value=match.project; $("git-project").value=$("project").value; if(match){$("role").value=match.role;status("Agent reconnu : "+match.role);} renderAgents(); renderOnboarding(); await refreshGitPanel(); if(!$("project").value)setView("git");
 }
 boot().then(refreshListener).catch(()=>status("Registre indisponible."));
 $("associate").addEventListener("click", async () => {
@@ -62,6 +62,7 @@ $("associate").addEventListener("click", async () => {
   const tab = await active();
   const url = conversationUrl(tab?.url);
   const {project, role} = managedIdentity();
+  if(!await currentAiTarget(project))throw Error("Choisis un projet ChatGPT dans IA.");
   if (tab?.incognito || !url) throw new Error("Ouvre la conversation à associer dans une fenêtre normale.");
   await navigator.locks.request("baw-agent-drafts", async () => {
    const {routes: current = [], gitAgents = {}} = await browser.storage.local.get(["routes", "gitAgents"]);
@@ -139,43 +140,57 @@ $("copy-title").addEventListener("click", async () => {
   status("Impossible de copier le titre.");
  }
 });
-let lastView="main",activeView="main";
-function setView(view) {
- if(view==="settings"){if(activeView!=="settings")lastView=activeView;else view=lastView;}
+let activeView="main";
+const viewHistory=[];
+function toggleConfig(view){
+ if(activeView===view){setView(viewHistory.pop() || "main",true);return;}
+ setView(view);
+}
+function setView(view,returning=false) {
+ if(!returning && view!==activeView){
+  if(view==="git" || view==="settings")viewHistory.push(activeView);
+  else viewHistory.length=0;
+ }
+ if(activeView!==view)status("");
  activeView=view;
- for (const name of ["main", "manage", "transmissions", "settings","git"]) {
+ paintGitHeader();
+ $("setup-notice").hidden=view!=="main";
+ for (const name of ["main", "ai", "transmissions", "settings","git"]) {
   $(name + "-panel").hidden = name !== view;
-  const control=name==="git"?$("header-git"):$(name+"-view");
+  const control=name==="git"?$("header-git"):name==="ai"?$("header-chat"):$(name+"-view");
   control.setAttribute(name==="settings"?"aria-expanded":"aria-pressed",String(name===view));
  }
  if(view==="git")refreshGitPanel().catch(()=>{});
 
- if(view === "manage") $("manage-project").value=$("project").value;
- if (view === "manage") renderManagement().catch(e => status(e.message));
+ $("header-listener-row").hidden=view==="git" || view==="ai";
+ if (view === "ai") {
+  $("ai-agents").hidden=true;
+  $("ai-project-step").hidden=true;
+  $("ai-heading").focus();
+  refreshChatState().then(renderManagement).catch(e => status(e.message));
+ }
 }
 $("main-view").addEventListener("click", () => setView("main"));
-$("manage-view").addEventListener("click", () => setView("manage"));
 $("transmissions-view").addEventListener("click", () => setView("transmissions"));
-$("settings-view").addEventListener("click", () => setView("settings"));
+$("settings-view").addEventListener("click", () => toggleConfig("settings"));
 function showSettings(group){if(activeView!=="settings")setView("settings");if(group)$(group).open=true;}
 for(const group of document.querySelectorAll(".settings-group"))group.addEventListener("toggle",()=>{if(group.open)for(const other of document.querySelectorAll(".settings-group"))if(other!==group)other.open=false;});
-$("manage-project").addEventListener("change", () => { $("project").value=$("manage-project").value; $("project").dispatchEvent(new Event("change")); renderManagement().catch(e => status(e.message)); });
 
 async function renderManagement() {
- const project = $("manage-project").value;
+ const project = $("project").value;
  const [{gitAgents = {}, routes: current = []}, {agentDrafts = {}}, tab] = await Promise.all([
   browser.storage.local.get(["gitAgents", "routes"]),
   browser.storage.session.get("agentDrafts"),
   active()
  ]);
  const agents = gitAgents[project] || [];
- if (project !== $("manage-project").value) return;
+ if (project !== $("project").value) return;
  const activeDraft = agentDrafts[tab?.id];
  const activeRoute = !tab?.incognito ? identifyRoute(current, tab?.url) : null;
  const titledAgent = activeRoute?.project === project && agents.find(agent => agent.role === activeRoute.role);
  $("copy-title").hidden = !titledAgent;
  $("copy-title").value = titledAgent ? agentTitle(titledAgent) : "";
- $("copy-opening").hidden = !activeDraft || tab.incognito;
+ $("copy-opening").hidden = !sameTarget(activeDraft,aiTarget) || activeDraft.project!==project || tab.incognito;
  const selected = $("manage-role").value;
  $("manage-role").replaceChildren(...agents.map(({role, label}) => new Option(agentTitle({role, label}), role)));
  if (agents.some(agent => agent.role === selected)) $("manage-role").value = selected;
@@ -183,28 +198,28 @@ async function renderManagement() {
  root.replaceChildren();
  for (const {role, label} of agents) {
   const route = findRoute(current, project, role);
-  const tabId = Object.keys(agentDrafts).find(id => agentDrafts[id].project === project && agentDrafts[id].role === role);
+  const tabId = Object.keys(agentDrafts).find(id => agentDrafts[id].project === project && agentDrafts[id].role === role && sameTarget(agentDrafts[id],aiTarget));
   const button = document.createElement("button");
   button.className = "secondary";
   button.textContent = agentTitle({role, label}) + " · " + (route ? "Ouvrir" : tabId ? "Ouvrir l’onglet préparé" : "À préparer");
   button.disabled = !route && !tabId;
   button.addEventListener("click", () => {
    const action = route ? openAgent(project, role) : browser.tabs.update(Number(tabId), {active: true});
-   action.catch(() => status("Onglet indisponible. Actualise le projet Git."));
+   action.catch(() => status("Onglet fermé. Relance la préparation depuis IA."));
   });
   root.append(button);
  }
 }
 
 $("edit-agents").addEventListener("click", () => {
- const profile = projects[$("manage-project").value];
+ const profile = projects[$("project").value];
  if(!profile){status("Choisis un projet dans Git.");return;}
  browser.tabs.create({url: mandatesUrl(profile)}).catch(e => status(e.message));
 });
 
 $("activate-project").addEventListener("click", async () => {
  const button = $("activate-project");
- const project = $("manage-project").value;
+ const project = $("project").value;
  button.disabled = true;
  try {
   if (!await browser.permissions.request({origins: [githubOrigin, host]})) {
@@ -212,6 +227,8 @@ $("activate-project").addEventListener("click", async () => {
   }
   if ((await active())?.incognito) throw new Error("Ouvre le Bridge dans une fenêtre normale.");
   if(!projects[project])throw Error("Choisis un projet dans Git.");
+  const target=await currentAiTarget(project);
+  if(!target || !await hasChatTab())throw Error("Confirme le compte puis choisis le projet ChatGPT.");
   const agents = await readGitAgents(projects[project],fetch,(await browser.storage.session.get("gitToken")).gitToken||"");
   await navigator.locks.request("baw-agent-drafts", async () => {
    const {gitAgents = {}, routes: current = []} = await browser.storage.local.get(["gitAgents", "routes"]);
@@ -220,20 +237,24 @@ $("activate-project").addEventListener("click", async () => {
    const openIds = new Set(tabs.map(tab => String(tab.id)));
    for (const id of Object.keys(agentDrafts)) {
     const draft = agentDrafts[id];
-    if (!openIds.has(id) || (draft.project === project && !agents.some(agent => agent.role === draft.role))) delete agentDrafts[id];
+    if (!openIds.has(id) || (draft.project === project && (!sameTarget(draft,target) || !agents.some(agent => agent.role === draft.role)))) delete agentDrafts[id];
    }
    await browser.storage.local.set({gitAgents: {...gitAgents, [project]: agents}});
    await browser.storage.session.set({agentDrafts});
+   let prepared=0;
    for (const agent of agents) {
     const {role} = agent;
     if (findRoute(current, project, role) || Object.values(agentDrafts).some(draft => draft.project === project && draft.role === role)) continue;
+    const liveTarget=await currentAiTarget(project);
+    if(project!==$("project").value || !liveTarget || liveTarget.session!==target.session || liveTarget.url!==target.url)throw Error("La sélection a changé. Relance la synchronisation.");
     const message = `${agentTitle(agent)}. ${makePrompt(project,role,"resume")} Référence ${crypto.randomUUID()}.`;
-    const tab = await browser.tabs.create({url: "https://chatgpt.com/", active: false});
-    agentDrafts[tab.id] = {project, role, message};
+    const tab = await browser.tabs.create({url: target.url, active: false});
+    agentDrafts[tab.id] = {project, role, message, home:target.url, session:target.session};
+    prepared++;
     await browser.storage.session.set({agentDrafts});
    }
+   status(prepared ? prepared+" onglet(s) préparé(s) dans le projet ChatGPT." : "Agents synchronisés. Aucun nouvel onglet à préparer.");
   });
-  status("Liste synchronisée avec Git. Ouvre un onglet préparé ou associe une conversation existante.");
  } catch (e) {
   status(e.message);
  } finally {
@@ -247,7 +268,7 @@ $("copy-opening").addEventListener("click", async () => {
   const tab = await active();
   const {agentDrafts = {}} = await browser.storage.session.get("agentDrafts");
   const draft = agentDrafts[tab?.id];
-  if (!draft || tab.incognito) throw new Error("Ouvre l’onglet préparé pour cet agent.");
+  if (!draft || draft.project!==$("project").value || !sameTarget(draft,await currentAiTarget(draft.project)) || tab.incognito) throw new Error("Ouvre l’onglet préparé pour cet agent.");
   await navigator.clipboard.writeText(draft.message);
   status("Consigne copiée. Colle-la dans cet onglet, puis envoie-la pour démarrer la mission et associer la conversation.");
  } catch (e) {
@@ -258,13 +279,14 @@ $("copy-opening").addEventListener("click", async () => {
 async function completeDraft(tab, url) {
  const {agentDrafts = {}} = await browser.storage.session.get("agentDrafts");
  const draft = agentDrafts[tab.id];
- if (!draft) return;
+ if (!draft || !sameTarget(draft,await currentAiTarget(draft.project))) return;
  const [result] = await browser.scripting.executeScript({
   target: {tabId: tab.id}, func: hasOpeningMessage, args: [url, draft.message]
  });
  if (result?.result !== true) return;
  await navigator.locks.request("baw-agent-drafts", async () => {
   const {agentDrafts: pending = {}} = await browser.storage.session.get("agentDrafts");
+  if (!sameTarget(draft,await currentAiTarget(draft.project)))return;
   if (pending[tab.id]?.message !== draft.message || conversationUrl((await browser.tabs.get(tab.id)).url) !== url) return;
   const {gitAgents = {}, routes: current = []} = await browser.storage.local.get(["gitAgents", "routes"]);
   if (!gitAgents[draft.project]?.some(agent => agent.role === draft.role)) return;
@@ -307,7 +329,7 @@ async function refreshListener(){
  const permitted=await browser.permissions.contains({origins:[host]});if(seq!==refreshSeq)return;
  if (url && !route && !t.incognito && permitted) await completeDraft(t, url).catch(() => {});
  if (seq!==refreshSeq) return;
- if (!$("manage-panel").hidden) await renderManagement().catch(() => {});
+ if (!$("ai-panel").hidden) await renderManagement().catch(() => {});
  if (seq!==refreshSeq) return;
  $("grant-host").hidden=permitted;
  $("tab-context").textContent=t?.incognito?"Navigation privée exclue":route?"Agent actif : "+routeTitle(route):url?"Conversation non associée":"Onglet non reconnu — ouvrir ChatGPT ou autoriser l’accès";
@@ -352,12 +374,13 @@ async function saveProject(){
  if(editingProject&&(projects[id].repo!==form.repo||projects[id].branch!==form.branch))throw Error("Pour un autre dépôt ou une autre branche, crée un nouveau projet.");
  if(!await browser.permissions.request({origins:[githubOrigin]}))throw Error("Autorisation GitHub refusée. Aucun projet enregistré.");
  const token=(await browser.storage.session.get("gitToken")).gitToken||"";
- const {checks,agents}=await verifyProjectFiles(form,token);
+ const checks=await checkProfile(form,token);
+ await rememberGitCheck(id,form,token,checks.every(c=>c.ok));
  renderChecks(checks);
  if(checks.some(x=>!x.ok)){projectFeedback("Import impossible. Vérifie les fichiers signalés plus bas ou corrige les réglages manuels.");$("project-config").open=true;return;}
- if(id==="demo"){await storeVerifiedProject(id,projects[id],agents);selectProject(id);projectFeedback("Le projet de démonstration est prêt.");return;}
+ if(id==="demo"){await storeVerifiedProject(id,projects[id]);continueToAi(id);projectFeedback("Le projet de démonstration est prêt.");return;}
  const p=editingProject||existing?updateProject(id,form):addProject(id,form);
- await storeVerifiedProject(id,p,agents,true);renderProjects();selectProject(id);editingProject=null;$("project-config").open=false;projectFeedback("Projet importé. "+agents.length+" agent(s) lu(s) dans Git.");setView("main");
+ await storeVerifiedProject(id,p,true);renderProjects();editingProject=null;$("project-config").open=false;continueToAi(id);
 }catch(e){projectFeedback(e.message);}
  finally{
   savingProject=false;
@@ -372,6 +395,9 @@ const update=()=>refreshListener().catch(()=>{});
 browser.tabs.onActivated.addListener(update);
 browser.tabs.onUpdated.addListener((id,change)=>{if(id===currentTab?.id&&(change.url||change.status==="complete"))update();});
 browser.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&(changes.routes||changes.profiles||changes.gitAgents)){update();renderAgents();}});
+browser.storage.onChanged.addListener((changes,area)=>{
+ if(area==="session" && Object.keys(changes).some(key=>key.startsWith("chatSession") || key===targetKey($("project").value)))refreshChatTabState();
+});
 setInterval(update,2500);
 
 $("probe-dom").addEventListener("click",async()=>{try{
@@ -432,19 +458,46 @@ $("signal-scan").addEventListener("click",async()=>{try{
  log("BJB_MATCH_"+valid.length);status(valid.length?valid.length+" proposition(s) à vérifier dans Git.":"Aucun signal émis retrouvé dans le chat visible.");
 }catch(e){log("BJB_SCAN_FAILED");status(e.message);}});
 
-let headerRoute=null,headerTokenRegistry={tokens:[],activeId:null};
+let headerTokenRegistry={tokens:[],activeId:null};
+const gitEvidence=new Map();
+function evidenceKey(item,id){return "gitCheck."+item.id+"."+id;}
+async function rememberGitCheck(id,profile,token,ok){
+ if(!token)return;
+ const {tokens}=await tokenRegistry();
+ const item=tokens.find(entry=>entry.token===token);
+ if(!item)return;
+ const key=evidenceKey(item,id);
+ const check={profile:JSON.stringify(profile),ok,checkedAt:Date.now()};
+ await browser.storage.session.set({[key]:check});
+ gitEvidence.set(key,check);
+ paintGitHeader();
+}
 function paintGitHeader(){
- const id=$("project").value,profile=projects[id],verified=isProjectVerified(id);
+ const id=$("project").value,profile=projects[id];
  const item=headerTokenRegistry.tokens.find(t=>t.id===headerTokenRegistry.activeId);
- const bad=item&&(item.account?.rejected||item.account?.expiresAt&&item.account.expiresAt<=Date.now());
- const compatible=item&&tokenCompatibility(item,profile)==="compatible";
- const state=bad?"error":profile&&verified&&compatible?"on":profile&&!item?"off":"warn";
- $("header-git").dataset.state=state;
- $("header-git").dataset.attention=String(state==="warn"||state==="error");
- $("header-git-state").textContent=bad?"Jeton expiré ou refusé":!profile?"Commencer ici":!item?(verified?"Fichiers vérifiés · sans jeton":"Sans jeton"):!compatible?"Accès à vérifier":verified?"Connecté":"Fichiers à vérifier";
+ const check=item && gitEvidence.get(evidenceKey(item,id));
+ const checked=!!check && check.profile===JSON.stringify(profile);
+ const expired=item?.account?.expiresAt && item.account.expiresAt<=Date.now();
+ const rejected=item?.account?.rejected;
+ const compatibility=item && tokenCompatibility(item,profile);
+ let state="off",result=profile?"Mode public · sans jeton":"Choisir un projet";
+ if(item){
+  if(expired || rejected){state="error";result=expired?"Jeton expiré":"Jeton refusé";}
+  else if(!profile){state="warn";result="Jeton actif · choisir un projet";}
+  else if(checked && !check.ok){state="error";result="Jeton actif · contrôle du projet en échec";}
+  else if(isProjectVerified(id) && (checked || compatibility==="compatible")){state="on";result="Jeton actif · projet vérifié";}
+  else {state="warn";result=compatibility==="unlisted"?"Jeton actif · dépôt non listé":"Jeton actif · projet à vérifier";}
+ }else if(profile && isProjectVerified(id)){result="Fichiers vérifiés · sans jeton";}
+ const button=$("header-git");
+ button.dataset.state=state;
+ $("header-git-state").textContent=item?"@"+item.account.login+" · "+item.label+" · "+result:result;
+ const detail=[profile ? profile.repo+" · "+profile.branch : "Aucun projet sélectionné",
+  item ? "Compte @"+item.account.login+" · jeton "+item.label : "Aucun jeton actif",
+  result,checked?"Dernier contrôle des fichiers le "+connectionDate.format(check.checkedAt):"",
+  activeView==="git"?"Cliquer pour fermer la configuration GitHub.":"Cliquer pour ouvrir la configuration GitHub."].filter(Boolean).join("\n");
+ $("git-tip").textContent=detail;
 }
 function setHeader(route,kind,label,storageOk){
- headerRoute=route;
  const selected=projects[$("project").value];
  const linked=route&&route.project===$("project").value;
  const readyGit=isProjectVerified($("project").value);
@@ -452,24 +505,28 @@ function setHeader(route,kind,label,storageOk){
  $("header-project").textContent=selected?selected.name:"Aucun projet actif";
  $("header-agent").textContent=linked?routeTitle(route):route?"Chat d’un autre projet":"—";
  paintGitHeader();
- $("header-chat").dataset.state=linked?(kind==="on"?"on":"warn"):"warn";
- $("header-chat").dataset.attention=String(!linked||kind!=="on");
- $("header-chat-state").textContent=linked?(kind==="on"?"Actif":"Surveillance à vérifier"):(chatConfirmed?"Agent à associer":"Session à ouvrir ou confirmer");
+ $("header-chat-state").textContent=!selected?"Choisir un projet Git":!chatConfirmed?"Compte à confirmer":!aiTarget?"Projet ChatGPT à choisir":linked?"Agent associé":associated?"Chats associés":"Agents à configurer";
+ $("header-chat").dataset.state=chatConfirmed && aiTarget && associated?"on":selected?"warn":"off";
  $("workspace-readiness").textContent=!selected?"Choisis un projet.":!isProjectVerified($("project").value)?"Git : vérification à effectuer.":!linked?(associated?"Ouvre une conversation associée ci-dessous.":"Configure les conversations des agents ci-dessous."):kind!=="on"?"IA : active la surveillance si souhaitée.":"Git vérifié · IA active.";
 
+ $("chat-tip").textContent=selected ? [$("header-chat-state").textContent,selected.name,
+  chatConfirmed ? $("chat-session-state").textContent : "Confirme le compte que tu utilises dans Firefox.",
+  aiTarget?"Projet ChatGPT : "+aiTarget.label:"", "Cliquer pour ouvrir la configuration IA."].filter(Boolean).join("\n")
+  : "Choisis d’abord le projet Git. Cliquer pour ouvrir la configuration GitHub.";
+ $("db-tip").textContent=storageOk?"Stockage local Firefox disponible. Cliquer pour ouvrir le journal technique.":"Stockage local indisponible. Cliquer pour consulter le diagnostic.";
  $("header-db").dataset.state=storageOk?"off":"error";$("header-db-state").textContent=storageOk?"Non configurée":"Erreur stockage local";
  if(!selected){setupAction="git";$("setup-message").textContent="1 · Configure GitHub et choisis ton projet.";$("setup-next").textContent="Configurer Git";}
- else if(!readyGit){setupAction="git";$("setup-message").textContent="2 · Vérifie les fichiers du projet Git.";$("setup-next").textContent="Vérifier Git";}
+ else if(!associated&&!aiTarget){setupAction="ai";$("setup-message").textContent="Configure le compte et le projet ChatGPT.";$("setup-next").textContent="Continuer vers IA";}
  else if(!linked&&associated){setupAction="main";$("setup-message").textContent="Les conversations associées sont accessibles depuis l’espace de travail.";$("setup-next").textContent="Espace de travail";}
- else if(!linked){setupAction="manage";$("setup-message").textContent="Associe une conversation existante ou prépare les chats depuis les mandats Git.";$("setup-next").textContent="Gérer les agents";}
+ else if(!linked){setupAction="ai";$("setup-message").textContent="Associe une conversation existante ou prépare les chats depuis les mandats Git.";$("setup-next").textContent="Gérer les agents";}
  else if(kind!=="on"){setupAction="settings";$("setup-message").textContent="Agent associé · surveillance à activer si souhaitée.";$("setup-next").textContent="Surveillance";}
  else{setupAction="main";$("setup-message").textContent="Git vérifié · agent actif · mode local.";$("setup-next").textContent="Espace de travail";}
  $("setup-notice").dataset.ready=String(!!readyGit&&!!linked&&kind==="on");
  $("header-listener-light").dataset.state=kind;$("header-listener-state").textContent="Listener : "+label;
 }
-$("header-git").addEventListener("click",()=>setView(activeView==="git"?"main":"git"));
+$("header-git").addEventListener("click",()=>toggleConfig("git"));
 $("start-git").addEventListener("click",()=>setView("git"));
-$("header-chat").addEventListener("click",()=>{if(!chatConfirmed&&!headerRoute){setView("git");$("chat-login").scrollIntoView({block:"center"});return;}if(!projects[$("project").value]){setView("git");return;}if(!headerRoute||headerRoute.project!==$("project").value){setView("manage");return;}showSettings("surveillance-group");$("listener-state").scrollIntoView({block:"center"});$("listener-state").focus();});
+$("header-chat").addEventListener("click",()=>setView(projects[$("project").value]?"ai":"git"));
 $("header-db").addEventListener("click",()=>{showSettings("diagnostics-group");const el=$("diagnostic-log");el.closest("details").open=true;el.scrollIntoView({block:"center"});el.focus();status("Stockage Firefox local uniquement. Aucune base distante configurée.");});
 
 async function presentation(mode){try{
@@ -526,21 +583,53 @@ const projectFeedback=message=>{$("git-repo-feedback").textContent=message;};
 function renderOnboarding(){
  const has=Object.hasOwn(projects,$("project").value);
  $("first-run").hidden=has;$("workspace-project").hidden=!has;$("workspace-links").hidden=!has;
- $("header-git").dataset.attention=String(!has);
- $("journal").disabled=!has;$("git-next").disabled=!has;$("manage-view").disabled=!has;$("transmissions-view").disabled=!has;
+ $("journal").disabled=!has;$("transmissions-view").disabled=!has;
 }
 function gitFeedback(message){$("git-feedback").textContent=message;}
-function selectProject(id){if(!Object.hasOwn(projects,id))throw Error("Choisis un projet.");$("project").value=id;$("project").dispatchEvent(new Event("change"));}
+function continueToAi(id){
+ if(!Object.hasOwn(projects,id))throw Error("Choisis un projet.");
+ $("project").value=id;
+ $("project").dispatchEvent(new Event("change"));
+ setView("ai");
+}
 const connectionDate=new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"});
 const gitTokenForm="https://github.com/settings/personal-access-tokens/new";
 async function hasChatTab(){
  if(!await browser.permissions.contains({origins:[host]}))return false;
  return (await browser.tabs.query({url:host})).some(t=>!t.incognito);
 }
+let aiTarget=null,aiStageKey="",chatRefresh=0;
+function targetKey(project){return "aiTarget."+project;}
+async function currentAiTarget(project){
+ const key=targetKey(project);
+ const session=await browser.storage.session.get([key,"chatSessionConfirmed","chatSessionLabel","chatSessionId"]);
+ const target=session[key];
+ if(session.chatSessionConfirmed && session.chatSessionId && target && target.session===session.chatSessionId && projectHomeUrl(target.url)===target.url)return target;
+ return null;
+}
+function sameTarget(draft,target){
+ return !!target && draft?.session===target.session && draft?.home===target.url;
+}
 async function refreshChatState(){
+ const seq=++chatRefresh,project=$("project").value;
+ const target=await currentAiTarget(project);
  const {chatSessionConfirmed,chatSessionLabel}=await browser.storage.session.get(["chatSessionConfirmed","chatSessionLabel"]);
  const open=await hasChatTab();
+ if(seq!==chatRefresh || project!==$("project").value)return;
  chatConfirmed=open&&chatSessionConfirmed===true;
+ aiTarget=chatConfirmed?target:null;
+ $("ai-context").textContent=projects[project]?.name||"Choisis un projet Git.";
+ $("ai-agents").hidden=!aiTarget;
+ $("ai-project-step").hidden=!chatConfirmed;
+ $("ai-session-summary").textContent="1. Compte ChatGPT"+(chatConfirmed?" · "+(chatSessionLabel||"Session confirmée"):"");
+ $("ai-project-summary").textContent="2. Projet ChatGPT"+(aiTarget?" · "+aiTarget.label:"");
+ const stageKey=JSON.stringify([project,chatConfirmed,aiTarget?.url,chatSessionLabel]);
+ if(stageKey!==aiStageKey){
+  aiStageKey=stageKey;
+  $("ai-session").open=!chatConfirmed;
+  $("ai-project-step").open=chatConfirmed&&!aiTarget;
+  $("ai-project-state").textContent="";
+ }
  const chatSessionName=chatSessionConfirmed?(chatSessionLabel||"Session sans nom"):"";
  const state=$("chat-session-state");
  state.dataset.state=chatConfirmed?"on":"warn";
@@ -564,12 +653,17 @@ async function setTokenRegistry(tokens,activeId){
  else{await browser.storage.session.remove(["gitToken","gitAccount","gitActiveTokenId"]);await browser.storage.session.set({gitTokens:tokens});}
 }
 function tokenCompatibility(item,profile){
- if(!profile?.repo||!item.access||Date.now()-item.access.checkedAt>300000)return "unknown";
+ if(!profile?.repo||!item.access)return "unknown";
  if(item.access.repos.some(repo=>repo.toLowerCase()===profile.repo.toLowerCase()))return "compatible";
  return item.access.truncated?"unknown":"unlisted";
 }
 async function renderTokenList(){
- const {tokens,activeId}=await tokenRegistry();headerTokenRegistry={tokens,activeId};paintGitHeader();const list=$("git-token-list");list.replaceChildren();
+ const {tokens,activeId}=await tokenRegistry();const item=tokens.find(t=>t.id===activeId),id=$("project").value;
+ if(item && id){
+  const key=evidenceKey(item,id),saved=await browser.storage.session.get(key);
+  if(saved[key])gitEvidence.set(key,saved[key]);
+ }
+ headerTokenRegistry={tokens,activeId};paintGitHeader();const list=$("git-token-list");list.replaceChildren();
  const profile=projects[$("git-project").value]||projects[$("project").value];
  $("git-token-context").textContent=profile?.repo?"Jetons pour "+profile.repo+" — accès en lecture, sélection manuelle.":"Sélectionne un projet pour comparer les accès.";
  if(!tokens.length){const p=document.createElement("p");p.textContent="Aucun jeton. Clique sur + Ajouter pour connecter GitHub.";p.className="hint";list.append(p);return {tokens,activeId};}
@@ -627,7 +721,9 @@ async function refreshGitPanel(){
  if(!tokenNameEdited) $("git-token-name").value=typeof gitTokenName==="string"?gitTokenName:"BAW Journal Bridge - "+(profile?.repo?.split("/")[1]||"nom-du-depot");
  $("git-edit-project").disabled=!$("git-project").value||$("git-project").value==="demo";
  $("git-open-project").disabled=!$("git-project").value;
- $("git-check-status").textContent=projects[$("project").value]?"Projet : "+projects[$("project").value].name:"Sélectionne un projet.";
+ const candidate=$("git-project").value;
+ $("git-verify").disabled=!projects[candidate];
+ $("git-check-status").textContent=projects[candidate]?(isProjectVerified(candidate)?"Fichiers vérifiés · ":"Projet à vérifier · ")+projects[candidate].name:"Sélectionne un projet.";
  await refreshChatState();
 }
 async function openGitPage(url,feedback=gitFeedback){
@@ -732,7 +828,7 @@ $("git-choose-repo").addEventListener("click",async()=>{
  if(!r)return;
  const existing=Object.entries(projects).find(([,p])=>p.repo.toLowerCase()===r.repo.toLowerCase()&&p.branch===r.branch);
  if(existing){
-  selectProject(existing[0]);
+  continueToAi(existing[0]);
   projectFeedback("Ce dépôt est déjà configuré. Le projet existant a été sélectionné.");
   return;
  }
@@ -741,58 +837,44 @@ $("git-choose-repo").addEventListener("click",async()=>{
  await saveProject();
 });
 $("git-public").addEventListener("click",()=>fillProject());
-$("git-project").addEventListener("change",()=>refreshGitPanel());
-$("git-open-project").addEventListener("click",()=>{try{selectProject($("git-project").value);setView("main");}catch(e){gitFeedback(e.message);}});
+$("git-project").addEventListener("change",()=>{ $("git-check-results").replaceChildren();refreshGitPanel().catch(e=>gitFeedback(e.message)); });
+$("git-open-project").addEventListener("click",()=>{try{continueToAi($("git-project").value);}catch(e){gitFeedback(e.message);}});
 $("git-edit-project").addEventListener("click",()=>{const id=$("git-project").value;if(projects[id]&&id!=="demo")fillProject(projects[id],id);});
 function isProjectVerified(id){
  return !!projects[id]&&verifiedProjects[id]===JSON.stringify(projects[id]);
 }
-async function storeVerifiedProject(id,profile,agents,saveProfile=false){
- const saved=await browser.storage.local.get(["profiles","gitAgents","verifiedProjects"]);
+async function storeVerifiedProject(id,profile,saveProfile=false){
+ const saved=await browser.storage.local.get(["profiles","verifiedProjects"]);
  const nextVerification={...saved.verifiedProjects,[id]:JSON.stringify(profile)};
- const nextAgents={...saved.gitAgents,[id]:agents};
- const data={gitAgents:nextAgents,verifiedProjects:nextVerification};
+ const data={verifiedProjects:nextVerification};
  if(saveProfile)data.profiles={...saved.profiles,[id]:profile};
  await browser.storage.local.set(data);
  verifiedProjects=nextVerification;
- gitRegistry=nextAgents;
-}
-async function verifyProjectFiles(profile,token){
- const checks=await checkProfile(profile,token);
- let agents=[];
- if(checks.every(c=>c.ok)){
-  try{agents=await readGitAgents(profile,fetch,token);}
-  catch(e){const record=checks.find(c=>c.path==="agents/MANDATS.md");record.ok=false;record.error=e.message;}
- }
- return {checks,agents};
 }
 function renderChecks(checks){$("git-check-results").replaceChildren(...checks.map(c=>{const p=document.createElement("p");p.textContent=(c.ok?"✓ ":"✗ ")+c.path+(c.error?" — "+c.error:"");return p;}));}
 $("git-verify").addEventListener("click",async()=>{
  try{
-  const id=$("project").value;
+  const id=$("git-project").value;
   if(!projects[id])throw Error("Choisis un projet.");
   if(!await browser.permissions.request({origins:[githubOrigin]}))throw Error("Autorisation GitHub refusée.");
   const {gitToken}=await browser.storage.session.get("gitToken");
-  const {checks,agents}=await verifyProjectFiles(projects[id],gitToken||"");
-  renderChecks(checks);
+  const checks=await checkProfile(projects[id],gitToken||"");
+  await rememberGitCheck(id,projects[id],gitToken,checks.every(c=>c.ok));
+  if(id===$("git-project").value)renderChecks(checks);
   if(checks.every(c=>c.ok)){
-   await storeVerifiedProject(id,projects[id],agents);
-   $("git-check-status").textContent="Fichiers présents · "+agents.length+" agent(s) lu(s).";
+   await storeVerifiedProject(id,projects[id]);
+   if(id===$("git-project").value)$("git-check-status").textContent="Fichiers du projet vérifiés.";
   }else{
    const next={...(await browser.storage.local.get("verifiedProjects")).verifiedProjects};
    delete next[id];
    await browser.storage.local.set({verifiedProjects:next});
    verifiedProjects=next;
-   $("git-check-status").textContent="Fichiers manquants ou inaccessibles.";
+   if(id===$("git-project").value)$("git-check-status").textContent="Fichiers manquants ou inaccessibles.";
   }
   await refreshListener();
  }catch(e){gitFeedback(e.message);}
 });
-$("git-next").addEventListener("click",()=>{
- if(!projects[$("project").value]){gitFeedback("Sélectionne un projet.");return;}
- setView("manage");
-});
-$("workspace-configure-agents").addEventListener("click",()=>setView("manage"));
+$("workspace-configure-agents").addEventListener("click",()=>setView("ai"));
 $("chat-login").addEventListener("click",()=>openGitPage("https://chatgpt.com/",chatFeedback));
 $("chat-confirm").addEventListener("click",async()=>{
  try{
@@ -800,7 +882,9 @@ $("chat-confirm").addEventListener("click",async()=>{
   if(!label){$("chat-session-name").focus();throw Error("Saisis un nom pour reconnaître cette session.");}
   if(!await browser.permissions.request({origins:[host]}))throw Error("Autorisation ChatGPT refusée.");
   if(!await hasChatTab())throw Error("Ouvre ChatGPT dans une fenêtre normale, connecte-toi puis confirme ici.");
-  await browser.storage.session.set({chatSessionConfirmed:true,chatSessionLabel:label});
+  const prior=await browser.storage.session.get(["chatSessionId","chatSessionLabel"]);
+  const chatSessionId=prior.chatSessionLabel===label && prior.chatSessionId ? prior.chatSessionId : crypto.randomUUID();
+  await browser.storage.session.set({chatSessionConfirmed:true,chatSessionLabel:label,chatSessionId});
   $("chat-session-name").value="";
   chatFeedback("Session confirmée pour cette session Firefox.");
   await refreshChatState();
@@ -808,10 +892,25 @@ $("chat-confirm").addEventListener("click",async()=>{
  }catch(e){chatFeedback(e.message);}
 });
 $("chat-clear").addEventListener("click",async()=>{
- await browser.storage.session.remove(["chatSessionConfirmed","chatSessionLabel"]);
+ await browser.storage.session.remove(["chatSessionConfirmed","chatSessionLabel","chatSessionId"]);
  chatFeedback("Confirmation retirée du Bridge.");
  await refreshChatState();
  await refreshListener();
+});
+$("ai-use-project").addEventListener("click",async()=>{
+ const project=$("project").value;
+ try{
+  const tab=await active(),url=projectHomeUrl(tab?.url);
+  if(!url || tab.incognito)throw Error("Ouvre la page d’accueil du projet ChatGPT dans une fenêtre normale.");
+  const session=await browser.storage.session.get(["chatSessionConfirmed","chatSessionId"]);
+  if(!session.chatSessionConfirmed || !projects[project])throw Error("Confirme d’abord ton compte et choisis le projet Git.");
+  const sessionId=session.chatSessionId||crypto.randomUUID();
+  const target={url,session:sessionId,label:tab.title?.trim()||url.split("/")[2]};
+  await browser.storage.session.set({chatSessionId:sessionId,[targetKey(project)]:target});
+  await refreshChatState();
+  await refreshListener();
+  status("Projet ChatGPT sélectionné.");
+ }catch(e){$("ai-project-state").textContent=e.message;}
 });
 function refreshChatTabState(){
  refreshChatState().then(refreshListener).catch(()=>{});

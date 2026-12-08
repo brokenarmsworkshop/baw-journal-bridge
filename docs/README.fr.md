@@ -28,17 +28,14 @@ Les badges dépliés permettent d’ouvrir l’agent associé du même projet et
 ## Licences et crédits
 [Licence du logiciel](../LICENSE) · [Sources, attributions et licences des ressources](../CREDITS.md) · [Charte graphique](DESIGN.md).
 
-## Activer les agents d’un projet
+## Configurer Git et IA (0.6.9)
 
-Dans **Menu du Bridge → Gestion**, choisis le projet et clique sur **Activer le projet Git et préparer les chats**. Le Bridge lit `agents/MANDATS.md` sur la branche configurée et prépare un onglet par agent sans conversation associée. Pour chaque onglet préparé, copie la phrase d’ouverture dans Gestion, colle-la et envoie-la dans ChatGPT. Le Bridge enregistre le lien lorsqu’il reconnaît la phrase dans la conversation créée.
+1. Ouvre **GitHub**. Choisis le compte et le jeton, ou utilise le mode public. Sélectionne un projet enregistré, importe un dépôt ou indique-le manuellement.
+2. Pour un projet enregistré, tu peux vérifier ses fichiers puis cliquer sur **Utiliser ce projet et continuer vers IA**. Un nouvel import vérifie déjà les fichiers et ouvre directement **IA**.
+3. Dans **IA**, confirme ton compte ChatGPT. Ouvre la page d’accueil d’un projet existant ou crée le projet dans ChatGPT. Avec cette page active, clique sur **Utiliser le projet ChatGPT de l’onglet actif**.
+4. Clique sur **Synchroniser les agents et préparer les chats manquants**. Le Bridge lit `agents/MANDATS.md` et ouvre un onglet dans le projet ChatGPT choisi pour chaque agent encore sans conversation ni onglet préparé.
+5. Ouvre l’onglet préparé, copie la consigne dans **IA**, colle-la puis envoie-la dans ChatGPT. L’association se fait lorsque le Bridge reconnaît cette consigne. Pour réutiliser une conversation existante, ouvre-la et choisis **Associer la conversation active** dans IA.
 
-Dans Gestion, **Associer ou modifier** permet de rattacher une conversation existante à un agent déclaré. **Copier le titre du chat actif** fournit le code et le libellé Git à utiliser dans **Renommer** sur ChatGPT. Pour ajouter un agent ou modifier son libellé, enregistre le changement dans le fichier Git puis relance l’activation.
+Le compte ChatGPT est confirmé manuellement. La cible des préparations est mémorisée par espace de travail pendant la session Firefox. Les associations existantes sont conservées.
 
-La lecture directe des mandats couvre les dépôts GitHub publics. Elle utilise une permission Firefox optionnelle vers l’API GitHub. Les associations et les onglets préparés sont stockés localement. Les liens établis persistent et les onglets préparés sont suivis pendant la session du navigateur.
-
-## Première ouverture (0.6.5)
-1. Cliquer sur Git en orange. Si aucun projet n'est sélectionné, le guide Git s'ouvre automatiquement.
-2. Connecter GitHub par jeton à granularité fine (dépôts sélectionnés, Metadata/Contents en lecture, expiration courte), ou utiliser un dépôt public sans compte. Le jeton reste en mémoire de session : ne jamais le coller dans le chat.
-3. Ouvrir ChatGPT dans Firefox et confirmer que la session est ouverte. Cette confirmation n'est pas une authentification OAuth.
-4. Afficher les dépôts accessibles, choisir un dépôt et vérifier journal, roadmap, instructions et mandats. Enregistrer le profil, puis continuer vers Agents. Pour un dépôt vide, créer les fichiers d'après templates/repository sur GitHub ; le Bridge ne fait aucune écriture distante.
-5. Les icônes Git et IA ouvrent l'action utile ; la zone de notification indique la prochaine étape. La base distante reste indisponible et non bloquante. Paramètres est un menu depliable, un second clic ferme le menu et rétablit la vue précédente ; ses rubriques sont exclusives.
+Le bouton **GitHub** ouvre les réglages. Un second clic rétablit la vue précédente. L’icône et le texte donnent le dernier état connu. Le survol prolongé ou le focus clavier affiche les détails du compte et du projet. Utilise **Revérifier le jeton** ou **Vérifier les fichiers Git** pour actualiser le contrôle.

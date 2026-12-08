@@ -18,6 +18,7 @@
 | 0.6.6 | Alpha, automated tests passing | Token creation guidance and explicit copy feedback, GitHub token status and named ChatGPT session, automatic repository listing and direct import; real Firefox pending |
 | 0.6.7 | Alpha, automated tests passing | Workspace after import, persisted Git mandates and verification, start or link agent conversations; real Firefox pending |
 | 0.6.8 | Alpha, automated tests passing | Editable name, session-only multi-account tokens, contextual repository compatibility, switches and GitHub status icon; real Firefox pending |
+| 0.6.9 | Alpha, automated checks passed | Git project selection opens IA. Account and ChatGPT project precede agent preparation. Firefox acceptance pending. |
 | 0.6.x | P0, planned | Supabase/PostgreSQL, optional account creation, sync, tenant isolation and deletion |
 | 0.6.x | Planned | Editable profiles, import/export, Git verification after database foundation |
 | 0.7 | Planned | Selected repository GitHub App access; least privilege |

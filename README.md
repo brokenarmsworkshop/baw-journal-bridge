@@ -65,7 +65,7 @@ This is an experimental independent project, not affiliated with OpenAI, GitHub 
 Create an issued marker, copy the test instruction, submit manually and explicitly scan the associated active chat. Results are unverified proposals, never automatic actions. Real Firefox acceptance pending.
 [Protocol / Protocole](docs/PROTOCOL-BJB1.md)
 
-Status dashboard: active associated project/agent, Git (not verified), ChatGPT association and readable local browser storage; separate listener status.
+The GitHub button shows the active account, token name and last known project status. Selecting or importing a Git project opens IA. Confirm the ChatGPT account and select the project's home tab before syncing agents and preparing missing chats. See the [French setup guide](docs/README.fr.md).
 
 Compact BJB/1 badges: explicitly compact exact issued standalone lines, expand to inspect the full marker, restore original display. Browser acceptance pending.
 

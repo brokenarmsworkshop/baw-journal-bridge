@@ -67,3 +67,10 @@ The simulated import also verifies automatic repository listing and local regist
 6. Activer le premier interrupteur, vérifier que le second s’éteint. Neutraliser, contrôler le bandeau ; réactiver.
 7. Retirer un jeton inactif, vérifier que l’autre demeure. Révoquer un jeton de test sur GitHub puis revérifier : rouge si refusé.
 8. Fermer et rouvrir le panneau : projet et jetons de session conservés. Redémarrer Firefox : secrets oubliés, projet conservé. Ne jamais copier les secrets dans les logs.
+
+### Recette Firefox 0.6.9
+
+1. Vérifier les quatre étapes Git avec un projet enregistré puis avec un nouvel import. Contrôler que la validation ouvre IA et masque tous les réglages Git.
+2. Depuis IA, cliquer deux fois sur GitHub. Vérifier le retour à IA. Contrôler le libellé, la couleur de l’icône et les infobulles en thème clair et sombre, au survol et au clavier.
+3. Confirmer le compte, sélectionner la page du projet ChatGPT puis synchroniser deux fois. Vérifier un seul onglet par agent manquant et l’absence de doublon pour les agents déjà associés.
+4. Envoyer la consigne d’un onglet préparé et vérifier son association. Tester la révocation de la confirmation et le passage à un autre projet Git.

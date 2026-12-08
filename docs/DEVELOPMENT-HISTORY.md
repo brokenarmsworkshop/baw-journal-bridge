@@ -41,3 +41,6 @@ Explicit compact native details for exact local issued BJB/1 markers, reversible
 
 ## 0.5.3 — BJB-FEAT-0004
 Real user feedback confirmed V0.5.2 detection, compact badge and expanded exact marker. No raw identifiers/screenshot published. Automatic BJB/1 is implemented with separate route opt-in and shared generated bundle; 52 Node tests, real automatic test pending.
+
+## 0.5.4 — BJB-FIX-0005
+Firefox real test failed at automatic activation because permission request followed an asynchronous context read. Direct gesture call, post-grant scope revalidation and stage-specific diagnostics; 56 Node tests, real acceptance pending.

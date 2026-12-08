@@ -5,7 +5,8 @@
 | 0.5.0 | Alpha, manual detection observed in Firefox | Strict BJB/1 generator/parser, route scope, explicit scan of rendered chat, unverified proposals |
 | 0.5.1 | Alpha, visual dashboard; browser acceptance pending | New icon, active project and role, Git unverified, ChatGPT association, local storage read status, legacy listener state |
 | 0.5.2 | Alpha, compact and expand observed in Firefox; full regression pending | Explicit local BJB/1 compact/restore, expanded raw signal, no change to original text |
-| 0.5.3 | Alpha, separate automatic BJB/1 consent and compacting; Firefox acceptance pending | New signals, no duplicate badge, route and permission revocation |
+| 0.5.3 | Alpha, activation failed on real Firefox (user-gesture restriction) | New signals, no duplicate badge, route and permission revocation |
+| 0.5.4 | Alpha, Firefox permission activation fix; acceptance pending | Direct user-gesture permission request, stage diagnostics, same route validation |
 | 0.5.x | Planned | Navigation from badges, editable profiles, import/export, Git verification |
 | 0.6 | Planned | Optional account creation, sync, tenant isolation, deletion |
 | 0.7 | Planned | Selected repository GitHub App access; least privilege |

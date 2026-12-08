@@ -4,6 +4,7 @@ import {scanLastAssistant,probeStructure,probeSelection} from "./scan.mjs";
 import {issueSignal,issuedFor,parseSignal} from "./protocol.mjs";
 import {scanIssuedSignals} from "./signal-scan.mjs";
 import {setSignalBadges} from "./signal-badges.mjs";
+import {enableBjb} from "./bjb-enable.mjs";
 const $=id=>document.getElementById(id);
 function renderProjects(){const selected=$("project").value;$("project").replaceChildren();for(const [id,p] of Object.entries(projects)){const o=document.createElement("option");o.value=id;o.textContent=p.name;$("project").append(o);}if(Object.hasOwn(projects,selected))$("project").value=selected;}
 renderProjects();
@@ -226,9 +227,9 @@ async function refreshBjbAuto(route,t,permitted,seq){
 }
 $("bjb-auto-state").addEventListener("click",()=>refreshListener().catch(()=>{}));
 $("bjb-auto-start").addEventListener("click",async()=>{try{
- const c=await signalContext();if(!await browser.permissions.request({origins:[host]}))throw Error("Permission refusée.");
- await checkSignalContext(c);const live=await signalContext();await browser.storage.local.set({routes:live.all.map(r=>r===live.route?{...r,bjbAuto:true}:r)});
- try{await browser.scripting.executeScript({target:{tabId:c.t.id},files:["auto-bjb.js"]});}catch{const saved=await signalContext();if(saved.route.url===c.route.url)await browser.storage.local.set({routes:saved.all.map(r=>r===saved.route?{...r,bjbAuto:false}:r)});throw Error("Injection BJB/1 impossible.");}
+ // All context here is synchronous; enableBjb requests permission before its first await.
+ const tab=currentTab,route=identifyRoute(routes,tab?.url);
+ await enableBjb({api:browser,tab,route,log});
  status("Surveillance BJB/1 autorisée pour cette conversation.");await refreshListener();
 }catch(e){status(e.message);log("BJB_AUTO_ENABLE_FAILED");}});
 $("bjb-auto-stop").addEventListener("click",async()=>{try{

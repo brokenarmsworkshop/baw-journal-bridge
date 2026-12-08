@@ -29,3 +29,6 @@ Five simulated DOM tests: exact marker retained, restore, exclusion of user/malf
 
 ## Automatic BJB/1 (0.5.3)
 Previous manual acceptance: detection, compact rendering and expansion observed on user's Firefox; not full cross-platform acceptance. Seven additional VM/bundle tests cover consent, permission, scope, new response, repeat/observer deduplication, stop and revocation. Test real browser: enable BJB/1 on associated synthetic chat, issue fresh signal, manually submit test prompt, wait for automatic compact badge, inspect counts, expand, stop, verify original restored. Check other chat remains untouched. `node scripts/build-bjb.mjs --check` checks classic bundle parity.
+
+## Firefox activation regression (0.5.4)
+0.5.3 real activation failed with user gesture restriction; manual detection/compact/restore worked. Four tests simulate immediate permission request, denial/exception, route change and injection rollback. 56 Node tests passed; real Firefox retry pending.

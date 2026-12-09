@@ -121,7 +121,7 @@ function restoreDraft(data){
  $("idea").value=d.idea;$("cadrage").value=d.cadrage;$("metrics").checked=d.metrics;
  started=d.started;reviewOfferedFor=d.reviewOfferedFor;replyChars=d.replyChars;$("acceptance").value=d.acceptance;replySeen=d.replySeen;ownedTabId=d.tabId;turn=d.turn;opportunity=d.opportunity;topics=d.topics;dismissed=d.dismissed;boundPath=d.boundPath;entries=d.entries;journalEnabled=d.journalEnabled;$("keywords").checked=d.keywordsEnabled;renderTopics();renderJournal();
  if(d.prepared){
-  prompt=d.prompt||buildPrompt(d.idea,{os});$("preview").value=prompt;living.stage(d.replySeen?"reply":"prepared");show("idea-panel",false);show("preview-panel");show("env-panel");show("progress-panel",d.progress);show("manual-next",!d.replySeen);show("resume-observe",ownedTabId!==null);$("preview-fold").open=!d.replySeen;if(d.progress)$("progress-fold").open=true;
+  prompt=d.prompt||buildPrompt(d.idea,{os});$("preview").value=prompt;living.stage(d.replySeen?"reply":"prepared");show("idea-panel",false);show("preview-panel");show("env-panel");show("listener-panel");show("progress-panel",d.progress);show("manual-next",!d.replySeen);show("resume-observe",ownedTabId!==null);$("preview-fold").open=!d.replySeen;if(d.progress)$("progress-fold").open=true;
   feedback("Votre idée a été retrouvée. Aucune injection ni observation ne reprend sans votre action.");
  }
  paintMetrics();
@@ -139,7 +139,7 @@ $("forget-idea").addEventListener("click",async()=>{
  if(!ready||launching)return;
  halt();ownedTabId=null;prompt="";started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";
  $("idea").value="";$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("metrics").checked=false;$("persist-idea").checked=false;
- living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");for(const id of ["preview-panel","env-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
+ living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");for(const id of ["preview-panel","env-panel","listener-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
  await saveQueue.catch(()=>{});
  try{await browser.storage.session.remove(draftKey);await browser.storage.local.remove("questPersistentIdea");$("draft-state").textContent="Idée oubliée dans le Bridge.";}catch{$("draft-state").textContent="Effacement non confirmé.";}
  feedback("L’onglet ChatGPT et les fichiers exportés ne sont pas modifiés.");
@@ -181,9 +181,9 @@ async function observe(){
   const res=await browser.scripting.executeScript({target:{tabId:id},func:inspectChat,args:[prompt,$("metrics").checked,false,$("keywords").checked?$("idea").value:"",$("keywords").checked]});
   if(e!==epoch)return;
   const r=res[0]?.result;
-  if(!r){$("listener-state").textContent="Aucun résultat du listener.";return;}
+  if(!r){$("listener-state").textContent="Aucun résultat du suivi.";$("live-listener").textContent=$("listener-state").textContent;return;}
   $("listener-state").textContent=r.code==="reply"?"Dialogue suivi · réponse détectée.":r.code==="sent"||r.code==="generating"?"Dialogue suivi · réponse attendue.":r.code==="unmatched"?"Message initial non reconnu.":"Dialogue suivi · en attente."; $("listener-detail").textContent=r.code+" · "+(r.layout||"inconnu")+" · messages "+(r.users??0)+"/"+(r.replies??0);
-  $("live-listener").textContent=$("listener-state").textContent+" · "+(r.turn?"tour "+r.turn:r.code);
+  $("live-listener").textContent=r.code==="reply"?"Suivi actif · tour "+r.turn:r.code==="sent"||r.code==="generating"?"Suivi actif · réponse attendue":r.code==="unmatched"?"Message initial non reconnu":r.code==="ambiguous-reply"?"Réponse à vérifier":"Suivi actif · en attente";
   const hint=r.hint==="login-visible"?"Connexion proposée par le site":r.hint==="profile-visible"?"Contrôle de profil visible":"État du compte inconnu";
   $("chat-state").textContent="ChatGPT · "+hint+" · formule non vérifiée.";
   if(r.code==="wrong-page"||((boundPath||replySeen)&&r.code==="unmatched")){halt();return}
@@ -215,12 +215,12 @@ $("resume-observe").addEventListener("click",async()=>{
   tabId=t.id;observing=true;show("stop");show("resume-observe",false);$("listener-state").textContent="Vérification du dialogue…";await refreshEnvironment();
  }catch{feedback("Onglet d'origine indisponible. Reprenez le dialogue manuellement.")}
 });
-$("check-now").addEventListener("click",()=>{if(observing)refreshEnvironment();else feedback("Reprenez d'abord l'observation du dialogue.")});
+$("check-now").addEventListener("click",()=>{if(observing)observe();else feedback("Reprenez d’abord le suivi du dialogue.")});
 $("prepare").addEventListener("click",()=>{
- try{prompt=buildPrompt($("idea").value,{os});$("preview").value=prompt;living.stage("prepared");living.effect("prepare");show("idea-panel",false);show("preview-panel");$("preview-fold").open=true;show("env-panel");feedback("Votre message est prêt. Vous décidez de la suite.");saveDraft();refreshEnvironment();}
+ try{prompt=buildPrompt($("idea").value,{os});$("preview").value=prompt;living.stage("prepared");living.effect("prepare");show("idea-panel",false);show("preview-panel");$("preview-fold").open=true;show("env-panel");show("listener-panel");feedback("Votre message est prêt. Vous décidez de la suite.");saveDraft();refreshEnvironment();}
  catch(e){feedback(e.message);}
 });
-$("edit").addEventListener("click",()=>{if(launching)return;halt();ownedTabId=null;boundPath=null;turn=0;opportunity=null;topics=[];dismissed=[];show("resume-observe",false);show("new-jump",false);prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("acceptance").value="";living.stage("seed");living.clear();reviewOfferedFor=null;show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);show("idea-panel");$("idea").focus();feedback("");saveDraft();});
+$("edit").addEventListener("click",()=>{if(launching)return;halt();ownedTabId=null;boundPath=null;turn=0;opportunity=null;topics=[];dismissed=[];show("resume-observe",false);show("new-jump",false);prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("acceptance").value="";living.stage("seed");living.clear();reviewOfferedFor=null;show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);show("listener-panel",false);show("diagnostic-panel",false);show("idea-panel");$("idea").focus();feedback("");saveDraft();});
 $("metrics").addEventListener("change",()=>{started=$("metrics").checked?Date.now():null;reviewOfferedFor=null;replyChars=null;paintMetrics();saveDraft()});
 $("acceptance").addEventListener("change",()=>{paintMetrics();saveDraft()});
 async function prepareInTab(reuse){
@@ -293,6 +293,8 @@ $("export").addEventListener("click",()=>{const text=$("cadrage").value.trim();i
  const url=URL.createObjectURL(new Blob(["# Cadrage de mon projet\n\n"+text+"\n"],{type:"text/markdown;charset=utf-8"}));
  const a=document.createElement("a");a.href=url;a.download="cadrage-projet.md";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);feedback("Export demandé à Firefox. Vérifiez le fichier téléchargé.");});
 $("project-guide").addEventListener("click",()=>show("project-steps",$("project-steps").hidden));
+$("env-refresh").addEventListener("click",refreshEnvironment);
+$("listener-shortcut").addEventListener("click",()=>{if($("listener-panel").hidden){show("listener-panel");}goPanel("listener-panel","listener-fold");$("listener-fold").querySelector("summary").focus();});
 $("motion").addEventListener("change",()=>{document.documentElement.dataset.motion=$("motion").checked?"reduce":"auto";browser.storage.local.set({questReducedMotion:$("motion").checked}).catch(()=>{})});
 async function boot(){
  try{
@@ -315,7 +317,7 @@ async function boot(){
   for(const name of ["onActivated","onCreated","onRemoved","onUpdated","onAttached","onDetached"])browser.tabs[name]?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
   browser.windows.onCreated?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});browser.windows.onRemoved?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
   browser.permissions.onRemoved?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&observing)refreshEnvironment()});setInterval(()=>{if(document.hidden)return;if(observing&&!$("env-panel").hidden)refreshEnvironment();if(started!==null)paintMetrics();autoFold()},3000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&observing)observe()});setInterval(()=>{if(document.hidden)return;if(observing)observe();if(started!==null)paintMetrics();autoFold()},3000);
  }catch{ready=true;$("prepare").disabled=false;feedback("Certaines informations Firefox sont indisponibles. Le parcours manuel reste accessible.")}
 }
 boot();

@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-09 — Correctif ergonomique 0.6.17](2026-12-09-lab-0617.md)
 - [2026-12-09 — Retour 0.6.15, quêtes et audit](2026-12-09-quest-audit.md)
 - [2026-12-09 — Candidate 0.6.16](2026-12-09-lab-0616.md)
 - [2026-12-09 — Candidate 0.6.15, hublot vivant](2026-12-09-living-engine.md)

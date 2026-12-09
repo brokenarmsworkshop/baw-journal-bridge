@@ -77,3 +77,7 @@ Tranche J0–J2 : SVG/CSS local, Sparkie, propositions contextuelles facultative
 Capitaliser : proposition EXPORT, acceptation explicite chat ou clic, cadrage relu, validation locale en session, historique et retrait. Hublot sticky cliquable, son facultatif, repli après inactivité, préférences locales. Audit non sollicité par durée seule. Recette Firefox et monitoring avancé à faire ; diagnostic natif, curiosités, orchestration multi-quêtes différés.
 
 Complément 0.6.16 : reprise des propositions manquées et acceptations explicites dans les tours appariés, signal d'état et aide locale. Référentiel main f0e0eb4659a2ef83b13042669ce43900f7ed296d repris pour audit et cycle de vie. Prochaine décision après recette utilisateur : arbitrage roadmap, monitoring et diagnostic seulement selon besoins.
+
+
+## Candidate 0.6.17 — correctif ergonomique de recette
+Retour utilisateur 0.6.16 : logo tronqué, suivi insuffisamment expliqué et mêlé à l'environnement, diagnostic à rapprocher du suivi. Correctif ciblé : image BAW existante sans recadrage CSS, suivi explicite autonome, diagnostic imbriqué, environnement séparé, raccourci d'état depuis le hublot. Recette réelle requise avant arbitrage roadmap ; pas de nouvelle fonctionnalité ni droit.

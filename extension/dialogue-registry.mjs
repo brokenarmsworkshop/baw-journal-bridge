@@ -32,4 +32,5 @@ export function migrate(raw,legacySupport,legacyIdeas=[]){
  }
  return reg;
 }
+export function mergeStage(old,next,withdrawn=false){const order=["associé","cadrage","progression","capitalisation"];if(withdrawn&&old==="capitalisation")return next;return order.indexOf(old)>order.indexOf(next)?old:next;}
 export function stageFrom({prepared,replySeen,capitalized}){return capitalized?"capitalisation":replySeen?"progression":prepared?"cadrage":"associé";}

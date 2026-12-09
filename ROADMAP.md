@@ -71,3 +71,7 @@ La branche lab-0.6.14 existe (HEAD observé 2fcf68f36c601e77b29ce84ad55f03c6b276
 
 ## Candidate 0.6.15 — hublot vivant
 Tranche J0–J2 : SVG/CSS local, Sparkie, propositions contextuelles facultatives ; J3 conserve le journal réversible ; J4 bilan après deux heures de durée écoulée consentie, une fois par mesure ; J5 garde-fous et alternatives. REC-007/008 et Firefox réel restent ouverts. Pas de promotion standard.
+
+
+## Candidate 0.6.16
+Capitaliser : proposition EXPORT, acceptation explicite chat ou clic, cadrage relu, validation locale en session, historique et retrait. Hublot sticky cliquable, son facultatif, repli après inactivité, préférences locales. Audit non sollicité par durée seule. Recette Firefox et monitoring avancé à faire ; diagnostic natif, curiosités, orchestration multi-quêtes différés.

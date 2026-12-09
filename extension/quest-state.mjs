@@ -1,0 +1,21 @@
+// Local quest state, never executes commands from an AI.
+export const QUEST_CONTEXT="J’accepte la quête Capitaliser. Aide-moi à produire un cadrage Markdown portable et relu. Distingue faits, propositions et acquis vérifiés. Ne déclare aucun fichier sauvegardé sans preuve. Termine par BJB-Q0: EXPORT.";
+export function normalizeQuest(q){
+ if(!q||!["proposed","active","deferred","validated"].includes(q.state))return null;
+ const history=Array.isArray(q.history)?q.history.filter(e=>e&&["proposed","active","deferred","validated","withdrawn"].includes(e.state)&&typeof e.at==="string").slice(0,100).map(e=>({state:e.state,at:e.at.slice(0,40),source:["chat","bridge","manual"].includes(e.source)?e.source:"bridge",turn:Number.isInteger(e.turn)?e.turn:0})):[];
+ if(!history.length)return null;
+ return {state:q.state,history,artifact:typeof q.artifact==="string"?q.artifact.slice(0,30000):"",origin:typeof q.origin==="string"?q.origin.slice(0,4000):""};
+}
+export function transition(q,action,{at,source="bridge",turn=0,text="",origin=""}={}){
+ if(typeof at!=="string")return q;
+ if(!q&&action==="propose")return {state:"proposed",history:[{state:"proposed",at,source,turn}],artifact:"",origin:origin.slice(0,4000)};
+ if(!q||q.history.length>=100)return q;
+ let state=q.state,artifact=q.artifact,event;
+ if(action==="accept"&&["proposed","deferred"].includes(state)){state="active";event="active"}
+ else if(action==="defer"&&state==="proposed"){state="deferred";event="deferred"}
+ else if(action==="validate"&&state==="active"&&text.trim()){state="validated";event="validated";artifact=text.trim().slice(0,30000)}
+ else if(action==="withdraw"&&state==="validated"){state="active";event="withdrawn"}
+ else return q;
+ return {...q,state,artifact,history:[...q.history,{state:event,at,source,turn}]};
+}
+export function foldDue(validatedAt,now,lastInteraction,focused){return !focused&&Number.isFinite(validatedAt)&&now-Math.max(validatedAt,lastInteraction||0)>=60000;}

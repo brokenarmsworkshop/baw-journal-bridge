@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-09 — Candidate 0.6.16](2026-12-09-lab-0616.md)
 - [2026-12-09 — Candidate 0.6.15, hublot vivant](2026-12-09-living-engine.md)
 - [2026-12-09 — Puissance proportionnée et jalons Sparkie](2026-12-09-sparkie-principes.md)
 - [2026-12-09 — Parcours narratif adaptatif](2026-12-09-parcours-narratif.md)

@@ -3,3 +3,6 @@ Read journal/README.md, ROADMAP.md and agents/MANDATS.md at the same current Git
 
 ## Documentation obligatoire / mandatory documentation
 Follow [the development process](docs/DEVELOPMENT-PROCESS.md), [versioning](docs/VERSIONING.md) and [testing](docs/TESTING.md). Every run records decisions, alternatives, actual evidence, failed tests, limitations and next action. Update journal, index and roadmap in the same commit as the work. Public summaries must be sanitized; never publish raw logs or private identifiers.
+
+## Charte produit obligatoire
+Appliquer [la charte produit](docs/PRODUCT-CHARTER.md) et [le référentiel fournisseurs](docs/PROVIDER-REFERENCE.md). Les décisions du 9 décembre 2026 priment sur les anciennes propositions de parcours ; ne pas créer de journal local obligatoire ni configurer les agents avant l'environnement IA. Les preuves et écarts de notre propre recette sont traités selon les mêmes exigences que celles imposées aux utilisateurs.

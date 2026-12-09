@@ -1,5 +1,6 @@
 # Project journal
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.
+- [2026-12-09 — premier démarrage et éditions séparées](2026-12-09-first-run.md)
 - [2026-12-09 — charte, parcours autonome et auto-recette](2026-12-09-informed-choice.md)
 - [2026-12-09 — démonstration locale et direction UI 0.6.10](2026-12-09-local-demo.md)
 - [2026-12-09 — visibilité et bibliothèque pédagogique 0.6.9](2026-12-09-contexts.md)

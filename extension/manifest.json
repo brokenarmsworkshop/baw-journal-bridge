@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "BAW Journal Bridge",
-  "version": "0.6.10",
-  "description": "Coordinate ChatGPT conversations with a shared GitHub journal.",
+  "version": "0.6.11",
+  "description": "Coordinate AI project conversations with optional GitHub.",
   "permissions": [
     "clipboardWrite",
     "storage",

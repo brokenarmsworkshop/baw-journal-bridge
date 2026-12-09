@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";import fs from "node:fs";
-test("fresh sidebar starts with Git and Settings closes back to Git; explicit account and repository selection",async()=>{
+test("fresh sidebar starts with idea and Git is optional; explicit account and repository selection",async()=>{
  const html=fs.readFileSync(new URL("../extension/popup.html",import.meta.url),"utf8");
  class Node{constructor(id=""){this.id=id;this.value="";this.dataset={};this.handlers={};this.attrs={};this.hidden=false;this.children=[];this.open=false;}addEventListener(e,fn){(this.handlers[e]??=[]).push(fn)}async fire(e){await Promise.all((this.handlers[e]||[]).map(f=>f({type:e})));}dispatchEvent(e){for(const f of this.handlers[e.type]||[])f(e);return true;}replaceChildren(...c){this.children=c;this.value=c[0]?.value??"";}add(o){this.children.push(o)}append(...o){this.children.push(...o)}setAttribute(k,v){this.attrs[k]=v}focus(){}scrollIntoView(){}}
  const nodes=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Node(m[1])]));
@@ -17,7 +17,7 @@ test("fresh sidebar starts with Git and Settings closes back to Git; explicit ac
  globalThis.fetch=async(u,o)=>u.pathname==="/user"&&rejected?{ok:false,status:401}:({ok:true,headers:new Headers({"github-authentication-token-expiration":"2099-01-02T10:00:00Z"}),text:async()=>"- A00: Pilotage",json:async()=>u.pathname==="/user"?{login:o.headers.Authorization.endsWith("y".repeat(40))?"other":"example"}:u.pathname==="/user/repos"?[{full_name:o.headers.Authorization.endsWith("y".repeat(40))?"other/alternate":"owner/project",default_branch:"main",private:true}]:{type:"file"}});
  try{
  await import("../extension/popup.mjs?runtime-test");await new Promise(r=>setImmediate(r));
- assert.equal(nodes["git-panel"].hidden,false);assert.equal(nodes["main-panel"].hidden,true);assert.equal(nodes["header-git"].dataset.attention,"true");
+ assert.equal(nodes["git-panel"].hidden,true);assert.equal(nodes["main-panel"].hidden,false);assert.equal(nodes["header-git"].dataset.attention,"false"); await nodes["start-git"].fire("click");
  await nodes["settings-view"].fire("click");assert.equal(nodes["settings-panel"].hidden,false);assert.equal(nodes["git-panel"].hidden,true);
  await nodes["settings-view"].fire("click");assert.equal(nodes["settings-panel"].hidden,true);assert.equal(nodes["git-panel"].hidden,false);
  nodes["git-token-name"].value="BAW Journal Bridge - Mon projet";await nodes["git-token-name"].fire("input");
@@ -53,7 +53,7 @@ test("fresh sidebar starts with Git and Settings closes back to Git; explicit ac
  nodes["chat-session-name"].value="Session de test";
  await nodes["chat-confirm"].fire("click");assert.equal(session.chatSessionConfirmed,true);
  assert.match(nodes["chat-session-state"].textContent,/Session de test · Connexion confirmée par toi/);
- await nodes["git-next"].fire("click");assert.equal(nodes["manage-panel"].hidden,false);
+ await nodes["git-next"].fire("click");assert.equal(nodes["ia-panel"].hidden,false);
  open=false;removed.listener();await new Promise(r=>setImmediate(r));
  assert.match(nodes["chat-session-state"].textContent,/Aucun onglet ChatGPT ouvert/);
  await nodes["chat-clear"].fire("click");assert.equal(session.chatSessionLabel,undefined);

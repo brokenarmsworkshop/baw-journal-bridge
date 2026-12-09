@@ -1,0 +1,1 @@
+export function firstPrompt(idea){const value=String(idea||"").trim();if(!value||value.length>4000)throw Error("Décrivez votre idée (1 à 4000 caractères).");return "Aide-moi à clarifier mon projet étape par étape. Commence par comprendre mes objectifs, sans imposer de fournisseur, d’abonnement, de compte GitHub ni d’agents. Pose une question à la fois. Mon idée : "+value;}

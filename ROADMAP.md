@@ -43,3 +43,5 @@ Remplace les propositions antérieures de parcours et la création d'un journal 
 - 0.7.x : refonte Leaflet après recette fonctionnelle, thèmes Firefox/clair/sombre et effets optionnels, licences commerciales permissives privilégiées. Auth/synchronisation multiposte et GitHub App restent des chantiers séparés et facultatifs ; ne pas les rendre prérequis.
 - Référentiel pédagogique : passeports fournisseurs, comparatifs datés, qualité statistique, souveraineté, RGPD/AI Act et coûts. Publication cible mensuelle des contextes après stabilisation.
 - Auto-recette : pilotage et essais dans le référentiel privé, moteur canonique public ; publier seulement éléments génériques et preuves expurgées après revue. Suivre veille, coût, usage, qualité, éthique et écarts sans collecte brute ni surveillance cachée.
+
+0.6.11 alpha : premier écran par idée, Git facultatif, configuration IA séparée, choix déclaratifs, déconnexion Bridge visible. Édition laboratoire via packaging distinct et profil Firefox vierge ; aucune suppression automatique. Association réelle d'un projet IA et agents autonomes encore à développer. Recette REC-000 à effectuer avant nouvelle couche visuelle.

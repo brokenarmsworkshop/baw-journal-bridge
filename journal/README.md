@@ -1,4 +1,6 @@
 # Project journal
+- [2026-12-09 — Candidate 0.6.19](2026-12-09-lab-0619.md)
+- [2026-12-09 — Accès direct](2026-12-09-tool-access.md)
 - [2026-12-09 — Candidate 0.6.18, croissance progressive](2026-12-09-lab-0618.md)
 - [2026-12-09 — Correctif ergonomique 0.6.17](2026-12-09-lab-0617.md)
 - [2026-12-09 — Retour 0.6.15, quêtes et audit](2026-12-09-quest-audit.md)

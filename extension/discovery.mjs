@@ -8,7 +8,7 @@ function para(text){const p=document.createElement("p");p.className="history";p.
 async function render(){const token=++revision;artifact="";$("space-export").hidden=true;$("space-body").replaceChildren();
  const library=location.hash==="#library";$("space-title").textContent=library?"Votre bibliothèque":"Votre journal des quêtes";
  try{const w=await browser.windows.getCurrent();if(w.incognito||windowId===null||w.id!==windowId)throw Error();const data=normalizeDraft((await browser.storage.session.get(key))[key]);if(token!==revision)return;const q=data?.quest;
- if(!q?.history.some(e=>e.state==="validated"))throw Error();
+ if(!q?.history.some(e=>e.state==="validated")){$("space-state").textContent=library?"Aucun acquis conservé pour le moment. Utilisez directement l’export dans le Bridge.":q?"Quête "+q.state+" · aucun accomplissement validé.":"Aucune quête accomplie. Poursuivez librement votre projet.";if(!library&&q)$("space-body").append(para(q.history.map(e=>e.at+" · "+e.state).join("\n")));return;}
  $("space-state").textContent=q.state==="validated"?"Acquis validé · session locale":"Validation retirée · copie et historique conservés";
  if(library){artifact=q.artifact;$("space-body").append(para(artifact));$("space-export").hidden=!artifact;}else{$("space-body").append(para("Capitaliser · "+(q.state==="validated"?"accomplie":"à reprendre")),para("Idée de départ : "+q.origin),para(q.history.map(e=>e.at+" · "+e.state+" · "+e.source).join("\n")));}}
  catch{if(token===revision)$("space-state").textContent="Aucun acquis disponible dans cette fenêtre. Revenez dans le Bridge.";}

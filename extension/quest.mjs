@@ -1,14 +1,18 @@
 import {buildPrompt,isChatRoot,isChatThread,estimateVisibleTokens,fillComposer,inspectChat,normalizeDraft} from "./quest-core.mjs";
 import {createLivingEngine,opportunityNotice} from "./living-engine.mjs";
 import {transition,QUEST_CONTEXT,foldDue} from "./quest-state.mjs";
+import {ideaExcerpt,SUPPORT_PROMPT,supportRoute,supportCandidate,supportProbeAccepted} from "./tool-access.mjs";
 const $=id=>document.getElementById(id);
 const HOST="https://chatgpt.com/*";
-let discoveryTab=null,discoveryOpening=null;
+let discoveryTab=null,discoveryOpening=null,ideaAnimation=null,devMode=false,supportSavedRoute=null,supportTabId=null,supportBusy=false,auditDirect=false;
 let os="inconnu",windowId=null,tabId=null,prompt="",started=null,replyChars=null,observing=false,launching=false,refreshing=false,envBusy=false,epoch=0,privateWindow=false,replySeen=false,ownedTabId=null,draftKey=null,saveQueue=Promise.resolve(),ready=false,turn=0,opportunity=null,topics=[],dismissed=[],boundPath=null,entries=[],journalEnabled=false,reviewOfferedFor=null,quest=null,lastQuestInteraction=0,folded=false,audio=null,lastSignal=0;
 const feedback=s=>$("feedback").textContent=s;
 const normal=t=>t&&!t.incognito&&t.windowId===windowId;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function show(id,visible=true){$(id).hidden=!visible}
+function refreshIdeaExcerpt(){$("idea-excerpt").textContent=ideaExcerpt($("idea").value);}
+function setIdeaOpen(open,animate=true){const fold=$("idea-fold"),content=$("idea-content");refreshIdeaExcerpt();if(ideaAnimation){ideaAnimation.cancel();ideaAnimation=null;}fold.classList.remove("idea-closing");if(fold.open===open)return;if(!animate||document.documentElement.dataset.motion==="reduce"||document.documentElement.dataset.sparkle==="off"||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||!content.animate){fold.open=open;return;}if(open)fold.open=true;else fold.classList.add("idea-closing");const height=content.getBoundingClientRect().height;const frames=open?[{height:"0px",opacity:0},{height:height+"px",opacity:1}]:[{height:height+"px",opacity:1},{height:"0px",opacity:0}];const anim=content.animate(frames,{duration:380,easing:"ease-in-out"});ideaAnimation=anim;anim.onfinish=()=>{if(ideaAnimation!==anim)return;fold.open=open;fold.classList.remove("idea-closing");ideaAnimation=null;};}
+$("idea-fold").querySelector("summary").addEventListener("click",event=>{event.preventDefault();setIdeaOpen($("idea-fold").classList.contains("idea-closing")||!$("idea-fold").open);});
 const living=createLivingEngine(document,target=>{
  if(target==="quest"){show("active-quest");$("active-fold").open=true;$("active-quest").scrollIntoView({block:"start"});return;}
  if(target==="help"){$("preferences-fold").open=true;$("preferences-fold").scrollIntoView({block:"start"});return;}
@@ -53,13 +57,13 @@ $("quest-copy").addEventListener("click",async()=>{try{await navigator.clipboard
 $("quest-work").addEventListener("click",()=>{show("progress-panel");$("progress-fold").open=true;$("other-paths").open=true;$("export-path").open=true;$("export-path").scrollIntoView({block:"start"})});
 $("quest-validate").addEventListener("click",()=>{if(!questChange("validate")){feedback("Rédigez ou récupérez puis relisez votre cadrage avant validation.");$("quest-work").click();return;}living.clear();feedback("Acquis validé. Sparkie débloque votre journal des quêtes et votre bibliothèque ; utilisez les nouveaux accès latéraux. Exportez pour une conservation durable.")});
 $("quest-reopen").addEventListener("click",()=>{if(questChange("withdraw")){$("active-fold").open=true;feedback("Validation retirée. Copie et historique conservés.")}});
-function goPanel(id,fold){$(fold).open=true;$(id).scrollIntoView({block:"start"});}
+function goPanel(id,fold){if(fold==="idea-fold")setIdeaOpen(true);else $(fold).open=true;$(id).scrollIntoView({block:"start"});}
 $("nav-project").addEventListener("click",()=>{goPanel("idea-panel","idea-fold")});
 async function openDiscovery(space,automatic=false){
- if(privateWindow||!ready||!draftKey||!quest?.history.some(e=>e.state==="validated"))return;
+ if(privateWindow||!ready||!draftKey){feedback("Cet espace local n’est pas disponible dans cette fenêtre.");return;}if(automatic&&!quest?.history.some(e=>e.state==="validated"))return;
  if(discoveryOpening){await discoveryOpening;if(!automatic)return openDiscovery(space);return;}
  const url=browser.runtime.getURL("discovery.html")+"?window="+encodeURIComponent(windowId)+"#"+space;
- discoveryOpening=(async()=>{try{await saveDraft();const saved=await browser.storage.session.get(draftKey);if(!saved[draftKey]?.quest?.history?.some(e=>e.state==="validated"))throw Error("session");
+ discoveryOpening=(async()=>{try{await saveDraft();const saved=await browser.storage.session.get(draftKey);if(automatic&&!saved[draftKey]?.quest?.history?.some(e=>e.state==="validated"))throw Error("session");
  if(discoveryTab!==null){try{const t=await browser.tabs.get(discoveryTab);if(t.windowId===windowId&&t.url?.startsWith(browser.runtime.getURL("discovery.html")+"?")){await browser.tabs.update(t.id,{url,active:!automatic});return;}}catch{}}
  const t=await browser.tabs.create({windowId,url,active:!automatic});discoveryTab=t.id;
  }catch{feedback("Nouvel espace non ouvert. Utilisez son accès latéral pour réessayer.");}})();
@@ -132,15 +136,15 @@ function saveDraft(){
 function restoreDraft(data){
  const d=normalizeDraft(data);if(!d)return;
  quest=d.quest;renderQuest();
- $("idea").value=d.idea;$("cadrage").value=d.cadrage;$("metrics").checked=d.metrics;
+ $("idea").value=d.idea;refreshIdeaExcerpt();$("cadrage").value=d.cadrage;$("metrics").checked=d.metrics;
  started=d.started;reviewOfferedFor=d.reviewOfferedFor;replyChars=d.replyChars;$("acceptance").value=d.acceptance;replySeen=d.replySeen;ownedTabId=d.tabId;turn=d.turn;opportunity=d.opportunity;topics=d.topics;dismissed=d.dismissed;boundPath=d.boundPath;entries=d.entries;journalEnabled=d.journalEnabled;$("keywords").checked=d.keywordsEnabled;renderTopics();renderJournal();
  if(d.prepared){
-  prompt=d.prompt||buildPrompt(d.idea,{os});$("preview").value=prompt;living.stage(d.replySeen?"reply":"prepared");show("idea-panel");$("idea-fold").open=false;show("preview-panel");show("env-panel");show("listener-panel");show("progress-panel",d.progress);show("manual-next",!d.replySeen);show("resume-observe",ownedTabId!==null);$("preview-fold").open=!d.replySeen;if(d.progress)$("progress-fold").open=!d.replySeen;
+  prompt=d.prompt||buildPrompt(d.idea,{os});$("preview").value=prompt;living.stage(d.replySeen?"reply":"prepared");show("idea-panel");setIdeaOpen(false);show("preview-panel");show("env-panel");show("listener-panel");show("progress-panel",d.progress);show("manual-next",!d.replySeen);show("resume-observe",ownedTabId!==null);$("preview-fold").open=!d.replySeen;if(d.progress)$("progress-fold").open=!d.replySeen;
   feedback("Votre idée a été retrouvée. Aucune injection ni observation ne reprend sans votre action.");
  }
  paintMetrics();
 }
-$("idea").addEventListener("input",saveDraft);
+$("idea").addEventListener("input",()=>{refreshIdeaExcerpt();saveDraft()});
 $("cadrage").addEventListener("input",saveDraft);
 $("persist-idea").addEventListener("change",async()=>{
  if(!ready||privateWindow)return;
@@ -152,14 +156,14 @@ $("persist-idea").addEventListener("change",async()=>{
 $("forget-idea").addEventListener("click",async()=>{
  if(!ready||launching)return;
  halt();ownedTabId=null;prompt="";started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";
- $("idea").value="";$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("metrics").checked=false;$("persist-idea").checked=false;
- living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");$("idea-fold").open=true;for(const id of ["preview-panel","env-panel","listener-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
+ $("idea").value="";refreshIdeaExcerpt();$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("metrics").checked=false;$("persist-idea").checked=false;
+ living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");setIdeaOpen(true);for(const id of ["preview-panel","env-panel","listener-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
  await saveQueue.catch(()=>{});
  try{await browser.storage.session.remove(draftKey);await browser.storage.local.remove("questPersistentIdea");$("draft-state").textContent="Idée oubliée dans le Bridge.";}catch{$("draft-state").textContent="Effacement non confirmé.";}
  feedback("L’onglet ChatGPT et les fichiers exportés ne sont pas modifiés.");
 });
 function paintMetrics(){
- if(started===null||!$("metrics").checked){show("metrics-panel",false);if(living.hasReview())living.clear();return;}
+ if(started===null||!$("metrics").checked){show("metrics-panel",auditDirect);if(living.hasReview())living.clear();return;}
  show("metrics-panel");const now=Date.now();$("elapsed").textContent=Math.max(0,Math.floor((now-started)/1000))+" s";
  // No unsolicited audit or review based solely on elapsed time.
  $("tokens-in").textContent=prompt?("≈ "+estimateVisibleTokens(prompt)):"—";
@@ -234,10 +238,10 @@ $("resume-observe").addEventListener("click",async()=>{
 });
 $("check-now").addEventListener("click",()=>{if(observing)observe();else feedback("Reprenez d’abord le suivi du dialogue.")});
 $("prepare").addEventListener("click",()=>{
- try{prompt=buildPrompt($("idea").value,{os});$("preview").value=prompt;living.stage("prepared");living.effect("prepare");show("idea-panel");$("idea-fold").open=false;show("preview-panel");$("preview-fold").open=true;show("env-panel");show("listener-panel");feedback("Votre message est prêt. Vous décidez de la suite.");saveDraft();refreshEnvironment();}
+ try{prompt=buildPrompt($("idea").value,{os});$("preview").value=prompt;living.stage("prepared");living.effect("prepare");show("idea-panel");setIdeaOpen(false);show("preview-panel");$("preview-fold").open=true;show("env-panel");show("listener-panel");feedback("Votre message est prêt. Vous décidez de la suite.");saveDraft();refreshEnvironment();}
  catch(e){feedback(e.message);}
 });
-$("edit").addEventListener("click",()=>{if(launching)return;halt();ownedTabId=null;boundPath=null;turn=0;opportunity=null;topics=[];dismissed=[];show("resume-observe",false);show("new-jump",false);prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("acceptance").value="";living.stage("seed");living.clear();reviewOfferedFor=null;show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);show("listener-panel",false);show("diagnostic-panel",false);show("idea-panel");$("idea-fold").open=true;$("idea").focus();feedback("");saveDraft();});
+$("edit").addEventListener("click",()=>{if(launching)return;halt();ownedTabId=null;boundPath=null;turn=0;opportunity=null;topics=[];dismissed=[];show("resume-observe",false);show("new-jump",false);prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("acceptance").value="";living.stage("seed");living.clear();reviewOfferedFor=null;show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);show("listener-panel",false);show("diagnostic-panel",false);show("idea-panel");setIdeaOpen(true);$("idea").focus();feedback("");saveDraft();});
 $("metrics").addEventListener("change",()=>{started=$("metrics").checked?Date.now():null;reviewOfferedFor=null;replyChars=null;paintMetrics();saveDraft()});
 $("acceptance").addEventListener("change",()=>{paintMetrics();saveDraft()});
 async function prepareInTab(reuse){
@@ -254,7 +258,7 @@ async function prepareInTab(reuse){
   let t;
   if(reuse){
    t=(await browser.tabs.query({windowId,active:true}))[0];
-   if(!normal(t)||!Number.isInteger(t.id)||!isChatRoot(t.url)){diagnostic("Q0_ACTIVE_NOT_ROOT");feedback("Sélectionnez un nouvel onglet ChatGPT vide, puis cliquez de nouveau sur Réessayer.");return;}
+   if(!normal(t)||!Number.isInteger(t.id)||t.id===supportTabId||!isChatRoot(t.url)){diagnostic("Q0_ACTIVE_NOT_ROOT");feedback("Sélectionnez un nouvel onglet ChatGPT vide, puis cliquez de nouveau sur Réessayer.");return;}
   }else{
    diagnostic("Q0_OPEN","Ouverture de ChatGPT");
    t=await browser.tabs.create({windowId,url:"https://chatgpt.com/",active:true});
@@ -313,24 +317,65 @@ $("project-guide").addEventListener("click",()=>show("project-steps",$("project-
 $("env-refresh").addEventListener("click",refreshEnvironment);
 $("listener-shortcut").addEventListener("click",()=>{if($("listener-panel").hidden){show("listener-panel");}goPanel("listener-panel","listener-fold");$("listener-fold").querySelector("summary").focus();});
 $("motion").addEventListener("change",()=>{document.documentElement.dataset.motion=$("motion").checked?"reduce":"auto";browser.storage.local.set({questReducedMotion:$("motion").checked}).catch(()=>{})});
+function supportStatus(text){$("support-status").textContent=text;}
+function showSupport(){ $("tools-fold").open=true;$("support-fold").open=true;$("support-fold").scrollIntoView({block:"start"}); }
+function refreshSupportUI(){show("support-unlink",!!supportSavedRoute);$("support-link").disabled=privateWindow||!ready;}
+function setDevMode(enabled){devMode=enabled===true;$("dev-mode").checked=devMode;show("dev-tools",devMode);}
+$("dev-mode").addEventListener("change",async()=>{if(!ready||privateWindow){setDevMode(false);return;}const previous=devMode;setDevMode($("dev-mode").checked);try{await browser.storage.local.set({questDevMode:devMode});}catch{setDevMode(previous);feedback("Préférence développeur non enregistrée.");}});
+$("dev-support").addEventListener("click",showSupport);
+$("dev-diagnostics").addEventListener("click",()=>{show("listener-panel");goPanel("listener-panel","listener-fold");$("diagnostic-fold").open=true;});
+$("dev-copy").addEventListener("click",async()=>{if(!devMode)return;const code=String($("launch-diagnostic").textContent||"").match(/^Q0_[A-Z0-9_]+/)?.[0]||"NON_MESURE";const report=["BAW Journal Bridge "+browser.runtime.getManifest().version,"Système : "+os,"Suivi : "+(observing?"actif":"arrêté"),"Réponse observée : "+(replySeen?"oui":"non"),"Diagnostic : "+code,"Quête : "+(quest?.state||"aucune")].join("\n");try{await navigator.clipboard.writeText(report);$("dev-status").textContent="État copié. Aucun texte de projet, URL ou jeton.";}catch{$("dev-status").textContent="Copie indisponible.";}});
+
+$("support-open").addEventListener("click",async()=>{if(!ready||privateWindow||supportBusy)return;supportBusy=true;try{
+ const route=supportSavedRoute;if(route&&route===supportRoute("https://chatgpt.com"+boundPath)){supportStatus("Liaison en conflit avec l’idée. Retirez-la.");return;}
+ if(supportTabId!==null){const t=await browser.tabs.get(supportTabId).catch(()=>null);if(normal(t)&&t.id!==ownedTabId&&(route?supportRoute(t.url)===route:isChatRoot(t.url))){await browser.tabs.update(t.id,{active:true});supportStatus("Onglet technique retrouvé.");return;}}
+ const t=await browser.tabs.create({windowId,url:route||"https://chatgpt.com/",active:true});supportTabId=t.id;await browser.storage.session.set({["q000SupportTab:"+windowId]:t.id});supportStatus(route?"Adresse technique ouverte ; compte et contenu à vérifier.":"Nouvel onglet ouvert. Copiez et envoyez la consigne technique, puis associez le dialogue.");
+ }catch{supportStatus("Ouverture impossible.");}finally{supportBusy=false;}});
+$("support-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(SUPPORT_PROMPT);supportStatus("Consigne générique copiée.");}catch{supportStatus("Copie indisponible.");}});
+$("support-link").addEventListener("click",async()=>{if(!ready||privateWindow||supportBusy)return;supportBusy=true;try{
+ if(!await browser.permissions.request({origins:[HOST]})){supportStatus("Autorisation refusée ; aucune liaison créée.");return;}
+ const t=(await browser.tabs.query({windowId,active:true}))[0];const route=supportCandidate(t,windowId,ownedTabId,boundPath);
+ if(!route){supportStatus("Sélectionnez un dialogue technique distinct de votre idée.");return;}
+ const probe=(await browser.scripting.executeScript({target:{tabId:t.id},func:inspectChat,args:[SUPPORT_PROMPT,false,false,"",false,false]}))[0]?.result;
+ const after=await browser.tabs.get(t.id);
+ if(!supportProbeAccepted(probe)||supportCandidate(after,windowId,ownedTabId,boundPath)!==route){supportStatus("Consigne initiale non reconnue ou dialogue modifié. Aucune liaison créée.");return;}
+ await browser.storage.local.set({questSupportRoute:route});supportSavedRoute=route;supportTabId=t.id;await browser.storage.session.set({["q000SupportTab:"+windowId]:t.id});refreshSupportUI();supportStatus("Dialogue technique reconnu et mémorisé localement.");
+ }catch{supportStatus("Liaison non confirmée.");}finally{supportBusy=false;}});
+$("support-unlink").addEventListener("click",async()=>{if(!ready||privateWindow||supportBusy)return;try{await browser.storage.local.remove("questSupportRoute");await browser.storage.session.remove("q000SupportTab:"+windowId);supportSavedRoute=null;supportTabId=null;refreshSupportUI();supportStatus("Liaison retirée. Le chat distant reste intact.");}catch{supportStatus("Retrait non confirmé.");}});
+$("support-return").addEventListener("click",async()=>{if(!ready||privateWindow)return;try{const t=ownedTabId===null?null:await browser.tabs.get(ownedTabId).catch(()=>null);if(normal(t)&&isChatThread(t.url)&&(!boundPath||supportRoute(t.url)===supportRoute("https://chatgpt.com"+boundPath))){await browser.tabs.update(t.id,{active:true});return;}const route=supportRoute("https://chatgpt.com"+boundPath);if(route){await browser.tabs.create({windowId,url:route,active:true});supportStatus("Dialogue d’idée ouvert ; reprenez le suivi explicitement.");return;}supportStatus("Aucun dialogue d’idée associé.");}catch{supportStatus("Retour indisponible.");}});
+function openProgressPath(path){show("progress-panel");$("progress-fold").open=true;$("other-paths").open=true;$(path).open=true;$(path).scrollIntoView({block:"start"});}
+$("tool-list").addEventListener("click",async event=>{const key=event.target.closest?.("[data-tool]")?.dataset.tool;if(!key||!ready)return;switch(key){
+ case "dialogue":show("listener-panel");goPanel("listener-panel","listener-fold");break;
+ case "quests":void openDiscovery("quests");break;
+ case "library":void openDiscovery("library");break;
+ case "export":openProgressPath("export-path");break;
+ case "conservation":$("preferences-fold").open=true;goPanel("conservation-fold","conservation-fold");break;
+ case "journal":if(journalEnabled){show("journal-panel");goPanel("journal-panel","journal-fold");}else{show("progress-panel");$("progress-fold").open=true;$("journal-enable").scrollIntoView({block:"start"});$("journal-enable").focus();feedback("Activez volontairement le journal si utile.");}break;
+ case "project":openProgressPath("project-path");break;
+ case "git":case "ia":try{await saveDraft();await browser.tabs.create({windowId:windowId??undefined,url:browser.runtime.getURL("popup.html")+"?view="+key,active:true});}catch{feedback("Outils historiques indisponibles.");}break;
+ case "environment":show("env-panel");goPanel("env-panel","environment-fold");void refreshEnvironment();break;
+ case "audit":auditDirect=true;show("metrics-panel");goPanel("metrics-panel","metrics-fold");if(!$("metrics").checked)feedback("Aucune mesure activée. Le bilan reste vide ; choisissez volontairement la mesure dans Mon dialogue IA si utile.");break;
+ case "preferences":$("preferences-fold").open=true;$("preferences-fold").scrollIntoView({block:"start"});break;
+ case "support":showSupport();break;
+ }});
 async function boot(){
  try{
-  const s=await browser.storage.local.get(["selectedProject","appearance","questReducedMotion","questPersistentIdea","questSparkleMode","questSparkSound"]);
+  const s=await browser.storage.local.get(["selectedProject","appearance","questReducedMotion","questPersistentIdea","questSparkleMode","questSparkSound","questDevMode","questSupportRoute"]);
   // Legacy workspace remains explicitly accessible from preferences.
   document.documentElement.dataset.theme=["light","dark"].includes(s.appearance)?s.appearance:"auto";
   $("sparkle-mode").value=["off","discrete","rich"].includes(s.questSparkleMode)?s.questSparkleMode:"discrete";document.documentElement.dataset.sparkle=$("sparkle-mode").value;$("motion").checked=s.questReducedMotion===true;document.documentElement.dataset.motion=$("motion").checked?"reduce":"auto";
   $("spark-sound").checked=s.questSparkSound===true;
   $("edition").textContent=browser.runtime.getManifest().version+(browser.runtime.id.startsWith("lab-")?" · laboratoire":" · alpha");
   os=(await browser.runtime.getPlatformInfo()).os||"inconnu";const win=await browser.windows.getCurrent();windowId=win.id;privateWindow=win.incognito;
-  if(privateWindow){$("launch").disabled=true;$("retry-active").disabled=true;$("persist-idea").disabled=true;feedback("Fenêtre privée : préremplissage et sauvegarde désactivés.")}
+  if(privateWindow){$("dev-mode").disabled=true;$("support-open").disabled=true;$("support-link").disabled=true;$("launch").disabled=true;$("retry-active").disabled=true;$("persist-idea").disabled=true;feedback("Fenêtre privée : préremplissage et sauvegarde désactivés.")}
   else {
-   draftKey="q000DraftWindow:"+windowId;
+   draftKey="q000DraftWindow:"+windowId;setDevMode(s.questDevMode===true);supportSavedRoute=supportRoute(s.questSupportRoute);const pending=(await browser.storage.session.get("q000SupportTab:"+windowId))["q000SupportTab:"+windowId];supportTabId=Number.isInteger(pending)?pending:null;
    const session=await browser.storage.session.get(draftKey);
    $("persist-idea").checked=!!s.questPersistentIdea;
    restoreDraft(session[draftKey]||s.questPersistentIdea);
    $("draft-state").textContent=$("persist-idea").checked?"Idée conservée sur cet appareil.":"Brouillon repris pendant cette session Firefox.";
   }
-  ready=true;$("prepare").disabled=false;
+  ready=true;$("prepare").disabled=false;refreshIdeaExcerpt();refreshSupportUI();
   if(!$("env-panel").hidden)refreshEnvironment();
   for(const name of ["onActivated","onCreated","onRemoved","onUpdated","onAttached","onDetached"])browser.tabs[name]?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
   browser.windows.onCreated?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});browser.windows.onRemoved?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});

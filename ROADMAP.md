@@ -85,3 +85,7 @@ Retour utilisateur 0.6.16 : logo tronqué, suivi insuffisamment expliqué et mê
 
 ## Candidate 0.6.18 — croissance progressive et langage de Sparkie
 Arbitrage utilisateur : anticiper la navigation latérale et les effets utiles, non le catalogue. Rail escamotable après premier accomplissement, onglet local dédié à l'historique et à la bibliothèque, idée repliée, préférences sonores accessibles et mémorisées, langage documenté et badges déployables sur dialogue associé. REC 0.6.17 : 12/23 points déclarés OK ; 11 à vérifier, son silencieux et habillage des balises signalé en régression. Prochain P0 : qualification réelle de la candidate et conservation au clic de fermeture Firefox ; aucun mécanisme de fermeture revendiqué ici. Voir [langage](docs/SPARKIE-LANGUAGE.md).
+
+
+## Candidate 0.6.19
+Accès direct inférieur, mode développeur mémorisé, support séparé (consigne générique copiée et envoyée manuellement, association explicite vérifiée), résumé d’idée et repli 380 ms. Espaces consultables à la demande sans quête. Préserver les consentements et les acquis. Fermeture navigateur avant choix toujours P0 non implémentée. Recette réelle requise.

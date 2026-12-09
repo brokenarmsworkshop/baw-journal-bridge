@@ -1,0 +1,4 @@
+# Accès direct et mode développeur
+Base f908531f09a6fb6db7d16e7af5043a152de8445f. Retour de recette : repli de l'idée fonctionnel, mais conserver un résumé visible et adoucir la transition. Besoin de séparer assistance technique et dialogue de maturation. Décision : découverte pédagogique facultative, accès manuel aux outils par un menu unique en bas, replié par défaut ; conserver les raccourcis existants. Mode développeur désactivé par défaut et mémorisé, sans quête technique obligatoire. Préférer la réutilisation des contrôles à une nouvelle barre permanente. Pas de transfert automatique entre dialogues, pas de permissions supplémentaires.
+
+Charte, spécification et roadmap actualisées. Aucun code ni test automatisé exécuté pour ce lot documentaire ; critères de recette consignés. Ne pas modifier la 0.6.18 pendant l'essai. Prochaine action : implémenter après consolidation des retours de recette.

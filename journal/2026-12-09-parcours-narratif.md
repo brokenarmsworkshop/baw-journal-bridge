@@ -1,0 +1,2 @@
+# Parcours narratif adaptatif
+Baseline a8d5a64a3302f17dd25dae2f8b280301aab3658a. Précision utilisateur : livre dont vous êtes le héros, pages écrites selon le parcours, éléments clés et ressources préconstruits. Canon : composition contextuelle à partir de capacités autorisées, pas de chemin fixe. Ajout aux documents de conception et critères Q-000 ; aucun code ni test modifié. P0 inchangé : listener multi-tour, réception de balises et visibilité des suggestions.

@@ -23,3 +23,5 @@ Une seule porte d'entrée : l'idée. Quêtes optionnelles révélées selon beso
 
 ## Sparkle et progression contextuelle
 Dialogue de maturation sur plusieurs tours. Sparkle révèle les opportunités au moment utile, sans intrusion, action implicite, profilage de personnalité ni classement. Projet, patrimoine personnel, pactes et ressources restent séparés. Les attributs visuels reflètent les états observés et leurs limites ; ne jamais confondre suggestion et capacité acquise. Voir [Sparkle](SPARKLE.md), [modèle d'expérience](EXPERIENCE-MODEL.md).
+
+Le parcours s'inspire d'un livre dont vous êtes le héros, dont les pages sont composées en fonction du chemin réel du joueur. Composants et ressources de référence réutilisables, adaptation maximale sans compromettre les règles, les capacités vérifiées ni le consentement. Pas d'étapes obligatoires hors prérequis réels et contrôles de sécurité.

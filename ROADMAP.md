@@ -58,3 +58,5 @@ Candidate laboratoire : première arche visuelle et deux voies après réponse (
 0.6.13 candidate REC-000 : retour réel 0.6.12, ouverture ChatGPT OK, préremplissage KO, temps et estimation de consigne visibles (valeurs non validées), brouillon perdu au retour. Corriger persistance de session, option locale explicite et diagnostic du champ ; ne pas passer aux agents. REC-005 et REC-006 ouverts jusqu'à nouvelle recette.
 
 0.6.14 candidate : moteur multi-tour et mots-clés optionnels, rattachement au prompt initial, notes validées ; interface à raccorder. REC-007/008 ouverts.
+
+0.6.14 candidate : point zéro compact, panneau dialogue repliable, annonce de nouveauté accessible, effets bornés et modes sans/discret/ludique. Analyse locale des mots-clés opt-in ; pistes contextualisées, masquage et restauration. Journal de notes validées/retirées avec historique, optionnel, session Firefox et export sans Git. Alternatives informatives compte gratuit, export, base locale/distante et IA locale ; aucune intégration simulée. Listener multi-tour avec garde conversation et reprise volontaire. Recette réelle requise avant promotion.

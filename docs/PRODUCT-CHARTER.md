@@ -20,3 +20,12 @@ Commencer par l'idée, sans compte Git ni IA préconfiguré. Aide progressive ; 
 
 ## Décision : apprentissage et valeur progressive
 Une seule porte d'entrée : l'idée. Quêtes optionnelles révélées selon besoins et ressources ; aucun parcours payant imposé. Mesure volontaire dès le point zéro, sans télémétrie cachée. Chaque capacité est accompagnée d'une fiche d'apprentissage, coûts, risques, opportunités, alternatives, sources datées et preuve. Voir [architecture](LIVING-BRIDGE.md) et [Bible](../bible/README.md).
+
+## Sparkle et progression contextuelle
+Dialogue de maturation sur plusieurs tours. Sparkle révèle les opportunités au moment utile, sans intrusion, action implicite, profilage de personnalité ni classement. Projet, patrimoine personnel, pactes et ressources restent séparés. Les attributs visuels reflètent les états observés et leurs limites ; ne jamais confondre suggestion et capacité acquise. Voir [Sparkle](SPARKLE.md), [modèle d'expérience](EXPERIENCE-MODEL.md).
+
+Le parcours s'inspire d'un livre dont vous êtes le héros, dont les pages sont composées en fonction du chemin réel du joueur. Composants et ressources de référence réutilisables, adaptation maximale sans compromettre les règles, les capacités vérifiées ni le consentement. Pas d'étapes obligatoires hors prérequis réels et contrôles de sécurité.
+
+## Puissance proportionnée et loyauté envers l'utilisateur
+La puissance disponible ne dicte jamais la complexité du projet. Chaque brique apparaît selon les souhaits exprimés, les besoins réels, la maturité, le pacte et les ressources. Expliquer intérêt, limites, coûts financiers, techniques, cognitifs et environnementaux, conséquences sur les données et alternatives plus simples. Déconseiller un outil inutile sans brider l'apprentissage volontaire. L'utilisateur choisit d'explorer, activer, reporter, refuser ou désactiver ; préserver les acquis effectivement conservés et permettre le retour arrière dans les limites vérifiées.
+Souveraineté : maîtrise des données, connaissances et décisions. Indépendance : portabilité, export documenté et changement de fournisseur sans perte évitable. Protection des données : minimisation, consentement et prévention avant transmission à risque. Le compagnon est loyal envers l'utilisateur, non envers le fournisseur. Initiative facultative fondée sur observations et mesures autorisées, jamais sur un diagnostic personnel. Voir [principes opérationnels](SPARKIE-PRINCIPLES.md).

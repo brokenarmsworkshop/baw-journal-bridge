@@ -1,4 +1,8 @@
 # Project journal
+- [2026-12-09 — Candidate 0.6.15, hublot vivant](2026-12-09-living-engine.md)
+- [2026-12-09 — Puissance proportionnée et jalons Sparkie](2026-12-09-sparkie-principes.md)
+- [2026-12-09 — Parcours narratif adaptatif](2026-12-09-parcours-narratif.md)
+- [2026-12-09 — Sparkle, modèle d'expérience et recette 0.6.13](2026-12-09-sparkle.md)
 - [2026-12-09 — Q-000 interface progressive 0.6.14](2026-12-09-q000-progressive.md)
 - [2026-12-09 — Q-000 moteur multi-tour](2026-12-09-q000-multiturn.md)
 - [2026-12-09 — Q-000, correction de reprise et diagnostic](2026-12-09-q000-reprise.md)

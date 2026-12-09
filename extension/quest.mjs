@@ -1,7 +1,7 @@
 import {buildPrompt,isChatRoot,isChatThread,estimateVisibleTokens,fillComposer,inspectChat,normalizeDraft} from "./quest-core.mjs";
 import {createLivingEngine,opportunityNotice} from "./living-engine.mjs";
 import {transition,QUEST_CONTEXT,foldDue} from "./quest-state.mjs";
-import {ideaExcerpt,SUPPORT_PROMPT,supportRoute,supportCandidate,inspectSupportOpening,supportConflict,findConversationTab,projectDestinations,sameConversation} from "./tool-access.mjs";
+import {ideaExcerpt,SUPPORT_PROMPT,supportRoute,supportCandidate,inspectSupportOpening,supportConflict,findConversationTab,sameConversation,cleanDialogueTitle,suggestDialogueTitle} from "./tool-access.mjs";
 const $=id=>document.getElementById(id);
 const HOST="https://chatgpt.com/*";
 let discoveryTab=null,discoveryOpening=null,ideaAnimation=null,devMode=false,supportSavedRoute=null,supportTabId=null,supportBusy=false,auditDirect=false;
@@ -10,7 +10,17 @@ const feedback=s=>$("feedback").textContent=s;
 const normal=t=>t&&!t.incognito&&t.windowId===windowId;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function show(id,visible=true){$(id).hidden=!visible}
-function refreshIdeaExcerpt(){$("idea-excerpt").textContent=ideaExcerpt($("idea").value);}
+function refreshIdeaExcerpt(){
+ $("idea-excerpt").textContent=ideaExcerpt($("idea").value);
+ const idea=$("idea").value.trim(),input=$("dialogue-name"),suggestion=suggestDialogueTitle(idea);
+ input.placeholder=suggestion||"Nom proposé à partir de votre idée";
+ const name=cleanDialogueTitle(input.value)||suggestion;
+ show("dialogue-name-panel",!!idea);
+ $("dialogue-summary").textContent=name?"Dialogue · "+name:"Mon dialogue IA";
+ $("main-dialogue-return").textContent=name?"Reprendre « "+name+" »":"Reprendre mon dialogue principal";
+ $("support-return").textContent=name?"Revenir à « "+name+" »":"Retour à mon dialogue principal";
+ show("main-dialogue-return",!!idea&&!!boundPath&&!privateWindow);
+}
 function setIdeaOpen(open,animate=true){const fold=$("idea-fold"),content=$("idea-content");refreshIdeaExcerpt();if(ideaAnimation){ideaAnimation.cancel();ideaAnimation=null;}fold.classList.remove("idea-closing");if(fold.open===open)return;if(!animate||document.documentElement.dataset.motion==="reduce"||document.documentElement.dataset.sparkle==="off"||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||!content.animate){fold.open=open;return;}if(open)fold.open=true;else fold.classList.add("idea-closing");const height=content.getBoundingClientRect().height;const frames=open?[{height:"0px",opacity:0},{height:height+"px",opacity:1}]:[{height:height+"px",opacity:1},{height:"0px",opacity:0}];const anim=content.animate(frames,{duration:380,easing:"ease-in-out"});ideaAnimation=anim;anim.onfinish=()=>{if(ideaAnimation!==anim)return;fold.open=open;fold.classList.remove("idea-closing");ideaAnimation=null;};}
 $("idea-fold").querySelector("summary").addEventListener("click",event=>{event.preventDefault();setIdeaOpen($("idea-fold").classList.contains("idea-closing")||!$("idea-fold").open);});
 const living=createLivingEngine(document,target=>{
@@ -123,11 +133,11 @@ $("sparkle-mode").addEventListener("change",()=>{document.documentElement.datase
 function diagnostic(code,detail=""){const node=$("launch-diagnostic");node.textContent=code+(detail?" · "+detail:"");show("diagnostic-panel");}
 function saveDraft(){
  if(!ready||privateWindow||!draftKey)return Promise.resolve();
- const data=normalizeDraft({quest,idea:$("idea").value,prepared:!!prompt,prompt,cadrage:$("cadrage").value,metrics:$("metrics").checked,started,replyChars,acceptance:$("acceptance").value,progress:!$("progress-panel").hidden,replySeen,turn,opportunity,topics,dismissed,boundPath,entries,journalEnabled,reviewOfferedFor,keywordsEnabled:$("keywords").checked,tabId:ownedTabId});
+ const data=normalizeDraft({quest,idea:$("idea").value,dialogueTitle:$("dialogue-name").value,prepared:!!prompt,prompt,cadrage:$("cadrage").value,metrics:$("metrics").checked,started,replyChars,acceptance:$("acceptance").value,progress:!$("progress-panel").hidden,replySeen,turn,opportunity,topics,dismissed,boundPath,entries,journalEnabled,reviewOfferedFor,keywordsEnabled:$("keywords").checked,tabId:ownedTabId});
  const persistent=$("persist-idea").checked;
  saveQueue=saveQueue.catch(()=>{}).then(async()=>{
   await browser.storage.session.set({[draftKey]:data});
-  if(persistent)await browser.storage.local.set({questPersistentIdea:{idea:data.idea}});
+  if(persistent)await browser.storage.local.set({questPersistentIdea:{idea:data.idea,dialogueTitle:data.dialogueTitle}});
   // A non-persistent draft in a separate window must not erase the saved idea.
   $("draft-state").textContent=persistent?"Idée conservée sur cet appareil.":"Idée conservée pendant cette session Firefox.";
  }).catch(()=>{$("draft-state").textContent="Sauvegarde non confirmée. Copiez votre idée avant de quitter.";});
@@ -136,7 +146,7 @@ function saveDraft(){
 function restoreDraft(data){
  const d=normalizeDraft(data);if(!d)return;
  quest=d.quest;renderQuest();
- $("idea").value=d.idea;refreshIdeaExcerpt();$("cadrage").value=d.cadrage;$("metrics").checked=d.metrics;
+ $("idea").value=d.idea;$("dialogue-name").value=d.dialogueTitle;refreshIdeaExcerpt();$("cadrage").value=d.cadrage;$("metrics").checked=d.metrics;
  started=d.started;reviewOfferedFor=d.reviewOfferedFor;replyChars=d.replyChars;$("acceptance").value=d.acceptance;replySeen=d.replySeen;ownedTabId=d.tabId;turn=d.turn;opportunity=d.opportunity;topics=d.topics;dismissed=d.dismissed;boundPath=d.boundPath;entries=d.entries;journalEnabled=d.journalEnabled;$("keywords").checked=d.keywordsEnabled;renderTopics();renderJournal();
  if(d.prepared){
   prompt=d.prompt||buildPrompt(d.idea,{os});$("preview").value=prompt;living.stage(d.replySeen?"reply":"prepared");show("idea-panel");setIdeaOpen(false);show("preview-panel");show("env-panel");show("listener-panel");show("progress-panel",d.progress);show("manual-next",!d.replySeen);show("resume-observe",ownedTabId!==null);$("preview-fold").open=!d.replySeen;if(d.progress)$("progress-fold").open=!d.replySeen;
@@ -145,6 +155,7 @@ function restoreDraft(data){
  paintMetrics();
 }
 $("idea").addEventListener("input",()=>{refreshIdeaExcerpt();saveDraft()});
+$("dialogue-name").addEventListener("input",()=>{refreshIdeaExcerpt();saveDraft()});
 $("cadrage").addEventListener("input",saveDraft);
 $("persist-idea").addEventListener("change",async()=>{
  if(!ready||privateWindow)return;
@@ -156,7 +167,7 @@ $("persist-idea").addEventListener("change",async()=>{
 $("forget-idea").addEventListener("click",async()=>{
  if(!ready||launching)return;
  halt();ownedTabId=null;prompt="";started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";
- $("idea").value="";refreshIdeaExcerpt();$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("metrics").checked=false;$("persist-idea").checked=false;
+ $("idea").value="";$("dialogue-name").value="";refreshIdeaExcerpt();$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("metrics").checked=false;$("persist-idea").checked=false;
  living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");setIdeaOpen(true);for(const id of ["preview-panel","env-panel","listener-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
  await saveQueue.catch(()=>{});
  try{await browser.storage.session.remove(draftKey);await browser.storage.local.remove("questPersistentIdea");$("draft-state").textContent="Idée oubliée dans le Bridge.";}catch{$("draft-state").textContent="Effacement non confirmé.";}
@@ -208,7 +219,7 @@ async function observe(){
   const hint=r.hint==="login-visible"?"Connexion proposée par le site":r.hint==="profile-visible"?"Contrôle de profil visible":"État du compte inconnu";
   $("chat-state").textContent="ChatGPT · "+hint+" · formule non vérifiée.";
   if(r.code==="wrong-page"||((boundPath||replySeen)&&r.code==="unmatched")){halt();return}
-  if(["sent","generating","reply"].includes(r.code)&&path!=="/"&&!boundPath){boundPath=path;saveDraft()}
+  if(["sent","generating","reply"].includes(r.code)&&path!=="/"&&!boundPath){boundPath=path;refreshIdeaExcerpt();saveDraft()}
   if(["sent","generating","reply","ambiguous-reply"].includes(r.code)&&r.capitaliserProposalTurn&&!quest)questChange("propose","chat",r.capitaliserProposalTurn);
   if(quest&&["proposed","deferred"].includes(quest.state)&&r.capitaliserAcceptedTurn>quest.history.at(-1).turn){if(questChange("accept","chat",r.capitaliserAcceptedTurn)){living.clear();$("active-fold").open=true;$("active-quest").scrollIntoView({block:"start"});feedback("Acceptation explicite détectée · quête Capitaliser active.")}}
   if(r.code==="reply"){
@@ -241,13 +252,13 @@ $("prepare").addEventListener("click",()=>{
  try{prompt=buildPrompt($("idea").value,{os});$("preview").value=prompt;living.stage("prepared");living.effect("prepare");show("idea-panel");setIdeaOpen(false);show("preview-panel");$("preview-fold").open=true;show("env-panel");show("listener-panel");feedback("Votre message est prêt. Vous décidez de la suite.");saveDraft();refreshEnvironment();}
  catch(e){feedback(e.message);}
 });
-$("edit").addEventListener("click",()=>{if(launching)return;halt();ownedTabId=null;boundPath=null;turn=0;opportunity=null;topics=[];dismissed=[];show("resume-observe",false);show("new-jump",false);prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("acceptance").value="";living.stage("seed");living.clear();reviewOfferedFor=null;show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);show("listener-panel",false);show("diagnostic-panel",false);show("idea-panel");setIdeaOpen(true);$("idea").focus();feedback("");saveDraft();});
+$("edit").addEventListener("click",()=>{if(launching)return;halt();ownedTabId=null;boundPath=null;refreshIdeaExcerpt();turn=0;opportunity=null;topics=[];dismissed=[];show("resume-observe",false);show("new-jump",false);prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("acceptance").value="";living.stage("seed");living.clear();reviewOfferedFor=null;show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);show("listener-panel",false);show("diagnostic-panel",false);show("idea-panel");setIdeaOpen(true);$("idea").focus();feedback("");saveDraft();});
 $("metrics").addEventListener("change",()=>{started=$("metrics").checked?Date.now():null;reviewOfferedFor=null;replyChars=null;paintMetrics();saveDraft()});
 $("acceptance").addEventListener("change",()=>{paintMetrics();saveDraft()});
 async function prepareInTab(reuse){
  if(!ready||!prompt||launching||windowId===null||privateWindow)return;
  launching=true;$("launch").disabled=true;$("retry-active").disabled=true;$("edit").disabled=true;
- halt();replySeen=false;boundPath=null;turn=0;opportunity=null;topics=[];dismissed=[];const e=epoch;
+ halt();replySeen=false;boundPath=null;refreshIdeaExcerpt();turn=0;opportunity=null;topics=[];dismissed=[];const e=epoch;
  diagnostic("Q0_PERMISSION","Demande d’autorisation");
  try{
   // Must run in the direct user gesture.
@@ -341,13 +352,6 @@ async function focusRoute(route){
  const match=findConversationTab(tabs,windowId,route);
  return match?browser.tabs.update(match.id,{active:true}):browser.tabs.create({windowId,url:route,active:true});
 }
-async function refreshProjectNavigation(){
- if(!ready||privateWindow)return;
- try{const saved=await browser.storage.local.get(["routes","selectedProject","questSupportRoute"]);const d=projectDestinations(saved.routes,saved.selectedProject,saved.questSupportRoute);show("project-last",!!d.last);show("project-pilot",!!d.pilot);}catch{show("project-last",false);show("project-pilot",false);}
-}
-async function navigateProject(kind){if(!ready||privateWindow)return;try{const saved=await browser.storage.local.get(["routes","selectedProject","questSupportRoute"]);const route=projectDestinations(saved.routes,saved.selectedProject,saved.questSupportRoute)[kind];if(!route){feedback("Aucun dialogue correspondant associé.");return;}await focusRoute(route);}catch{feedback("Navigation projet indisponible.");}}
-$("project-last").addEventListener("click",()=>navigateProject("last"));
-$("project-pilot").addEventListener("click",()=>navigateProject("pilot"));
 $("support-open").addEventListener("click",()=>supportAction(async()=>{
  const saved=await readSupport(),route=supportSavedRoute;
  if(route){
@@ -380,7 +384,20 @@ $("support-link").addEventListener("click",async()=>{
  });
 });
 $("support-unlink").addEventListener("click",()=>supportAction(async()=>{await browser.storage.local.remove("questSupportRoute");await browser.storage.session.remove("q000SupportTab:"+windowId);supportSavedRoute=null;supportTabId=null;refreshSupportUI();supportStatus("Liaison retirée. Le chat distant reste intact.");}));
-$("support-return").addEventListener("click",async()=>{if(!ready||privateWindow)return;try{const route=supportRoute("https://chatgpt.com"+boundPath),t=ownedTabId===null?null:await browser.tabs.get(ownedTabId).catch(()=>null);if(normal(t)&&isChatThread(t.url)&&(!route||sameConversation(t.url,route))){await browser.tabs.update(t.id,{active:true});return;}if(route){await focusRoute(route);supportStatus("Dialogue d’idée ouvert ; reprenez le suivi explicitement.");return;}supportStatus("Aucun dialogue d’idée associé.");}catch{supportStatus("Retour indisponible.");}});
+async function returnMainDialogue(){
+ if(!ready||privateWindow)return;
+ try{
+  const route=supportRoute("https://chatgpt.com"+boundPath);
+  const saved=await browser.storage.local.get("questSupportRoute");
+  if(!route||sameConversation(route,saved.questSupportRoute)){feedback("Aucun dialogue principal confirmé, ou liaison en conflit.");return;}
+  const t=await focusRoute(route);
+  if(normal(t)&&Number.isInteger(t.id)){ownedTabId=t.id;await saveDraft();}
+  feedback("Dialogue principal retrouvé ; reprenez le suivi explicitement si nécessaire.");
+  supportStatus("Retour au dialogue principal demandé.");
+ }catch{feedback("Retour indisponible.");supportStatus("Retour indisponible.");}
+}
+$("support-return").addEventListener("click",returnMainDialogue);
+$("main-dialogue-return").addEventListener("click",returnMainDialogue);
 function openProgressPath(path){show("progress-panel");$("progress-fold").open=true;$("other-paths").open=true;$(path).open=true;$(path).scrollIntoView({block:"start"});}
 $("tool-list").addEventListener("click",async event=>{const key=event.target.closest?.("[data-tool]")?.dataset.tool;if(!key||!ready)return;switch(key){
  case "dialogue":show("listener-panel");goPanel("listener-panel","listener-fold");break;
@@ -413,7 +430,7 @@ async function boot(){
    restoreDraft(session[draftKey]||s.questPersistentIdea);
    $("draft-state").textContent=$("persist-idea").checked?"Idée conservée sur cet appareil.":"Brouillon repris pendant cette session Firefox.";
   }
-  ready=true;$("prepare").disabled=false;refreshIdeaExcerpt();refreshSupportUI();void refreshProjectNavigation();browser.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&(changes.routes||changes.selectedProject||changes.questSupportRoute))void refreshProjectNavigation();});
+  ready=true;$("prepare").disabled=false;refreshIdeaExcerpt();refreshSupportUI();
   if(!$("env-panel").hidden)refreshEnvironment();
   for(const name of ["onActivated","onCreated","onRemoved","onUpdated","onAttached","onDetached"])browser.tabs[name]?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
   browser.windows.onCreated?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});browser.windows.onRemoved?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});

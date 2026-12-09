@@ -32,3 +32,15 @@ export function inspectSupportOpening(expected){
  }
  return false;
 }
+
+/* Short local suggestion, not a provider title or a generated summary. */
+export function cleanDialogueTitle(value){return typeof value==="string"?value.replace(/\s+/gu," ").trim().slice(0,80).trim():"";}
+export function suggestDialogueTitle(idea){
+ let s=String(idea??"").replace(/\s+/gu," ").trim();
+ s=s.replace(/^(?:j[’']aimerais|je voudrais|je souhaite|je veux|mon idée est de|notre idée est de|nous souhaitons|nous voulons)\s+/iu,"");
+ s=s.replace(/^(?:créer|organiser|lancer|développer|mettre en place|faire|monter|construire)\s+/iu,"").replace(/^(?:un|une|des|le|la|les)\s+/iu,"");
+ s=s.split(/[.!?;\n]/u)[0].split(/\s+(?:dans|pour|avec|au sein de)\s+/iu)[0].trim();
+ s=s.split(/\s+/u).slice(0,7).join(" ");
+ s=cleanDialogueTitle(s);
+ return s?s.charAt(0).toLocaleUpperCase("fr")+s.slice(1):"";
+}

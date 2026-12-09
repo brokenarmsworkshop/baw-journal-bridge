@@ -92,3 +92,5 @@ Accès direct inférieur, mode développeur mémorisé, support séparé (consig
 
 ## 0.6.20 — Correctif candidat navigation indépendante
 Recette 0.6.19 : retour idée OK, réouverture assistance KO après tentative d’association. Candidat laboratoire : relire stockage, retrouver onglet associé ou en attente, contrôle initial technique indépendant, refus des conflits, deux accès projet distincts (dernière association enregistrée et A00 si présent). Suite Node et Firefox à exécuter ; aucune promotion main.
+
+Complément 0.6.20 (même manifest) : nom local modifiable du dialogue principal, suggestion courte dérivée de l'idée, conservation selon le choix existant ; accès de retour nommé après association confirmée. Chef d'orchestre et reprise multi-dialogues retirés du parcours initial : attendre une configuration réelle de projet IA ; outils historiques inchangés. Recette et suite Node à exécuter.

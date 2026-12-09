@@ -18,3 +18,12 @@ test("support initial prompt independent of assistant response",()=>{
  const oldLocation=globalThis.location,oldDocument=globalThis.document;
  try{globalThis.location={origin:"https://chatgpt.com",pathname:"/c/a"};const el={innerText:"generic prompt",getClientRects:()=>[1],contains:()=>false};globalThis.document={querySelectorAll:s=>s==='[data-message-author-role="user"]'?[el]:[]};assert.equal(inspectSupportOpening("generic prompt"),true);assert.equal(inspectSupportOpening("other"),false);globalThis.location.pathname="/";assert.equal(inspectSupportOpening("generic prompt"),false);}finally{globalThis.location=oldLocation;globalThis.document=oldDocument;}
 });
+
+import {cleanDialogueTitle,suggestDialogueTitle} from "../extension/tool-access.mjs";
+test("local title suggestion and bounded edits",()=>{
+ assert.equal(suggestDialogueTitle("Je souhaite créer un atelier partagé dans mon quartier."),"Atelier partagé");
+ assert.equal(suggestDialogueTitle("Un jardin collectif"),"Jardin collectif");
+ assert.equal(suggestDialogueTitle(""),"");
+ assert.equal(cleanDialogueTitle("  Mon\n titre  "),"Mon titre");
+ assert.equal(cleanDialogueTitle("x".repeat(100)).length,80);
+});

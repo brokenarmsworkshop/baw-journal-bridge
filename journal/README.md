@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-09 — Q-000 moteur multi-tour](2026-12-09-q000-multiturn.md)
 - [2026-12-09 — Q-000, correction de reprise et diagnostic](2026-12-09-q000-reprise.md)
 - [2026-12-09 — Q-000, interface candidate 0.6.12](2026-12-09-q000-candidate.md)
 - [2026-12-09 — Q-000, moteur candidat](2026-12-09-q000-core.md)

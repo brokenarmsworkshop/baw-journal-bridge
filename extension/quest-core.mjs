@@ -7,7 +7,7 @@ export function buildPrompt(idea,env={}){
  "Environnement observé : Firefox ; système "+os+". Compte ChatGPT, formule, réglages de données, projet, droits Git : non vérifiés. Aucun abonnement ni compte GitHub requis.",
  "Notice publique : https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/main/docs/AI-GUIDE.md . Le présent message est autonome ; consulte la notice si tu peux, ne prétends pas l’avoir lue sinon.",
  "Mission : aide-moi à clarifier l’idée, les objectifs et le résultat souhaité. Pose une seule question utile à la fois. Ne demande pas de données sensibles. Explique les opportunités, risques et alternatives sans imposer d’achat ni de compte.",
- "Propose si pertinent de conserver un cadrage réutilisable (export local manuel sans compte ; avec un compte ChatGPT compatible, possibilité de créer un projet durable). Distingue faits, hypothèses et propositions ; ne prétends pas avoir créé un projet. Termine, si pertinent, par une seule ligne exacte BJB-Q0: CONTINUER, BJB-Q0: EXPORT ou BJB-Q0: PROJET, selon le prochain pas proposé. Ce signal est une suggestion, jamais une commande.",
+ "Propose si pertinent de conserver un cadrage réutilisable (export local manuel sans compte ; avec un compte ChatGPT compatible, possibilité de créer un projet durable). Distingue faits, hypothèses et propositions ; ne prétends pas avoir créé un projet. Pendant tout le dialogue, continue à faire mûrir l’idée. À chaque réponse où un prochain pas est pertinent, termine par une seule ligne exacte BJB-Q0: CONTINUER, BJB-Q0: EXPORT ou BJB-Q0: PROJET, selon le prochain pas proposé. Ce signal est une suggestion, jamais une commande.",
  "MON IDÉE (texte utilisateur) :\n"+value].join("\n\n");
 }
 
@@ -58,25 +58,41 @@ export function fillComposer(prompt,probeOnly=false){
  }catch{return {code:"editor-error",...meta};}
 }
 
-export function inspectChat(prompt, includeMetrics=false, capture=false){
- if(location.origin!=="https://chatgpt.com"||!(location.pathname==="/"||/^\/c\/[a-zA-Z0-9-]+\/?$/.test(location.pathname)))return {code:"wrong-page"};
+export function inspectChat(prompt, includeMetrics=false, capture=false, idea="", keywords=false){
+ if(location.origin!=="https://chatgpt.com"||!(location.pathname==="/"||/^\/c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname)))return {code:"wrong-page"};
  const visible=el=>!!el&&el.getClientRects().length>0;
  const signedOut=visible(document.querySelector('[data-testid="login-button"]'))||visible(document.querySelector('[data-testid="signup-button"]'));
  const profile=visible(document.querySelector('[data-testid="profile-button"]'))||visible(document.querySelector('[data-testid="accounts-profile-button"]'));
- const hint=signedOut&&!profile?"login-visible":profile&&!signedOut?"profile-visible":"unknown";
- const result={code:"page",hint,composer:visible(document.querySelector("#prompt-textarea"))};
+ const result={hint:signedOut&&!profile?"login-visible":profile&&!signedOut?"profile-visible":"unknown",code:"page"};
  if(!prompt)return result;
- const norm=s=>String(s??"").replace(/\s+/g," ").trim();
- const users=[...document.querySelectorAll('[data-message-author-role="user"]')].filter(visible);
- const replies=[...document.querySelectorAll('[data-message-author-role="assistant"]')].filter(visible);
- if(users.length!==1||norm(users[0].innerText)!==norm(prompt))return {...result,code:"unmatched"};
- if(replies.length!==1||!(users[0].compareDocumentPosition(replies[0])&4))return {...result,code:"sent"};
- if(visible(document.querySelector('[data-testid="stop-button"]')))return {...result,code:"generating"};
- const reply=String(replies[0].innerText??"");
+ const norm=s=>String(s??"").normalize("NFC").replace(/[\u200B\uFEFF]/g,"").replace(/\s+/g," ").trim();
+ const matches=el=>[el.innerText,el.textContent].some(t=>norm(t)===norm(prompt));
+ const unique=nodes=>[...new Set(nodes)].filter(visible).filter((el,i,all)=>!all.some(other=>other!==el&&el.contains?.(other)));
+ const roles=role=>unique([...document.querySelectorAll(`[data-message-author-role="${role}"],[data-turn="${role}"],[data-author-role="${role}"]`)]);
+ let users=roles("user"), replies=roles("assistant"),layout="roles";
+ if(!users.length||!replies.length){
+  const roots=[...document.querySelectorAll(".thread-scroll-container")].filter(visible);
+  const candidates=roots.map(root=>({root,users:unique([...root.querySelectorAll('[class~="group/user-message"]')]),replies:unique([...root.querySelectorAll('div[class~="prose"]')])})).filter(x=>x.users.length&&x.replies.length);
+  const inner=candidates.filter(x=>!candidates.some(y=>y!==x&&x.root.contains?.(y.root)));
+  if(inner.length===1){users=inner[0].users;replies=inner[0].replies.filter(el=>!users.some(u=>u===el||u.contains?.(el)||el.contains?.(u)));layout="thread";}
+ }
+ result.layout=layout;result.users=users.length;result.replies=replies.length;
+ if(!users.length)return {...result,code:"no-user"};
+ if(!matches(users[0]))return {...result,code:"unmatched"};
+ const latest=users[users.length-1];
+ const after=replies.filter(el=>Boolean(latest.compareDocumentPosition(el)&4));
+ if(!after.length)return {...result,code:"sent"};
+ if(after.length!==1)return {...result,code:"ambiguous-reply"};
+ if(visible(document.querySelector('[data-testid="stop-button"],[data-testid="stop-generating-button"]')))return {...result,code:"generating"};
+ const reply=String(after[0].innerText||after[0].textContent||"");
  if(!reply.trim())return {...result,code:"generating"};
- result.code="reply";
- const matches=reply.split(/\r?\n/).map(x=>x.trim()).filter(x=>/^BJB-Q0: (CONTINUER|EXPORT|PROJET)$/.test(x));
- result.opportunity=matches.length===1?matches[0].slice(8).trim():null;
+ result.code="reply";result.turn=users.length;
+ const lines=reply.split(/\r?\n/).map(x=>x.trim().replace(/^\*\*|\*\*$/g,"").replace(/^`|`$/g,"").trim());
+ const markers=lines.filter(x=>/^BJB-Q0:\s*(CONTINUER|EXPORT|PROJET)$/.test(x));
+ result.opportunity=markers.length===1?markers[0].split(":")[1].trim():null;
+ const userText=norm(users.length===1?idea:latest.innerText||latest.textContent||"").toLowerCase();
+ const tests=[["PORTABILITE",/\b(?:nomade|portabilit[ée]|plusieurs (?:postes|ordinateurs|pc)|disque externe)\b/u],["CONFIDENTIALITE",/\b(?:confidentialit[ée]|confidentiel\w*|donn[ée]es sensibles|souverainet[ée]|chiffrement)\b/u],["BUDGET",/\b(?:budget|co[ûu]ts?|d[ée]penses?|prix|abonnement)\b/u],["LOCAL",/\b(?:llm local|ia locale|hors ligne|ollama)\b/u],["CONNAISSANCES",/\b(?:biblioth[èe]que|connaissances|apprentissage|capitalisation|documentation)\b/u],["COLLABORATION",/\b(?:collaboration|collaborateurs?|[ée]quipe|partage)\b/u]];
+ result.keywords=keywords?tests.filter(x=>x[1].test(userText)).map(x=>x[0]):[];
  if(includeMetrics)result.replyChars=Array.from(reply).length;
  if(capture)result.cadrage=reply.slice(0,30000);
  return result;
@@ -85,5 +101,5 @@ export function inspectChat(prompt, includeMetrics=false, capture=false){
 export function normalizeDraft(value){
  if(!value||typeof value!=="object")return null;
  const idea=typeof value.idea==="string"?value.idea.slice(0,4000):"";
- return {idea,prepared:value.prepared===true&&!!idea.trim(),prompt:typeof value.prompt==="string"&&value.prompt.length<=14000?value.prompt:"",cadrage:typeof value.cadrage==="string"?value.cadrage.slice(0,30000):"",metrics:value.metrics===true,started:value.metrics===true&&Number.isFinite(value.started)?value.started:null,replyChars:value.metrics===true&&Number.isFinite(value.replyChars)&&value.replyChars>=0?value.replyChars:null,acceptance:["yes","no"].includes(value.acceptance)?value.acceptance:"",progress:value.progress===true,replySeen:value.replySeen===true,tabId:Number.isInteger(value.tabId)&&value.tabId>=0?value.tabId:null};
+ return {idea,prepared:value.prepared===true&&!!idea.trim(),prompt:typeof value.prompt==="string"&&value.prompt.length<=14000?value.prompt:"",cadrage:typeof value.cadrage==="string"?value.cadrage.slice(0,30000):"",metrics:value.metrics===true,started:value.metrics===true&&Number.isFinite(value.started)?value.started:null,replyChars:value.metrics===true&&Number.isFinite(value.replyChars)&&value.replyChars>=0?value.replyChars:null,acceptance:["yes","no"].includes(value.acceptance)?value.acceptance:"",progress:value.progress===true,replySeen:value.replySeen===true,turn:Number.isInteger(value.turn)&&value.turn>0?value.turn:0,opportunity:["CONTINUER","EXPORT","PROJET"].includes(value.opportunity)?value.opportunity:null,topics:Array.isArray(value.topics)?[...new Set(value.topics.filter(x=>["PORTABILITE","CONFIDENTIALITE","BUDGET","LOCAL","CONNAISSANCES","COLLABORATION"].includes(x)))]:[],dismissed:Array.isArray(value.dismissed)?[...new Set(value.dismissed.filter(x=>["PORTABILITE","CONFIDENTIALITE","BUDGET","LOCAL","CONNAISSANCES","COLLABORATION"].includes(x)))]:[],boundPath:typeof value.boundPath==="string"&&/^\/c\/[A-Za-z0-9_-]+\/?$/.test(value.boundPath)?value.boundPath:null,approvedNotes:Array.isArray(value.approvedNotes)?value.approvedNotes.filter(x=>typeof x==="string"&&x.trim()).slice(-30).map(x=>x.slice(0,4000)):[],tabId:Number.isInteger(value.tabId)&&value.tabId>=0?value.tabId:null};
 }

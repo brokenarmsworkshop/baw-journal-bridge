@@ -56,3 +56,5 @@ REC-002 parcours confus ; REC-003 état Firefox/ChatGPT insuffisamment détecté
 Candidate laboratoire : première arche visuelle et deux voies après réponse (compte/projet ou export sans compte), observation ciblée et contrôles de révocation, estimations volontaires. Préparation de la recette réelle ; aucune validation standard.
 
 0.6.13 candidate REC-000 : retour réel 0.6.12, ouverture ChatGPT OK, préremplissage KO, temps et estimation de consigne visibles (valeurs non validées), brouillon perdu au retour. Corriger persistance de session, option locale explicite et diagnostic du champ ; ne pas passer aux agents. REC-005 et REC-006 ouverts jusqu'à nouvelle recette.
+
+0.6.14 candidate : moteur multi-tour et mots-clés optionnels, rattachement au prompt initial, notes validées ; interface à raccorder. REC-007/008 ouverts.

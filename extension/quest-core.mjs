@@ -25,25 +25,37 @@ export function summarizeSession(input={}){
  return {elapsedSeconds:Number.isFinite(input.elapsedSeconds)?Math.max(0,Math.floor(input.elapsedSeconds)):null,promptVisibleEstimate:chars===null?null:Math.ceil(chars/4),replyVisibleEstimate:out===null?null:Math.ceil(out/4),acceptance:["yes","no"].includes(input.acceptance)?input.acceptance:null,costEUR:null,energyWh:null,remoteTokensActual:null,quality:"estimation grossière pour texte visible uniquement"};
 }
 
-export function fillComposer(prompt){
+export function fillComposer(prompt,probeOnly=false){
  if(location.origin!=="https://chatgpt.com"||location.pathname!=="/"||location.search||location.hash)return {code:"wrong-page"};
  if(typeof prompt!=="string"||prompt.length<1||prompt.length>14000)return {code:"invalid-prompt"};
  if(document.querySelector('[data-message-author-role="user"],[data-message-author-role="assistant"]'))return {code:"not-empty-chat"};
- const el=document.querySelector('#prompt-textarea');
- if(!el||!el.isConnected||!el.getClientRects().length)return {code:"not-ready"};
- const norm=s=>String(s??"").replace(/\s+/g," ").trim();
- const before=el instanceof HTMLTextAreaElement?el.value:el.innerText;
- if(norm(before))return {code:"draft-exists"};
- if(el instanceof HTMLTextAreaElement){
-  if(el.disabled||el.readOnly)return {code:"not-ready"};
-  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(el,prompt);
-  el.dispatchEvent(new Event("input",{bubbles:true}));
- }else if(el.isContentEditable){
+ const visible=e=>e&&e.isConnected&&e.getClientRects().length>0;
+ const selectors=['#prompt-textarea','#prompt-textarea textarea','#prompt-textarea [contenteditable="true"]','textarea[data-testid="prompt-textarea"]','main form textarea[name="prompt"]','main form [contenteditable="true"][role="textbox"]','main form textarea'];
+ const groups=selectors.map(s=>[...document.querySelectorAll(s)].filter(e=>visible(e)&&((e.tagName==="TEXTAREA"&&!e.disabled&&!e.readOnly)||e.isContentEditable)));
+ const preferred=[...new Set(groups.slice(0,4).flat())];
+ const candidates=preferred.length?preferred:[...new Set(groups.slice(4).flat())];
+ const meta={count:candidates.length,kind:preferred.length?"known":"form"};
+ if(candidates.length>1)return {code:"ambiguous",...meta};
+ if(!candidates.length)return {code:"not-ready",...meta};
+ const el=candidates[0],norm=s=>String(s??"").replace(/\s+/g," ").trim();
+ const read=()=>el.tagName==="TEXTAREA"?el.value:el.innerText;
+ const before=norm(read());
+ if(before===norm(prompt))return {code:"filled",...meta};
+ if(before)return {code:"draft-exists",...meta};
+ if(probeOnly)return {code:"ready",...meta};
+ try{
   el.focus();
-  if(!document.execCommand("insertText",false,prompt))return {code:"manual"};
- }else return {code:"manual"};
- const after=el instanceof HTMLTextAreaElement?el.value:el.innerText;
- return {code:norm(after)===norm(prompt)?"filled":"manual"};
+  if(el.tagName==="TEXTAREA"){
+   const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value")?.set;
+   if(!setter)return {code:"manual",...meta};
+   setter.call(el,prompt);
+   el.dispatchEvent(new Event("input",{bubbles:true}));
+  }else if(el.isContentEditable){
+   const sel=document.getSelection();const range=document.createRange();range.selectNodeContents(el);range.collapse(false);sel.removeAllRanges();sel.addRange(range);
+   document.execCommand("insertText",false,prompt);
+  }
+  return {code:norm(read())===norm(prompt)?"filled":"manual",...meta};
+ }catch{return {code:"editor-error",...meta};}
 }
 
 export function inspectChat(prompt, includeMetrics=false, capture=false){
@@ -68,4 +80,10 @@ export function inspectChat(prompt, includeMetrics=false, capture=false){
  if(includeMetrics)result.replyChars=Array.from(reply).length;
  if(capture)result.cadrage=reply.slice(0,30000);
  return result;
+}
+
+export function normalizeDraft(value){
+ if(!value||typeof value!=="object")return null;
+ const idea=typeof value.idea==="string"?value.idea.slice(0,4000):"";
+ return {idea,prepared:value.prepared===true&&!!idea.trim(),prompt:typeof value.prompt==="string"&&value.prompt.length<=14000?value.prompt:"",cadrage:typeof value.cadrage==="string"?value.cadrage.slice(0,30000):"",metrics:value.metrics===true,started:value.metrics===true&&Number.isFinite(value.started)?value.started:null,replyChars:value.metrics===true&&Number.isFinite(value.replyChars)&&value.replyChars>=0?value.replyChars:null,acceptance:["yes","no"].includes(value.acceptance)?value.acceptance:"",progress:value.progress===true,replySeen:value.replySeen===true,tabId:Number.isInteger(value.tabId)&&value.tabId>=0?value.tabId:null};
 }

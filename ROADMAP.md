@@ -94,3 +94,6 @@ Accès direct inférieur, mode développeur mémorisé, support séparé (consig
 Recette 0.6.19 : retour idée OK, réouverture assistance KO après tentative d’association. Candidat laboratoire : relire stockage, retrouver onglet associé ou en attente, contrôle initial technique indépendant, refus des conflits, deux accès projet distincts (dernière association enregistrée et A00 si présent). Suite Node et Firefox à exécuter ; aucune promotion main.
 
 Complément 0.6.20 (même manifest) : nom local modifiable du dialogue principal, suggestion courte dérivée de l'idée, conservation selon le choix existant ; accès de retour nommé après association confirmée. Chef d'orchestre et reprise multi-dialogues retirés du parcours initial : attendre une configuration réelle de projet IA ; outils historiques inchangés. Recette et suite Node à exécuter.
+
+## Candidate 0.6.21 — stabilisation P0 (spécification)
+Registre de dialogues extensible, navigation et préremplissage mutualisés sans envoi automatique, personnalité Sparkie, réimplémentation et stabilisation des balises avec isolation par rôle, déduplication par tour et rendu réversible. Voir [spécification et recette](docs/DIALOGUE-REGISTRY-0621.md). Aucun agent ni permission supplémentaire, aucune promotion. Lot documentaire uniquement ; manifest 0.6.20 inchangé. Tests Node et Firefox à exécuter avant qualification.

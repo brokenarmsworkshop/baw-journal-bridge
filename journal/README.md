@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-09 — Stabilisation dialogues, Sparkie et balises](2026-12-09-dialogue-registry.md)
 - [2026-12-09 — Complément 0.6.20, nom du dialogue principal](2026-12-09-lab-0620-nommage.md)
 - [2026-12-09 — Correctif candidat 0.6.20](2026-12-09-lab-0620.md)
 - [2026-12-09 — Candidate 0.6.19](2026-12-09-lab-0619.md)

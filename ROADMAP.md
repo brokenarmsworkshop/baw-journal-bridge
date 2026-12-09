@@ -111,3 +111,6 @@ Recette 0.6.22 : affichage OK, actualisation après association et réutilisatio
 
 ## Verrou de qualification 0.6.23
 Geler les fonctionnalités : exécuter la suite complète indépendamment de ChatGPT, revue du diff, recette Firefox réelle ; aucune promotion stable tant que ces preuves manquent. Voir [journal QA](journal/2026-12-09-qa-gate.md). Workflow candidat sur branche de correction, exécution à vérifier.
+
+## 0.6.23 — Correctif BJB-FIX-0001
+Association explicite, navigation sur adresse durable et préparation indépendante. Migration de la copie volontaire d'idée, séparation de l'onglet technique en attente et de la liaison confirmée, actualisation de la vue sans perte de la saisie lors du changement d'onglet. 150 tests Node réussis et six contrôles Firefox Linux hors ligne. Recette ChatGPT réelle, redémarrage avec installation persistante et revue encore requis. Voir le [journal du correctif](journal/2026-12-09-dialogue-stabilisation.md).

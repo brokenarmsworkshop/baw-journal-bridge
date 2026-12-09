@@ -62,8 +62,9 @@ export function fillComposer(prompt,probeOnly=false){
  }catch{return {code:"editor-error",...meta};}
 }
 
-export function inspectChat(prompt, includeMetrics=false, capture=false, idea="", keywords=false,decorate=false,dialogueTitle=""){
+export function inspectChat(prompt, includeMetrics=false, capture=false, idea="", keywords=false,decorate=false,dialogueTitle="",expectedPath=null,readSignals=true){
  if(location.origin!=="https://chatgpt.com"||!(location.pathname==="/"||/^\/c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname)))return {code:"wrong-page"};
+ if(expectedPath!==null&&(location.pathname.replace(/\/$/,"")||"/")!==expectedPath)return {code:"wrong-page"};
  const visible=el=>!!el&&el.getClientRects().length>0;
  const signedOut=visible(document.querySelector('[data-testid="login-button"]'))||visible(document.querySelector('[data-testid="signup-button"]'));
  const profile=visible(document.querySelector('[data-testid="profile-button"]'))||visible(document.querySelector('[data-testid="accounts-profile-button"]'));
@@ -113,7 +114,7 @@ export function inspectChat(prompt, includeMetrics=false, capture=false, idea=""
  const accepted=el=>/^(?:j'accepte|je valide) (?:la )?qu[êe]te capitaliser[.!]?$/.test(norm(el.innerText||el.textContent||"").toLowerCase().replace(/’/g,"'"));
  const generating=visible(document.querySelector('[data-testid="stop-button"],[data-testid="stop-generating-button"]'));
  let proposal=0,acceptance=0;
- for(let i=0;i<users.length;i++){
+ for(let i=0;readSignals&&i<users.length;i++){
   const u=users[i],next=users[i+1];
   if(proposal&&accepted(u))acceptance=i+1;
   if(!next&&generating)continue;
@@ -131,9 +132,9 @@ export function inspectChat(prompt, includeMetrics=false, capture=false, idea=""
  const reply=String(after[0].innerText||after[0].textContent||"");
  if(!reply.trim())return {...result,code:"generating"};
  result.code="reply";
- result.opportunity=readMarker(after[0]);
+ result.opportunity=readSignals?readMarker(after[0]):null;
  if(decorate&&result.opportunity){const root=after[0],original=signalNode(root);if(original){if(original.dataset.bjbQ0Original&&!original.nextElementSibling?.hasAttribute("data-bjb-q0-badge")){const prior=original.dataset.bjbQ0OldStyle;if(prior)original.setAttribute("style",prior);else original.removeAttribute("style");delete original.dataset.bjbQ0Original;delete original.dataset.bjbQ0OldStyle;}if(!original.dataset.bjbQ0Original){const code=result.opportunity,labels={CONTINUER:["Approfondir","Piste de dialogue : aucun outil supplémentaire nécessaire."],EXPORT:["Capitaliser","Proposition : conserver un cadrage relu et portable."],PROJET:["Structurer","Proposition : examiner un espace de projet durable."]};const host=document.createElement("span");host.dataset.bjbQ0Badge="1";const shadow=host.attachShadow({mode:"open"});const style=document.createElement("style");style.textContent="details{display:inline-block;border:1px solid #799e99;border-radius:9px;padding:5px 10px;margin:3px 0;font:inherit;color:inherit;max-width:100%;animation:arrive .65s ease-out 1}summary{cursor:pointer;font-weight:650}p{margin:5px 0;font-size:.88em}code{font-size:.8em}@keyframes arrive{from{opacity:.3;transform:translateX(-5px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){details{animation:none}}";const d=document.createElement("details"),sum=document.createElement("summary"),p=document.createElement("p"),raw=document.createElement("code");sum.textContent="B! · "+labels[code][0]+(dialogueTitle?" · "+String(dialogueTitle).slice(0,80):"");p.textContent=labels[code][1]+" Suggestion uniquement ; aucun effet automatique.";raw.textContent=original.textContent;d.append(sum,p,raw);shadow.append(style,d);original.dataset.bjbQ0Original="1";original.dataset.bjbQ0OldStyle=original.getAttribute("style")??"";original.style.cssText+=";position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;";original.after(host);}}}
- result.acceptCapitaliser=accepted(latest);
+ result.acceptCapitaliser=readSignals&&accepted(latest);
  const userText=norm(users.length===1?idea:latest.innerText||latest.textContent||"").toLowerCase();
  const tests=[["PORTABILITE",/\b(?:nomade|portabilit[ée]|plusieurs (?:postes|ordinateurs|pc)|disque externe)\b/u],["CONFIDENTIALITE",/\b(?:confidentialit[ée]|confidentiel\w*|donn[ée]es sensibles|souverainet[ée]|chiffrement)\b/u],["BUDGET",/\b(?:budget|co[ûu]ts?|d[ée]penses?|prix|abonnement)\b/u],["LOCAL",/\b(?:llm local|ia locale|hors ligne|ollama)\b/u],["CONNAISSANCES",/\b(?:biblioth[èe]que|connaissances|apprentissage|capitalisation|documentation)\b/u],["COLLABORATION",/\b(?:collaboration|collaborateurs?|[ée]quipe|partage)\b/u]];
  result.keywords=keywords?tests.filter(x=>x[1].test(userText)).map(x=>x[0]):[];

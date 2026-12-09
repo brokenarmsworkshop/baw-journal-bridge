@@ -6,6 +6,13 @@ test("fresh sidebar starts with idea and Git is optional; explicit account and r
  nodes["new-branch"].value="main";nodes["new-journal"].value="journal/README.md";nodes["new-pilot"].value="ROADMAP.md";nodes["new-rules"].value="AGENTS.md";nodes.role.value="A00";
  const local={},session={};const storage=data=>({async get(keys){return Object.fromEntries((Array.isArray(keys)?keys:[keys]).filter(k=>k in data).map(k=>[k,data[k]]))},async set(d){Object.assign(data,d)},async remove(keys){for(const k of keys)delete data[k]}});
  const old={document:globalThis.document,browser:globalThis.browser,Option:globalThis.Option,fetch:globalThis.fetch,setInterval:globalThis.setInterval};
+ const navigatorProperty=Object.getOwnPropertyDescriptor(globalThis,"navigator");
+ const locks=new Map();
+ Object.defineProperty(globalThis,"navigator",{configurable:true,value:{locks:{request(name,fn){
+  const next=(locks.get(name)||Promise.resolve()).catch(()=>{}).then(fn);
+  locks.set(name,next);
+  return next;
+ }}}});
  const event={addListener(){}};
  let open=true,rejected=false,tabUrl="https://chatgpt.com/";
  const created=[];
@@ -42,6 +49,10 @@ test("fresh sidebar starts with idea and Git is optional; explicit account and r
  await nodes["activate-project"].fire("click");
  assert.match(Object.values(session.agentDrafts)[0].message,/rôle A00.*owner\/project.*journal\/README.md/);
  tabUrl="https://chatgpt.com/c/qa";
+ local.questDialogueRegistryV1={version:1,entries:[{role:"idea",route:tabUrl}]};
+ await nodes.associate.fire("click");
+ assert.equal(local.routes,undefined);
+ delete local.questDialogueRegistryV1;
  await nodes.associate.fire("click");
  assert.equal(local.routes[0].url,tabUrl);
  await nodes["main-view"].fire("click");
@@ -78,5 +89,5 @@ test("fresh sidebar starts with idea and Git is optional; explicit account and r
  await import("../extension/popup.mjs?runtime-reopen");await new Promise(r=>setImmediate(r));
  assert.equal(nodes["header-git-state"].textContent,"Fichiers vérifiés · sans jeton");
  assert.equal(nodes["workspace-agent-state"].textContent,"1 / 1 · agent associé");
- }finally{for(const [k,v] of Object.entries(old)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}}
+ }finally{if(navigatorProperty)Object.defineProperty(globalThis,"navigator",navigatorProperty);else delete globalThis.navigator;for(const [k,v] of Object.entries(old)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}}
 });

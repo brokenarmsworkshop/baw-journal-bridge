@@ -1,12 +1,13 @@
 import {buildPrompt,isChatRoot,isChatThread,estimateVisibleTokens,fillComposer,inspectChat,normalizeDraft} from "./quest-core.mjs";
 import {createLivingEngine,opportunityNotice} from "./living-engine.mjs";
 import {transition,QUEST_CONTEXT,foldDue} from "./quest-state.mjs";
-import {ideaExcerpt,SUPPORT_PROMPT,supportRoute,supportCandidate,inspectSupportOpening,supportConflict,findConversationTab,sameConversation,cleanDialogueTitle,suggestDialogueTitle,inspectIdeaOpening} from "./tool-access.mjs";
+import {ideaExcerpt,SUPPORT_PROMPT,supportRoute,supportCandidate,inspectSupportOpening,supportConflict,sameConversation,cleanDialogueTitle,suggestDialogueTitle,inspectIdeaOpening} from "./tool-access.mjs";
 import {REGISTRY_KEY,normalizeRegistry,lookup,put,drop,migrate,stageFrom,mergeStage,validateRegistry} from "./dialogue-registry.mjs";
 const $=id=>document.getElementById(id);
 const HOST="https://chatgpt.com/*";
 let storedRegistry=normalizeRegistry(null),registryReady=false,navActive=null,renderedNav="";
-let discoveryTab=null,discoveryOpening=null,ideaAnimation=null,devMode=false,supportSavedRoute=null,supportTabId=null,supportBusy=false,auditDirect=false;
+const navStates=new Map();
+let discoveryTab=null,discoveryOpening=null,ideaAnimation=null,devMode=false,supportSavedRoute=null,supportTabId=null,supportBusy=false,observedPath=null,auditDirect=false;
 let os="inconnu",windowId=null,tabId=null,prompt="",started=null,replyChars=null,observing=false,launching=false,refreshing=false,envBusy=false,epoch=0,privateWindow=false,replySeen=false,ownedTabId=null,draftKey=null,saveQueue=Promise.resolve(),ready=false,turn=0,opportunity=null,topics=[],dismissed=[],boundPath=null,entries=[],journalEnabled=false,reviewOfferedFor=null,quest=null,lastQuestInteraction=0,folded=false,audio=null,lastSignal=0;
 const feedback=s=>$("feedback").textContent=s;
 const normal=t=>t&&!t.incognito&&t.windowId===windowId;
@@ -137,11 +138,11 @@ function diagnostic(code,detail=""){const node=$("launch-diagnostic");node.textC
 function saveDraft(){
  if(!ready||privateWindow||!draftKey)return Promise.resolve();
  const data=normalizeDraft({quest,idea:$("idea").value,dialogueTitle:$("dialogue-name").value,prepared:!!prompt,persistIdea:$("persist-idea").checked,prompt,cadrage:$("cadrage").value,metrics:$("metrics").checked,started,replyChars,acceptance:$("acceptance").value,progress:!$("progress-panel").hidden,replySeen,turn,opportunity,topics,dismissed,boundPath,entries,journalEnabled,reviewOfferedFor,keywordsEnabled:$("keywords").checked,tabId:ownedTabId});
- const persistent=$("persist-idea").checked;
+ const persistent=data.persistIdea;
  saveQueue=saveQueue.catch(()=>{}).then(async()=>{
   await browser.storage.session.set({[draftKey]:data});
-  if(persistent)await browser.storage.local.set({questPersistentIdea:{idea:data.idea,dialogueTitle:data.dialogueTitle,boundPath:data.boundPath}});
-  if(data.boundPath&&registryReady){const route=supportRoute("https://chatgpt.com"+data.boundPath);await mutateRegistry(reg=>{const old=lookup(reg,"idea",route);if(!old)return reg;return put(reg,{...old,title:cleanDialogueTitle(data.dialogueTitle)||old.title,stage:mergeStage(old.stage,stageFrom({prepared:data.prepared,replySeen:data.replySeen,capitalized:data.quest?.state==="validated"}),data.quest?.state==="withdrawn"),fiche:persistent&&data.idea.trim()?{initial:old.fiche?.initial||data.idea,current:old.fiche?.current||data.idea}:undefined});});}
+  if(persistent&&!data.boundPath)await browser.storage.local.set({questPersistentIdea:{idea:data.idea,dialogueTitle:data.dialogueTitle,boundPath:null}});
+  if(data.boundPath&&registryReady){const route=supportRoute("https://chatgpt.com"+data.boundPath);await mutateRegistry(reg=>{const old=lookup(reg,"idea",route);if(!old)return reg;return put(reg,{...old,title:cleanDialogueTitle(data.dialogueTitle)||old.title,stage:mergeStage(old.stage,stageFrom({prepared:data.prepared,replySeen:data.replySeen,capitalized:data.quest?.state==="validated"}),data.quest?.state==="withdrawn"),fiche:persistent&&data.idea.trim()?{initial:old.fiche?.initial||data.idea,current:old.fiche?.current||data.idea}:undefined});},persistent?{questPersistentIdea:{idea:data.idea,dialogueTitle:data.dialogueTitle,boundPath:data.boundPath}}:null,route);}
   // A non-persistent draft in a separate window must not erase the saved idea.
   $("draft-state").textContent=persistent?"Idée conservée sur cet appareil.":"Idée conservée pendant cette session Firefox.";
  }).catch(()=>{$("draft-state").textContent="Sauvegarde non confirmée. Copiez votre idée avant de quitter.";});
@@ -151,7 +152,7 @@ function restoreDraft(data){
  const d=normalizeDraft(data);if(!d)return;
  quest=d.quest;renderQuest();
  $("idea").value=d.idea;$("dialogue-name").value=d.dialogueTitle;refreshIdeaExcerpt();$("cadrage").value=d.cadrage;$("metrics").checked=d.metrics;
- started=d.started;reviewOfferedFor=d.reviewOfferedFor;replyChars=d.replyChars;$("acceptance").value=d.acceptance;replySeen=d.replySeen;ownedTabId=d.tabId;turn=d.turn;opportunity=d.opportunity;topics=d.topics;dismissed=d.dismissed;boundPath=d.boundPath;entries=d.entries;journalEnabled=d.journalEnabled;$("keywords").checked=d.keywordsEnabled;renderTopics();renderJournal();
+ started=d.started;reviewOfferedFor=d.reviewOfferedFor;replyChars=d.replyChars;$("acceptance").value=d.acceptance;replySeen=d.replySeen;ownedTabId=d.tabId;turn=d.turn;opportunity=d.opportunity;topics=d.topics;dismissed=d.dismissed;boundPath=d.boundPath?.replace(/\/$/,"")||null;entries=d.entries;journalEnabled=d.journalEnabled;$("keywords").checked=d.keywordsEnabled;renderTopics();renderJournal();
  if(d.prepared){
   prompt=d.prompt||buildPrompt(d.idea,{os,presence:$("sparkle-mode").value});$("preview").value=prompt;living.stage(d.replySeen?"reply":"prepared");show("idea-panel");setIdeaOpen(false);show("preview-panel");show("env-panel");show("listener-panel");show("progress-panel",d.progress);show("manual-next",!d.replySeen);show("resume-observe",ownedTabId!==null);$("preview-fold").open=!d.replySeen;if(d.progress)$("progress-fold").open=!d.replySeen;
   feedback("Votre idée a été retrouvée. Aucune injection ni observation ne reprend sans votre action.");
@@ -171,7 +172,7 @@ $("persist-idea").addEventListener("change",async()=>{
 $("forget-idea").addEventListener("click",async()=>{
  if(!ready||privateWindow||launching)return;
  const forgottenRoute=currentRoute(),forgottenIdea=$("idea").value;
- halt();ownedTabId=null;prompt="";started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";
+ halt();ownedTabId=null;prompt="";started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;observedPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";
  $("idea").value="";$("dialogue-name").value="";refreshIdeaExcerpt();$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("metrics").checked=false;$("persist-idea").checked=false;
  living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");setIdeaOpen(true);for(const id of ["preview-panel","env-panel","listener-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
  await saveQueue.catch(()=>{});
@@ -215,8 +216,9 @@ async function observe(){
   if(!normal(t)||!isChatThread(t.url)||!await browser.permissions.contains({origins:[HOST]})){halt();feedback("L’onglet de travail a changé ou l’accès a été retiré.");return;}
   if(e!==epoch)return;
   const path=new URL(t.url).pathname.replace(/\/$/,"")||"/";
-  if(boundPath&&path!==boundPath){halt();feedback("Conversation différente : observation arrêtée.");return;}
-  const res=await browser.scripting.executeScript({target:{tabId:id},func:inspectChat,args:[prompt,$("metrics").checked,false,$("keywords").checked?$("idea").value:"",$("keywords").checked,$("chat-badges").checked,cleanDialogueTitle($("dialogue-name").value)||suggestDialogueTitle($("idea").value)]});
+  if((boundPath||observedPath)&&path!==(boundPath||observedPath)){halt();feedback("Conversation différente : observation arrêtée.");return;}
+  if(lookup(storedRegistry,"support","https://chatgpt.com"+path)){halt();return;}
+  const res=await browser.scripting.executeScript({target:{tabId:id},func:inspectChat,args:[prompt,$("metrics").checked,false,$("keywords").checked?$("idea").value:"",$("keywords").checked,!!boundPath&&$("chat-badges").checked,cleanDialogueTitle($("dialogue-name").value)||suggestDialogueTitle($("idea").value),path,!!boundPath]});
   if(e!==epoch)return;
   const r=res[0]?.result;
   if(!r){$("listener-state").textContent="Aucun résultat du suivi.";$("live-listener").textContent=$("listener-state").textContent;return;}
@@ -224,8 +226,8 @@ async function observe(){
   $("live-listener").textContent=r.code==="reply"?"Suivi actif · tour "+r.turn:r.code==="sent"||r.code==="generating"?"Suivi actif · réponse attendue":r.code==="unmatched"?"Message initial non reconnu":r.code==="ambiguous-reply"?"Réponse à vérifier":"Suivi actif · en attente";
   const hint=r.hint==="login-visible"?"Connexion proposée par le site":r.hint==="profile-visible"?"Contrôle de profil visible":"État du compte inconnu";
   $("chat-state").textContent="ChatGPT · "+hint+" · formule non vérifiée.";
-  if(r.code==="wrong-page"||((boundPath||replySeen)&&r.code==="unmatched")){halt();return}
-  if(["sent","generating","reply"].includes(r.code)&&path!=="/"&&!boundPath){const route=supportRoute("https://chatgpt.com"+path);try{await storeMain(route);}catch{supportStatus("Association non enregistrée ; vérifiez le stockage.");halt();return;}if(e!==epoch)return;boundPath=path;refreshIdeaExcerpt();saveDraft()}
+  if(r.code==="wrong-page"||((boundPath||observedPath||replySeen)&&r.code==="unmatched")){halt();return}
+  if(["sent","generating","reply","ambiguous-reply"].includes(r.code)&&path!=="/")observedPath=path;
   if(["sent","generating","reply","ambiguous-reply"].includes(r.code)&&r.capitaliserProposalTurn&&!quest)questChange("propose","chat",r.capitaliserProposalTurn);
   if(quest&&["proposed","deferred"].includes(quest.state)&&r.capitaliserAcceptedTurn>quest.history.at(-1).turn){if(questChange("accept","chat",r.capitaliserAcceptedTurn)){living.clear();$("active-fold").open=true;$("active-quest").scrollIntoView({block:"start"});feedback("Acceptation explicite détectée · quête Capitaliser active.")}}
   if(r.code==="reply"){
@@ -245,12 +247,12 @@ async function observe(){
  finally{refreshing=false;paintMetrics();}
 }
 $("resume-observe").addEventListener("click",async()=>{
- if(!ready||privateWindow||!registryReady||!prompt||(ownedTabId===null&&!boundPath)||launching)return;
+ if(!ready||privateWindow||!registryReady||!prompt||(ownedTabId===null&&!boundPath)||launching||supportBusy)return;
  try{
   if(!await browser.permissions.request({origins:[HOST]}))return;
   let t=ownedTabId===null?null:await browser.tabs.get(ownedTabId).catch(()=>null);
-  if(boundPath&&(!normal(t)||!sameConversation(t.url,"https://chatgpt.com"+boundPath)))t=await focusRoute("https://chatgpt.com"+boundPath);
-  if(!normal(t)||!isChatThread(t.url)||(boundPath&&new URL(t.url).pathname.replace(/\/$/,"")!==boundPath))throw Error();
+  if(boundPath&&(!normal(t)||supportRoute(t.url)!==currentRoute()))t=await retrieveSavedTab("idea",currentRoute());
+  if(!normal(t)||!isChatThread(t.url)||((boundPath||observedPath)&&new URL(t.url).pathname.replace(/\/$/,"")!==(boundPath||observedPath)))throw Error();
   ownedTabId=t.id;tabId=t.id;observing=true;show("stop");show("resume-observe",false);$("check-now").disabled=false;$("listener-state").textContent="Vérification du dialogue…";await saveDraft();await refreshEnvironment();
  }catch{feedback("Onglet d'origine indisponible. Reprenez le dialogue manuellement.")}
 });
@@ -280,11 +282,11 @@ async function fillNewDialogue(id,message,stillValid=()=>true,onProbe=()=>{}){
  return {result,last};
 }
 async function prepareInTab(reuse){
- if(!ready||!prompt||launching||windowId===null||privateWindow)return;
+ if(!ready||!prompt||launching||supportBusy||windowId===null||privateWindow)return;
  if(!registryReady){feedback("Stockage indisponible : utilisez la copie manuelle.");return;}
  if(currentRoute()){feedback("Ce dialogue est déjà associé. Utilisez Retrouver dans Mes dialogues.");return;}
  launching=true;$("launch").disabled=true;$("retry-active").disabled=true;$("edit").disabled=true;
- halt();replySeen=false;boundPath=null;refreshIdeaExcerpt();turn=0;opportunity=null;topics=[];dismissed=[];const e=epoch;
+ halt();replySeen=false;boundPath=null;observedPath=null;refreshIdeaExcerpt();turn=0;opportunity=null;topics=[];dismissed=[];const e=epoch;
  diagnostic("Q0_PERMISSION","Demande d’autorisation");
  try{
   // Must run in the direct user gesture.
@@ -325,8 +327,8 @@ $("revoke").addEventListener("click",async()=>{if(launching)return;await halt();
 $("capture").addEventListener("click",async()=>{
  if(!observing||tabId===null)return;
  const e=epoch,id=tabId;
- try{const t=await browser.tabs.get(id);if(!normal(t)||!isChatThread(t.url)||!await browser.permissions.contains({origins:[HOST]})||(boundPath&&new URL(t.url).pathname.replace(/\/$/,"")!==boundPath))throw Error();
- const res=await browser.scripting.executeScript({target:{tabId:id},func:inspectChat,args:[prompt,false,true,"",false]});
+ try{const t=await browser.tabs.get(id);if(!normal(t)||!isChatThread(t.url)||!await browser.permissions.contains({origins:[HOST]})||((boundPath||observedPath)&&new URL(t.url).pathname.replace(/\/$/,"")!==(boundPath||observedPath)))throw Error();
+ const res=await browser.scripting.executeScript({target:{tabId:id},func:inspectChat,args:[prompt,false,true,"",false,false,"",new URL(t.url).pathname.replace(/\/$/,""),false]});
  if(e!==epoch)return;const r=res[0]?.result;
  if(r?.code!=="reply"||typeof r.cadrage!=="string")throw Error();
  if($("cadrage").value.trim()){feedback("Un cadrage est déjà présent. Effacez-le volontairement avant une nouvelle récupération.");return;}
@@ -349,32 +351,35 @@ function applyRegistry(reg){
  supportSavedRoute=lookup(storedRegistry,"support")?.route||null;
  renderDialogueNav();
 }
-async function mutateRegistry(fn){
+async function mutateRegistry(fn,extra=null,requiredIdea=null){
  if(privateWindow||!registryReady)throw Error("REGISTRY_UNAVAILABLE");
  return navigator.locks.request("bjb-dialogue-registry-v1",async()=>{
   const saved=await browser.storage.local.get([REGISTRY_KEY,"questSupportRoute"]),before=validateRegistry(saved[REGISTRY_KEY]);
-  const next=validateRegistry(fn(before)),support=lookup(next,"support")?.route||null;
-  if(JSON.stringify(before)!==JSON.stringify(next)||saved.questSupportRoute!==support)await browser.storage.local.set({[REGISTRY_KEY]:next,questSupportRoute:support});
+  if(requiredIdea&&!lookup(before,"idea",requiredIdea))return before;
+  const next=validateRegistry(fn(before));
+  const support=lookup(next,"support")?.route||null;
+  if(extra||JSON.stringify(before)!==JSON.stringify(next)||saved.questSupportRoute!==support)await browser.storage.local.set({[REGISTRY_KEY]:next,questSupportRoute:support,...extra});
   applyRegistry(next);return next;
  });
 }
-function mainRecord(route,reg){
- const keep=$("persist-idea").checked,idea=$("idea").value.trim(),old=lookup(reg,"idea",route);
- const title=currentTitle();
- return {role:"idea",route,title:title==="Dialogue principal"?(old?.title||title):title,stage:mergeStage(old?.stage,stageFrom({prepared:!!prompt,replySeen,capitalized:quest?.state==="validated"}),quest?.state==="withdrawn"),fiche:keep&&idea?{initial:old?.fiche?.initial||idea,current:old?.fiche?.current||idea}:undefined};
+function mainRecord(route,reg,{title,idea,keep}){
+ const old=lookup(reg,"idea",route);
+ const stage=stageFrom({prepared:!!prompt,replySeen,capitalized:quest?.state==="validated"});
+ return {role:"idea",route,title:title||old?.title||"Dialogue principal",
+  stage:mergeStage(old?.stage,stage,quest?.state==="withdrawn"),
+  fiche:keep&&idea?{initial:old?.fiche?.initial||idea,current:old?.fiche?.current||idea}:undefined};
 }
-async function storeMain(route){if(!route)throw Error("INVALID_ROUTE");await mutateRegistry(reg=>put(reg,mainRecord(route,reg)));}
 function refreshSupportUI(){renderDialogueNav();void refreshDialogueNav();}
 function renderDialogueNav(){
  const enabled=ready&&registryReady&&!privateWindow&&windowId!==null;
- const rows=privateWindow?[]:storedRegistry.entries;
- const current=currentRoute(),active=navActive;
+ const rows=enabled?storedRegistry.entries:[];
+ const current=currentRoute(),activeRoute=supportRoute(navActive?.url);
  const selected=rows.find(e=>e.role==="idea"&&e.route===current);
  const support=rows.find(e=>e.role==="support");
- $("dialogue-active").textContent=privateWindow?"Fenêtre privée : associations indisponibles.":!registryReady?"Stockage des associations indisponible ou en cours de lecture.":rows.some(e=>sameConversation(e.route,active?.url))?"Dialogue associé actif.":"Associations locales · suivi indépendant";
+ $("dialogue-active").textContent=privateWindow?"Fenêtre privée : associations indisponibles.":!registryReady?"Stockage des associations indisponible ou en cours de lecture.":rows.some(e=>e.route===activeRoute)?"Dialogue associé actif.":"Associations locales · suivi indépendant";
  $("check-now").disabled=privateWindow||!observing;
  show("resume-observe",enabled&&!observing&&!!prompt&&(ownedTabId!==null||!!boundPath));
- $("main-link").disabled=!enabled||!!boundPath||observing||launching;
+ $("main-link").disabled=!enabled||!!boundPath||launching;
  show("main-unlink",false);
  $("main-unlink").disabled=!enabled;
  $("support-link").disabled=!enabled||!!support;
@@ -382,13 +387,21 @@ function renderDialogueNav(){
  $("support-open").textContent="Créer une assistance";
  show("support-unlink",!support&&supportTabId!==null);
  $("support-retry").disabled=!enabled||!!support||supportTabId===null;
- const key=JSON.stringify([rows,enabled,current,active?.url||null,currentTitle(),supportTabId,observing,launching]);
- if(key===renderedNav)return;
+ function updateActiveLabels(){
+  for(const [route,{node,label}] of navStates)node.textContent=label+(route===activeRoute?" · Actif":"");
+ }
+ const key=JSON.stringify([rows,enabled,current,currentTitle(),supportTabId,launching]);
+ if(key===renderedNav){updateActiveLabels();return;}
+ navStates.clear();
  const root=$("dialogue-list");root.replaceChildren();
  function row(entry,role){
   const item=document.createElement("div");item.className="dialogue-entry";
   const name=document.createElement("strong");name.textContent="B! — "+(entry?.title||(role==="support"?"Assistance technique":currentTitle()));
-  const state=document.createElement("small");state.textContent=entry?("Associé"+(role==="idea"&&entry.stage!=="associé"?" · "+entry.stage:"")+(sameConversation(entry.route,active?.url)?" · Actif":"")):"Non associé";
+  const state=document.createElement("small");
+  if(entry){
+   const label="Associé"+(role==="idea"&&entry.stage!=="associé"?" · "+entry.stage:"");
+   navStates.set(entry.route,{node:state,label});
+  }else state.textContent="Non associé";
   item.append(name,state);
   function action(label,fn,disabled=false,parent=item){const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent=label;b.disabled=!enabled||disabled;b.addEventListener("click",fn);parent.append(b);}
   if(entry){
@@ -400,21 +413,22 @@ function renderDialogueNav(){
      action("Retirer le contenu de la fiche",async()=>{try{if(entry.route===currentRoute()){$("persist-idea").checked=false;await saveQueue.catch(()=>{});}await mutateRegistry(reg=>{const old=lookup(reg,"idea",entry.route);return old?put(reg,{...old,fiche:null}):reg;});if(entry.route===currentRoute())await saveDraft();await removePersistentCopy(entry.route,entry.fiche.initial);supportStatus("Contenu retiré du registre ; liaison conservée.");}catch{supportStatus("Retrait non confirmé.");}},false,detail);
     }else{const p=document.createElement("p");p.textContent="Question initiale non conservée dans le registre. Retrouvez le dialogue, puis choisissez de conserver sa question initiale localement.";detail.append(p);action("Récupérer et conserver la question initiale",()=>void recoverInitial(entry.route),false,detail);}
     action("Retirer la liaison",()=>void forgetStoredMain(entry.route),false,detail);
-   }else action("Retirer la liaison",()=>void unlinkSupport(),false,detail);
+   }else action("Retirer la liaison",()=>void unlinkSupport(entry.route),false,detail);
    item.append(detail);
   }else if(role==="idea"){
-   action("Associer le dialogue principal actif",()=>void associateMain(),!!boundPath||observing||launching);
+   action("Associer le dialogue principal actif",()=>void associateMain(),!!boundPath||launching);
    action("Préparer une nouvelle idée",()=>{show("idea-panel");setIdeaOpen(true);$("idea").focus();});
   }else{
    action("Associer le dialogue technique actif",()=>void associateSupport());
    if(Number.isInteger(supportTabId)){action("Retrouver l’onglet en attente",()=>void retrievePendingSupport());action("Annuler l’attente",()=>void unlinkSupport());}
-   else action("Créer une assistance",()=>void prepareSupport(false));
+   else action("Créer une assistance",()=>void prepareSupport());
   }
   root.append(item);
  }
  if(!selected)row(null,"idea");
  for(const entry of rows.filter(e=>e.role==="idea").reverse())row(entry,"idea");
  row(support,"support");
+ updateActiveLabels();
  renderedNav=key;
  show("dialogue-go-support",false);
 }
@@ -430,17 +444,20 @@ async function refreshDialogueNav(){
 async function retrieveDialogue(role,route){
  if(!registryReady||privateWindow)return;
  try{
-  const raw=(await browser.storage.local.get(REGISTRY_KEY))[REGISTRY_KEY];const fresh=validateRegistry(raw);
-  const entry=lookup(fresh,role,route);
-  if(!entry){applyRegistry(fresh);supportStatus("Association introuvable. Associez le dialogue existant ; aucun chat créé.");return;}
-  const t=await focusRoute(entry.route);
-  if(role==="idea"&&entry.route===currentRoute()&&normal(t)){ownedTabId=t.id;await saveDraft();}
+  const t=await retrieveSavedTab(role,route);
+  if(!t){supportStatus("Association introuvable. Associez le dialogue existant ; aucun chat créé.");return;}
   supportStatus("Adresse associée ouverte. Contenu et compte à vérifier ; aucun préremplissage.");void refreshDialogueNav();
  }catch{supportStatus("Dialogue indisponible. Aucun nouveau chat vide créé.");}
 }
 async function retrievePendingSupport(){
- try{const t=await browser.tabs.get(supportTabId);if(!normal(t)||!(isChatRoot(t.url)||supportRoute(t.url)))throw Error();if(supportRoute(t.url)){if(!await browser.permissions.contains({origins:[HOST]}))throw Error();const probe=(await browser.scripting.executeScript({target:{tabId:t.id},func:inspectSupportOpening,args:[SUPPORT_PROMPT]}))[0]?.result;if(probe!==true)throw Error();const live=await browser.tabs.get(t.id);if(!normal(live)||supportRoute(live.url)!==supportRoute(t.url))throw Error();}await browser.tabs.update(t.id,{active:true});supportStatus("Onglet en attente retrouvé ; associez-le après vérification.");}
- catch{supportStatus("Onglet en attente introuvable. Associez le dialogue technique actif.");}
+ try{
+  const id=supportTabId;
+  if(!Number.isInteger(id)||supportSavedRoute)throw Error();
+  const tab=await browser.tabs.get(id);
+  if(!normal(tab)||(!isChatRoot(tab.url)&&!supportRoute(tab.url))||supportSavedRoute||supportTabId!==id)throw Error();
+  await browser.tabs.update(id,{active:true});
+  supportStatus("Onglet en attente retrouvé ; associez-le après vérification.");
+ }catch{supportStatus("Onglet en attente introuvable. Associez le dialogue technique actif.");}
 }
 async function recoverInitial(route){
  if(!registryReady||privateWindow)return;
@@ -469,84 +486,137 @@ $("dev-diagnostics").addEventListener("click",()=>{show("listener-panel");goPane
 $("dev-copy").addEventListener("click",async()=>{if(!devMode)return;const code=String($("launch-diagnostic").textContent||"").match(/^Q0_[A-Z0-9_]+/)?.[0]||"NON_MESURE";const report=["BAW Journal Bridge "+browser.runtime.getManifest().version,"Système : "+os,"Suivi : "+(observing?"actif":"arrêté"),"Réponse observée : "+(replySeen?"oui":"non"),"Diagnostic : "+code,"Quête : "+(quest?.state||"aucune")].join("\n");try{await navigator.clipboard.writeText(report);$("dev-status").textContent="État copié. Aucun texte de projet, URL ou jeton.";}catch{$("dev-status").textContent="Copie indisponible.";}});
 
 async function supportAction(fn){if(!ready||privateWindow||!registryReady||supportBusy)return;supportBusy=true;try{await navigator.locks.request("baw-agent-drafts",fn);}catch{supportStatus("Action impossible ; aucune confirmation supplémentaire.");}finally{supportBusy=false;}}
-async function readSupport(){
- const saved=await browser.storage.local.get([REGISTRY_KEY,"routes","selectedProject"]);
- applyRegistry(validateRegistry(saved[REGISTRY_KEY]));
- saved.questSupportRoute=supportSavedRoute;
- const pending=(await browser.storage.session.get("q000SupportTab:"+windowId))["q000SupportTab:"+windowId];
- supportTabId=Number.isInteger(pending)?pending:null;refreshSupportUI();return saved;
+async function readDialogueContext(){
+ const saved=await browser.storage.local.get([REGISTRY_KEY,"routes"]);
+ const registry=validateRegistry(saved[REGISTRY_KEY]);
+ saved.questSupportRoute=lookup(registry,"support")?.route||null;
+ return saved;
+}
+let pendingEpoch=0;
+async function refreshPendingSupport(){
+ const seq=++pendingEpoch;
+ const key="q000SupportTab:"+windowId;
+ const pending=(await browser.storage.session.get(key))[key];
+ const tab=Number.isInteger(pending)?await browser.tabs.get(pending).catch(()=>null):null;
+ if(seq!==pendingEpoch)return;
+ supportTabId=!supportSavedRoute&&normal(tab)&&(!tab.url||tab.status==="loading"||isChatRoot(tab.url)||supportRoute(tab.url))?tab.id:null;
+ renderDialogueNav();
 }
 async function rememberSupportTab(id){
- supportTabId=id;try{await browser.storage.session.set({["q000SupportTab:"+windowId]:id});}catch{supportStatus("Onglet ouvert ; mémorisation de session indisponible.");}
+ ++pendingEpoch;supportTabId=id;try{await browser.storage.session.set({["q000SupportTab:"+windowId]:id});}catch{supportStatus("Onglet ouvert ; mémorisation de session indisponible.");}
 }
-async function focusRoute(route){
- if(!supportRoute(route))throw Error("INVALID_ROUTE");
- const tabs=await browser.tabs.query({});
- const match=findConversationTab(tabs,windowId,route)||tabs.find(t=>!t.incognito&&Number.isInteger(t.id)&&sameConversation(t.url,route));
- if(match&&match.windowId!==windowId)await browser.windows.update(match.windowId,{focused:true});
- return match?browser.tabs.update(match.id,{active:true}):browser.tabs.create({windowId,url:route,active:true});
-}
-async function prepareSupport(retry=false){
- if(!ready||privateWindow||supportBusy||!registryReady)return;
- if(supportSavedRoute){supportStatus("Assistance déjà associée ; utilisez Retrouver.");return;}
- // Request from the real click; opening an existing destination needs no new permission.
- let allowed=false;
- if(!supportSavedRoute&&(!Number.isInteger(supportTabId)||retry))try{allowed=await browser.permissions.request({origins:[HOST]});}catch{}
- await supportAction(async()=>{
-
- const saved=await readSupport(),route=supportSavedRoute;
- if(route){supportStatus("Assistance déjà associée ; utilisez Retrouver.");return;}
- if(supportTabId!==null){
-  const t=await browser.tabs.get(supportTabId).catch(()=>null);
-  if(normal(t)){
-   if(t.id===ownedTabId||supportConflict(supportRoute(t.url),boundPath,saved.routes)){supportStatus("Onglet technique en conflit ; retirez la liaison avant de recommencer.");return;}
-   if(isChatRoot(t.url)||supportRoute(t.url)){if(!retry){supportStatus("Une assistance est en attente. Utilisez Retrouver l’onglet en attente ou Annuler l’attente.");return;}if(!isChatRoot(t.url)){supportStatus("Le dialogue a déjà une adresse. Associez-le sans préremplissage.");return;}await browser.tabs.update(t.id,{active:true});if(retry&&isChatRoot(t.url)&&allowed){const {result}=await fillNewDialogue(t.id,SUPPORT_PROMPT,()=>supportTabId===t.id&&!supportSavedRoute);supportStatus(result==="filled"?"Consigne technique préremplie. Relisez puis envoyez-la vous-même.":"Préremplissage non confirmé ("+result+"). Copie manuelle disponible.");}else supportStatus("Onglet technique en attente d’association retrouvé. Vérifiez la consigne puis associez-le.");return;}
-   supportStatus("Onglet technique changé ; retirez la liaison avant de recommencer.");return;
+async function retrieveSavedTab(role,route){
+ if(!supportRoute(route))return null;
+ return navigator.locks.request("bjb-dialogue-registry-v1",async()=>{
+  const { [REGISTRY_KEY]: raw }=await browser.storage.local.get(REGISTRY_KEY);
+  const entry=lookup(validateRegistry(raw),role,route);
+  if(!entry)return null;
+  const tabs=await browser.tabs.query({windowId});
+  for(const candidate of tabs){
+   if(!normal(candidate)||supportRoute(candidate.url)!==entry.route)continue;
+   const live=await browser.tabs.get(candidate.id).catch(()=>null);
+   if(normal(live)&&supportRoute(live.url)===entry.route)return browser.tabs.update(live.id,{active:true});
   }
- }
- if(retry){supportStatus("Onglet en attente indisponible. Ouvrez l’assistance de nouveau.");return;}
- const t=await browser.tabs.create({windowId,url:"https://chatgpt.com/",active:true});
- await rememberSupportTab(t.id);refreshSupportUI();
- if(!allowed){supportStatus("Nouvel onglet ouvert sans autorisation de préremplissage. Copiez la consigne manuellement.");return;}
- const {result}=await fillNewDialogue(t.id,SUPPORT_PROMPT,()=>supportTabId===t.id&&!supportSavedRoute);
- supportStatus(result==="filled"?"Consigne technique préremplie. Relisez puis envoyez-la vous-même ; associez ensuite le dialogue.":"Préremplissage non confirmé ("+result+"). Copie manuelle ou réessai disponible.");
+  return browser.tabs.create({windowId,url:entry.route,active:true});
  });
 }
-$("support-open").addEventListener("click",()=>prepareSupport(false));
-$("support-retry").addEventListener("click",()=>prepareSupport(true));
+async function prefillSupport(id){
+ const {result}=await fillNewDialogue(id,SUPPORT_PROMPT,()=>supportTabId===id&&!supportSavedRoute);
+ supportStatus(result==="filled"
+  ?"Consigne technique préremplie. Relisez puis envoyez-la vous-même ; associez ensuite le dialogue."
+  :"Préremplissage non confirmé ("+result+"). Copie manuelle ou réessai disponible.");
+}
+function canPrepareSupport(){
+ return ready&&!privateWindow&&!supportBusy&&!launching&&registryReady;
+}
+async function prepareSupport(){
+ if(!canPrepareSupport())return;
+ if(supportSavedRoute){supportStatus("Assistance déjà associée ; utilisez Retrouver.");return;}
+ if(supportTabId!==null){supportStatus("Une assistance est en attente. Retrouvez ou annulez cet onglet.");return;}
+ const allowed=await browser.permissions.request({origins:[HOST]}).catch(()=>false);
+ await supportAction(async()=>{
+  const saved=await readDialogueContext();
+  await refreshPendingSupport();
+  if(saved.questSupportRoute||supportTabId!==null){supportStatus("Assistance déjà associée ou en attente.");return;}
+  const tab=await browser.tabs.create({windowId,url:"https://chatgpt.com/",active:true});
+  if(!normal(tab)||!Number.isInteger(tab.id))throw Error();
+  await rememberSupportTab(tab.id);
+  refreshSupportUI();
+  if(allowed)await prefillSupport(tab.id);
+  else supportStatus("Nouvel onglet ouvert sans autorisation de préremplissage. Copiez la consigne manuellement.");
+ });
+}
+async function retrySupport(){
+ if(!canPrepareSupport()||supportSavedRoute||supportTabId===null)return;
+ const allowed=await browser.permissions.request({origins:[HOST]}).catch(()=>false);
+ if(!allowed){supportStatus("Autorisation indisponible. Copiez la consigne manuellement.");return;}
+ await supportAction(async()=>{
+  const saved=await readDialogueContext();
+  await refreshPendingSupport();
+  if(saved.questSupportRoute||supportTabId===null){supportStatus("Aucun onglet en attente à préparer.");return;}
+  const tab=await browser.tabs.get(supportTabId);
+  if(!normal(tab)||tab.id===ownedTabId||!isChatRoot(tab.url)){
+   supportStatus("Préremplissage réservé à l’onglet technique vide. Si le dialogue existe, associez-le.");
+   return;
+  }
+  await browser.tabs.update(tab.id,{active:true});
+  await prefillSupport(tab.id);
+ });
+}
+$("support-open").addEventListener("click",prepareSupport);
+$("support-retry").addEventListener("click",retrySupport);
 $("support-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(SUPPORT_PROMPT);supportStatus("Consigne générique copiée.");}catch{supportStatus("Copie indisponible.");}});
 async function associateSupport(){
  if(!ready||privateWindow||!registryReady||supportBusy)return;
  try{if(!await browser.permissions.request({origins:[HOST]})){supportStatus("Autorisation refusée ; aucune liaison créée.");return;}}catch{supportStatus("Autorisation indisponible.");return;}
  await supportAction(async()=>{
-  const saved=await readSupport(),t=(await browser.tabs.query({windowId,active:true}))[0],route=supportCandidate(t,windowId,null,boundPath);
-  if(!route||lookup(storedRegistry,"idea",route)||supportConflict(route,boundPath,saved.routes)){supportStatus("Sélectionnez un dialogue technique distinct de tout dialogue projet.");return;}
-  if(supportSavedRoute&&!sameConversation(route,supportSavedRoute)){supportStatus("Une assistance est déjà associée. Retirez-la avant de la remplacer.");return;}
+  const saved=await readDialogueContext(),t=(await browser.tabs.query({windowId,active:true}))[0],route=supportCandidate(t,windowId,null,boundPath);
+  if(!route||lookup(saved[REGISTRY_KEY],"idea",route)||supportConflict(route,boundPath,saved.routes)){supportStatus("Sélectionnez un dialogue technique distinct de tout dialogue projet.");return;}
+  if(saved.questSupportRoute&&!sameConversation(route,saved.questSupportRoute)){supportStatus("Une assistance est déjà associée. Retirez-la avant de la remplacer.");return;}
   const probe=(await browser.scripting.executeScript({target:{tabId:t.id},func:inspectSupportOpening,args:[SUPPORT_PROMPT]}))[0]?.result;
   const live=(await browser.tabs.query({windowId,active:true}))[0];
   if(probe!==true||live?.id!==t.id||supportCandidate(live,windowId,null,boundPath)!==route){supportStatus("Consigne initiale non reconnue ou dialogue modifié. Association non effectuée ; réessayez après chargement.");return;}
-  await mutateRegistry(reg=>put(reg,{role:"support",route,title:"Assistance technique",stage:"associé"}));await rememberSupportTab(t.id);refreshSupportUI();supportStatus("Dialogue technique reconnu et mémorisé localement.");
+  await mutateRegistry(reg=>put(reg,{role:"support",route,title:"Assistance technique",stage:"associé"}));supportTabId=null;refreshSupportUI();supportStatus("Dialogue technique reconnu et mémorisé localement.");await browser.storage.session.remove("q000SupportTab:"+windowId).catch(()=>{});
  });
 }
 $("support-link").addEventListener("click",associateSupport);
-async function unlinkSupport(){return supportAction(async()=>{if(supportSavedRoute)await mutateRegistry(reg=>drop(reg,supportSavedRoute));await browser.storage.session.remove("q000SupportTab:"+windowId);supportTabId=null;refreshSupportUI();supportStatus("Liaison retirée. Le chat distant reste intact.");});}
-$("support-unlink").addEventListener("click",unlinkSupport);
+async function unlinkSupport(route=null){
+ return supportAction(async()=>{
+  const clearPending=()=>browser.storage.session.remove("q000SupportTab:"+windowId);
+  if(route){
+   await mutateRegistry(reg=>lookup(reg,"support",route)?drop(reg,route):reg);
+   await clearPending().catch(()=>{});
+  }else await clearPending();
+  ++pendingEpoch;
+  supportTabId=null;
+  refreshSupportUI();supportStatus(route?"Liaison retirée. Le chat distant reste intact.":"Attente annulée. L’onglet reste ouvert.");
+ });
+}
+$("support-unlink").addEventListener("click",()=>unlinkSupport());
 async function associateMain(){
- if(!ready||privateWindow||!registryReady||boundPath||observing||launching||supportBusy)return;
+ if(!ready||privateWindow||!registryReady||boundPath||launching||supportBusy)return;
  try{
   if(!await browser.permissions.request({origins:[HOST]})){supportStatus("Autorisation refusée ; aucune liaison créée.");return;}
   await supportAction(async()=>{
-   if(boundPath||observing||launching)return;
-   const saved=await readSupport(),t=(await browser.tabs.query({windowId,active:true}))[0];
+   if(boundPath||launching)return;
+   const saved=await readDialogueContext(),t=(await browser.tabs.query({windowId,active:true}))[0];
    const route=normal(t)?supportRoute(t.url):null;
-   if(!route||sameConversation(route,saved.questSupportRoute)||(Array.isArray(saved.routes)&&saved.routes.some(r=>sameConversation(r?.url,route)))){supportStatus("Sélectionnez le dialogue principal, distinct de l’assistance et des agents.");return;}
+   if(!route||(observing&&tabId!==t.id)||(observedPath&&new URL(route).pathname!==observedPath)||sameConversation(route,saved.questSupportRoute)||(Array.isArray(saved.routes)&&saved.routes.some(r=>sameConversation(r?.url,route)))){supportStatus("Sélectionnez le dialogue principal, distinct de l’assistance et des agents.");return;}
    const expected=prompt;
    const probe=(await browser.scripting.executeScript({target:{tabId:t.id},func:inspectIdeaOpening,args:[expected,$("persist-idea").checked&&!$("idea").value.trim()]}))[0]?.result;
    const live=(await browser.tabs.query({windowId,active:true}))[0];
    if(!probe?.matched||!normal(live)||live.id!==t.id||supportRoute(live.url)!==route||prompt!==expected||boundPath){supportStatus("Consigne d’origine non reconnue ou dialogue modifié. Aucune association effectuée.");return;}
-   if(!$("dialogue-name").value)$("dialogue-name").value=cleanDialogueTitle(probe.title||t.title);
-   if($("persist-idea").checked&&!$("idea").value.trim()&&probe.initial)$("idea").value=probe.initial;
-   await storeMain(route);boundPath=new URL(route).pathname;ownedTabId=t.id;await saveDraft();refreshIdeaExcerpt();
+   const inputName=$("dialogue-name").value,inputIdea=$("idea").value;
+   const keep=$("persist-idea").checked;
+   const idea=inputIdea.trim()||(keep?probe.initial||"":"");
+   const title=cleanDialogueTitle(inputName||probe.title||t.title)||suggestDialogueTitle(idea);
+   await mutateRegistry(reg=>put(reg,mainRecord(route,reg,{title,idea,keep})));
+   boundPath=new URL(route).pathname;
+   ownedTabId=t.id;
+   if(!inputName&&$("dialogue-name").value===inputName)$("dialogue-name").value=title;
+   if(keep&&$("persist-idea").checked&&!inputIdea.trim()&&$("idea").value===inputIdea)$("idea").value=idea;
+   refreshIdeaExcerpt();
+   await saveDraft();
    supportStatus(expected?"Dialogue principal associé. Le suivi reste volontaire.":"Dialogue principal associé pour la navigation seulement ; consigne de suivi non restaurée.");
   });
  }catch{supportStatus("Association indisponible. Réessayez dans le dialogue principal chargé.");}
@@ -573,9 +643,71 @@ $("tool-list").addEventListener("click",async event=>{const key=event.target.clo
  case "preferences":$("preferences-fold").open=true;$("preferences-fold").scrollIntoView({block:"start"});break;
  case "support":showSupport();break;
  }});
+function matchesPersistentDraft(draft,persistent){
+ return !!persistent&&persistent.idea===draft.idea&&
+  (persistent.boundPath||null)===(draft.boundPath||null);
+}
+function reconcileRegistry(raw){
+ let next;
+ try{next=validateRegistry(raw);}catch{
+  registryReady=false;
+  if(observing)void halt();
+  applyRegistry(null);
+  return;
+ }
+ registryReady=true;
+ const route=currentRoute();
+ if(route&&lookup(storedRegistry,"idea",route)?.fiche&&!lookup(next,"idea",route)?.fiche){
+  $("persist-idea").checked=false;
+ }
+ if(route&&!lookup(next,"idea",route)){
+  if(observing)void halt();
+  boundPath=null;
+  observedPath=null;
+  ownedTabId=null;
+  $("persist-idea").checked=false;
+ }
+ applyRegistry(next);
+}
+async function initializeRegistry(){
+ browser.storage.onChanged.addListener((changes,area)=>{
+  if(area==="local"&&changes[REGISTRY_KEY])reconcileRegistry(changes[REGISTRY_KEY].newValue);
+  if((area==="local"&&changes[REGISTRY_KEY])||(area==="session"&&changes["q000SupportTab:"+windowId])){
+   void refreshPendingSupport().catch(()=>{});
+  }
+ });
+ await navigator.locks.request("baw-agent-drafts",()=>navigator.locks.request("bjb-dialogue-registry-v1",async()=>{
+  const keys=[REGISTRY_KEY,"questSupportRoute","questPersistentIdea","routes"];
+  const saved=await browser.storage.local.get(keys);
+  if(saved[REGISTRY_KEY]!==undefined){
+   reconcileRegistry(validateRegistry(saved[REGISTRY_KEY]));
+   return;
+  }
+  const all=await browser.storage.session.get(null);
+  const localIdea=saved.questPersistentIdea;
+  const drafts=Object.entries(all).filter(([key])=>key.startsWith("q000DraftWindow:")).map(([,draft])=>draft);
+  if(localIdea?.boundPath)drafts.unshift(localIdea);
+  const reserved=route=>Array.isArray(saved.routes)&&saved.routes.some(entry=>sameConversation(entry?.url,route));
+  const sameIdeaRoutes=new Set(drafts.filter(draft=>draft?.idea===localIdea?.idea&&draft?.boundPath)
+   .map(draft=>supportRoute("https://chatgpt.com"+draft.boundPath)).filter(Boolean));
+  const legacy=[];
+  for(const draft of drafts){
+   const route=draft?.boundPath&&supportRoute("https://chatgpt.com"+draft.boundPath);
+   if(!route||reserved(route))continue;
+   const keep=draft===localIdea||matchesPersistentDraft(draft,localIdea)||
+    (!!localIdea&&!localIdea.boundPath&&draft.idea===localIdea.idea&&sameIdeaRoutes.size===1);
+   legacy.push({role:"idea",route,title:cleanDialogueTitle(draft.dialogueTitle)||suggestDialogueTitle(draft.idea),
+    stage:stageFrom({prepared:draft.prepared,replySeen:draft.replySeen,capitalized:draft.quest?.state==="validated"}),
+    fiche:keep&&draft.idea?{initial:draft.idea,current:draft.idea}:undefined});
+  }
+  const next=migrate(null,reserved(saved.questSupportRoute)?null:saved.questSupportRoute,legacy);
+  await browser.storage.local.set({[REGISTRY_KEY]:next,questSupportRoute:lookup(next,"support")?.route||null});
+  reconcileRegistry(next);
+ }));
+}
 async function boot(){
  try{
-  const s=await browser.storage.local.get(["selectedProject","appearance","questReducedMotion","questPersistentIdea","questSparkleMode","questSparkSound","questDevMode","questSupportRoute"]);
+  const s=await browser.storage.local.get(["appearance","questReducedMotion","questPersistentIdea","questSparkleMode","questSparkSound","questDevMode"]);
   // Legacy workspace remains explicitly accessible from preferences.
   document.documentElement.dataset.theme=["light","dark"].includes(s.appearance)?s.appearance:"auto";
   $("sparkle-mode").value=["off","discrete","rich"].includes(s.questSparkleMode)?s.questSparkleMode:"discrete";document.documentElement.dataset.sparkle=$("sparkle-mode").value;$("motion").checked=s.questReducedMotion===true;document.documentElement.dataset.motion=$("motion").checked?"reduce":"auto";
@@ -584,18 +716,20 @@ async function boot(){
   os=(await browser.runtime.getPlatformInfo()).os||"inconnu";const win=await browser.windows.getCurrent();windowId=win.id;privateWindow=win.incognito;
   if(privateWindow){$("dev-mode").disabled=true;$("support-open").disabled=true;$("support-link").disabled=true;$("launch").disabled=true;$("retry-active").disabled=true;$("persist-idea").disabled=true;feedback("Fenêtre privée : préremplissage et sauvegarde désactivés.")}
   else {
-   draftKey="q000DraftWindow:"+windowId;setDevMode(s.questDevMode===true);supportSavedRoute=supportRoute(s.questSupportRoute);const pending=(await browser.storage.session.get("q000SupportTab:"+windowId))["q000SupportTab:"+windowId];supportTabId=Number.isInteger(pending)?pending:null;
-   const session=await browser.storage.session.get(draftKey);
+   draftKey="q000DraftWindow:"+windowId;
+   setDevMode(s.questDevMode===true);
+   const session=await browser.storage.session.get(draftKey).catch(()=>({}));
    const restored=session[draftKey];
-   $("persist-idea").checked=restored?restored.persistIdea===true||(restored.persistIdea===undefined&&!!s.questPersistentIdea&&restored.idea===s.questPersistentIdea.idea):!!s.questPersistentIdea;
+   $("persist-idea").checked=restored?restored.persistIdea===true||
+    (restored.persistIdea===undefined&&matchesPersistentDraft(restored,s.questPersistentIdea)):!!s.questPersistentIdea;
    restoreDraft(restored||s.questPersistentIdea);
-   await navigator.locks.request("bjb-dialogue-registry-v1",async()=>{const old=await browser.storage.local.get([REGISTRY_KEY,"questSupportRoute"]);if(old[REGISTRY_KEY]&&old[REGISTRY_KEY].version!==1)throw Error("REGISTRY_VERSION");const all=await browser.storage.session.get(null),legacy=[];for(const [key,d] of Object.entries(all)){if(!key.startsWith("q000DraftWindow:"))continue;const route=d?.boundPath?supportRoute("https://chatgpt.com"+d.boundPath):null;if(!route)continue;const keep=!!s.questPersistentIdea&&s.questPersistentIdea.idea===d.idea;legacy.push({role:"idea",route,title:cleanDialogueTitle(d.dialogueTitle)||suggestDialogueTitle(d.idea),stage:stageFrom({prepared:d.prepared,replySeen:d.replySeen,capitalized:d.quest?.state==="validated"}),fiche:keep?{initial:d.idea,current:d.idea}:undefined});}const next=migrate(old[REGISTRY_KEY],old.questSupportRoute,legacy),support=lookup(next,"support")?.route||null;if(JSON.stringify(old[REGISTRY_KEY])!==JSON.stringify(next)||old.questSupportRoute!==support)await browser.storage.local.set({[REGISTRY_KEY]:next,questSupportRoute:support});if(currentRoute()&&!lookup(next,"idea",currentRoute())){boundPath=null;ownedTabId=null;}registryReady=true;applyRegistry(next);});
-   browser.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes[REGISTRY_KEY]&&!privateWindow){let next;try{next=validateRegistry(changes[REGISTRY_KEY].newValue);}catch{registryReady=false;void halt();applyRegistry(null);return;}applyRegistry(next);if(currentRoute()&&!lookup(storedRegistry,"idea",currentRoute())){void halt();boundPath=null;ownedTabId=null;renderDialogueNav();}}});
+   await initializeRegistry();
+   await refreshPendingSupport().catch(()=>{});
    $("draft-state").textContent=$("persist-idea").checked?"Idée conservée sur cet appareil.":"Brouillon repris pendant cette session Firefox.";
   }
   ready=true;$("prepare").disabled=false;refreshIdeaExcerpt();refreshSupportUI();
   if(!$("env-panel").hidden)refreshEnvironment();
-  for(const name of ["onActivated","onCreated","onRemoved","onUpdated","onAttached","onDetached"])browser.tabs[name]?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment();void refreshDialogueNav()});
+  for(const name of ["onActivated","onCreated","onRemoved","onUpdated","onAttached","onDetached"])browser.tabs[name]?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment();void refreshDialogueNav();if(!privateWindow&&!supportBusy&&supportTabId!==null)void refreshPendingSupport().catch(()=>{});});
   browser.windows.onCreated?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});browser.windows.onRemoved?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
   browser.permissions.onRemoved?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&observing)observe()});setInterval(()=>{if(document.hidden)return;if(observing)observe();if(started!==null)paintMetrics();autoFold()},3000);

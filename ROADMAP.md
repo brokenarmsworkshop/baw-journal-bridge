@@ -48,3 +48,5 @@ Remplace les propositions antérieures de parcours et la création d'un journal 
 
 ## Arbitrage après recette 0.6.11 — P0
 REC-002 parcours confus ; REC-003 état Firefox/ChatGPT insuffisamment détecté ; REC-004 consigne générique. Recette non concluante (retour utilisateur). 0.6.12 : Q-000, contexte autonome + notice publique, consentement et préremplissage sans envoi, alternative manuelle, état observable, premier bilan volontaire. Reporter projet persistant automatisé et agents après validation. Architecture Living Bridge, Quest, Bible, Metrics, Assets et Lab documentée ; pas de rendu procédural avant validation du réel.
+
+0.6.12 : développement candidat Q-000 sur branche isolée ; premier moteur de consigne, filtrage URL, estimation volontaire et signal non exécutable. Interface et recette à compléter avant promotion.

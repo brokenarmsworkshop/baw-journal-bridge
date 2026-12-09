@@ -45,3 +45,6 @@ Remplace les propositions antérieures de parcours et la création d'un journal 
 - Auto-recette : pilotage et essais dans le référentiel privé, moteur canonique public ; publier seulement éléments génériques et preuves expurgées après revue. Suivre veille, coût, usage, qualité, éthique et écarts sans collecte brute ni surveillance cachée.
 
 0.6.11 alpha : premier écran par idée, Git facultatif, configuration IA séparée, choix déclaratifs, déconnexion Bridge visible. Édition laboratoire via packaging distinct et profil Firefox vierge ; aucune suppression automatique. Association réelle d'un projet IA et agents autonomes encore à développer. Recette REC-000 à effectuer avant nouvelle couche visuelle.
+
+## Arbitrage après recette 0.6.11 — P0
+REC-002 parcours confus ; REC-003 état Firefox/ChatGPT insuffisamment détecté ; REC-004 consigne générique. Recette non concluante (retour utilisateur). 0.6.12 : Q-000, contexte autonome + notice publique, consentement et préremplissage sans envoi, alternative manuelle, état observable, premier bilan volontaire. Reporter projet persistant automatisé et agents après validation. Architecture Living Bridge, Quest, Bible, Metrics, Assets et Lab documentée ; pas de rendu procédural avant validation du réel.

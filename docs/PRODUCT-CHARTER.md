@@ -20,3 +20,6 @@ Commencer par l'idée, sans compte Git ni IA préconfiguré. Aide progressive ; 
 
 ## Décision : apprentissage et valeur progressive
 Une seule porte d'entrée : l'idée. Quêtes optionnelles révélées selon besoins et ressources ; aucun parcours payant imposé. Mesure volontaire dès le point zéro, sans télémétrie cachée. Chaque capacité est accompagnée d'une fiche d'apprentissage, coûts, risques, opportunités, alternatives, sources datées et preuve. Voir [architecture](LIVING-BRIDGE.md) et [Bible](../bible/README.md).
+
+## Sparkle et progression contextuelle
+Dialogue de maturation sur plusieurs tours. Sparkle révèle les opportunités au moment utile, sans intrusion, action implicite, profilage de personnalité ni classement. Projet, patrimoine personnel, pactes et ressources restent séparés. Les attributs visuels reflètent les états observés et leurs limites ; ne jamais confondre suggestion et capacité acquise. Voir [Sparkle](SPARKLE.md), [modèle d'expérience](EXPERIENCE-MODEL.md).

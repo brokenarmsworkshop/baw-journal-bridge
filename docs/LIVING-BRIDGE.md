@@ -8,3 +8,6 @@ Décision produit du 9 décembre 2026. Non implémentée.
 - Collecte volontaire locale, minimisée ; pas de texte brut ni secrets dans les métriques. Mesuré/estimé/déclaré/inconnu, source, périmètre, date, méthode. Pas de score arbitraire.
 - Cas zéro : détecter OS Firefox et état visible du fournisseur avec permission, composer une première consigne autonome incluant notice publique, prévisualiser, ouvrir ChatGPT et préremplir si possible sans envoi automatique. Alternative copie manuelle. Compte facultatif : expliquer conservation et projet persistant, proposer export local sans compte. Aucune création d'agents ni Git obligatoire.
 - Priorité : recette du cas zéro avant réalisation graphique procédurale ou orchestration avancée.
+
+## Trois manifestations indépendantes
+Blob = projet vivant ; pont = environnement de travail et arches temporelles ; Sparkle = compagnon protéiforme et animation contextuelle. Sparkle peut acquérir des attributs de connexion (cornes GitHub, attribut IA distinct, etc.) en fonction des capacités et de leur état. Voir [Sparkle](SPARKLE.md), [modèle d'expérience](EXPERIENCE-MODEL.md). Une interface agréable accompagne l'action dès Q-000 ; une forme finale n'est jamais imposée.

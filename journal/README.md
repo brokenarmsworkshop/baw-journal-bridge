@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-09 — Sparkle, modèle d'expérience et recette 0.6.13](2026-12-09-sparkle.md)
 - [2026-12-09 — Living Bridge et retour au cas zéro](2026-12-09-living-bridge.md)
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.
 - [2026-12-09 — premier démarrage et éditions séparées](2026-12-09-first-run.md)

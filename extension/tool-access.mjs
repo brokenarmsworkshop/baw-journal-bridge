@@ -1,5 +1,19 @@
 export const SUPPORT_PROMPT="ASSISTANCE TECHNIQUE — BAW Journal Bridge. Aide-moi à diagnostiquer le fonctionnement du Bridge, séparément de mon projet. Demande uniquement des informations techniques nécessaires et anonymisées. Ne demande aucun jeton, mot de passe, contenu privé ou URL de conversation. Ne prétends pas avoir accès au navigateur, aux fichiers, aux comptes ou à Git. Distingue faits observés, hypothèses et tests. Pose une question utile à la fois. Ne produis pas de balise Q-000 ; ce dialogue n’est pas celui de l’idée.";
 export function ideaExcerpt(value,max=180){const s=String(value??"").replace(/\s+/gu," ").trim();return s.length>max?s.slice(0,max-1).trimEnd()+"…":s;}
+// View adapter; existing storage remains authoritative. No new persistence.
+export function dialogueRegistry({ideaTitle="",ideaPath=null,ideaTabId=null,supportPath=null,supportTabId=null,project=null,routes=[],activeTab=null}={}){
+ const entries=[];
+ const ideaRoute=ideaPath?projectRoute("https://chatgpt.com"+ideaPath):null;
+ if(ideaTitle||ideaRoute||Number.isInteger(ideaTabId))entries.push({id:"idea",role:"idea",title:cleanDialogueTitle(ideaTitle)||"Mon dialogue principal",route:ideaRoute,tabId:ideaTabId});
+ if(supportPath||Number.isInteger(supportTabId))entries.push({id:"support",role:"support",title:"Assistance technique",route:projectRoute(supportPath),tabId:supportTabId});
+ // Only actual project associations may be supplied by a future project view.
+ if(project!==null&&Array.isArray(routes))for(const r of routes){
+  const route=projectRoute(r?.url);
+  if(r?.project!==project||!route||entries.some(e=>sameConversation(e.route,route)))continue;
+  entries.push({id:"agent:"+String(project)+":"+String(r.role),role:r.role==="A00"?"coordination":"agent",title:cleanDialogueTitle(r.title||r.role)||"Agent",route,tabId:null,project});
+ }
+ return entries.map(e=>({...e,associated:!!e.route,active:!!activeTab&&(e.route?sameConversation(activeTab.url,e.route):Number.isInteger(e.tabId)&&activeTab.id===e.tabId)}));
+}
 export function supportRoute(raw){return typeof raw==="string"&&/^https:\/\/chatgpt\.com\/c\/[A-Za-z0-9_-]+\/?$/.test(raw)?raw.replace(/\/$/,""):null;}
 export function supportCandidate(tab,windowId,ideaTabId,ideaPath){if(!tab||tab.incognito||!Number.isInteger(tab.id)||tab.windowId!==windowId||tab.id===ideaTabId)return null;const route=supportRoute(tab.url);if(!route||ideaPath&&route===supportRoute("https://chatgpt.com"+ideaPath))return null;return route;}
 export function supportProbeAccepted(probe){return !!probe&&["sent","generating","reply","ambiguous-reply"].includes(probe.code)&&probe.users>=1;}

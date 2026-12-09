@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "BAW Journal Bridge — Laboratoire",
-  "version": "0.6.20",
+  "version": "0.6.21",
   "description": "Coordinate AI project conversations with optional GitHub.",
   "permissions": [
     "clipboardWrite",

@@ -99,3 +99,6 @@ Complément 0.6.20 (même manifest) : nom local modifiable du dialogue principal
 Registre de dialogues extensible, navigation et préremplissage mutualisés sans envoi automatique, personnalité Sparkie, réimplémentation et stabilisation des balises avec isolation par rôle, déduplication par tour et rendu réversible. Voir [spécification et recette](docs/DIALOGUE-REGISTRY-0621.md). Aucun agent ni permission supplémentaire, aucune promotion. Lot documentaire uniquement ; manifest 0.6.20 inchangé. Tests Node et Firefox à exécuter avant qualification.
 
 0.6.21 premier lot candidat : code de navigation, préremplissage partagé, registre de vue, Sparkie et reconnaissance terminale des balises sur branche distincte ; qualification Node/Firefox et achèvement du cycle de vie des balises nécessaires. Aucun merge main.
+
+## 0.6.22 — correctif candidat
+Navigation permanente, récupération volontaire du dialogue principal et repère de projet 🌉 dans les nouveaux prompts et habillages. Continuité sans mémoire fournisseur : cadrage exportable ; restauration complète du contexte à concevoir. Recette réelle et suite Node non exécutées ; aucune promotion main.

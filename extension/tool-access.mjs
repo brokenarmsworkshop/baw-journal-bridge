@@ -4,8 +4,8 @@ export function ideaExcerpt(value,max=180){const s=String(value??"").replace(/\s
 export function dialogueRegistry({ideaTitle="",ideaPath=null,ideaTabId=null,supportPath=null,supportTabId=null,project=null,routes=[],activeTab=null}={}){
  const entries=[];
  const ideaRoute=ideaPath?projectRoute("https://chatgpt.com"+ideaPath):null;
- if(ideaTitle||ideaRoute||Number.isInteger(ideaTabId))entries.push({id:"idea",role:"idea",title:cleanDialogueTitle(ideaTitle)||"Mon dialogue principal",route:ideaRoute,tabId:ideaTabId});
- if(supportPath||Number.isInteger(supportTabId))entries.push({id:"support",role:"support",title:"Assistance technique",route:projectRoute(supportPath),tabId:supportTabId});
+ entries.push({id:"idea",role:"idea",title:cleanDialogueTitle(ideaTitle)||"Mon dialogue principal",route:ideaRoute,tabId:ideaTabId});
+ entries.push({id:"support",role:"support",title:"Assistance technique",route:projectRoute(supportPath),tabId:supportTabId});
  // Only actual project associations may be supplied by a future project view.
  if(project!==null&&Array.isArray(routes))for(const r of routes){
   const route=projectRoute(r?.url);
@@ -57,4 +57,23 @@ export function suggestDialogueTitle(idea){
  s=s.split(/\s+/u).slice(0,7).join(" ");
  s=cleanDialogueTitle(s);
  return s?s.charAt(0).toLocaleUpperCase("fr")+s.slice(1):"";
+}
+
+export function inspectIdeaOpening(expected){
+ if(location.origin!=="https://chatgpt.com"||!/^\/c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname))return null;
+ const norm=s=>String(s??"").normalize("NFC").replace(/[\u200B\uFEFF]/g,"").replace(/\s+/g," ").trim();
+ for(const selector of ['[data-message-author-role="user"]','[data-turn="user"]','[data-author-role="user"]','[class~="group/user-message"]']){
+  const nodes=[...document.querySelectorAll(selector)].filter(e=>e.getClientRects().length>0);
+  if(!nodes.length)continue;
+  const first=nodes.find(e=>!nodes.some(other=>other!==e&&e.contains(other)));
+  if(!first)return null;
+  for(const raw of [first.innerText,first.textContent]){
+   const text=norm(raw);
+   if(expected?text!==norm(expected):!(text.startsWith("INITIALISATION — BAW Journal Bridge / Q-000 ")&&text.includes("MON IDÉE (texte utilisateur) :")))continue;
+   const identity=text.match(/^INITIALISATION — BAW Journal Bridge \/ Q-000 Repère BJB-([a-f0-9]{12}) · rôle projet · Nom local : (.{1,80}?) Fin du repère BJB\./u);
+   return {matched:true,title:identity?identity[2]:"",id:identity?identity[1]:null};
+  }
+  return null;
+ }
+ return null;
 }

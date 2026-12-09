@@ -1,7 +1,7 @@
 import {buildPrompt,isChatRoot,isChatThread,estimateVisibleTokens,fillComposer,inspectChat,normalizeDraft} from "./quest-core.mjs";
 import {createLivingEngine,opportunityNotice} from "./living-engine.mjs";
 import {transition,QUEST_CONTEXT,foldDue} from "./quest-state.mjs";
-import {ideaExcerpt,SUPPORT_PROMPT,supportRoute,supportCandidate,inspectSupportOpening,supportConflict,findConversationTab,sameConversation,cleanDialogueTitle,suggestDialogueTitle,dialogueRegistry} from "./tool-access.mjs";
+import {ideaExcerpt,SUPPORT_PROMPT,supportRoute,supportCandidate,inspectSupportOpening,supportConflict,findConversationTab,sameConversation,cleanDialogueTitle,suggestDialogueTitle,dialogueRegistry,inspectIdeaOpening} from "./tool-access.mjs";
 const $=id=>document.getElementById(id);
 const HOST="https://chatgpt.com/*";
 let discoveryTab=null,discoveryOpening=null,ideaAnimation=null,devMode=false,supportSavedRoute=null,supportTabId=null,supportBusy=false,auditDirect=false;
@@ -9,7 +9,7 @@ let os="inconnu",windowId=null,tabId=null,prompt="",started=null,replyChars=null
 const feedback=s=>$("feedback").textContent=s;
 const normal=t=>t&&!t.incognito&&t.windowId===windowId;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function show(id,visible=true){$(id).hidden=!visible}
+function show(id,visible=true){if(id==="listener-panel"||id==="dialogue-nav"){$(id).hidden=false;return;}$(id).hidden=!visible}
 function refreshIdeaExcerpt(){
  $("idea-excerpt").textContent=ideaExcerpt($("idea").value);
  const idea=$("idea").value.trim(),input=$("dialogue-name"),suggestion=suggestDialogueTitle(idea);
@@ -19,7 +19,7 @@ function refreshIdeaExcerpt(){
  $("dialogue-summary").textContent=name?"Dialogue · "+name:"Mon dialogue IA";
  $("main-dialogue-return").textContent=name?"Reprendre « "+name+" »":"Reprendre mon dialogue principal";
  $("support-return").textContent=name?"Revenir à « "+name+" »":"Retour à mon dialogue principal";
- show("main-dialogue-return",!!idea&&!!boundPath&&!privateWindow);
+ show("main-dialogue-return",false);
  if(ready)void refreshDialogueNav();
 }
 function setIdeaOpen(open,animate=true){const fold=$("idea-fold"),content=$("idea-content");refreshIdeaExcerpt();if(ideaAnimation){ideaAnimation.cancel();ideaAnimation=null;}fold.classList.remove("idea-closing");if(fold.open===open)return;if(!animate||document.documentElement.dataset.motion==="reduce"||document.documentElement.dataset.sparkle==="off"||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||!content.animate){fold.open=open;return;}if(open)fold.open=true;else fold.classList.add("idea-closing");const height=content.getBoundingClientRect().height;const frames=open?[{height:"0px",opacity:0},{height:height+"px",opacity:1}]:[{height:height+"px",opacity:1},{height:"0px",opacity:0}];const anim=content.animate(frames,{duration:380,easing:"ease-in-out"});ideaAnimation=anim;anim.onfinish=()=>{if(ideaAnimation!==anim)return;fold.open=open;fold.classList.remove("idea-closing");ideaAnimation=null;};}
@@ -200,7 +200,7 @@ async function refreshEnvironment(){
 function clearChatBadges(){const id=tabId;if(id===null)return Promise.resolve();return browser.scripting.executeScript({target:{tabId:id},func:()=>{for(const n of document.querySelectorAll("[data-bjb-q0-original]")){const style=n.dataset.bjbQ0OldStyle;if(style)n.setAttribute("style",style);else n.removeAttribute("style");delete n.dataset.bjbQ0Original;delete n.dataset.bjbQ0OldStyle;}for(const n of document.querySelectorAll("[data-bjb-q0-badge]"))n.remove();}}).catch(()=>{});}
 $("chat-badges").addEventListener("change",()=>{if(!$("chat-badges").checked)clearChatBadges();else if(observing)void observe();});
 window.addEventListener("pagehide",clearChatBadges);
-function halt(){const cleaning=clearChatBadges();epoch++;observing=false;tabId=null;show("stop",false);show("capture",false);show("resume-observe",ownedTabId!==null);$("listener-state").textContent="Observation arrêtée.";$("live-listener").textContent="Dialogue non suivi";return cleaning;}
+function halt(){const cleaning=clearChatBadges();epoch++;observing=false;tabId=null;show("stop",false);show("capture",false);show("resume-observe",ownedTabId!==null);$("listener-state").textContent="Observation arrêtée.";$("live-listener").textContent="Dialogue non suivi";$("check-now").disabled=true;if(ready)void refreshDialogueNav();return cleaning;}
 async function observe(){
  if(refreshing||!observing||tabId===null)return;
  refreshing=true;const e=epoch,id=tabId;
@@ -211,7 +211,7 @@ async function observe(){
   if(e!==epoch)return;
   const path=new URL(t.url).pathname.replace(/\/$/,"")||"/";
   if(boundPath&&path!==boundPath){halt();feedback("Conversation différente : observation arrêtée.");return;}
-  const res=await browser.scripting.executeScript({target:{tabId:id},func:inspectChat,args:[prompt,$("metrics").checked,false,$("keywords").checked?$("idea").value:"",$("keywords").checked,$("chat-badges").checked]});
+  const res=await browser.scripting.executeScript({target:{tabId:id},func:inspectChat,args:[prompt,$("metrics").checked,false,$("keywords").checked?$("idea").value:"",$("keywords").checked,$("chat-badges").checked,cleanDialogueTitle($("dialogue-name").value)||suggestDialogueTitle($("idea").value)]});
   if(e!==epoch)return;
   const r=res[0]?.result;
   if(!r){$("listener-state").textContent="Aucun résultat du suivi.";$("live-listener").textContent=$("listener-state").textContent;return;}
@@ -240,17 +240,18 @@ async function observe(){
  finally{refreshing=false;paintMetrics();}
 }
 $("resume-observe").addEventListener("click",async()=>{
- if(!ready||privateWindow||!prompt||ownedTabId===null||launching)return;
+ if(!ready||privateWindow||!prompt||(ownedTabId===null&&!boundPath)||launching)return;
  try{
   if(!await browser.permissions.request({origins:[HOST]}))return;
-  const t=await browser.tabs.get(ownedTabId);
+  let t=ownedTabId===null?null:await browser.tabs.get(ownedTabId).catch(()=>null);
+  if(boundPath&&(!normal(t)||!sameConversation(t.url,"https://chatgpt.com"+boundPath)))t=await focusRoute("https://chatgpt.com"+boundPath);
   if(!normal(t)||!isChatThread(t.url)||(boundPath&&new URL(t.url).pathname.replace(/\/$/,"")!==boundPath))throw Error();
-  tabId=t.id;observing=true;show("stop");show("resume-observe",false);$("listener-state").textContent="Vérification du dialogue…";await refreshEnvironment();
+  ownedTabId=t.id;tabId=t.id;observing=true;show("stop");show("resume-observe",false);$("check-now").disabled=false;$("listener-state").textContent="Vérification du dialogue…";await saveDraft();await refreshEnvironment();
  }catch{feedback("Onglet d'origine indisponible. Reprenez le dialogue manuellement.")}
 });
 $("check-now").addEventListener("click",()=>{if(observing)observe();else feedback("Reprenez d’abord le suivi du dialogue.")});
 $("prepare").addEventListener("click",()=>{
- try{prompt=buildPrompt($("idea").value,{os,presence:$("sparkle-mode").value});$("preview").value=prompt;living.stage("prepared");living.effect("prepare");show("idea-panel");setIdeaOpen(false);show("preview-panel");$("preview-fold").open=true;show("env-panel");show("listener-panel");feedback("Votre message est prêt. Vous décidez de la suite.");saveDraft();refreshEnvironment();}
+ try{prompt=buildPrompt($("idea").value,{os,presence:$("sparkle-mode").value,identity:crypto.randomUUID().replace(/-/g,"").slice(0,12),title:cleanDialogueTitle($("dialogue-name").value)||suggestDialogueTitle($("idea").value)});$("preview").value=prompt;living.stage("prepared");living.effect("prepare");show("idea-panel");setIdeaOpen(false);show("preview-panel");$("preview-fold").open=true;show("env-panel");show("listener-panel");feedback("Votre message est prêt. Vous décidez de la suite.");saveDraft();refreshEnvironment();}
  catch(e){feedback(e.message);}
 });
 $("edit").addEventListener("click",()=>{if(launching)return;halt();ownedTabId=null;boundPath=null;refreshIdeaExcerpt();turn=0;opportunity=null;topics=[];dismissed=[];show("resume-observe",false);show("new-jump",false);prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("acceptance").value="";living.stage("seed");living.clear();reviewOfferedFor=null;show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);show("listener-panel",false);show("diagnostic-panel",false);show("idea-panel");setIdeaOpen(true);$("idea").focus();feedback("");saveDraft();});
@@ -301,7 +302,7 @@ async function prepareInTab(reuse){
    feedback("Préremplissage non confirmé ("+result+"). Aucun envoi effectué. Réessayez dans l’onglet ChatGPT ouvert ou utilisez la copie manuelle.");
    show("manual-next");return;
   }
-  tabId=t.id;observing=true;show("stop");show("manual-next");show("resume-observe",false);$("live-listener").textContent="Dialogue suivi · en attente";$("listener-state").textContent="Observation active · en attente du dialogue.";$("preview-fold").open=false;
+  tabId=t.id;observing=true;$("check-now").disabled=false;show("stop");show("manual-next");show("resume-observe",false);$("live-listener").textContent="Dialogue suivi · en attente";$("listener-state").textContent="Observation active · en attente du dialogue.";$("preview-fold").open=false;
   living.effect("beam");feedback("Message prérempli. Relisez-le puis cliquez vous-même sur Envoyer dans ChatGPT.");
   await saveDraft();await refreshEnvironment();
  }catch{diagnostic("Q0_BROWSER_ERROR");feedback("Ouverture ou préremplissage impossible. Aucun envoi automatique. La copie manuelle reste disponible.")}
@@ -333,33 +334,39 @@ $("env-refresh").addEventListener("click",refreshEnvironment);
 $("listener-shortcut").addEventListener("click",()=>{if($("listener-panel").hidden){show("listener-panel");}goPanel("listener-panel","listener-fold");$("listener-fold").querySelector("summary").focus();});
 $("motion").addEventListener("change",()=>{document.documentElement.dataset.motion=$("motion").checked?"reduce":"auto";browser.storage.local.set({questReducedMotion:$("motion").checked}).catch(()=>{})});
 function supportStatus(text){$("support-status").textContent=text;$("dialogue-action-status").textContent=text;}
-function showSupport(){ $("tools-fold").open=true;$("support-fold").open=true;$("support-fold").scrollIntoView({block:"start"}); }
+function showSupport(){ $("dialogue-management").open=true;$("support-fold").open=true;$("support-fold").scrollIntoView({block:"nearest"}); }
 function refreshSupportUI(){show("support-unlink",!!supportSavedRoute||supportTabId!==null);$("support-link").disabled=privateWindow||!ready;$("support-open").textContent=supportSavedRoute?"Retrouver l’assistance":"Ouvrir ou retrouver l’assistance";$("support-retry").disabled=privateWindow||!!supportSavedRoute||supportTabId===null;if(ready)void refreshDialogueNav();}
 let navEpoch=0;
 async function refreshDialogueNav(){
  const seq=++navEpoch;
- if(!ready||privateWindow){show("dialogue-nav",false);return;}
+ show("dialogue-nav");
+ if(!ready)return;
  try{
- const active=(await browser.tabs.query({windowId,active:true}))[0];
+ const active=privateWindow||windowId===null?null:await browser.tabs.query({windowId,active:true}).then(t=>t[0],()=>null);
  if(seq!==navEpoch)return;
  const list=dialogueRegistry({ideaTitle:cleanDialogueTitle($("dialogue-name").value)||suggestDialogueTitle($("idea").value),ideaPath:boundPath,ideaTabId:ownedTabId,supportPath:supportSavedRoute,supportTabId,activeTab:normal(active)?active:null});
- show("dialogue-nav",list.length>0);
- $("dialogue-active").textContent=list.find(e=>e.active)?"Dialogue actif : "+list.find(e=>e.active).title:"Aucun dialogue associé actif";
+ show("dialogue-nav");
+ $("check-now").disabled=privateWindow||!observing;
+ show("resume-observe",!observing&&!!prompt&&(ownedTabId!==null||!!boundPath)&&!privateWindow);
+ $("main-link").disabled=privateWindow||!!boundPath||observing||launching||windowId===null;
+ show("main-unlink",!!boundPath||ownedTabId!==null);
+ $("main-unlink").disabled=privateWindow;
+ $("dialogue-active").textContent=privateWindow?"Fenêtre privée : associations indisponibles.":list.find(e=>e.active)?"Dialogue actif : "+list.find(e=>e.active).title:"Aucun dialogue associé actif";
  const root=$("dialogue-list");root.replaceChildren();
  for(const entry of list){
   const item=document.createElement("div");item.className="dialogue-entry";
-  const name=document.createElement("strong");name.textContent=entry.title;
+  const name=document.createElement("strong");name.textContent=(entry.role==="idea"?"🌉 ":"")+entry.title;
   const state=document.createElement("small");state.textContent=(entry.role==="idea"?"Projet":entry.role==="support"?"Assistance":entry.role)+" · "+(entry.associated?"Associé":Number.isInteger(entry.tabId)?"En attente d’association":"Non associé")+(entry.active?" · Actif":"");
-  const button=document.createElement("button");button.className="secondary";button.type="button";button.textContent=entry.active?"Dialogue actuel":entry.role==="idea"?"Retour à "+entry.title:entry.role==="support"?"Retrouver l’assistance":"Ouvrir "+entry.title;
-  button.disabled=entry.active||(entry.role==="idea"&&!entry.associated);
-  button.addEventListener("click",()=>{if(entry.role==="idea")void returnMainDialogue();else if(entry.role==="support")void prepareSupport(false);else if(entry.associated)void focusRoute(entry.route).catch(()=>feedback("Dialogue indisponible."));});
+  const button=document.createElement("button");button.className="secondary";button.type="button";button.textContent=entry.active&&entry.associated?"Dialogue actuel":entry.role==="idea"?(entry.associated?"Retour à "+entry.title:"Retrouver ou associer mon dialogue"):entry.role==="support"?(entry.associated?"Retrouver l’assistance":"Ouvrir ou retrouver l’assistance"):"Ouvrir "+entry.title;
+  button.disabled=privateWindow||(entry.active&&entry.associated)||windowId===null;
+  button.addEventListener("click",()=>{if(entry.role==="idea"){if(entry.associated)void returnMainDialogue();else{$("dialogue-management").open=true;$("main-link").focus();supportStatus("Ouvrez votre ancien dialogue dans ChatGPT, puis utilisez Associer le dialogue principal actif. Aucun nouveau chat n’est créé.");}}else if(entry.role==="support")void prepareSupport(false);else if(entry.associated)void focusRoute(entry.route).catch(()=>feedback("Dialogue indisponible."));});
   item.append(name,state,button);root.append(item);
  }
- show("dialogue-go-support",!list.some(e=>e.role==="support"));
+ show("dialogue-go-support",false);
  }catch{$("dialogue-active").textContent="Dialogue actif non vérifié";}
 }
 $("dialogue-go-support").addEventListener("click",()=>prepareSupport(false));
-$("dialogue-manage").addEventListener("click",()=>{showSupport();$("support-fold").querySelector("summary").focus();});
+$("dialogue-manage").addEventListener("click",()=>{$("dialogue-management").open=true;$("dialogue-management").querySelector("summary").focus();});
 function setDevMode(enabled){devMode=enabled===true;$("dev-mode").checked=devMode;show("dev-tools",devMode);}
 $("dev-mode").addEventListener("change",async()=>{if(!ready||privateWindow){setDevMode(false);return;}const previous=devMode;setDevMode($("dev-mode").checked);try{await browser.storage.local.set({questDevMode:devMode});}catch{setDevMode(previous);feedback("Préférence développeur non enregistrée.");}});
 $("dev-support").addEventListener("click",showSupport);
@@ -439,6 +446,29 @@ async function returnMainDialogue(){
   supportStatus("Retour au dialogue principal demandé.");
  }catch{feedback("Retour indisponible.");supportStatus("Retour indisponible.");}
 }
+$("main-link").addEventListener("click",async()=>{
+ if(!ready||privateWindow||boundPath||observing||launching||supportBusy)return;
+ try{
+  if(!await browser.permissions.request({origins:[HOST]})){supportStatus("Autorisation refusée ; aucune liaison créée.");return;}
+  await supportAction(async()=>{
+   if(boundPath||observing||launching)return;
+   const saved=await readSupport(),t=(await browser.tabs.query({windowId,active:true}))[0];
+   const route=normal(t)?supportRoute(t.url):null;
+   if(!route||sameConversation(route,saved.questSupportRoute)||t.id===supportTabId||(Array.isArray(saved.routes)&&saved.routes.some(r=>sameConversation(r?.url,route)))){supportStatus("Sélectionnez le dialogue principal, distinct de l’assistance et des agents.");return;}
+   const expected=prompt;
+   const probe=(await browser.scripting.executeScript({target:{tabId:t.id},func:inspectIdeaOpening,args:[expected]}))[0]?.result;
+   const live=(await browser.tabs.query({windowId,active:true}))[0];
+   if(!probe?.matched||!normal(live)||live.id!==t.id||supportRoute(live.url)!==route||prompt!==expected||boundPath){supportStatus("Consigne d’origine non reconnue ou dialogue modifié. Aucune association effectuée.");return;}
+   if(probe.title&&!$("dialogue-name").value)$("dialogue-name").value=cleanDialogueTitle(probe.title);
+   boundPath=new URL(route).pathname;ownedTabId=t.id;await saveDraft();refreshIdeaExcerpt();
+   supportStatus(expected?"Dialogue principal associé. Le suivi reste volontaire.":"Dialogue principal associé pour la navigation seulement ; consigne de suivi non restaurée.");
+  });
+ }catch{supportStatus("Association indisponible. Réessayez dans le dialogue principal chargé.");}
+});
+$("main-unlink").addEventListener("click",async()=>{
+ if(!ready||privateWindow||launching||supportBusy)return;
+ await supportAction(async()=>{await halt();boundPath=null;ownedTabId=null;await saveDraft();refreshIdeaExcerpt();supportStatus("Liaison principale retirée. Le chat distant reste intact.");});
+});
 $("support-return").addEventListener("click",returnMainDialogue);
 $("main-dialogue-return").addEventListener("click",returnMainDialogue);
 function openProgressPath(path){show("progress-panel");$("progress-fold").open=true;$("other-paths").open=true;$(path).open=true;$(path).scrollIntoView({block:"start"});}
@@ -479,6 +509,6 @@ async function boot(){
   browser.windows.onCreated?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});browser.windows.onRemoved?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
   browser.permissions.onRemoved?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&observing)observe()});setInterval(()=>{if(document.hidden)return;if(observing)observe();if(started!==null)paintMetrics();autoFold()},3000);
- }catch{ready=true;$("prepare").disabled=false;feedback("Certaines informations Firefox sont indisponibles. Le parcours manuel reste accessible.")}
+ }catch{ready=true;$("prepare").disabled=false;void refreshDialogueNav();feedback("Certaines informations Firefox sont indisponibles. Le parcours manuel reste accessible.")}
 }
 boot();

@@ -111,3 +111,6 @@ Recette 0.6.22 : affichage OK, actualisation après association et réutilisatio
 
 ## Verrou de qualification 0.6.23
 Geler les fonctionnalités : exécuter la suite complète indépendamment de ChatGPT, revue du diff, recette Firefox réelle ; aucune promotion stable tant que ces preuves manquent. Voir [journal QA](journal/2026-12-09-qa-gate.md). Workflow candidat sur branche de correction, exécution à vérifier.
+
+## Correctif de stabilisation BJB-FIX-0018
+Sur branche de revue issue de la candidate 0.6.23. Suite Node 22 complète passée, couverture renforcée sur les associations et les signaux Q-000. Recette Firefox réelle et revue requises avant promotion. Le développement BJB/2 reste différé. Voir [preuves et limites](journal/2026-12-09-bjb-fix-0018.md).

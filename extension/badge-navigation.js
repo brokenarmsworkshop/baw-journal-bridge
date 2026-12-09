@@ -33,14 +33,14 @@ function issuedFor(state,route){
 }
 
 const projects = Object.assign(Object.create(null), {
-  demo: Object.freeze({name:"BAW Journal Bridge",repo:"brokenarmsworkshop/baw-journal-bridge",branch:"main",journal:"journal/README.md",pilot:"ROADMAP.md",rules:"AGENTS.md"})
+  demo: Object.freeze({name:"BAW Journal Bridge",visibility:"public",repo:"brokenarmsworkshop/baw-journal-bridge",branch:"main",journal:"journal/README.md",pilot:"ROADMAP.md",rules:"AGENTS.md"})
 });
 const cleanPath = x => typeof x==="string" && x.length<=200 && x.split("/").every(s=>/^[A-Za-z0-9_.-]+$/.test(s)&&s!=="."&&s!=="..");
 function addProject(id,p){
  if(!/^[a-z0-9-]{1,60}$/.test(id)||id==="demo"||Object.hasOwn(projects,id))throw new Error("Identifiant déjà utilisé ou invalide");
  if(typeof p.name!=="string"||!p.name.trim()||p.name.length>80||/[\r\n\x00-\x1f]/.test(p.name)||!/^[-A-Za-z0-9_.]+\/[-A-Za-z0-9_.]+$/.test(p.repo)||!cleanPath(p.branch)||![p.journal,p.pilot,p.rules].every(cleanPath))throw new Error("Profil Git invalide");
  if(p.repo.split("/").some(s=>s==="."||s===".."))throw new Error("Dépôt invalide");
- projects[id]=Object.freeze({name:p.name.trim(),repo:p.repo,branch:p.branch,journal:p.journal,pilot:p.pilot,rules:p.rules});return projects[id];
+ projects[id]=Object.freeze({name:p.name.trim(),repo:p.repo,branch:p.branch,journal:p.journal,pilot:p.pilot,rules:p.rules,visibility:["public","private"].includes(p.visibility)?p.visibility:"unknown"});return projects[id];
 }
 function getProject(id) {
   if (!Object.hasOwn(projects,id)) throw new Error("Projet inconnu");

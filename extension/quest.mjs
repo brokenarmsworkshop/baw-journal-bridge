@@ -25,7 +25,7 @@ function sound(){
  lastSignal=Date.now();try{for(const [i,f] of [440,660].entries()){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.14;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.15)}}catch{}
 }
 async function playKnock(){if(!$("spark-sound").checked)return;try{if(!audio||audio.state==="closed")audio=new AudioContext();if(audio.state!=="running")await audio.resume();if(audio.state==="running")sound();else feedback("Le navigateur attend une interaction pour le son.");}catch{feedback("Son indisponible ; le signal visuel reste actif.");}}
-$("spark-sound").addEventListener("change",async()=>{if(!privateWindow)await browser.storage.local.set({questSparkSound:$("spark-sound").checked}).catch(()=>{});if(!$("spark-sound").checked){if(audio)await audio.close().catch(()=>{});audio=null;return;}void playKnock();});
+$("spark-sound").addEventListener("change",async()=>{const enabled=$("spark-sound").checked;if(enabled)void playKnock();else{const old=audio;audio=null;if(old)void old.close().catch(()=>{});}if(!privateWindow)await browser.storage.local.set({questSparkSound:enabled}).catch(()=>{});});
 $("spark-prefs").addEventListener("click",()=>{$("preferences-fold").open=true;$("spark-sound").scrollIntoView({block:"center"});$("spark-sound").focus();});
 function questChange(action,source="bridge",eventTurn=turn){
  const next=transition(quest,action,{at:new Date().toISOString(),source,turn:eventTurn,text:$("cadrage").value,origin:$("idea").value});

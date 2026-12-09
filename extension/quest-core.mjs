@@ -69,31 +69,58 @@ export function inspectChat(prompt, includeMetrics=false, capture=false, idea=""
  const norm=s=>String(s??"").normalize("NFC").replace(/[\u200B\uFEFF]/g,"").replace(/\s+/g," ").trim();
  const matches=el=>[el.innerText,el.textContent].some(t=>norm(t)===norm(prompt));
  const unique=nodes=>[...new Set(nodes)].filter(visible).filter((el,i,all)=>!all.some(other=>other!==el&&el.contains?.(other)));
- const roles=role=>unique([...document.querySelectorAll(`[data-message-author-role="${role}"],[data-turn="${role}"],[data-author-role="${role}"]`)]);
+ const roles=role=>{
+  // Prefer one canonical role attribute; mixing nested wrapper and body selectors
+  // can discard parts of a multi-block assistant message.
+  for(const attr of ["data-message-author-role","data-turn","data-author-role"]){
+   const nodes=[...new Set(document.querySelectorAll(`[${attr}="${role}"]`))].filter(visible);
+   if(nodes.length)return nodes.filter(el=>!nodes.some(other=>other!==el&&other.contains?.(el)));
+  }
+  return [];
+ };
  let users=roles("user"), replies=roles("assistant"),layout="roles";
  if(!users.length||!replies.length){
   const roots=[...document.querySelectorAll(".thread-scroll-container")].filter(visible);
-  const candidates=roots.map(root=>({root,users:unique([...root.querySelectorAll('[class~="group/user-message"]')]),replies:unique([...root.querySelectorAll('div[class~="prose"]')])})).filter(x=>x.users.length&&x.replies.length);
+  const candidates=roots.map(root=>({root,users:unique([...root.querySelectorAll('[class~="group/user-message"]')]),replies:unique([...root.querySelectorAll('div[class~="prose"]')].map(el=>{
+   const wrap=el.closest?.('[data-message-author-role="assistant"],[data-turn="assistant"],[data-testid^="conversation-turn-"]');
+   return wrap&&root.contains?.(wrap)&&!wrap.querySelector?.('[class~="group/user-message"],[data-message-author-role="user"]')?wrap:el;
+  }))})).filter(x=>x.users.length&&x.replies.length);
   const inner=candidates.filter(x=>!candidates.some(y=>y!==x&&x.root.contains?.(y.root)));
   if(inner.length===1){users=inner[0].users;replies=inner[0].replies.filter(el=>!users.some(u=>u===el||u.contains?.(el)||el.contains?.(u)));layout="thread";}
  }
  result.layout=layout;result.users=users.length;result.replies=replies.length;
  if(!users.length)return {...result,code:"no-user"};
  if(!matches(users[0]))return {...result,code:"unmatched"};
+ // Read only recognized, ordered turns in the matched conversation.
+ // Previous completed pairs can restore a missed proposal; no raw message is returned.
+ const marker=text=>{
+  const lines=String(text??"").split(/\r?\n/).map(x=>x.trim().replace(/^\*\*|\*\*$/g,"").replace(/^`|`$/g,"").trim());
+  const found=lines.filter(x=>/^BJB-Q0:\s*(CONTINUER|EXPORT|PROJET)$/.test(x));
+  return found.length===1?found[0].split(":")[1].trim():null;
+ };
+ const accepted=el=>/^(?:j'accepte|je valide) (?:la )?qu[êe]te capitaliser[.!]?$/.test(norm(el.innerText||el.textContent||"").toLowerCase().replace(/’/g,"'"));
+ const generating=visible(document.querySelector('[data-testid="stop-button"],[data-testid="stop-generating-button"]'));
+ let proposal=0,acceptance=0;
+ for(let i=0;i<users.length;i++){
+  const u=users[i],next=users[i+1];
+  if(proposal&&accepted(u))acceptance=i+1;
+  if(!next&&generating)continue;
+  const pair=replies.filter(el=>Boolean(u.compareDocumentPosition(el)&4)&&(!next||Boolean(el.compareDocumentPosition(next)&4)));
+  if(pair.length===1&&marker(pair[0].innerText||pair[0].textContent)==="EXPORT"&&!proposal)proposal=i+1;
+ }
+ result.capitaliserProposalTurn=proposal;
+ result.capitaliserAcceptedTurn=acceptance;
+ result.turn=users.length;
  const latest=users[users.length-1];
  const after=replies.filter(el=>Boolean(latest.compareDocumentPosition(el)&4));
  if(!after.length)return {...result,code:"sent"};
  if(after.length!==1)return {...result,code:"ambiguous-reply"};
- if(visible(document.querySelector('[data-testid="stop-button"],[data-testid="stop-generating-button"]')))return {...result,code:"generating"};
+ if(generating)return {...result,code:"generating"};
  const reply=String(after[0].innerText||after[0].textContent||"");
  if(!reply.trim())return {...result,code:"generating"};
- result.code="reply";result.turn=users.length;
- const lines=reply.split(/\r?\n/).map(x=>x.trim().replace(/^\*\*|\*\*$/g,"").replace(/^`|`$/g,"").trim());
- const markers=lines.filter(x=>/^BJB-Q0:\s*(CONTINUER|EXPORT|PROJET)$/.test(x));
- result.opportunity=markers.length===1?markers[0].split(":")[1].trim():null;
- // A human acceptance must be an exact, explicit statement, not an assistant claim.
- const human=norm(latest.innerText||latest.textContent||"").toLowerCase().replace(/[’]/g,"\x27");
- result.acceptCapitaliser=/^(?:j\x27accepte|je valide) (?:la )?qu[êe]te capitaliser[.!]?$/.test(human);
+ result.code="reply";
+ result.opportunity=marker(reply);
+ result.acceptCapitaliser=accepted(latest);
  const userText=norm(users.length===1?idea:latest.innerText||latest.textContent||"").toLowerCase();
  const tests=[["PORTABILITE",/\b(?:nomade|portabilit[ée]|plusieurs (?:postes|ordinateurs|pc)|disque externe)\b/u],["CONFIDENTIALITE",/\b(?:confidentialit[ée]|confidentiel\w*|donn[ée]es sensibles|souverainet[ée]|chiffrement)\b/u],["BUDGET",/\b(?:budget|co[ûu]ts?|d[ée]penses?|prix|abonnement)\b/u],["LOCAL",/\b(?:llm local|ia locale|hors ligne|ollama)\b/u],["CONNAISSANCES",/\b(?:biblioth[èe]que|connaissances|apprentissage|capitalisation|documentation)\b/u],["COLLABORATION",/\b(?:collaboration|collaborateurs?|[ée]quipe|partage)\b/u]];
  result.keywords=keywords?tests.filter(x=>x[1].test(userText)).map(x=>x[0]):[];

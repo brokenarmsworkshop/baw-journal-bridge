@@ -10,6 +10,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function show(id,visible=true){$(id).hidden=!visible}
 const living=createLivingEngine(document,target=>{
  if(target==="quest"){show("active-quest");$("active-fold").open=true;$("active-quest").scrollIntoView({block:"start"});return;}
+ if(target==="help"){$("preferences-fold").open=true;$("preferences-fold").scrollIntoView({block:"start"});return;}
+ if(target==="archive"){goPanel("quest-archive","archive-fold");return;}
  if(target==="metrics"){$("metrics-fold").open=true;$("metrics-panel").scrollIntoView({block:"start"});$("metrics-fold").querySelector("summary").focus();return;}
  show("new-jump",false);$("progress-fold").open=true;
  if(target==="project"||target==="export"){$("other-paths").open=true;const path=$(target==="project"?"project-path":"export-path");path.open=true;path.scrollIntoView({block:"start"});path.querySelector("summary").focus();}else{$("progress-panel").scrollIntoView({block:"start"});$("progress-fold").querySelector("summary").focus();}
@@ -22,8 +24,8 @@ function sound(){
  lastSignal=Date.now();try{for(const [i,f] of [440,660].entries()){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.14;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.15)}}catch{}
 }
 $("spark-sound").addEventListener("change",async()=>{if(!$("spark-sound").checked){if(audio)await audio.close().catch(()=>{});audio=null;return;}try{audio=new AudioContext();await audio.resume();sound()}catch{$("spark-sound").checked=false;audio=null;feedback("Son indisponible ; le signal visuel reste actif.")}});
-function questChange(action,source="bridge"){
- const next=transition(quest,action,{at:new Date().toISOString(),source,turn,text:$("cadrage").value,origin:$("idea").value});
+function questChange(action,source="bridge",eventTurn=turn){
+ const next=transition(quest,action,{at:new Date().toISOString(),source,turn:eventTurn,text:$("cadrage").value,origin:$("idea").value});
  if(next===quest)return false;
  quest=next;lastQuestInteraction=Date.now();folded=false;renderQuest();saveDraft();
  if(action==="propose"){living.offer({kind:"discovery",title:"Une quête : Capitaliser",message:"Souhaitez-vous conserver un cadrage portable ?",target:"quest"});sound()}
@@ -42,8 +44,8 @@ function renderQuest(){
  show("quest-reopen",quest.state==="validated");
 }
 $("quest-manual").addEventListener("click",()=>questChange("propose","manual"));
-$("quest-accept").addEventListener("click",()=>{if(questChange("accept")){$("active-fold").open=true;feedback("Quête active. Poursuivez dans le même chat ou copiez la consigne.")}});
-$("quest-later").addEventListener("click",()=>questChange("defer"));
+$("quest-accept").addEventListener("click",()=>{if(questChange("accept")){living.clear();$("active-fold").open=true;feedback("Quête active. Poursuivez dans le même chat ou copiez la consigne.")}});
+$("quest-later").addEventListener("click",()=>{if(questChange("defer"))living.clear()});
 $("quest-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(QUEST_CONTEXT);feedback("Consigne copiée. Collez-la dans votre conversation ; aucun envoi automatique.")}catch{feedback("Copie indisponible.")}});
 $("quest-work").addEventListener("click",()=>{show("progress-panel");$("progress-fold").open=true;$("other-paths").open=true;$("export-path").open=true;$("export-path").scrollIntoView({block:"start"})});
 $("quest-validate").addEventListener("click",()=>{if(!questChange("validate")){feedback("Rédigez ou récupérez puis relisez votre cadrage avant validation.");$("quest-work").click();return;}living.clear();$("archive-fold").open=true;$("library-fold").open=true;feedback("Acquis validé dans le brouillon de session ; exportez-le pour une conservation durable.")});
@@ -53,7 +55,7 @@ $("nav-project").addEventListener("click",()=>{document.getElementById("idea-pan
 $("nav-quests").addEventListener("click",()=>goPanel("quest-archive","archive-fold"));
 $("nav-library").addEventListener("click",()=>goPanel("library-panel","library-fold"));
 $("library-export").addEventListener("click",()=>{if(!quest?.artifact)return;const u=URL.createObjectURL(new Blob([quest.artifact],{type:"text/markdown;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="acquis-capitaliser.md";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)});
-function knock(){living.effect("knock");sound();if(quest&&quest.state!=="validated"){living.offer({kind:"discovery",title:"Votre quête",message:"Retrouvez votre quête Capitaliser et ses prochaines étapes.",target:"quest"})}else{feedback("Toc toc ! Sparkie est disponible. Animation de test, sans action ni nouvelle quête.")}}
+function knock(){living.effect("knock");sound();if(quest&&quest.state!=="validated"){living.offer({kind:"discovery",title:"Votre quête",message:"Retrouvez votre quête Capitaliser et ses prochaines étapes.",target:"quest"})}else{living.offer({kind:"help",title:quest?"Retrouvez votre parcours":"Bonjour !",message:quest?"Vos quêtes et acquis restent consultables.":"Je suis là pour vous guider. Ce hublot est interactif ; je vous propose des étapes lorsque le dialogue le justifie.",target:quest?"archive":"help"});feedback("Toc toc ! Signal de test local, sans action ni nouvelle quête.")}}
 $("spark-knock").addEventListener("click",knock);$("spark-test").addEventListener("click",knock);
 for(const id of ["quest-archive","library-panel","active-quest"]){for(const event of ["pointerdown","keydown","input"])$(id).addEventListener(event,()=>{lastQuestInteraction=Date.now()})}
 function autoFold(){if(folded||quest?.state!=="validated")return;const panels=[$("quest-archive"),$("library-panel")];if(foldDue(Date.parse(quest.history.at(-1).at),Date.now(),lastQuestInteraction,panels.some(p=>p.contains(document.activeElement)))){$("archive-fold").open=false;$("library-fold").open=false;folded=true}}
@@ -186,10 +188,12 @@ async function observe(){
   $("chat-state").textContent="ChatGPT · "+hint+" · formule non vérifiée.";
   if(r.code==="wrong-page"||((boundPath||replySeen)&&r.code==="unmatched")){halt();return}
   if(["sent","generating","reply"].includes(r.code)&&path!=="/"&&!boundPath){boundPath=path;saveDraft()}
+  if(["sent","generating","reply","ambiguous-reply"].includes(r.code)&&r.capitaliserProposalTurn&&!quest)questChange("propose","chat",r.capitaliserProposalTurn);
+  if(quest&&["proposed","deferred"].includes(quest.state)&&r.capitaliserAcceptedTurn>quest.history.at(-1).turn){if(questChange("accept","chat",r.capitaliserAcceptedTurn)){living.clear();$("active-fold").open=true;feedback("Acceptation explicite détectée · quête Capitaliser active.")}}
   if(r.code==="reply"){
    const previous=turn,oldOpportunity=opportunity,oldTopics=topics.length,oldChars=replyChars;
    turn=r.turn||1;opportunity=r.opportunity||null;topics=[...new Set([...topics,...($("keywords").checked?(r.keywords||[]):[])])];
-   living.stage("reply");if(opportunity==="EXPORT"&&!quest)questChange("propose","chat");if(r.acceptCapitaliser&&quest&&["proposed","deferred"].includes(quest.state)&&quest.history[0].turn<turn)questChange("accept","chat");show("progress-panel");show("capture");show("manual-next",false);replySeen=true;
+   living.stage("reply");show("progress-panel");show("capture");show("manual-next",false);replySeen=true;
    if($("metrics").checked&&Number.isFinite(r.replyChars))replyChars=r.replyChars;
    if(previous!==turn||oldOpportunity!==opportunity||topics.length!==oldTopics){
     renderTopics();
@@ -199,7 +203,7 @@ async function observe(){
     feedback("Réponse détectée. Les propositions restent facultatives.");saveDraft();
    }else if(oldChars!==replyChars){saveDraft()}
   }
- }catch{if(e===epoch){$("listener-state").textContent="Lecture indisponible · réessai possible.";}}
+ }catch{if(e===epoch){$("listener-state").textContent="Lecture indisponible · réessai possible.";$("live-listener").textContent=$("listener-state").textContent;}}
  finally{refreshing=false;paintMetrics();}
 }
 $("resume-observe").addEventListener("click",async()=>{

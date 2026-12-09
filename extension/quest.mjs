@@ -3,6 +3,7 @@ import {createLivingEngine,opportunityNotice} from "./living-engine.mjs";
 import {transition,QUEST_CONTEXT,foldDue} from "./quest-state.mjs";
 const $=id=>document.getElementById(id);
 const HOST="https://chatgpt.com/*";
+let discoveryTab=null,discoveryOpening=null;
 let os="inconnu",windowId=null,tabId=null,prompt="",started=null,replyChars=null,observing=false,launching=false,refreshing=false,envBusy=false,epoch=0,privateWindow=false,replySeen=false,ownedTabId=null,draftKey=null,saveQueue=Promise.resolve(),ready=false,turn=0,opportunity=null,topics=[],dismissed=[],boundPath=null,entries=[],journalEnabled=false,reviewOfferedFor=null,quest=null,lastQuestInteraction=0,folded=false,audio=null,lastSignal=0;
 const feedback=s=>$("feedback").textContent=s;
 const normal=t=>t&&!t.incognito&&t.windowId===windowId;
@@ -11,7 +12,7 @@ function show(id,visible=true){$(id).hidden=!visible}
 const living=createLivingEngine(document,target=>{
  if(target==="quest"){show("active-quest");$("active-fold").open=true;$("active-quest").scrollIntoView({block:"start"});return;}
  if(target==="help"){$("preferences-fold").open=true;$("preferences-fold").scrollIntoView({block:"start"});return;}
- if(target==="archive"){goPanel("quest-archive","archive-fold");return;}
+ if(target==="archive"){void openDiscovery("quests");return;}
  if(target==="metrics"){$("metrics-fold").open=true;$("metrics-panel").scrollIntoView({block:"start"});$("metrics-fold").querySelector("summary").focus();return;}
  show("new-jump",false);$("progress-fold").open=true;
  if(target==="project"||target==="export"){$("other-paths").open=true;const path=$(target==="project"?"project-path":"export-path");path.open=true;path.scrollIntoView({block:"start"});path.querySelector("summary").focus();}else{$("progress-panel").scrollIntoView({block:"start"});$("progress-fold").querySelector("summary").focus();}
@@ -23,23 +24,25 @@ function sound(){
  if(!$("spark-sound").checked||!audio||audio.state!=="running"||document.hidden||Date.now()-lastSignal<1500)return;
  lastSignal=Date.now();try{for(const [i,f] of [440,660].entries()){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.14;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.15)}}catch{}
 }
-$("spark-sound").addEventListener("change",async()=>{if(!$("spark-sound").checked){if(audio)await audio.close().catch(()=>{});audio=null;return;}try{audio=new AudioContext();await audio.resume();sound()}catch{$("spark-sound").checked=false;audio=null;feedback("Son indisponible ; le signal visuel reste actif.")}});
+async function playKnock(){if(!$("spark-sound").checked)return;try{if(!audio||audio.state==="closed")audio=new AudioContext();if(audio.state!=="running")await audio.resume();if(audio.state==="running")sound();else feedback("Le navigateur attend une interaction pour le son.");}catch{feedback("Son indisponible ; le signal visuel reste actif.");}}
+$("spark-sound").addEventListener("change",async()=>{if(!privateWindow)await browser.storage.local.set({questSparkSound:$("spark-sound").checked}).catch(()=>{});if(!$("spark-sound").checked){if(audio)await audio.close().catch(()=>{});audio=null;return;}void playKnock();});
+$("spark-prefs").addEventListener("click",()=>{$("preferences-fold").open=true;$("spark-sound").scrollIntoView({block:"center"});$("spark-sound").focus();});
 function questChange(action,source="bridge",eventTurn=turn){
  const next=transition(quest,action,{at:new Date().toISOString(),source,turn:eventTurn,text:$("cadrage").value,origin:$("idea").value});
  if(next===quest)return false;
  quest=next;lastQuestInteraction=Date.now();folded=false;renderQuest();saveDraft();
  if(action==="propose"){living.offer({kind:"discovery",title:"Une quête : Capitaliser",message:"Souhaitez-vous conserver un cadrage portable ?",target:"quest"});sound()}
- if(action==="validate")living.effect("success");
+ if(action==="validate"){living.effect("success");if(!next.history.slice(0,-1).some(e=>e.state==="validated")){void saveDraft().then(()=>openDiscovery("quests",true));$("quest-nav").classList.add("rail-discovered");}}
  return true;
 }
 function renderQuest(){
  const exists=!!quest,active=exists&&quest.state!=="validated",history=exists&&quest.history.some(e=>e.state==="validated");
- show("active-quest",active);show("quest-nav",history);show("nav-quests",history);show("nav-library",history&&!!quest.artifact);show("quest-archive",history);show("library-panel",history&&!!quest.artifact);
+ show("active-quest",active);show("quest-nav",history);show("nav-quests",history);show("nav-library",history&&!!quest.artifact);show("quest-archive",history);show("library-panel",false);
  if(!exists)return;
  $("quest-summary").textContent="Capitaliser · "+stateNames[quest.state];$("quest-status").textContent=stateNames[quest.state];
  show("quest-accept",["proposed","deferred"].includes(quest.state));show("quest-later",quest.state==="proposed");
  for(const id of ["quest-work","quest-copy","quest-context","quest-validate"])show(id,quest.state==="active");
- $("quest-history").textContent="Idée de départ : "+quest.origin+"\n\n"+quest.history.map(e=>e.at+" · "+stateNames[e.state]+" · "+e.source+(e.turn?" · tour "+e.turn:"")).join("\n");
+ $("quest-history").textContent="L’historique complet est dans le nouvel onglet Quêtes. Vous pouvez retirer cette validation sans effacer votre copie.";
  $("library-text").textContent=(quest.state==="validated"?"Acquis validé":"Copie conservée — validation retirée")+"\n\n"+quest.artifact;
  show("quest-reopen",quest.state==="validated");
 }
@@ -48,14 +51,25 @@ $("quest-accept").addEventListener("click",()=>{if(questChange("accept")){living
 $("quest-later").addEventListener("click",()=>{if(questChange("defer"))living.clear()});
 $("quest-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(QUEST_CONTEXT);feedback("Consigne copiée. Collez-la dans votre conversation ; aucun envoi automatique.")}catch{feedback("Copie indisponible.")}});
 $("quest-work").addEventListener("click",()=>{show("progress-panel");$("progress-fold").open=true;$("other-paths").open=true;$("export-path").open=true;$("export-path").scrollIntoView({block:"start"})});
-$("quest-validate").addEventListener("click",()=>{if(!questChange("validate")){feedback("Rédigez ou récupérez puis relisez votre cadrage avant validation.");$("quest-work").click();return;}living.clear();$("archive-fold").open=true;$("library-fold").open=true;feedback("Acquis validé dans le brouillon de session ; exportez-le pour une conservation durable.")});
+$("quest-validate").addEventListener("click",()=>{if(!questChange("validate")){feedback("Rédigez ou récupérez puis relisez votre cadrage avant validation.");$("quest-work").click();return;}living.clear();feedback("Acquis validé. Sparkie débloque votre journal des quêtes et votre bibliothèque ; utilisez les nouveaux accès latéraux. Exportez pour une conservation durable.")});
 $("quest-reopen").addEventListener("click",()=>{if(questChange("withdraw")){$("active-fold").open=true;feedback("Validation retirée. Copie et historique conservés.")}});
 function goPanel(id,fold){$(fold).open=true;$(id).scrollIntoView({block:"start"});}
-$("nav-project").addEventListener("click",()=>{document.getElementById("idea-panel").hidden?goPanel("preview-panel","preview-fold"):$("idea-panel").scrollIntoView()});
-$("nav-quests").addEventListener("click",()=>goPanel("quest-archive","archive-fold"));
-$("nav-library").addEventListener("click",()=>goPanel("library-panel","library-fold"));
+$("nav-project").addEventListener("click",()=>{goPanel("idea-panel","idea-fold")});
+async function openDiscovery(space,automatic=false){
+ if(privateWindow||!ready||!draftKey||!quest?.history.some(e=>e.state==="validated"))return;
+ if(discoveryOpening){await discoveryOpening;if(!automatic)return openDiscovery(space);return;}
+ const url=browser.runtime.getURL("discovery.html")+"?window="+encodeURIComponent(windowId)+"#"+space;
+ discoveryOpening=(async()=>{try{await saveDraft();const saved=await browser.storage.session.get(draftKey);if(!saved[draftKey]?.quest?.history?.some(e=>e.state==="validated"))throw Error("session");
+ if(discoveryTab!==null){try{const t=await browser.tabs.get(discoveryTab);if(t.windowId===windowId&&t.url?.startsWith(browser.runtime.getURL("discovery.html")+"?")){await browser.tabs.update(t.id,{url,active:!automatic});return;}}catch{}}
+ const t=await browser.tabs.create({windowId,url,active:!automatic});discoveryTab=t.id;
+ }catch{feedback("Nouvel espace non ouvert. Utilisez son accès latéral pour réessayer.");}})();
+ try{await discoveryOpening;}finally{discoveryOpening=null;}
+}
+$("nav-quests").addEventListener("click",()=>void openDiscovery("quests"));
+$("nav-library").addEventListener("click",()=>void openDiscovery("library"));
+$("rail-fold").addEventListener("click",()=>{const n=$("quest-nav"),collapsed=n.classList.toggle("rail-folded");$("rail-fold").setAttribute("aria-expanded",String(!collapsed));$("rail-fold").setAttribute("aria-label",collapsed?"Déployer les accès":"Replier les accès");$("rail-fold").textContent=collapsed?"›":"‹";});
 $("library-export").addEventListener("click",()=>{if(!quest?.artifact)return;const u=URL.createObjectURL(new Blob([quest.artifact],{type:"text/markdown;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="acquis-capitaliser.md";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)});
-function knock(){living.effect("knock");sound();if(quest&&quest.state!=="validated"){living.offer({kind:"discovery",title:"Votre quête",message:"Retrouvez votre quête Capitaliser et ses prochaines étapes.",target:"quest"})}else{living.offer({kind:"help",title:quest?"Retrouvez votre parcours":"Bonjour !",message:quest?"Vos quêtes et acquis restent consultables.":"Je suis là pour vous guider. Ce hublot est interactif ; je vous propose des étapes lorsque le dialogue le justifie.",target:quest?"archive":"help"});feedback("Toc toc ! Signal de test local, sans action ni nouvelle quête.")}}
+function knock(){living.effect("knock");void playKnock();if(quest&&quest.state!=="validated"){living.offer({kind:"discovery",title:"Votre quête",message:"Retrouvez votre quête Capitaliser et ses prochaines étapes.",target:"quest"})}else{living.offer({kind:"help",title:quest?"Retrouvez votre parcours":"Bonjour !",message:quest?"Vos quêtes et acquis restent consultables.":"Je suis là pour vous guider. Ce hublot est interactif ; je vous propose des étapes lorsque le dialogue le justifie.",target:quest?"archive":"help"});feedback("Toc toc ! Signal de test local, sans action ni nouvelle quête.")}}
 $("spark-knock").addEventListener("click",knock);$("spark-test").addEventListener("click",knock);
 for(const id of ["quest-archive","library-panel","active-quest"]){for(const event of ["pointerdown","keydown","input"])$(id).addEventListener(event,()=>{lastQuestInteraction=Date.now()})}
 function autoFold(){if(folded||quest?.state!=="validated")return;const panels=[$("quest-archive"),$("library-panel")];if(foldDue(Date.parse(quest.history.at(-1).at),Date.now(),lastQuestInteraction,panels.some(p=>p.contains(document.activeElement)))){$("archive-fold").open=false;$("library-fold").open=false;folded=true}}
@@ -121,7 +135,7 @@ function restoreDraft(data){
  $("idea").value=d.idea;$("cadrage").value=d.cadrage;$("metrics").checked=d.metrics;
  started=d.started;reviewOfferedFor=d.reviewOfferedFor;replyChars=d.replyChars;$("acceptance").value=d.acceptance;replySeen=d.replySeen;ownedTabId=d.tabId;turn=d.turn;opportunity=d.opportunity;topics=d.topics;dismissed=d.dismissed;boundPath=d.boundPath;entries=d.entries;journalEnabled=d.journalEnabled;$("keywords").checked=d.keywordsEnabled;renderTopics();renderJournal();
  if(d.prepared){
-  prompt=d.prompt||buildPrompt(d.idea,{os});$("preview").value=prompt;living.stage(d.replySeen?"reply":"prepared");show("idea-panel",false);show("preview-panel");show("env-panel");show("listener-panel");show("progress-panel",d.progress);show("manual-next",!d.replySeen);show("resume-observe",ownedTabId!==null);$("preview-fold").open=!d.replySeen;if(d.progress)$("progress-fold").open=true;
+  prompt=d.prompt||buildPrompt(d.idea,{os});$("preview").value=prompt;living.stage(d.replySeen?"reply":"prepared");show("idea-panel");$("idea-fold").open=false;show("preview-panel");show("env-panel");show("listener-panel");show("progress-panel",d.progress);show("manual-next",!d.replySeen);show("resume-observe",ownedTabId!==null);$("preview-fold").open=!d.replySeen;if(d.progress)$("progress-fold").open=!d.replySeen;
   feedback("Votre idée a été retrouvée. Aucune injection ni observation ne reprend sans votre action.");
  }
  paintMetrics();
@@ -139,7 +153,7 @@ $("forget-idea").addEventListener("click",async()=>{
  if(!ready||launching)return;
  halt();ownedTabId=null;prompt="";started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";
  $("idea").value="";$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("metrics").checked=false;$("persist-idea").checked=false;
- living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");for(const id of ["preview-panel","env-panel","listener-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
+ living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");$("idea-fold").open=true;for(const id of ["preview-panel","env-panel","listener-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
  await saveQueue.catch(()=>{});
  try{await browser.storage.session.remove(draftKey);await browser.storage.local.remove("questPersistentIdea");$("draft-state").textContent="Idée oubliée dans le Bridge.";}catch{$("draft-state").textContent="Effacement non confirmé.";}
  feedback("L’onglet ChatGPT et les fichiers exportés ne sont pas modifiés.");
@@ -167,7 +181,10 @@ async function refreshEnvironment(){
   else if(observing&&!allowed){halt();feedback("Permission retirée. Observation arrêtée.");}
  }catch{ $("environment").textContent="État navigateur indisponible."; }finally{envBusy=false;}
 }
-function halt(){epoch++;observing=false;tabId=null;show("stop",false);show("capture",false);show("resume-observe",ownedTabId!==null);$("listener-state").textContent="Observation arrêtée.";$("live-listener").textContent="Dialogue non suivi"}
+function clearChatBadges(){const id=tabId;if(id===null)return;void browser.scripting.executeScript({target:{tabId:id},func:()=>{for(const n of document.querySelectorAll("[data-bjb-q0-original]")){const style=n.dataset.bjbQ0OldStyle;if(style)n.setAttribute("style",style);else n.removeAttribute("style");delete n.dataset.bjbQ0Original;delete n.dataset.bjbQ0OldStyle;}for(const n of document.querySelectorAll("[data-bjb-q0-badge]"))n.remove();}}).catch(()=>{});}
+$("chat-badges").addEventListener("change",()=>{if(!$("chat-badges").checked)clearChatBadges();else if(observing)void observe();});
+window.addEventListener("pagehide",clearChatBadges);
+function halt(){clearChatBadges();epoch++;observing=false;tabId=null;show("stop",false);show("capture",false);show("resume-observe",ownedTabId!==null);$("listener-state").textContent="Observation arrêtée.";$("live-listener").textContent="Dialogue non suivi"}
 async function observe(){
  if(refreshing||!observing||tabId===null)return;
  refreshing=true;const e=epoch,id=tabId;
@@ -178,7 +195,7 @@ async function observe(){
   if(e!==epoch)return;
   const path=new URL(t.url).pathname.replace(/\/$/,"")||"/";
   if(boundPath&&path!==boundPath){halt();feedback("Conversation différente : observation arrêtée.");return;}
-  const res=await browser.scripting.executeScript({target:{tabId:id},func:inspectChat,args:[prompt,$("metrics").checked,false,$("keywords").checked?$("idea").value:"",$("keywords").checked]});
+  const res=await browser.scripting.executeScript({target:{tabId:id},func:inspectChat,args:[prompt,$("metrics").checked,false,$("keywords").checked?$("idea").value:"",$("keywords").checked,$("chat-badges").checked]});
   if(e!==epoch)return;
   const r=res[0]?.result;
   if(!r){$("listener-state").textContent="Aucun résultat du suivi.";$("live-listener").textContent=$("listener-state").textContent;return;}
@@ -189,11 +206,11 @@ async function observe(){
   if(r.code==="wrong-page"||((boundPath||replySeen)&&r.code==="unmatched")){halt();return}
   if(["sent","generating","reply"].includes(r.code)&&path!=="/"&&!boundPath){boundPath=path;saveDraft()}
   if(["sent","generating","reply","ambiguous-reply"].includes(r.code)&&r.capitaliserProposalTurn&&!quest)questChange("propose","chat",r.capitaliserProposalTurn);
-  if(quest&&["proposed","deferred"].includes(quest.state)&&r.capitaliserAcceptedTurn>quest.history.at(-1).turn){if(questChange("accept","chat",r.capitaliserAcceptedTurn)){living.clear();$("active-fold").open=true;feedback("Acceptation explicite détectée · quête Capitaliser active.")}}
+  if(quest&&["proposed","deferred"].includes(quest.state)&&r.capitaliserAcceptedTurn>quest.history.at(-1).turn){if(questChange("accept","chat",r.capitaliserAcceptedTurn)){living.clear();$("active-fold").open=true;$("active-quest").scrollIntoView({block:"start"});feedback("Acceptation explicite détectée · quête Capitaliser active.")}}
   if(r.code==="reply"){
    const previous=turn,oldOpportunity=opportunity,oldTopics=topics.length,oldChars=replyChars;
    turn=r.turn||1;opportunity=r.opportunity||null;topics=[...new Set([...topics,...($("keywords").checked?(r.keywords||[]):[])])];
-   living.stage("reply");show("progress-panel");show("capture");show("manual-next",false);replySeen=true;
+   living.stage("reply");show("progress-panel");show("capture");show("manual-next",false);if(!replySeen)$("progress-fold").open=false;replySeen=true;
    if($("metrics").checked&&Number.isFinite(r.replyChars))replyChars=r.replyChars;
    if(previous!==turn||oldOpportunity!==opportunity||topics.length!==oldTopics){
     renderTopics();
@@ -217,10 +234,10 @@ $("resume-observe").addEventListener("click",async()=>{
 });
 $("check-now").addEventListener("click",()=>{if(observing)observe();else feedback("Reprenez d’abord le suivi du dialogue.")});
 $("prepare").addEventListener("click",()=>{
- try{prompt=buildPrompt($("idea").value,{os});$("preview").value=prompt;living.stage("prepared");living.effect("prepare");show("idea-panel",false);show("preview-panel");$("preview-fold").open=true;show("env-panel");show("listener-panel");feedback("Votre message est prêt. Vous décidez de la suite.");saveDraft();refreshEnvironment();}
+ try{prompt=buildPrompt($("idea").value,{os});$("preview").value=prompt;living.stage("prepared");living.effect("prepare");show("idea-panel");$("idea-fold").open=false;show("preview-panel");$("preview-fold").open=true;show("env-panel");show("listener-panel");feedback("Votre message est prêt. Vous décidez de la suite.");saveDraft();refreshEnvironment();}
  catch(e){feedback(e.message);}
 });
-$("edit").addEventListener("click",()=>{if(launching)return;halt();ownedTabId=null;boundPath=null;turn=0;opportunity=null;topics=[];dismissed=[];show("resume-observe",false);show("new-jump",false);prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("acceptance").value="";living.stage("seed");living.clear();reviewOfferedFor=null;show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);show("listener-panel",false);show("diagnostic-panel",false);show("idea-panel");$("idea").focus();feedback("");saveDraft();});
+$("edit").addEventListener("click",()=>{if(launching)return;halt();ownedTabId=null;boundPath=null;turn=0;opportunity=null;topics=[];dismissed=[];show("resume-observe",false);show("new-jump",false);prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("acceptance").value="";living.stage("seed");living.clear();reviewOfferedFor=null;show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);show("listener-panel",false);show("diagnostic-panel",false);show("idea-panel");$("idea-fold").open=true;$("idea").focus();feedback("");saveDraft();});
 $("metrics").addEventListener("change",()=>{started=$("metrics").checked?Date.now():null;reviewOfferedFor=null;replyChars=null;paintMetrics();saveDraft()});
 $("acceptance").addEventListener("change",()=>{paintMetrics();saveDraft()});
 async function prepareInTab(reuse){
@@ -298,10 +315,11 @@ $("listener-shortcut").addEventListener("click",()=>{if($("listener-panel").hidd
 $("motion").addEventListener("change",()=>{document.documentElement.dataset.motion=$("motion").checked?"reduce":"auto";browser.storage.local.set({questReducedMotion:$("motion").checked}).catch(()=>{})});
 async function boot(){
  try{
-  const s=await browser.storage.local.get(["selectedProject","appearance","questReducedMotion","questPersistentIdea","questSparkleMode"]);
+  const s=await browser.storage.local.get(["selectedProject","appearance","questReducedMotion","questPersistentIdea","questSparkleMode","questSparkSound"]);
   // Legacy workspace remains explicitly accessible from preferences.
   document.documentElement.dataset.theme=["light","dark"].includes(s.appearance)?s.appearance:"auto";
   $("sparkle-mode").value=["off","discrete","rich"].includes(s.questSparkleMode)?s.questSparkleMode:"discrete";document.documentElement.dataset.sparkle=$("sparkle-mode").value;$("motion").checked=s.questReducedMotion===true;document.documentElement.dataset.motion=$("motion").checked?"reduce":"auto";
+  $("spark-sound").checked=s.questSparkSound===true;
   $("edition").textContent=browser.runtime.getManifest().version+(browser.runtime.id.startsWith("lab-")?" · laboratoire":" · alpha");
   os=(await browser.runtime.getPlatformInfo()).os||"inconnu";const win=await browser.windows.getCurrent();windowId=win.id;privateWindow=win.incognito;
   if(privateWindow){$("launch").disabled=true;$("retry-active").disabled=true;$("persist-idea").disabled=true;feedback("Fenêtre privée : préremplissage et sauvegarde désactivés.")}

@@ -81,3 +81,7 @@ Complément 0.6.16 : reprise des propositions manquées et acceptations explicit
 
 ## Candidate 0.6.17 — correctif ergonomique de recette
 Retour utilisateur 0.6.16 : logo tronqué, suivi insuffisamment expliqué et mêlé à l'environnement, diagnostic à rapprocher du suivi. Correctif ciblé : image BAW existante sans recadrage CSS, suivi explicite autonome, diagnostic imbriqué, environnement séparé, raccourci d'état depuis le hublot. Recette réelle requise avant arbitrage roadmap ; pas de nouvelle fonctionnalité ni droit.
+
+
+## Candidate 0.6.18 — croissance progressive et langage de Sparkie
+Arbitrage utilisateur : anticiper la navigation latérale et les effets utiles, non le catalogue. Rail escamotable après premier accomplissement, onglet local dédié à l'historique et à la bibliothèque, idée repliée, préférences sonores accessibles et mémorisées, langage documenté et badges déployables sur dialogue associé. REC 0.6.17 : 12/23 points déclarés OK ; 11 à vérifier, son silencieux et habillage des balises signalé en régression. Prochain P0 : qualification réelle de la candidate et conservation au clic de fermeture Firefox ; aucun mécanisme de fermeture revendiqué ici. Voir [langage](docs/SPARKIE-LANGUAGE.md).

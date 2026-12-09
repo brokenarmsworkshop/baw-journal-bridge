@@ -89,3 +89,6 @@ Arbitrage utilisateur : anticiper la navigation latérale et les effets utiles, 
 
 ## Candidate 0.6.19
 Accès direct inférieur, mode développeur mémorisé, support séparé (consigne générique copiée et envoyée manuellement, association explicite vérifiée), résumé d’idée et repli 380 ms. Espaces consultables à la demande sans quête. Préserver les consentements et les acquis. Fermeture navigateur avant choix toujours P0 non implémentée. Recette réelle requise.
+
+## 0.6.20 — Correctif candidat navigation indépendante
+Recette 0.6.19 : retour idée OK, réouverture assistance KO après tentative d’association. Candidat laboratoire : relire stockage, retrouver onglet associé ou en attente, contrôle initial technique indépendant, refus des conflits, deux accès projet distincts (dernière association enregistrée et A00 si présent). Suite Node et Firefox à exécuter ; aucune promotion main.

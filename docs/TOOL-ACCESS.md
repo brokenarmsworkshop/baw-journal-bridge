@@ -17,3 +17,6 @@ Interrupteur dans les préférences de Sparkie, désactivé par défaut, mémori
 
 ## Statut
 Spécification pour la prochaine itération, non implémentée dans ce lot. La 0.6.18 en cours de recette demeure inchangée.
+
+## Navigation indépendante — correctif candidat 0.6.20
+Le dialogue d'idée conserve sa destination, le dialogue technique possède sa liaison locale propre, et le projet sélectionné expose séparément la dernière association enregistrée (pas le dernier onglet visité) et A00 si associé. Une assistance en attente réutilise son onglet ; la liaison confirmée est relue du stockage. Ne pas remplacer une association sans retrait explicite. Aucun contenu de réponse technique lu pour la liaison, aucune permission nouvelle. Recette : basculer idée/assistance plusieurs fois, fermer/réouvrir panneau et onglet, vérifier refus des conflits et absence de création de chat si une liaison est présente. Vérifier également projet sans A00 et changement de projet.

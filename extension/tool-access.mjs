@@ -3,3 +3,32 @@ export function ideaExcerpt(value,max=180){const s=String(value??"").replace(/\s
 export function supportRoute(raw){return typeof raw==="string"&&/^https:\/\/chatgpt\.com\/c\/[A-Za-z0-9_-]+\/?$/.test(raw)?raw.replace(/\/$/,""):null;}
 export function supportCandidate(tab,windowId,ideaTabId,ideaPath){if(!tab||tab.incognito||!Number.isInteger(tab.id)||tab.windowId!==windowId||tab.id===ideaTabId)return null;const route=supportRoute(tab.url);if(!route||ideaPath&&route===supportRoute("https://chatgpt.com"+ideaPath))return null;return route;}
 export function supportProbeAccepted(probe){return !!probe&&["sent","generating","reply","ambiguous-reply"].includes(probe.code)&&probe.users>=1;}
+
+/* Local navigation only. No chat text or private route leaves the extension. */
+export function projectRoute(raw){
+ try{const u=new URL(raw);return u.origin==="https://chatgpt.com"&&!u.username&&!u.password&&/^\/(?:g\/[A-Za-z0-9_-]+\/)?c\/[A-Za-z0-9_-]+\/?$/.test(u.pathname)?u.origin+u.pathname.replace(/\/$/,""):null;}catch{return null;}
+}
+export function sameConversation(a,b){const x=projectRoute(a),y=projectRoute(b);return !!x&&!!y&&x.split("/").at(-1)===y.split("/").at(-1);}
+export function projectDestinations(routes,project,technical){
+ const list=Array.isArray(routes)?routes.filter(r=>r?.project===project&&projectRoute(r.url)&&!sameConversation(r.url,technical)):[];
+ return {last:list.at(-1)?.url||null,pilot:list.find(r=>r.role==="A00")?.url||null};
+}
+export function supportConflict(route,ideaPath,routes){
+ return !!route&&(sameConversation(route,"https://chatgpt.com"+ideaPath)||(Array.isArray(routes)&&routes.some(r=>sameConversation(r?.url,route))));
+}
+export function findConversationTab(tabs,windowId,route){
+ return tabs.find(t=>t&&!t.incognito&&t.windowId===windowId&&Number.isInteger(t.id)&&sameConversation(t.url,route))||null;
+}
+/* Standalone injected probe. Only the exact initial user message is checked; no reply is inspected. */
+export function inspectSupportOpening(expected){
+ if(location.origin!=="https://chatgpt.com"||!/^\/c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname))return false;
+ const norm=s=>String(s??"").normalize("NFC").replace(/[\u200B\uFEFF]/g,"").replace(/\s+/g," ").trim();
+ const visible=e=>e&&e.getClientRects().length>0;
+ for(const selector of ['[data-message-author-role="user"]','[data-turn="user"]','[data-author-role="user"]','[class~="group/user-message"]']){
+  const nodes=[...document.querySelectorAll(selector)].filter(visible);
+  if(!nodes.length)continue;
+  const first=nodes.find(e=>!nodes.some(other=>other!==e&&e.contains(other)));
+  return !!first&&[first.innerText,first.textContent].some(t=>norm(t)===norm(expected));
+ }
+ return false;
+}

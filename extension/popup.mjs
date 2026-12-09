@@ -8,6 +8,7 @@ import {githubOrigin, mandatesUrl, readGitAgents, linkNewConversation, hasOpenin
 import {normalizeToken,readAccount,listRepos,checkProfile,gitGet} from "./git-account.mjs";
 import {enableBjb} from "./bjb-enable.mjs";
 import {firstPrompt} from "./first-run.mjs";
+import {sameConversation} from "./tool-access.mjs";
 const $=id=>document.getElementById(id);
 $("edition-label").textContent=browser.runtime?.id?.startsWith("lab-")?"Édition laboratoire — stockage indépendant":"Édition standard — reprise des réglages";
 $("prepare-idea").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(firstPrompt($("idea").value));$("idea-feedback").textContent="Consigne copiée. Ouvrez ChatGPT, collez puis envoyez-la vous-même.";}catch(e){$("idea-feedback").textContent=e.message;}});
@@ -80,7 +81,8 @@ $("associate").addEventListener("click", async () => {
   const {project, role} = managedIdentity();
   if (tab?.incognito || !url) throw new Error("Ouvre la conversation à associer dans une fenêtre normale.");
   await navigator.locks.request("baw-agent-drafts", async () => {
-   const {routes: current = [], gitAgents = {}} = await browser.storage.local.get(["routes", "gitAgents"]);
+   const {routes: current = [], gitAgents = {}, questSupportRoute} = await browser.storage.local.get(["routes", "gitAgents","questSupportRoute"]);
+   if(sameConversation(url,questSupportRoute))throw new Error("Ce dialogue est réservé à l’assistance technique.");
    if (!gitAgents[project]?.some(agent => agent.role === role)) {
     throw new Error("Déclare cet agent dans Git puis actualise le projet.");
    }
@@ -230,7 +232,8 @@ $("activate-project").addEventListener("click", async () => {
   if(!projects[project])throw Error("Choisis un projet dans Git.");
   const agents = await readGitAgents(projects[project],fetch,(await browser.storage.session.get("gitToken")).gitToken||"");
   await navigator.locks.request("baw-agent-drafts", async () => {
-   const {gitAgents = {}, routes: current = []} = await browser.storage.local.get(["gitAgents", "routes"]);
+   const {gitAgents = {}, routes: current = [],questSupportRoute} = await browser.storage.local.get(["gitAgents", "routes","questSupportRoute"]);
+  if(sameConversation(url,questSupportRoute))return;
    const {agentDrafts = {}} = await browser.storage.session.get("agentDrafts");
    const tabs = await browser.tabs.query({});
    const openIds = new Set(tabs.map(tab => String(tab.id)));

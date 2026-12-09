@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-09 — Correctif candidat 0.6.20](2026-12-09-lab-0620.md)
 - [2026-12-09 — Candidate 0.6.19](2026-12-09-lab-0619.md)
 - [2026-12-09 — Accès direct](2026-12-09-tool-access.md)
 - [2026-12-09 — Candidate 0.6.18, croissance progressive](2026-12-09-lab-0618.md)

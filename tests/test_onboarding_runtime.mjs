@@ -6,6 +6,9 @@ test("fresh sidebar starts with idea and Git is optional; explicit account and r
  nodes["new-branch"].value="main";nodes["new-journal"].value="journal/README.md";nodes["new-pilot"].value="ROADMAP.md";nodes["new-rules"].value="AGENTS.md";nodes.role.value="A00";
  const local={},session={};const storage=data=>({async get(keys){return Object.fromEntries((Array.isArray(keys)?keys:[keys]).filter(k=>k in data).map(k=>[k,data[k]]))},async set(d){Object.assign(data,d)},async remove(keys){for(const k of keys)delete data[k]}});
  const old={document:globalThis.document,browser:globalThis.browser,Option:globalThis.Option,fetch:globalThis.fetch,setInterval:globalThis.setInterval};
+ // Node 22 does not expose Web Locks by default. This scenario uses one panel.
+ const oldLocks=Object.getOwnPropertyDescriptor(navigator,"locks");
+ Object.defineProperty(navigator,"locks",{configurable:true,value:{request:async (_name,operation)=>operation()}});
  const event={addListener(){}};
  let open=true,rejected=false,tabUrl="https://chatgpt.com/";
  const created=[];
@@ -78,5 +81,5 @@ test("fresh sidebar starts with idea and Git is optional; explicit account and r
  await import("../extension/popup.mjs?runtime-reopen");await new Promise(r=>setImmediate(r));
  assert.equal(nodes["header-git-state"].textContent,"Fichiers vérifiés · sans jeton");
  assert.equal(nodes["workspace-agent-state"].textContent,"1 / 1 · agent associé");
- }finally{for(const [k,v] of Object.entries(old)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}}
+ }finally{if(oldLocks)Object.defineProperty(navigator,"locks",oldLocks);else delete navigator.locks;for(const [k,v] of Object.entries(old)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}}
 });

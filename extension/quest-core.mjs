@@ -62,7 +62,8 @@ export function fillComposer(prompt,probeOnly=false){
  }catch{return {code:"editor-error",...meta};}
 }
 
-export function inspectChat(prompt, includeMetrics=false, capture=false, idea="", keywords=false,decorate=false,dialogueTitle=""){
+export function inspectChat(prompt, includeMetrics=false, capture=false, idea="", keywords=false,decorate=false,dialogueTitle="",expectedPath=null){
+ if(expectedPath!==null&&location.pathname.replace(/\/$/,"")!==expectedPath.replace(/\/$/,""))return {code:"wrong-page"};
  if(location.origin!=="https://chatgpt.com"||!(location.pathname==="/"||/^\/c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname)))return {code:"wrong-page"};
  const visible=el=>!!el&&el.getClientRects().length>0;
  const signedOut=visible(document.querySelector('[data-testid="login-button"]'))||visible(document.querySelector('[data-testid="signup-button"]'));

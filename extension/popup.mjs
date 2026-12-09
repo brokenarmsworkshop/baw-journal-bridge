@@ -1,3 +1,4 @@
+import {REGISTRY_KEY,validateRegistry} from "./dialogue-registry.mjs";
 import {projects,addProject,updateProject,journalUrl,makePrompt} from "./core.mjs";
 import {conversationUrl,registerRoute,identifyRoute,findRoute,normalizeRole,registerRouteSafely} from "./routing.mjs";
 import {scanLastAssistant,probeStructure,probeSelection} from "./scan.mjs";
@@ -81,8 +82,8 @@ $("associate").addEventListener("click", async () => {
   const {project, role} = managedIdentity();
   if (tab?.incognito || !url) throw new Error("Ouvre la conversation à associer dans une fenêtre normale.");
   await navigator.locks.request("baw-agent-drafts", async () => {
-   const {routes: current = [], gitAgents = {}, questSupportRoute} = await browser.storage.local.get(["routes", "gitAgents","questSupportRoute"]);
-   if(sameConversation(url,questSupportRoute))throw new Error("Ce dialogue est réservé à l’assistance technique.");
+   const {routes: current = [], gitAgents = {}, questSupportRoute, [REGISTRY_KEY]: registry} = await browser.storage.local.get(["routes", "gitAgents","questSupportRoute",REGISTRY_KEY]);
+   if(sameConversation(url,questSupportRoute)||registry!==undefined&&validateRegistry(registry).entries.some(entry=>sameConversation(url,entry.route)))throw new Error("Ce dialogue est déjà réservé dans Mes dialogues.");
    if (!gitAgents[project]?.some(agent => agent.role === role)) {
     throw new Error("Déclare cet agent dans Git puis actualise le projet.");
    }
@@ -232,8 +233,7 @@ $("activate-project").addEventListener("click", async () => {
   if(!projects[project])throw Error("Choisis un projet dans Git.");
   const agents = await readGitAgents(projects[project],fetch,(await browser.storage.session.get("gitToken")).gitToken||"");
   await navigator.locks.request("baw-agent-drafts", async () => {
-   const {gitAgents = {}, routes: current = [],questSupportRoute} = await browser.storage.local.get(["gitAgents", "routes","questSupportRoute"]);
-  if(sameConversation(url,questSupportRoute))return;
+   const {gitAgents = {}, routes: current = []} = await browser.storage.local.get(["gitAgents", "routes"]);
    const {agentDrafts = {}} = await browser.storage.session.get("agentDrafts");
    const tabs = await browser.tabs.query({});
    const openIds = new Set(tabs.map(tab => String(tab.id)));

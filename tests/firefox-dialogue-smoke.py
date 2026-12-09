@@ -1,0 +1,103 @@
+"""Offline Firefox smoke test for the temporary laboratory extension.
+
+Run against a local geckodriver with MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1. Use a
+fresh WebDriver session. Only synthetic legacy records are written.
+"""
+
+import argparse
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import shutil
+from time import sleep
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--driver", default="http://127.0.0.1:4444")
+parser.add_argument("--firefox", help="Path to the Firefox binary")
+args = parser.parse_args()
+
+def call(path, data=None, method=None):
+    req=Request(args.driver.rstrip("/")+path, None if data is None else json.dumps(data).encode(), {"Content-Type":"application/json"}, method=method)
+    try:
+        with urlopen(req, timeout=30) as resp:
+            return json.load(resp)["value"]
+    except HTTPError as exc:
+        raise RuntimeError(json.load(exc)["value"]["message"]) from None
+
+options = {"args": ["-headless"], "prefs": {"browser.shell.checkDefaultBrowser": False}}
+if args.firefox:
+    options["binary"] = args.firefox
+root = call("/session", {"capabilities": {
+    "alwaysMatch": {"browserName": "firefox", "moz:firefoxOptions": options}
+}})
+sid="/session/"+root["sessionId"]
+def script(js,*args,async_=False):
+    return call(sid+"/execute/"+("async" if async_ else "sync"),{"script":js,"args":list(args)})
+def wait(fn):
+    for _ in range(50):
+        value=fn()
+        if value:
+            return value
+        sleep(.1)
+    raise AssertionError("timeout")
+def registry_script(js):
+    return script("""
+      const done=arguments[0];
+      (async()=>{"""+js+"""})().then(done,e=>done({error:String(e)}));
+    """,async_=True)
+try:
+    print("Firefox",root["capabilities"]["browserVersion"],flush=True)
+    with TemporaryDirectory() as work:
+        source = Path(__file__).resolve().parents[1] / "extension"
+        archive = shutil.make_archive(str(Path(work) / "bridge"), "zip", source)
+        identity = call(sid + "/moz/addon/install", {"path": archive, "temporary": True})
+    call(sid+"/moz/context",{"context":"chrome"})
+    url=script("return WebExtensionPolicy.getByID(arguments[0]).getURL('quest.html');",identity)
+    assert script("const id=Array.from(SidebarController.sidebars.keys()).find(k=>k.includes('lab-journal-bridge')); SidebarController.show(id).then(()=>arguments[0](SidebarController.currentID===id),e=>arguments[0](String(e)));",async_=True) is True
+    script("Services.io.offline=true;")
+    print("PASS temporary install and native sidebar",flush=True)
+    call(sid+"/moz/context",{"context":"content"})
+    call(sid+"/url",{"url":url})
+    wait(lambda:script("return !document.getElementById('prepare').disabled && document.querySelectorAll('#dialogue-list button').length===4;"))
+    assert script("return [typeof navigator.locks.request,typeof browser.storage.session.get];")==["function","function"]
+    print("PASS fresh panel initialized with real extension APIs",flush=True)
+    assert registry_script("""
+        const key='questDialogueRegistryV1';
+        await browser.storage.local.set({questPersistentIdea:{boundPath:'/c/fixture-idea',idea:'Fixture',dialogueTitle:'Idée synthétique'},questSupportRoute:'https://chatgpt.com/c/fixture-support'});
+        await browser.storage.local.remove(key);
+        return true;
+    """) is True
+    call(sid+"/refresh",{})
+    wait(lambda:script("return document.querySelectorAll('#dialogue-list .dialogue-entry').length===2 && [...document.querySelectorAll('#dialogue-list button')].filter(e=>e.textContent==='Retrouver').length===2;"))
+    migrated=registry_script("""
+        const key='questDialogueRegistryV1';
+        const data=(await browser.storage.local.get(key))[key];
+        return data.entries.map(e=>[e.role,Boolean(e.fiche)]);
+    """)
+    assert migrated==[["support",False],["idea",True]], migrated
+    print("PASS legacy migration in real storage and visible associations",flush=True)
+    assert registry_script("await browser.storage.session.clear();return true;") is True
+    call(sid+"/refresh",{})
+    wait(lambda:script("return [...document.querySelectorAll('#dialogue-list button')].filter(e=>e.textContent==='Retrouver').length===2;"))
+    print("PASS both routes survived panel reload with empty session store",flush=True)
+    old=call(sid+"/window")
+    before=call(sid+"/window/handles")
+    script("const rows=[...document.querySelectorAll('#dialogue-list .dialogue-entry')]; rows.find(e=>e.querySelector('strong').textContent.includes('Assistance')).querySelector('button').click();")
+    wait(lambda:len(call(sid+"/window/handles"))==len(before)+1)
+    target=next(handle for handle in call(sid+"/window/handles") if handle not in before)
+    call(sid+"/window",{"handle":target})
+    current = wait(lambda: (url if (url := call(sid+"/url")) != "about:blank" else None))
+    # On a deliberately offline browser, Firefox still exposes the requested URL.
+    assert current=="https://chatgpt.com/c/fixture-support",current
+    print("PASS Retrouver opened only the exact stored route (offline)",flush=True)
+    call(sid+"/window",{"handle":old})
+    script("""const rows=[...document.querySelectorAll('#dialogue-list .dialogue-entry')];
+        rows.find(e=>e.querySelector('strong').textContent.includes('Assistance')).querySelector('details button').click();""")
+    wait(lambda:script("return [...document.querySelectorAll('#dialogue-list button')].some(e=>e.textContent==='Créer une assistance');"))
+    assert registry_script("return (await browser.storage.local.get('questDialogueRegistryV1')).questDialogueRegistryV1.entries.map(e=>e.role);")==["idea"]
+    assert len(call(sid+"/window/handles"))==len(before)+1
+    print("PASS unlink updates real UI and storage without navigating",flush=True)
+finally:
+    call(sid,method="DELETE")

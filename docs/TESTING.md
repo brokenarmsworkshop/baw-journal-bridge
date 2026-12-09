@@ -103,3 +103,7 @@ Vérifier nouvelle installation laboratoire, reprise 0.6.14, écrans étroits et
 
 ## Qualification indépendante
 Le workflow Bridge QA vérifie syntaxe et suite Node complète sur le SHA exact de la branche de correction. Il ne valide ni le DOM de ChatGPT ni la persistance réelle de Firefox. Tout échec est bloquant ; ne pas modifier les assertions pour faire passer une régression. Recette réelle et revue requises avant promotion.
+
+## Banc Firefox hors ligne du registre — BJB-FIX-0001
+
+Dans un profil temporaire local, lancer geckodriver avec `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 geckodriver --port 4444`. Depuis le dépôt, exécuter `python3 tests/firefox-dialogue-smoke.py`. Le script installe le module temporairement, utilise des associations synthétiques et passe Firefox hors ligne avant le scénario. L'option `--firefox` sélectionne le binaire et `--driver` l'adresse du serveur WebDriver. Le test vérifie les API et le rendu du panneau sans compte. Pour la couverture, les échecs et les limites observés, voir le [journal du correctif](../journal/2026-12-09-dialogue-stabilisation.md).

@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-09 — Stabilisation P0 des dialogues et preuves de recette](2026-12-09-dialogue-stabilisation.md)
 - [2026-12-09 — Qualification indépendante et verrou de recette](2026-12-09-qa-gate.md)
 - [2026-12-09 — Candidate 0.6.23 : consolidation des associations](2026-12-09-lab-0623.md)
 - [2026-12-09 — BJB/2 : continuité minifiée et signature B!](2026-12-09-bjb2-continuity.md)

@@ -23,15 +23,15 @@ function fake({local={},session={},tabs=[],privateWindow=false,queryFailure=fals
  const nodes=Object.fromEntries(ids.map(id=>[id,new El()]));const doc={getElementById:id=>nodes[id]||null,createElement:t=>new El(t),documentElement:new El(),body:new El(),addEventListener:noop,hidden:false};
  const win={addEventListener:noop,matchMedia:()=>({matches:false})};
  let currentTabs=clone(tabs),created=[],updated=[],scripts=[],listeners=[],localData=clone(local),sessionData=clone(session),failWrite=writeFailure,failQuery=queryFailure,allow=true;
- const event=()=>({addListener:noop,removeListener:noop});
- const storage=(getData,area)=>({async get(keys){const data=getData();if(keys===null||keys===undefined)return clone(data);if(typeof keys==="string")keys=[keys];return Object.fromEntries(keys.filter(k=>Object.hasOwn(data,k)).map(k=>[k,clone(data[k])]));},async set(obj){if(area==="local"&&failWrite)throw Error("storage");const data=getData(),changes={};for(const [k,v] of Object.entries(obj)){changes[k]={oldValue:data[k],newValue:clone(v)};data[k]=clone(v);}if(area==="local")for(const fn of listeners)fn(changes,"local");},async remove(keys){if(typeof keys==="string")keys=[keys];const data=getData();for(const k of keys)delete data[k];}});
- const browser={storage:{local:storage(()=>localData,"local"),session:storage(()=>sessionData,"session"),onChanged:{addListener:fn=>listeners.push(fn)}},runtime:{id:"lab-journal-bridge",getManifest:()=>({version:"test"}),getPlatformInfo:async()=>({os:"linux"}),getURL:x=>"moz-extension://fake/"+x},windows:{getCurrent:async()=>({id:1,incognito:privateWindow}),get:async()=>({id:1,incognito:privateWindow}),getAll:async()=>[],update:async()=>{},onCreated:event(),onRemoved:event()},tabs:{async query(filter){if(failQuery)throw Error("tab query");return currentTabs.filter(t=>(!filter.windowId||t.windowId===filter.windowId)&&(!filter.active||t.active)).map(clone);},async get(id){const t=currentTabs.find(t=>t.id===id);if(!t)throw Error("tab missing");return clone(t);},async update(id,patch){updated.push({id,patch});const tab=currentTabs.find(t=>t.id===id);if(!tab)throw Error("tab missing");if(patch.active)currentTabs.forEach(t=>{if(t.windowId===tab.windowId)t.active=false;});Object.assign(tab,patch);return clone(tab);},async create(patch){created.push(clone(patch));const tab={id:100+created.length,windowId:patch.windowId||1,incognito:false,status:"complete",...patch};currentTabs.forEach(t=>t.active=false);currentTabs.push(tab);return clone(tab);},onActivated:event(),onCreated:event(),onRemoved:event(),onUpdated:event(),onAttached:event(),onDetached:event()},permissions:{request:async()=>allow,contains:async()=>allow,onRemoved:event()},scripting:{async executeScript({target,func,args}){scripts.push({id:target.tabId,name:func.name});const tab=currentTabs.find(t=>t.id===target.tabId);if(func.name==="inspectIdeaOpening")return [{result:tab?.kind==="idea"?{matched:true,title:"Idée test",...(args?.[1]?{initial:"Question initiale test"}:{})}:null}];if(func.name==="inspectSupportOpening")return [{result:tab?.kind==="support"}];return [{result:{code:"filled"}}];}}};
+ const event=()=>({handlers:[],addListener(fn){this.handlers.push(fn)},removeListener:noop,emit(...args){this.handlers.forEach(fn=>fn(...args))}});
+ const storage=(getData,area)=>({async get(keys){const data=getData();if(keys===null||keys===undefined)return clone(data);if(typeof keys==="string")keys=[keys];return Object.fromEntries(keys.filter(k=>Object.hasOwn(data,k)).map(k=>[k,clone(data[k])]));},async set(obj){if(area==="local"&&failWrite)throw Error("storage");const data=getData(),changes={};for(const [k,v] of Object.entries(obj)){changes[k]={oldValue:data[k],newValue:clone(v)};data[k]=clone(v);}for(const fn of listeners)fn(changes,area);},async remove(keys){if(typeof keys==="string")keys=[keys];const data=getData(),changes={};for(const k of keys){if(Object.hasOwn(data,k)){changes[k]={oldValue:data[k]};delete data[k];}}for(const fn of listeners)fn(changes,area);}});
+ const browser={storage:{local:storage(()=>localData,"local"),session:storage(()=>sessionData,"session"),onChanged:{addListener:fn=>listeners.push(fn)}},runtime:{id:"lab-journal-bridge",getManifest:()=>({version:"test"}),getPlatformInfo:async()=>({os:"linux"}),getURL:x=>"moz-extension://fake/"+x},windows:{getCurrent:async()=>({id:1,incognito:privateWindow}),get:async()=>({id:1,incognito:privateWindow}),getAll:async()=>[],update:async()=>{},onCreated:event(),onRemoved:event()},tabs:{async query(filter){if(failQuery)throw Error("tab query");return currentTabs.filter(t=>(!filter.windowId||t.windowId===filter.windowId)&&(!filter.active||t.active)).map(clone);},async get(id){const t=currentTabs.find(t=>t.id===id);if(!t)throw Error("tab missing");return clone(t);},async update(id,patch){updated.push({id,patch});const tab=currentTabs.find(t=>t.id===id);if(!tab)throw Error("tab missing");if(patch.active)currentTabs.forEach(t=>{if(t.windowId===tab.windowId)t.active=false;});Object.assign(tab,patch);return clone(tab);},async create(patch){created.push(clone(patch));const tab={id:100+created.length,windowId:patch.windowId||1,incognito:false,status:"complete",...patch};currentTabs.forEach(t=>t.active=false);currentTabs.push(tab);return clone(tab);},onActivated:event(),onCreated:event(),onRemoved:event(),onUpdated:event(),onAttached:event(),onDetached:event()},permissions:{request:async()=>allow,contains:async()=>allow,onRemoved:event()},scripting:{async executeScript({target,func,args}){scripts.push({id:target.tabId,name:func.name});const tab=currentTabs.find(t=>t.id===target.tabId);if(func.name==="inspectIdeaOpening")return [{result:tab?.kind==="idea"?{matched:true,title:"Idée test",...(args?.[1]?{initial:"Question initiale test"}:{})}:null}];if(func.name==="inspectChat")return [{result:{code:"sent",layout:"roles",users:1,replies:0}}];if(func.name==="inspectSupportOpening")return [{result:tab?.kind==="support"}];return [{result:{code:"filled"}}];}}};
  // Serialize locks with the same name; separate lock names remain independent.
  const locks=new Map(),nav={locks:{request(n,fn){const prior=locks.get(n)||Promise.resolve();const next=prior.catch(()=>{}).then(fn);locks.set(n,next);return next;}},clipboard:{writeText:async()=>{}}};
  const dependencies={...access,...registry,...state,...core,document:doc,window:win,browser,navigator:nav,URL,setInterval:noop,setTimeout:noop,createLivingEngine:()=>new Proxy({},{get:()=>noop}),opportunityNotice:()=>null};
  const source=strip(read("extension/quest.mjs")).replace(/\bboot\(\);\s*$/,"");
- const api=new Function(...Object.keys(dependencies),source+"\nreturn {boot,associateMain,associateSupport,retrieveDialogue,prepareSupport,retrievePendingSupport,forgetStoredMain,unlinkSupport,refreshDialogueNav,saveDraft,recoverInitial,getState:()=>({ready,registryReady,boundPath,storedRegistry,observing,supportSavedRoute,privateWindow}),setIdea:(x)=>{$(\"idea\").value=x;}};")(...Object.values(dependencies));
- return {api,nodes,created,updated,scripts,localData,sessionData,browser,failWrite:v=>failWrite=v,failQuery:v=>failQuery=v,allow:v=>allow=v,activate:id=>currentTabs.forEach(t=>t.active=t.id===id),removeTab:id=>currentTabs=currentTabs.filter(t=>t.id!==id),changeTab:(id,patch)=>Object.assign(currentTabs.find(t=>t.id===id),patch)};
+ const api=new Function(...Object.keys(dependencies),source+"\nreturn {boot,associateMain,associateSupport,retrieveDialogue,prepareSupport,retrySupport,retrievePendingSupport,observe,forgetStoredMain,unlinkSupport,refreshDialogueNav,saveDraft,recoverInitial,getState:()=>({ready,registryReady,boundPath,storedRegistry,observing,supportSavedRoute,privateWindow}),setIdea:(x)=>{$(\"idea\").value=x;}};")(...Object.values(dependencies));
+ return {api,nodes,created,updated,scripts,localData,sessionData,browser,failWrite:v=>failWrite=v,failQuery:v=>failQuery=v,allow:v=>allow=v,activate:id=>currentTabs.forEach(t=>t.active=t.id===id),removeTab:id=>{currentTabs=currentTabs.filter(t=>t.id!==id);browser.tabs.onRemoved.emit(id)},changeTab:(id,patch)=>Object.assign(currentTabs.find(t=>t.id===id),patch)};
 }
 const I="https://chatgpt.com/c/idea-test",S="https://chatgpt.com/c/support-test",J="https://chatgpt.com/c/another-idea";
 const tabs=[{id:1,windowId:1,active:true,incognito:false,url:I,kind:"idea",title:"Idée test"},{id:2,windowId:1,active:false,incognito:false,url:S,kind:"support",title:"Assistance technique"}];
@@ -74,14 +74,14 @@ test("private window neither displays stored names nor navigates",async()=>{
  const e=fake({local:{[key]:legacy()},tabs,privateWindow:true});await e.api.boot();assert.equal(row(e),undefined);assert.equal(e.api.getState().registryReady,false);await e.api.retrieveDialogue("support",S);await e.api.associateMain();assert.equal(e.created.length,0);assert.equal(e.scripts.length,0);
 });
 test("creation is explicit; pending recovery does not prefill a sent thread",async()=>{
- const e=fake({tabs:[]});await e.api.boot();await e.api.prepareSupport(false);assert.equal(e.created.length,1);assert.equal(e.created[0].url,"https://chatgpt.com/");assert.equal(e.scripts.filter(x=>x.name==="fillComposer").length,1);assert.ok(control(tech(e),"Retrouver l’onglet en attente"));assert.equal(control(tech(e),"Créer une assistance"),undefined);await e.api.prepareSupport(false);assert.equal(e.created.length,1);
- e.changeTab(101,{url:S,kind:"support"});await e.api.retrievePendingSupport();await e.api.associateSupport();assert.equal(registry.lookup(e.localData[key],"support").route,S);await e.api.prepareSupport(false);assert.equal(e.created.length,1);assert.equal(e.scripts.filter(x=>x.name==="fillComposer").length,1);
+ const e=fake({tabs:[]});await e.api.boot();await e.api.prepareSupport();assert.equal(e.created.length,1);assert.equal(e.created[0].url,"https://chatgpt.com/");assert.equal(e.scripts.filter(x=>x.name==="fillComposer").length,1);assert.ok(control(tech(e),"Retrouver l’onglet en attente"));assert.equal(control(tech(e),"Créer une assistance"),undefined);await e.api.prepareSupport();assert.equal(e.created.length,1);
+ e.changeTab(101,{url:S,kind:"support"});await e.api.retrievePendingSupport();await e.api.associateSupport();assert.equal(registry.lookup(e.localData[key],"support").route,S);await e.api.prepareSupport();assert.equal(e.created.length,1);assert.equal(e.scripts.filter(x=>x.name==="fillComposer").length,1);
 });
 test("explicit recovery preserves original question and independent edited reformulation",async()=>{
  const e=fake({local:{[key]:legacy()},tabs});await e.api.boot();await e.api.recoverInitial(I);let saved=registry.lookup(e.localData[key],"idea",I);assert.equal(saved.fiche.initial,"Question initiale test");let details=row(e).children.find(x=>x.tagName==="DETAILS");const input=details.children.find(x=>x.tagName==="TEXTAREA");input.value="Reformulation test";await control(details,"Enregistrer la reformulation").emit("click");saved=registry.lookup(e.localData[key],"idea",I);assert.equal(saved.fiche.initial,"Question initiale test");assert.equal(saved.fiche.current,"Reformulation test");assert.equal(saved.stage,"progression");
 });
 test("unlink persists across reload and cannot be resurrected by old legacy slot",async()=>{
- const e=fake({local:{[key]:legacy(),questSupportRoute:S},tabs});await e.api.boot();await e.api.unlinkSupport();assert.equal(registry.lookup(e.localData[key],"support"),null);const next=fake({local:e.localData,session:e.sessionData,tabs});await next.api.boot();assert.equal(registry.lookup(next.localData[key],"support"),null);assert.ok(control(tech(next),"Associer le dialogue technique actif"));
+ const e=fake({local:{[key]:legacy(),questSupportRoute:S},tabs});await e.api.boot();await e.api.unlinkSupport(S);assert.equal(registry.lookup(e.localData[key],"support"),null);const next=fake({local:e.localData,session:e.sessionData,tabs});await next.api.boot();assert.equal(registry.lookup(next.localData[key],"support"),null);assert.ok(control(tech(next),"Associer le dialogue technique actif"));
 });
 test("storage change from another panel updates list independently of tab lookup",async()=>{
  const e=fake({local:{[key]:legacy()},tabs});await e.api.boot();e.failQuery(true);await e.browser.storage.local.set({[key]:registry.drop(e.localData[key],S)});assert.ok(control(tech(e),"Associer le dialogue technique actif"));assert.equal(control(tech(e),"Retrouver"),undefined);
@@ -90,12 +90,12 @@ test("progress survives a navigation-only session save",async()=>{
  const e=fake({local:{[key]:legacy()},session:{"q000DraftWindow:1":{boundPath:"/c/idea-test",dialogueTitle:"Idée test"}},tabs});await e.api.boot();await e.api.saveDraft();assert.equal(registry.lookup(e.localData[key],"idea",I).stage,"progression");
 });
 test("unknown registry version is not overwritten",async()=>{
- const raw={version:99,entries:[]};const e=fake({local:{[key]:raw},tabs});await e.api.boot();assert.equal(e.api.getState().registryReady,false);assert.equal(e.localData[key].version,99);await e.api.prepareSupport(false);assert.equal(e.created.length,0);
+ const raw={version:99,entries:[]};const e=fake({local:{[key]:raw},tabs});await e.api.boot();assert.equal(e.api.getState().registryReady,false);assert.equal(e.localData[key].version,99);await e.api.prepareSupport();assert.equal(e.created.length,0);
 });
 test("HTML IDs referenced by actual sidebar exist and are unique",()=>{assert.equal(new Set(ids).size,ids.length);const used=[...read("extension/quest.mjs").matchAll(/\$\("([^"]+)"\)/g)].map(x=>x[1]);assert.equal(used.filter(id=>!ids.includes(id)).length,0)});
 
 test("corrupted local registry is not silently rewritten",async()=>{
- const raw={version:1,entries:[{role:"idea",route:"https://bad.invalid/c/x"}]};const e=fake({local:{[key]:raw},tabs});await e.api.boot();assert.equal(e.api.getState().registryReady,false);assert.equal(e.localData[key].entries[0].route,raw.entries[0].route);await e.api.prepareSupport(false);assert.equal(e.created.length,0);
+ const raw={version:1,entries:[{role:"idea",route:"https://bad.invalid/c/x"}]};const e=fake({local:{[key]:raw},tabs});await e.api.boot();assert.equal(e.api.getState().registryReady,false);assert.equal(e.localData[key].entries[0].route,raw.entries[0].route);await e.api.prepareSupport();assert.equal(e.created.length,0);
 });
 test("real opening probe separates role and preserves original line breaks only when requested",()=>{
  const text="INITIALISATION — BAW Journal Bridge / Q-000\n\nMON IDÉE (texte utilisateur) :\nPremière ligne\nDeuxième ligne";
@@ -108,4 +108,108 @@ test("removing fiche content keeps association and clears the matching persisten
  const e=fake({local:{[key]:reg,questPersistentIdea:{idea:"Initial",dialogueTitle:"Idée test",boundPath:"/c/idea-test"}},tabs});await e.api.boot();
  const details=row(e).children.find(x=>x.tagName==="DETAILS");await control(details,"Retirer le contenu de la fiche").emit("click");
  assert.equal(registry.lookup(e.localData[key],"idea",I).fiche,undefined);assert.equal(e.localData.questPersistentIdea,undefined);assert.ok(control(row(e),"Retrouver"));
+});
+
+test("migration recovers a durable legacy route without any session", async () => {
+ const e=fake({local:{questPersistentIdea:{idea:"Initial", dialogueTitle:"Idée test",boundPath:"/c/idea-test"}}});
+ await e.api.boot();
+ assert.equal(registry.lookup(e.localData[key],"idea",I).fiche.initial,"Initial");
+ assert.ok(control(row(e),"Retrouver"));
+});
+
+test("migration does not copy an unbound legacy idea onto two conversations with identical text", async () => {
+ const e=fake({local:{questPersistentIdea:{idea:"Same"}},session:{
+  "q000DraftWindow:1":{idea:"Same",boundPath:"/c/idea-test"},
+  "q000DraftWindow:2":{idea:"Same",boundPath:"/c/another-idea"}
+ }});
+ await e.api.boot();
+ assert.equal(e.localData[key].entries.length,2);
+ assert.ok(e.localData[key].entries.every(entry=>!entry.fiche));
+});
+
+test("closing the pending support tab enables explicit creation again", async () => {
+ const e=fake();
+ await e.api.boot();
+ await e.api.prepareSupport();
+ e.removeTab(101);
+ await drain();
+ assert.equal(control(tech(e),"Retrouver l’onglet en attente"),undefined);
+ assert.ok(control(tech(e),"Créer une assistance"));
+ assert.equal(e.created.length,1);
+ await e.api.prepareSupport();
+ assert.equal(e.created.length,2);
+});
+
+test("pending support and saved linkage are independent across support association and unlink", async () => {
+ const e=fake({tabs});
+ await e.api.boot();
+ await e.api.prepareSupport();
+ e.changeTab(101,{url:S,kind:"support"});
+ await e.api.associateSupport();
+ assert.equal(e.sessionData["q000SupportTab:1"],undefined);
+ const detail=tech(e).children.find(x=>x.tagName==="DETAILS");
+ await control(detail,"Retirer la liaison").emit("click");
+ await drain();
+ assert.equal(registry.lookup(e.localData[key],"support"),null);
+ assert.ok(control(tech(e),"Créer une assistance"));
+ assert.equal(e.created.length,1);
+});
+
+test("preparation and matching listener leave registry empty until explicit association", async () => {
+ const e=fake();
+ await e.api.boot();
+ e.api.setIdea("Une idée de test");
+ await e.nodes.prepare.emit("click");
+ await e.nodes.launch.emit("click");
+ e.changeTab(101,{url:I,kind:"idea"});
+ await e.api.observe();
+ assert.equal(e.localData[key].entries.length,0);
+ assert.equal(e.api.getState().boundPath,null);
+ await e.api.associateMain();
+ assert.equal(registry.lookup(e.localData[key],"idea",I).route,I);
+ assert.equal(e.api.getState().boundPath,"/c/idea-test");
+ assert.equal(e.created.length,1);
+});
+
+test("retrieval does not focus a rewritten route or a tab from another window", async () => {
+ const e=fake({local:{[key]:legacy()},tabs:[
+  {...tabs[1],url:"https://chatgpt.com/g/group/c/support-test"},
+  {...tabs[1],id:3,windowId:2}
+ ]});
+ await e.api.boot();
+ await e.api.retrieveDialogue("support",S);
+ assert.deepEqual(e.updated,[]);
+ assert.equal(e.created[0].url,S);
+ assert.equal(e.created[0].windowId,1);
+ assert.equal(e.scripts.length,0);
+});
+
+test("switching tabs updates active status without deleting an unsaved reformulation", async () => {
+ const reg=registry.put(legacy(),{...registry.lookup(legacy(),"idea",I),fiche:{initial:"Initial",current:"Original"}});
+ const e=fake({tabs,local:{[key]:reg}});
+ await e.api.boot();
+ await e.api.refreshDialogueNav();
+ const details=row(e).children.find(x=>x.tagName==="DETAILS");
+ const editor=details.children.find(x=>x.tagName==="TEXTAREA");
+ editor.value="Révision non enregistrée";
+ e.activate(2);
+ await e.api.refreshDialogueNav();
+ assert.ok(tech(e).children[1].textContent.includes("Actif"));
+ assert.strictEqual(row(e).children.find(x=>x.tagName==="DETAILS"),details);
+ assert.equal(editor.value,"Révision non enregistrée");
+});
+
+test("retry never opens an assistance and never injects a sent dialogue", async () => {
+ const e=fake();
+ await e.api.boot();
+ await e.api.retrySupport();
+ assert.equal(e.created.length,0);
+ await e.api.prepareSupport();
+ const count=e.scripts.length;
+ e.changeTab(101,{url:S,kind:"support"});
+ await e.api.retrySupport();
+ await e.api.retrievePendingSupport();
+ assert.equal(e.created.length,1);
+ assert.equal(e.scripts.length,count);
+ assert.equal(e.localData[key].entries.length,0);
 });

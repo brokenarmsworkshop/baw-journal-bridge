@@ -59,7 +59,7 @@ export function suggestDialogueTitle(idea){
  return s?s.charAt(0).toLocaleUpperCase("fr")+s.slice(1):"";
 }
 
-export function inspectIdeaOpening(expected){
+export function inspectIdeaOpening(expected,includeInitial=false){
  if(location.origin!=="https://chatgpt.com"||!/^\/c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname))return null;
  const norm=s=>String(s??"").normalize("NFC").replace(/[\u200B\uFEFF]/g,"").replace(/\s+/g," ").trim();
  for(const selector of ['[data-message-author-role="user"]','[data-turn="user"]','[data-author-role="user"]','[class~="group/user-message"]']){
@@ -71,7 +71,7 @@ export function inspectIdeaOpening(expected){
    const text=norm(raw);
    if(expected?text!==norm(expected):!(text.startsWith("INITIALISATION — BAW Journal Bridge / Q-000 ")&&text.includes("MON IDÉE (texte utilisateur) :")))continue;
    const identity=text.match(/^INITIALISATION — BAW Journal Bridge \/ Q-000 Repère BJB-([a-f0-9]{12}) · rôle projet · Nom local : (.{1,80}?) Fin du repère BJB\./u);
-   return {matched:true,title:identity?identity[2]:"",id:identity?identity[1]:null};
+   const marker="MON IDÉE (texte utilisateur) :";const at=text.indexOf(marker);return {matched:true,title:identity?identity[2]:"",id:identity?identity[1]:null,...(includeInitial&&at>=0?{initial:text.slice(at+marker.length).trim().slice(0,4000)}:{})};
   }
   return null;
  }

@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "BAW Journal Bridge",
+  "name": "BAW Journal Bridge — Laboratoire",
   "version": "0.6.14",
   "description": "Coordinate AI project conversations with optional GitHub.",
   "permissions": [
@@ -15,7 +15,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "public-journal-bridge@broken-arms-workshop.fr",
+      "id": "lab-journal-bridge@broken-arms-workshop.fr",
       "strict_min_version": "128.0"
     }
   },
@@ -37,7 +37,7 @@
     "96": "icons/bridge-toolbar.png"
   },
   "sidebar_action": {
-    "default_title": "BAW Journal Bridge",
+    "default_title": "BAW Journal Bridge — Laboratoire",
     "default_panel": "quest.html",
     "default_icon": "icons/bridge-toolbar.png",
     "open_at_install": false

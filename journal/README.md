@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-09 — Quêtes vivantes, audit proportionné et retour 0.6.15](2026-12-09-quest-audit.md)
 - [2026-12-09 — Puissance proportionnée et jalons Sparkie](2026-12-09-sparkie-principes.md)
 - [2026-12-09 — Parcours narratif adaptatif](2026-12-09-parcours-narratif.md)
 - [2026-12-09 — Sparkle, modèle d'expérience et recette 0.6.13](2026-12-09-sparkle.md)

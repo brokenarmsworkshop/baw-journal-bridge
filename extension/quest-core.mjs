@@ -30,7 +30,7 @@ export function fillComposer(prompt,probeOnly=false){
  if(typeof prompt!=="string"||prompt.length<1||prompt.length>14000)return {code:"invalid-prompt"};
  if(document.querySelector('[data-message-author-role="user"],[data-message-author-role="assistant"]'))return {code:"not-empty-chat"};
  const visible=e=>e&&e.isConnected&&e.getClientRects().length>0;
- const selectors=['#prompt-textarea','#prompt-textarea textarea','#prompt-textarea [contenteditable="true"]','textarea[data-testid="prompt-textarea"]','main form textarea[name="prompt"]','main form [contenteditable="true"][role="textbox"]','main form textarea'];
+ const selectors=['#prompt-textarea','#prompt-textarea textarea','#prompt-textarea [contenteditable="true"]','textarea[data-testid="prompt-textarea"]','main form textarea[name="prompt"]','main form [contenteditable="true"][role="textbox"]','main form:has([data-testid="send-button"]) textarea'];
  const groups=selectors.map(s=>[...document.querySelectorAll(s)].filter(e=>visible(e)&&((e.tagName==="TEXTAREA"&&!e.disabled&&!e.readOnly)||e.isContentEditable)));
  const preferred=[...new Set(groups.slice(0,4).flat())];
  const candidates=preferred.length?preferred:[...new Set(groups.slice(4).flat())];

@@ -14,7 +14,7 @@ function saveDraft(){
  saveQueue=saveQueue.catch(()=>{}).then(async()=>{
   await browser.storage.session.set({[draftKey]:data});
   if(persistent)await browser.storage.local.set({questPersistentIdea:{idea:data.idea}});
-  else await browser.storage.local.remove("questPersistentIdea");
+  // A non-persistent draft in a separate window must not erase the saved idea.
   $("draft-state").textContent=persistent?"Idée conservée sur cet appareil.":"Idée conservée pendant cette session Firefox.";
  }).catch(()=>{$("draft-state").textContent="Sauvegarde non confirmée. Copiez votre idée avant de quitter.";});
  return saveQueue;
@@ -31,7 +31,13 @@ function restoreDraft(data){
 }
 $("idea").addEventListener("input",saveDraft);
 $("cadrage").addEventListener("input",saveDraft);
-$("persist-idea").addEventListener("change",saveDraft);
+$("persist-idea").addEventListener("change",async()=>{
+ if(!ready||privateWindow)return;
+ await saveDraft();
+ if(!$("persist-idea").checked){
+  try{await browser.storage.local.remove("questPersistentIdea");$("draft-state").textContent="Idée conservée uniquement pendant cette session Firefox.";}catch{$("draft-state").textContent="Retrait de la copie locale non confirmé.";}
+ }
+});
 $("forget-idea").addEventListener("click",async()=>{
  if(!ready||launching)return;
  halt();ownedTabId=null;prompt="";started=null;replyChars=null;replySeen=false;

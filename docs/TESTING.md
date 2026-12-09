@@ -87,3 +87,5 @@ Revue Q-000 : 19 assertions moteur + 78 références HTML contrôlées + 36 asse
 
 ## 0.6.13 — REC-005 / REC-006
 Retour utilisateur 0.6.12 : nouvel onglet ouvert mais pas de préremplissage ; temps et tokens estimés affichés ; idée perdue au retour. Recharger le panneau, vérifier reprise du brouillon, de la consigne et du cadrage dans la même fenêtre. Fermer Firefox puis vérifier idée seule si option locale activée. Oublier et vérifier suppression. Refuser accès puis réessayer dans onglet racine actif : diagnostic précis, champ unique, aucun écrasement, aucun envoi. Tester notamment interface sans compte. Aucune reprise d'observation automatique au rechargement. Comparer les compteurs uniquement comme estimations visibles.
+
+Vérifier aussi qu'un formulaire non reconnu ne reçoit aucun texte, et qu'une fenêtre non persistante n'efface pas la copie durable existante. Stockage durable unique au profil, non synchronisé.

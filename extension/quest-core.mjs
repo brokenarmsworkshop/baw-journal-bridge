@@ -17,7 +17,7 @@ export function parseOpportunity(text){const matches=String(text??"").split(/\r?
 
 export function isChatRoot(url){return typeof url==="string"&&/^https:\/\/chatgpt\.com\/$/.test(url);}
 
-export function isChatThread(url){return typeof url==="string"&&/^https:\/\/chatgpt\.com\/(?:c\/[A-Za-z0-9-]+\/?)?$/.test(url);}
+export function isChatThread(url){return typeof url==="string"&&/^https:\/\/chatgpt\.com\/(?:c\/[A-Za-z0-9_-]+\/?)?$/.test(url);}
 
 export function summarizeSession(input={}){
  const chars=Number.isFinite(input.promptChars)&&input.promptChars>=0?Math.floor(input.promptChars):null;

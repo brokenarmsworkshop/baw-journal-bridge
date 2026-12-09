@@ -92,3 +92,5 @@ Vérifier aussi qu'un formulaire non reconnu ne reçoit aucun texte, et qu'une f
 
 ## 0.6.14 — REC-007/008
 Vérifier sur Firefox réel : démarrage compact, aperçu et consentement, préremplissage inchangé, balise CONTINUER puis EXPORT sur tour suivant, absence de balise et DOM alternatif, reprise explicite après fermeture panneau, arrêt si autre conversation, consentement mots-clés, différences de pistes, aucun nouveau droit, onglets accessibles, modes Sparkle et mouvement réduit, notes validées/retirées/réactivées et export sans Git, compte et alternatives non imposés. Suite Node non exécutée ici.
+
+0.6.14 : 10 assertions moteur + 199 contrôles statiques/ciblés + 33 assertions DOM/API simulées avant dernier delta ; dernier delta 193 références et syntaxe vérifiées. Vérifier la lisibilité du statut sans ouvrir le diagnostic, le repli après reprise, le journal et les trois modes d'effets. Aucun test de rendu ou navigateur réel.

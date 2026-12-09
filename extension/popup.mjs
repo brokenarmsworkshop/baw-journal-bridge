@@ -21,6 +21,12 @@ $("theme-choice").addEventListener("change",()=>{
 });
 browser.storage.local.get("appearance").then(saved=>{if(!themeEdited) applyTheme(saved.appearance);}).catch(()=>{});
 
+import {demoModels,demoRoles,demoTransmission} from "./demo.mjs";
+function renderDemo(){const roles=demoRoles($("demo-context").value||"association");$("demo-agents").replaceChildren(...roles.map(r=>{const p=document.createElement("p");p.textContent=r.role+" — "+r.label;return p;}));$("demo-result").textContent="";}
+$("open-local-demo").addEventListener("click",()=>{setView("demo");renderDemo();});
+$("demo-context").addEventListener("change",renderDemo);
+$("demo-step").addEventListener("click",()=>{$("demo-result").textContent=demoTransmission($("demo-context").value||"association");});
+$("demo-exit").addEventListener("click",()=>setView("git"));
 function projectLabel(p){return p.name+" · "+(p.visibility==="public"?"Public":p.visibility==="private"?"Privé":"Visibilité à vérifier");}
 function renderProjects() {
  for (const id of ["project", "manage-project", "git-project"]) {
@@ -144,10 +150,10 @@ let lastView="main",activeView="main";
 function setView(view) {
  if(view==="settings"){if(activeView!=="settings")lastView=activeView;else view=lastView;}
  activeView=view;
- for (const name of ["main", "manage", "transmissions", "settings","git"]) {
+ for (const name of ["main", "manage", "transmissions", "settings","git","demo"]) {
   $(name + "-panel").hidden = name !== view;
   const control=name==="git"?$("header-git"):$(name+"-view");
-  control.setAttribute(name==="settings"?"aria-expanded":"aria-pressed",String(name===view));
+  control?.setAttribute(name==="settings"?"aria-expanded":"aria-pressed",String(name===view));
  }
  if(view==="git")refreshGitPanel().catch(()=>{});
 

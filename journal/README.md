@@ -1,5 +1,6 @@
 # Project journal
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.
+- [2026-12-09 — démonstration locale et direction UI 0.6.10](2026-12-09-local-demo.md)
 - [2026-12-09 — visibilité et bibliothèque pédagogique 0.6.9](2026-12-09-contexts.md)
 - [2026-12-08 — activation Git des agents et espace de travail 0.6.0](2026-12-08-git-agents.md)
 - [2026-12-08 — nom du jeton GitHub modifiable 0.6.8](2026-12-08-editable-token-name.md)

@@ -70,3 +70,6 @@ The simulated import also verifies automatic repository listing and local regist
 
 ## 0.6.9 — recette à effectuer
 Vérifier le profil public sans jeton, les libellés de visibilité après import public/privé, les anciens profils (visibilité inconnue), le bandeau actif, les liens du catalogue et du cas fictif. Vérifier la préservation des associations et la gestion des jetons. Aucun test Node ni Firefox exécuté pour ce lot dans cet environnement.
+
+## 0.6.10
+Tests ajoutés : node --test tests/test_demo.mjs (non exécutés ici). Recette : ouvrir la démonstration sans jeton, changer chacun des huit contextes, simuler, quitter et contrôler que le projet réel et les jetons ne changent pas. Vérifier absence d'envoi depuis la simulation, retour Git et autres vues. Tester les trois thèmes existants. Refonte visuelle différée.

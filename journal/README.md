@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-09 — Q-000, interface candidate 0.6.12](2026-12-09-q000-candidate.md)
 - [2026-12-09 — Q-000, moteur candidat](2026-12-09-q000-core.md)
 - [2026-12-09 — Living Bridge et retour au cas zéro](2026-12-09-living-bridge.md)
 Start here. Read the current HEAD, roadmap, rules and relevant mandate at the same commit.

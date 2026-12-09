@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "BAW Journal Bridge",
-  "version": "0.6.11",
+  "version": "0.6.12",
   "description": "Coordinate AI project conversations with optional GitHub.",
   "permissions": [
     "clipboardWrite",
@@ -38,7 +38,7 @@
   },
   "sidebar_action": {
     "default_title": "BAW Journal Bridge",
-    "default_panel": "popup.html",
+    "default_panel": "quest.html",
     "default_icon": "icons/bridge-toolbar.png",
     "open_at_install": false
   }

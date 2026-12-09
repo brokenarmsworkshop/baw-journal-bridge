@@ -79,3 +79,6 @@ Le retour utilisateur confirme la visualisation du contexte associatif et de la 
 
 ## 0.6.11 REC-000
 Profil Firefox neuf sans Sync ni sessions fournisseur. Charger édition laboratoire, vérifier aucun projet sélectionné, Git facultatif, idée vide, copie manuelle et ouverture ChatGPT, panneau IA distinct, choix déclarés, bouton déconnexion, conservation du profil standard. Tester déconnexion et arrêt surveillance. Tests Node ajoutés/adaptés, non exécutés ici. Ne pas annoncer une recette complète.
+
+## 0.6.12 candidate Q-000
+Lancer node --test tests/test_quest_core.mjs tests/test_quest_ui.mjs puis suite complète et node --check. Vérifier Firefox Linux/Windows : profil normal vierge, permissions refusées puis accordées, nouvel onglet uniquement, champ vide, jamais d'envoi automatique, changement d'URL, brouillon existant, fermeture, arrêt observation, réponse non liée, lecture volontaire, export, animation réduite, reprise profil standard. Le nouveau panneau n'altère pas les données historiques. Recette réelle non effectuée dans ce lot.

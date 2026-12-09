@@ -33,7 +33,7 @@
 <section class="panel"><h2>Git · Démarrage</h2><ol class="onboarding-steps"><li>Choisis un espace de travail existant, ou connecte GitHub pour en créer un.</li><li>Active le jeton du bon compte puis importe un dépôt si nécessaire.</li><li>Confirme ta session ChatGPT.</li><li>Active les agents depuis l’espace Agents.</li></ol><p id="git-feedback" role="status" aria-live="polite">Aucun compte connecté.</p></section>
 <section class="panel">
 <h2>1. Espace de travail</h2><label for="git-project">Projets déjà ajoutés au Bridge</label>
-<select id="git-project"></select>
+<select id="git-project"></select><p id="git-public-guide" class="hint">Sans compte GitHub connecté, le projet officiel BAW Journal Bridge est proposé en lecture publique. Vous pouvez aussi consulter le cas d’étude de démonstration ci-dessous.</p><p><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/main/contexts/association/CASE-STUDY.md" target="_blank" rel="noopener noreferrer">Découvrir le cas d’étude fictif : projet associatif</a></p>
 <button id="git-open-project" class="primary">Utiliser ce projet</button>
 <button id="git-edit-project" class="quiet">Modifier ses réglages</button>
 <p class="hint">Aucun projet disponible ? Connecte un compte GitHub ci-dessous, puis importe un dépôt.</p></section><section class="panel"><h2>2. Comptes et jetons GitHub</h2>
@@ -87,7 +87,7 @@
 <button id="add-project" class="primary">Vérifier et enregistrer</button>
 </details>
 <details class="panel">
-<summary>Créer un nouveau projet</summary>
+<summary>Créer un nouveau projet</summary><p>Choisissez la visibilité sur GitHub lors de la création :</p><p><strong>Public</strong> <abbr title="Les fichiers et leur historique sont accessibles à tous. Ne publiez aucun secret ni donnée confidentielle.">ⓘ</abbr> — accessible à tous.</p><p><strong>Privé</strong> <abbr title="Accès réservé aux personnes autorisées. Les données restent hébergées chez GitHub ; privé ne signifie pas local.">ⓘ</abbr> — accès restreint.</p><p><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/main/contexts" target="_blank" rel="noopener noreferrer">Choisir un contexte dans la bibliothèque de modèles</a></p>
 <ol><li>Crée un dépôt GitHub.</li><li>Ajoute les fichiers du modèle au dépôt.</li><li>Reviens ici, actualise la liste et importe ton dépôt.</li></ol>
 <button id="git-new-repo" class="primary">Créer le dépôt sur GitHub</button>
 <button id="git-template" class="secondary">Voir les fichiers du modèle</button>
@@ -110,7 +110,7 @@
 
 </main>
 <section id="settings-panel" class="settings-menu" hidden aria-label="Menu des paramètres">
-<details class="panel settings-group" id="appearance-group"><summary>Apparence <span class="version">0.6.8</span></summary>
+<details class="panel settings-group" id="appearance-group"><summary>Apparence <span class="version">0.6.9</span></summary>
 <label for="theme-choice">Apparence</label><select id="theme-choice"><option value="auto">Automatique — Firefox</option><option value="light">Claire</option><option value="dark">Sombre</option></select><p class="hint">Par défaut, le Bridge suit le thème de l’environnement signalé par Firefox.</p>
 <p id="tab-context" class="context-label" role="status">Identification de l’onglet…</p>
 <label for="role">Agent de travail</label><input id="role" value="A00" maxlength="6" autocomplete="off">

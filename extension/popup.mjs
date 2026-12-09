@@ -5,7 +5,7 @@ import {issueSignal,issuedFor,parseSignal} from "./protocol.mjs";
 import {scanIssuedSignals} from "./signal-scan.mjs";
 import {setSignalBadges} from "./signal-badges.mjs";
 import {githubOrigin, mandatesUrl, readGitAgents, linkNewConversation, hasOpeningMessage} from "./git-agents.mjs";
-import {normalizeToken,readAccount,listRepos,checkProfile} from "./git-account.mjs";
+import {normalizeToken,readAccount,listRepos,checkProfile,gitGet} from "./git-account.mjs";
 import {enableBjb} from "./bjb-enable.mjs";
 const $=id=>document.getElementById(id);
 function applyTheme(value) {
@@ -21,13 +21,14 @@ $("theme-choice").addEventListener("change",()=>{
 });
 browser.storage.local.get("appearance").then(saved=>{if(!themeEdited) applyTheme(saved.appearance);}).catch(()=>{});
 
+function projectLabel(p){return p.name+" · "+(p.visibility==="public"?"Public":p.visibility==="private"?"Privé":"Visibilité à vérifier");}
 function renderProjects() {
  for (const id of ["project", "manage-project", "git-project"]) {
   const select = $(id);
   const selected = select.value;
   select.replaceChildren(new Option("— Choisir un projet —",""));
   for (const [value, profile] of Object.entries(projects)) {
-   select.add(new Option(profile.name, value));
+   select.add(new Option(projectLabel(profile), value));
   }
   if (Object.hasOwn(projects, selected)) select.value = selected; else select.value="";
  }
@@ -352,6 +353,8 @@ async function saveProject(){
  if(editingProject&&(projects[id].repo!==form.repo||projects[id].branch!==form.branch))throw Error("Pour un autre dépôt ou une autre branche, crée un nouveau projet.");
  if(!await browser.permissions.request({origins:[githubOrigin]}))throw Error("Autorisation GitHub refusée. Aucun projet enregistré.");
  const token=(await browser.storage.session.get("gitToken")).gitToken||"";
+ let metadata;try{metadata=await gitGet("/repos/"+form.repo,token);}catch{/* Unknown visibility is never inferred from an access failure. */}
+ form.visibility=metadata?.private===true?"private":metadata?.private===false?"public":"unknown";
  const {checks,agents}=await verifyProjectFiles(form,token);
  renderChecks(checks);
  if(checks.some(x=>!x.ok)){projectFeedback("Import impossible. Vérifie les fichiers signalés plus bas ou corrige les réglages manuels.");$("project-config").open=true;return;}
@@ -449,7 +452,7 @@ function setHeader(route,kind,label,storageOk){
  const linked=route&&route.project===$("project").value;
  const readyGit=isProjectVerified($("project").value);
  const associated=selected&&routes.some(r=>r.project===$("project").value);
- $("header-project").textContent=selected?selected.name:"Aucun projet actif";
+ $("header-project").textContent=selected?projectLabel(selected):"Aucun projet actif";
  $("header-agent").textContent=linked?routeTitle(route):route?"Chat d’un autre projet":"—";
  paintGitHeader();
  $("header-chat").dataset.state=linked?(kind==="on"?"on":"warn"):"warn";
@@ -611,6 +614,7 @@ async function refreshGitPanel(){
  const expired=gitAccount?.expiresAt&&gitAccount.expiresAt<=Date.now();
  const rejected=expired||gitAccount?.rejected;
  const connected=gitAccount&&gitToken&&!rejected;
+ $("git-public-guide").hidden=!!connected;
  const state=$("git-account-state");
  state.dataset.state=rejected?"error":connected?"on":"warn";
  state.textContent=connected||rejected?
@@ -718,7 +722,7 @@ async function loadRepositories(){
   if(item&&requestId===reposRequestId){item.access={repos:result.repos.map(r=>r.repo),truncated:result.truncated,checkedAt:Date.now()};await setTokenRegistry(registry.tokens,registry.activeId);await renderTokenList();}
   if(requestId!==reposRequestId)return;
   const previous=$("git-repos").value;
-  $("git-repos").replaceChildren(new Option("Choisir un dépôt",""),...availableRepos.map(r=>new Option(r.repo+(r.private?" · privé":""),r.repo)));
+  $("git-repos").replaceChildren(new Option("Choisir un dépôt",""),...availableRepos.map(r=>new Option(r.repo+(r.private?" · privé":" · public"),r.repo)));
   if(availableRepos.some(r=>r.repo===previous))$("git-repos").value=previous;
   $("git-choose-repo").disabled=!$("git-repos").value;
   projectFeedback(availableRepos.length?availableRepos.length+" dépôt(s) accessible(s)."+(result.truncated?" Liste limitée à 1 000 entrées.":""):"Aucun dépôt accessible. Vérifie les dépôts sélectionnés dans ton jeton.");

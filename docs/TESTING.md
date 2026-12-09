@@ -67,3 +67,6 @@ The simulated import also verifies automatic repository listing and local regist
 6. Activer le premier interrupteur, vérifier que le second s’éteint. Neutraliser, contrôler le bandeau ; réactiver.
 7. Retirer un jeton inactif, vérifier que l’autre demeure. Révoquer un jeton de test sur GitHub puis revérifier : rouge si refusé.
 8. Fermer et rouvrir le panneau : projet et jetons de session conservés. Redémarrer Firefox : secrets oubliés, projet conservé. Ne jamais copier les secrets dans les logs.
+
+## 0.6.9 — recette à effectuer
+Vérifier le profil public sans jeton, les libellés de visibilité après import public/privé, les anciens profils (visibilité inconnue), le bandeau actif, les liens du catalogue et du cas fictif. Vérifier la préservation des associations et la gestion des jetons. Aucun test Node ni Firefox exécuté pour ce lot dans cet environnement.

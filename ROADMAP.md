@@ -29,3 +29,6 @@ No promised dates or unlimited hosted service. Local mode must remain usable wit
 See [naming and versioning](docs/VERSIONING.md), [testing](docs/TESTING.md), and [creation history](docs/DEVELOPMENT-HISTORY.md). BJB/1 manual recognition and automatic detection are implemented; the user confirmed the corrected activation works; detailed automatic regression remains pending. Authentication is not implemented.
 
 Visual design and asset attribution: [design](docs/DESIGN.md), [credits](CREDITS.md).
+
+## Bibliothèque pédagogique — décision du 9 décembre 2026
+Priorité immédiate inchangée : recette des connexions GitHub et séparation Git/IA. Incrément 0.6.9 : visibilité des profils, découverte publique, accès à un cas fictif et catalogue initial. Recette réelle et tests automatisés à exécuter. Ensuite : démonstration interactive isolée, format de packs versionnés, import explicite et modèles réutilisables. Cadence éditoriale cible après stabilisation : un contexte par mois, avec cas d’étude, mandats justifiés, exercices, limites et annonce communautaire. Aucun engagement de date fixe. Voir [catalogue](contexts/README.md).

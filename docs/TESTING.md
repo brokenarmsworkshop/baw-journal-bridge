@@ -82,3 +82,5 @@ Profil Firefox neuf sans Sync ni sessions fournisseur. Charger édition laborato
 
 ## 0.6.12 candidate Q-000
 Lancer node --test tests/test_quest_core.mjs tests/test_quest_ui.mjs puis suite complète et node --check. Vérifier Firefox Linux/Windows : profil normal vierge, permissions refusées puis accordées, nouvel onglet uniquement, champ vide, jamais d'envoi automatique, changement d'URL, brouillon existant, fermeture, arrêt observation, réponse non liée, lecture volontaire, export, animation réduite, reprise profil standard. Le nouveau panneau n'altère pas les données historiques. Recette réelle non effectuée dans ce lot.
+
+Revue Q-000 : 19 assertions moteur + 78 références HTML contrôlées + 36 assertions DOM/Firefox simulés sur commit 86ef351. Ces contrôles ne remplacent ni les tests Node ni la recette réelle. Vérifier également le passage manuel et la révocation, le texte de consentement et l'arrêt des animations.

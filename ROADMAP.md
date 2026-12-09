@@ -52,3 +52,5 @@ REC-002 parcours confus ; REC-003 état Firefox/ChatGPT insuffisamment détecté
 0.6.12 : développement candidat Q-000 sur branche isolée ; premier moteur de consigne, filtrage URL, estimation volontaire et signal non exécutable. Interface et recette à compléter avant promotion.
 
 0.6.12 candidate REC-000 : entrée Q-000 distincte, esthétique locale CSS/SVG avec animations réduites, consigne contextualisée, préremplissage volontaire d'un nouvel onglet et repli manuel, observation limitée à la première conversation, export relu, premières estimations optionnelles. Retour vers le panneau historique ; aucune migration destructive. Qualification Firefox et suite Node requises avant intégration main. Pas de projet ChatGPT créé automatiquement ni de mesures énergétiques réelles.
+
+Candidate laboratoire : première arche visuelle et deux voies après réponse (compte/projet ou export sans compte), observation ciblée et contrôles de révocation, estimations volontaires. Préparation de la recette réelle ; aucune validation standard.

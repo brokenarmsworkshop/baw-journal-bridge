@@ -57,7 +57,7 @@ $("prepare").addEventListener("click",()=>{
  try{prompt=buildPrompt($("idea").value,{os});$("preview").value=prompt;$("hero").dataset.stage="prepared";show("idea-panel",false);show("preview-panel");show("env-panel");feedback("Votre message est prêt. Vous décidez de la suite.");refreshEnvironment();}
  catch(e){feedback(e.message);}
 });
-$("edit").addEventListener("click",()=>{if(launching)return;halt();prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("hero").dataset.stage="seed";show("preview-panel",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);show("idea-panel");$("idea").focus();feedback("");});
+$("edit").addEventListener("click",()=>{if(launching)return;halt();prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("hero").dataset.stage="seed";show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);show("idea-panel");$("idea").focus();feedback("");});
 $("metrics").addEventListener("change",()=>{started=$("metrics").checked?Date.now():null;replyChars=null;paintMetrics()});
 $("acceptance").addEventListener("change",paintMetrics);
 $("launch").addEventListener("click",async()=>{
@@ -84,7 +84,7 @@ $("launch").addEventListener("click",async()=>{
    await sleep(500);
   }
   if(result!=="filled"){feedback("Préremplissage non confirmé ("+result+"). Aucun envoi effectué. Copiez le message ou collez-le vous-même.");show("progress-panel");return;}
-  tabId=t.id;observing=true;show("stop");
+  tabId=t.id;observing=true;show("stop");show("manual-next");
   feedback("Message prérempli. Relisez-le puis cliquez vous-même sur Envoyer dans ChatGPT.");
   await refreshEnvironment();
  }catch{feedback("Ouverture ou préremplissage impossible. Aucun envoi automatique. La copie manuelle reste disponible.")}
@@ -92,8 +92,9 @@ $("launch").addEventListener("click",async()=>{
 });
 $("manual").addEventListener("click",async()=>{if(!prompt)return;try{await navigator.clipboard.writeText(prompt);feedback("Message copié. Collez-le dans ChatGPT et envoyez-le vous-même.");show("progress-panel")}catch{feedback("Copie indisponible. Sélectionnez le texte préparé.")}});
 $("open-manual").addEventListener("click",async()=>{try{await browser.tabs.create({windowId:windowId??undefined,url:"https://chatgpt.com/"});show("progress-panel")}catch{feedback("Impossible d’ouvrir ChatGPT.")}});
+$("manual-next").addEventListener("click",()=>{show("progress-panel");$("opportunity").textContent="Vous indiquez avoir obtenu une réponse. Choisissez la suite ; aucun résultat n’a été vérifié par cette action.";feedback("Parcours manuel : vous pouvez conserver votre cadrage ou créer un projet.");});
 $("stop").addEventListener("click",()=>{halt();feedback("Observation arrêtée. Votre onglet et votre session restent ouverts.")});
-$("revoke").addEventListener("click",async()=>{if(launching)return;halt();try{await browser.permissions.remove({origins:[HOST]});await refreshEnvironment();feedback("Autorisation ChatGPT retirée du Bridge. Le site et vos comptes ne sont pas déconnectés.")}catch{feedback("Retrait non confirmé. Vérifiez les permissions du module dans Firefox.")}});
+$("revoke").addEventListener("click",async()=>{if(launching)return;halt();try{await browser.permissions.remove({origins:[HOST]});if(await browser.permissions.contains({origins:[HOST]}))throw Error("permission retained");await refreshEnvironment();feedback("Autorisation ChatGPT retirée du Bridge. Le site et vos comptes ne sont pas déconnectés.")}catch{feedback("Retrait non confirmé. Vérifiez les permissions du module dans Firefox.")}});
 $("capture").addEventListener("click",async()=>{
  if(!observing||tabId===null)return;
  const e=epoch,id=tabId;
@@ -122,7 +123,7 @@ async function boot(){
   for(const name of ["onActivated","onCreated","onRemoved","onUpdated","onAttached","onDetached"])browser.tabs[name]?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
   browser.windows.onCreated?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});browser.windows.onRemoved?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
   browser.permissions.onRemoved?.addListener(()=>{if(!$("env-panel").hidden)refreshEnvironment()});
-  setInterval(()=>{if(!$("env-panel").hidden)refreshEnvironment();paintMetrics()},2000);
+  setInterval(()=>{if(document.hidden)return;if(observing&&!$("env-panel").hidden)refreshEnvironment();if(started!==null)paintMetrics()},2000);
  }catch{feedback("Certaines informations Firefox sont indisponibles. Le parcours manuel reste accessible.")}
 }
 boot();

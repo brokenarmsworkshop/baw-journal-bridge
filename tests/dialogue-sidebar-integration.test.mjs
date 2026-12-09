@@ -93,3 +93,19 @@ test("unknown registry version is not overwritten",async()=>{
  const raw={version:99,entries:[]};const e=fake({local:{[key]:raw},tabs});await e.api.boot();assert.equal(e.api.getState().registryReady,false);assert.equal(e.localData[key].version,99);await e.api.prepareSupport(false);assert.equal(e.created.length,0);
 });
 test("HTML IDs referenced by actual sidebar exist and are unique",()=>{assert.equal(new Set(ids).size,ids.length);const used=[...read("extension/quest.mjs").matchAll(/\$\("([^"]+)"\)/g)].map(x=>x[1]);assert.equal(used.filter(id=>!ids.includes(id)).length,0)});
+
+test("corrupted local registry is not silently rewritten",async()=>{
+ const raw={version:1,entries:[{role:"idea",route:"https://bad.invalid/c/x"}]};const e=fake({local:{[key]:raw},tabs});await e.api.boot();assert.equal(e.api.getState().registryReady,false);assert.equal(e.localData[key].entries[0].route,raw.entries[0].route);await e.api.prepareSupport(false);assert.equal(e.created.length,0);
+});
+test("real opening probe separates role and preserves original line breaks only when requested",()=>{
+ const text="INITIALISATION — BAW Journal Bridge / Q-000\n\nMON IDÉE (texte utilisateur) :\nPremière ligne\nDeuxième ligne";
+ const make=(fn,raw)=>new Function("location","document","return ("+fn.toString()+")")({origin:"https://chatgpt.com",pathname:"/c/test"},{querySelectorAll:()=>[{innerText:raw,textContent:raw,getClientRects:()=>[1]}]});
+ const probe=make(access.inspectIdeaOpening,text);assert.equal(probe("",false).initial,undefined);assert.equal(probe("",true).initial,"Première ligne\nDeuxième ligne");assert.equal(probe("incorrect",true),null);
+ assert.equal(make(access.inspectSupportOpening,access.SUPPORT_PROMPT)(access.SUPPORT_PROMPT),true);assert.equal(make(access.inspectSupportOpening,text)(access.SUPPORT_PROMPT),false);assert.equal(make(access.inspectIdeaOpening,access.SUPPORT_PROMPT)("",true),null);
+});
+test("removing fiche content keeps association and clears the matching persistent copy",async()=>{
+ const reg=registry.put(legacy(),{...registry.lookup(legacy(),"idea",I),fiche:{initial:"Initial",current:"Reformulated"}});
+ const e=fake({local:{[key]:reg,questPersistentIdea:{idea:"Initial",dialogueTitle:"Idée test",boundPath:"/c/idea-test"}},tabs});await e.api.boot();
+ const details=row(e).children.find(x=>x.tagName==="DETAILS");await control(details,"Retirer le contenu de la fiche").emit("click");
+ assert.equal(registry.lookup(e.localData[key],"idea",I).fiche,undefined);assert.equal(e.localData.questPersistentIdea,undefined);assert.ok(control(row(e),"Retrouver"));
+});

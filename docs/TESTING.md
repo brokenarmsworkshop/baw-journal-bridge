@@ -97,3 +97,6 @@ Vérifier sur Firefox réel : démarrage compact, aperçu et consentement, prér
 
 ## 0.6.15 — recette hublot
 Vérifier nouvelle installation laboratoire, reprise 0.6.14, écrans étroits et clavier, modes sans/discret/ludique et mouvement réduit, animation finie, panneau caché, préremplissage et secours, signal CONTINUER/EXPORT/PROJET, apparition contextuelle et report, journal sans perte, métriques désactivées et bilan après deux heures écoulées consenties. 290 contrôles V8 + 13 assertions DOM simulé du Living Engine réussis. Nouveau test Node à exécuter. Suite Node et recette réelle non exécutées.
+
+## 0.6.23 — registre et navigation
+9 tests registre + 18 tests intégration simulée/structure exécutés dans V8 ; fichiers tests/dialogue-registry.test.mjs et tests/dialogue-sidebar-integration.test.mjs. DOM, stockage, onglets et permissions simulés, pas de qualification Firefox. Git direct DNS indisponible, suite Node complète non exécutée. Recette prioritaire et limites : [journal 0.6.23](../journal/2026-12-09-lab-0623.md).

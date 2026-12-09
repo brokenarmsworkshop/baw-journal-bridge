@@ -1,8 +1,8 @@
 import {buildPrompt,isChatRoot,isChatThread,estimateVisibleTokens,fillComposer,inspectChat,normalizeDraft} from "./quest-core.mjs";
 import {createLivingEngine,opportunityNotice} from "./living-engine.mjs";
 import {transition,QUEST_CONTEXT,foldDue} from "./quest-state.mjs";
-import {ideaExcerpt,SUPPORT_PROMPT,supportRoute,supportCandidate,inspectSupportOpening,supportConflict,findConversationTab,sameConversation,cleanDialogueTitle,suggestDialogueTitle,dialogueRegistry,inspectIdeaOpening} from "./tool-access.mjs";
-import {REGISTRY_KEY,normalizeRegistry,lookup,put,drop,migrate,stageFrom,mergeStage} from "./dialogue-registry.mjs";
+import {ideaExcerpt,SUPPORT_PROMPT,supportRoute,supportCandidate,inspectSupportOpening,supportConflict,findConversationTab,sameConversation,cleanDialogueTitle,suggestDialogueTitle,inspectIdeaOpening} from "./tool-access.mjs";
+import {REGISTRY_KEY,normalizeRegistry,lookup,put,drop,migrate,stageFrom,mergeStage,validateRegistry} from "./dialogue-registry.mjs";
 const $=id=>document.getElementById(id);
 const HOST="https://chatgpt.com/*";
 let storedRegistry=normalizeRegistry(null),registryReady=false,navActive=null,renderedNav="";
@@ -170,12 +170,12 @@ $("persist-idea").addEventListener("change",async()=>{
 });
 $("forget-idea").addEventListener("click",async()=>{
  if(!ready||privateWindow||launching)return;
- const forgottenRoute=currentRoute();
+ const forgottenRoute=currentRoute(),forgottenIdea=$("idea").value;
  halt();ownedTabId=null;prompt="";started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";
  $("idea").value="";$("dialogue-name").value="";refreshIdeaExcerpt();$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("metrics").checked=false;$("persist-idea").checked=false;
  living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");setIdeaOpen(true);for(const id of ["preview-panel","env-panel","listener-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
  await saveQueue.catch(()=>{});
- try{await browser.storage.session.remove(draftKey);await browser.storage.local.remove("questPersistentIdea");if(forgottenRoute&&registryReady)await mutateRegistry(reg=>drop(reg,forgottenRoute));$("draft-state").textContent="Idée oubliée dans le Bridge.";}catch{$("draft-state").textContent="Effacement non confirmé.";}
+ try{await browser.storage.session.remove(draftKey);if(forgottenRoute){await removePersistentCopy(forgottenRoute,forgottenIdea);if(registryReady)await mutateRegistry(reg=>drop(reg,forgottenRoute));}else{const saved=(await browser.storage.local.get("questPersistentIdea")).questPersistentIdea;if(saved?.idea===forgottenIdea)await browser.storage.local.remove("questPersistentIdea");}$("draft-state").textContent="Idée oubliée dans le Bridge.";}catch{$("draft-state").textContent="Effacement non confirmé.";}
  feedback("L’onglet ChatGPT et les fichiers exportés ne sont pas modifiés.");
 });
 function paintMetrics(){
@@ -352,10 +352,9 @@ function applyRegistry(reg){
 async function mutateRegistry(fn){
  if(privateWindow||!registryReady)throw Error("REGISTRY_UNAVAILABLE");
  return navigator.locks.request("bjb-dialogue-registry-v1",async()=>{
-  const saved=(await browser.storage.local.get(REGISTRY_KEY))[REGISTRY_KEY];
-  if(saved?.version!==1)throw Error("REGISTRY_UNAVAILABLE");
-  const next=normalizeRegistry(fn(normalizeRegistry(saved)));
-  await browser.storage.local.set({[REGISTRY_KEY]:next,questSupportRoute:lookup(next,"support")?.route||null});
+  const saved=await browser.storage.local.get([REGISTRY_KEY,"questSupportRoute"]),before=validateRegistry(saved[REGISTRY_KEY]);
+  const next=validateRegistry(fn(before)),support=lookup(next,"support")?.route||null;
+  if(JSON.stringify(before)!==JSON.stringify(next)||saved.questSupportRoute!==support)await browser.storage.local.set({[REGISTRY_KEY]:next,questSupportRoute:support});
   applyRegistry(next);return next;
  });
 }
@@ -385,7 +384,6 @@ function renderDialogueNav(){
  $("support-retry").disabled=!enabled||!!support||supportTabId===null;
  const key=JSON.stringify([rows,enabled,current,active?.url||null,currentTitle(),supportTabId,observing,launching]);
  if(key===renderedNav)return;
- renderedNav=key;
  const root=$("dialogue-list");root.replaceChildren();
  function row(entry,role){
   const item=document.createElement("div");item.className="dialogue-entry";
@@ -399,7 +397,7 @@ function renderDialogueNav(){
    if(role==="idea"){
     if(entry.fiche){const p=document.createElement("p"),label=document.createElement("label"),input=document.createElement("textarea");p.textContent="Question initiale : "+(entry.fiche.initial||"Non conservée");label.textContent="Reformulation actuelle (facultative)";input.value=entry.fiche.current;input.maxLength=4000;input.rows=3;input.setAttribute("aria-label","Reformulation actuelle");detail.append(p,label,input);
      action("Enregistrer la reformulation",async()=>{try{await mutateRegistry(reg=>{const old=lookup(reg,"idea",entry.route);if(!old?.fiche)throw Error();return put(reg,{...old,fiche:{...old.fiche,current:input.value.trim()}});});supportStatus("Reformulation conservée localement.");}catch{supportStatus("Enregistrement non confirmé.");}},false,detail);
-     action("Retirer le contenu de la fiche",async()=>{try{await mutateRegistry(reg=>{const old=lookup(reg,"idea",entry.route);return old?put(reg,{...old,fiche:null}):reg;});if(entry.route===currentRoute()){$("persist-idea").checked=false;await saveDraft();}await removePersistentCopy(entry.route,entry.fiche.initial);supportStatus("Contenu retiré du registre ; liaison conservée.");}catch{supportStatus("Retrait non confirmé.");}},false,detail);
+     action("Retirer le contenu de la fiche",async()=>{try{if(entry.route===currentRoute()){$("persist-idea").checked=false;await saveQueue.catch(()=>{});}await mutateRegistry(reg=>{const old=lookup(reg,"idea",entry.route);return old?put(reg,{...old,fiche:null}):reg;});if(entry.route===currentRoute())await saveDraft();await removePersistentCopy(entry.route,entry.fiche.initial);supportStatus("Contenu retiré du registre ; liaison conservée.");}catch{supportStatus("Retrait non confirmé.");}},false,detail);
     }else{const p=document.createElement("p");p.textContent="Question initiale non conservée dans le registre. Retrouvez le dialogue, puis choisissez de conserver sa question initiale localement.";detail.append(p);action("Récupérer et conserver la question initiale",()=>void recoverInitial(entry.route),false,detail);}
     action("Retirer la liaison",()=>void forgetStoredMain(entry.route),false,detail);
    }else action("Retirer la liaison",()=>void unlinkSupport(),false,detail);
@@ -417,6 +415,7 @@ function renderDialogueNav(){
  if(!selected)row(null,"idea");
  for(const entry of rows.filter(e=>e.role==="idea").reverse())row(entry,"idea");
  row(support,"support");
+ renderedNav=key;
  show("dialogue-go-support",false);
 }
 let navEpoch=0;
@@ -431,7 +430,7 @@ async function refreshDialogueNav(){
 async function retrieveDialogue(role,route){
  if(!registryReady||privateWindow)return;
  try{
-  const raw=(await browser.storage.local.get(REGISTRY_KEY))[REGISTRY_KEY];if(raw?.version!==1)throw Error("REGISTRY_UNAVAILABLE");const fresh=normalizeRegistry(raw);
+  const raw=(await browser.storage.local.get(REGISTRY_KEY))[REGISTRY_KEY];const fresh=validateRegistry(raw);
   const entry=lookup(fresh,role,route);
   if(!entry){applyRegistry(fresh);supportStatus("Association introuvable. Associez le dialogue existant ; aucun chat créé.");return;}
   const t=await focusRoute(entry.route);
@@ -472,8 +471,7 @@ $("dev-copy").addEventListener("click",async()=>{if(!devMode)return;const code=S
 async function supportAction(fn){if(!ready||privateWindow||!registryReady||supportBusy)return;supportBusy=true;try{await navigator.locks.request("baw-agent-drafts",fn);}catch{supportStatus("Action impossible ; aucune confirmation supplémentaire.");}finally{supportBusy=false;}}
 async function readSupport(){
  const saved=await browser.storage.local.get([REGISTRY_KEY,"routes","selectedProject"]);
- if(saved[REGISTRY_KEY]?.version!==1)throw Error("REGISTRY_UNAVAILABLE");
- applyRegistry(saved[REGISTRY_KEY]);
+ applyRegistry(validateRegistry(saved[REGISTRY_KEY]));
  saved.questSupportRoute=supportSavedRoute;
  const pending=(await browser.storage.session.get("q000SupportTab:"+windowId))["q000SupportTab:"+windowId];
  supportTabId=Number.isInteger(pending)?pending:null;refreshSupportUI();return saved;
@@ -591,8 +589,8 @@ async function boot(){
    const restored=session[draftKey];
    $("persist-idea").checked=restored?restored.persistIdea===true||(restored.persistIdea===undefined&&!!s.questPersistentIdea&&restored.idea===s.questPersistentIdea.idea):!!s.questPersistentIdea;
    restoreDraft(restored||s.questPersistentIdea);
-   await navigator.locks.request("bjb-dialogue-registry-v1",async()=>{const old=await browser.storage.local.get([REGISTRY_KEY,"questSupportRoute"]);if(old[REGISTRY_KEY]&&old[REGISTRY_KEY].version!==1)throw Error("REGISTRY_VERSION");const all=await browser.storage.session.get(null),legacy=[];for(const [key,d] of Object.entries(all)){if(!key.startsWith("q000DraftWindow:"))continue;const route=d?.boundPath?supportRoute("https://chatgpt.com"+d.boundPath):null;if(!route)continue;const keep=!!s.questPersistentIdea&&s.questPersistentIdea.idea===d.idea;legacy.push({role:"idea",route,title:cleanDialogueTitle(d.dialogueTitle)||suggestDialogueTitle(d.idea),stage:stageFrom({prepared:d.prepared,replySeen:d.replySeen,capitalized:d.quest?.state==="validated"}),fiche:keep?{initial:d.idea,current:d.idea}:undefined});}const next=migrate(old[REGISTRY_KEY],old.questSupportRoute,legacy);await browser.storage.local.set({[REGISTRY_KEY]:next,questSupportRoute:lookup(next,"support")?.route||null});if(currentRoute()&&!lookup(next,"idea",currentRoute())){boundPath=null;ownedTabId=null;}registryReady=true;applyRegistry(next);});
-   browser.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes[REGISTRY_KEY]&&!privateWindow){const next=changes[REGISTRY_KEY].newValue;if(next?.version!==1){registryReady=false;void halt();applyRegistry(null);return;}applyRegistry(next);if(currentRoute()&&!lookup(storedRegistry,"idea",currentRoute())){void halt();boundPath=null;ownedTabId=null;renderDialogueNav();}}});
+   await navigator.locks.request("bjb-dialogue-registry-v1",async()=>{const old=await browser.storage.local.get([REGISTRY_KEY,"questSupportRoute"]);if(old[REGISTRY_KEY]&&old[REGISTRY_KEY].version!==1)throw Error("REGISTRY_VERSION");const all=await browser.storage.session.get(null),legacy=[];for(const [key,d] of Object.entries(all)){if(!key.startsWith("q000DraftWindow:"))continue;const route=d?.boundPath?supportRoute("https://chatgpt.com"+d.boundPath):null;if(!route)continue;const keep=!!s.questPersistentIdea&&s.questPersistentIdea.idea===d.idea;legacy.push({role:"idea",route,title:cleanDialogueTitle(d.dialogueTitle)||suggestDialogueTitle(d.idea),stage:stageFrom({prepared:d.prepared,replySeen:d.replySeen,capitalized:d.quest?.state==="validated"}),fiche:keep?{initial:d.idea,current:d.idea}:undefined});}const next=migrate(old[REGISTRY_KEY],old.questSupportRoute,legacy),support=lookup(next,"support")?.route||null;if(JSON.stringify(old[REGISTRY_KEY])!==JSON.stringify(next)||old.questSupportRoute!==support)await browser.storage.local.set({[REGISTRY_KEY]:next,questSupportRoute:support});if(currentRoute()&&!lookup(next,"idea",currentRoute())){boundPath=null;ownedTabId=null;}registryReady=true;applyRegistry(next);});
+   browser.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&changes[REGISTRY_KEY]&&!privateWindow){let next;try{next=validateRegistry(changes[REGISTRY_KEY].newValue);}catch{registryReady=false;void halt();applyRegistry(null);return;}applyRegistry(next);if(currentRoute()&&!lookup(storedRegistry,"idea",currentRoute())){void halt();boundPath=null;ownedTabId=null;renderDialogueNav();}}});
    $("draft-state").textContent=$("persist-idea").checked?"Idée conservée sur cet appareil.":"Brouillon repris pendant cette session Firefox.";
   }
   ready=true;$("prepare").disabled=false;refreshIdeaExcerpt();refreshSupportUI();

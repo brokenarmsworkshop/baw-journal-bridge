@@ -71,7 +71,7 @@ export function inspectIdeaOpening(expected,includeInitial=false){
    const text=norm(raw);
    if(expected?text!==norm(expected):!(text.startsWith("INITIALISATION — BAW Journal Bridge / Q-000 ")&&text.includes("MON IDÉE (texte utilisateur) :")))continue;
    const identity=text.match(/^INITIALISATION — BAW Journal Bridge \/ Q-000 Repère BJB-([a-f0-9]{12}) · rôle projet · Nom local : (.{1,80}?) Fin du repère BJB\./u);
-   const marker="MON IDÉE (texte utilisateur) :";const at=text.indexOf(marker);return {matched:true,title:identity?identity[2]:"",id:identity?identity[1]:null,...(includeInitial&&at>=0?{initial:text.slice(at+marker.length).trim().slice(0,4000)}:{})};
+   const marker="MON IDÉE (texte utilisateur) :";const original=String(raw??""),rawAt=original.indexOf(marker),at=text.indexOf(marker);return {matched:true,title:identity?identity[2]:"",id:identity?identity[1]:null,...(includeInitial&&at>=0?{initial:(rawAt>=0?original.slice(rawAt+marker.length):text.slice(at+marker.length)).trim().slice(0,4000)}:{})};
   }
   return null;
  }

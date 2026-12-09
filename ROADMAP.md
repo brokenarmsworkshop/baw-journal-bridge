@@ -108,3 +108,6 @@ Unifier toutes les balises visibles et titres suggérés sous B!, sans changer s
 
 ## 0.6.23 — consolidation P0
 Recette 0.6.22 : affichage OK, actualisation après association et réutilisation assistance KO. Candidat registre local versionné, migration, rendu indépendant de la lecture des onglets, opérations séparées, fiches volontaires, signature B!. 9 contrôles unitaires et 18 scénarios intégration/structure réussis dans V8 simulé ; suite Node et recette Firefox restent bloquantes. Aucun développement d'agents ni BJB/2 avant qualification. Voir [journal](journal/2026-12-09-lab-0623.md).
+
+## Verrou de qualification 0.6.23
+Geler les fonctionnalités : exécuter la suite complète indépendamment de ChatGPT, revue du diff, recette Firefox réelle ; aucune promotion stable tant que ces preuves manquent. Voir [journal QA](journal/2026-12-09-qa-gate.md). Workflow candidat sur branche de correction, exécution à vérifier.

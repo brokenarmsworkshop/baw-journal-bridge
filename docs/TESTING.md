@@ -100,3 +100,6 @@ Vérifier nouvelle installation laboratoire, reprise 0.6.14, écrans étroits et
 
 ## 0.6.23 — registre et navigation
 9 tests registre + 18 tests intégration simulée/structure exécutés dans V8 ; fichiers tests/dialogue-registry.test.mjs et tests/dialogue-sidebar-integration.test.mjs. DOM, stockage, onglets et permissions simulés, pas de qualification Firefox. Git direct DNS indisponible, suite Node complète non exécutée. Recette prioritaire et limites : [journal 0.6.23](../journal/2026-12-09-lab-0623.md).
+
+## Qualification indépendante
+Le workflow Bridge QA vérifie syntaxe et suite Node complète sur le SHA exact de la branche de correction. Il ne valide ni le DOM de ChatGPT ni la persistance réelle de Firefox. Tout échec est bloquant ; ne pas modifier les assertions pour faire passer une régression. Recette réelle et revue requises avant promotion.

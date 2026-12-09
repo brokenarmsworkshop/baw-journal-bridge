@@ -1,0 +1,28 @@
+name: Bridge QA
+on:
+  push:
+    branches:
+      - 'fix/**'
+      - 'lab-*'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  node-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Record exact revision and runtime
+        run: |
+          git rev-parse HEAD
+          node --version
+      - name: Syntax
+        run: |
+          find extension scripts tests -type f -name '*.mjs' -print0 | xargs -0 -r -n1 node --check
+      - name: Complete regression suite
+        run: node --test tests/*.mjs

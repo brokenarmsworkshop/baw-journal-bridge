@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-09 — Accès direct et mode développeur](2026-12-09-tool-access.md)
 - [2026-12-09 — Croissance progressive et langage de Sparkie](2026-12-09-sparkie-croissance.md)
 - [2026-12-09 — Quêtes vivantes, audit proportionné et retour 0.6.15](2026-12-09-quest-audit.md)
 - [2026-12-09 — Puissance proportionnée et jalons Sparkie](2026-12-09-sparkie-principes.md)

@@ -67,3 +67,6 @@ Anticiper la navigation escamotable et les effets utiles pour accompagner les be
 
 ## Arbitrage de recette 0.6.18 — accès direct et support séparé
 Retour REC-018-01 : repli de l'idée observé ; transition plus douce et résumé visible à prévoir. REC-018-02 : séparer conversation de l'idée et assistance technique ; ne pas mêler audit et maturation. Prochaine candidate : menu inférieur unique replié recensant les fonctionnalités, accès direct sans quête obligatoire, interrupteur mode développeur mémorisé dans les préférences Sparkie, création/association du dialogue technique sur demande explicite. Préserver les accès suivi et préférences, la sobriété et les consentements. Voir [accès direct](docs/TOOL-ACCESS.md). Lot documentaire seulement ; version en recette inchangée.
+
+## Décision — BJB/2, conteneurs minifiés et signature B!
+Unifier toutes les balises visibles et titres suggérés sous B!, sans changer silencieusement BJB/1 ou Q-000. Identité, progression minimale, sauvegarde de reprise volontaire ; aucune dépendance obligatoire à la mémoire fournisseur, Git ou un compte. [Contrat de conception BJB/2](docs/PROTOCOL-BJB2.md). P0 : recette navigation/associations et stabilité des balises existantes, puis rendu commun, grammaire stricte et tests, avant émission BJB/2. Lot documentaire uniquement ; aucune nouvelle version ni qualification.

@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-09 — BJB/2 : continuité minifiée et signature B!](2026-12-09-bjb2-continuity.md)
 - [2026-12-09 — Candidate 0.6.22](2026-12-09-lab-0622.md)
 - [2026-12-09 — Candidate 0.6.21, premier lot](2026-12-09-lab-0621.md)
 - [2026-12-09 — Stabilisation dialogues, Sparkie et balises](2026-12-09-dialogue-registry.md)

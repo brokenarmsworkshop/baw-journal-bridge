@@ -102,3 +102,6 @@ Registre de dialogues extensible, navigation et préremplissage mutualisés sans
 
 ## 0.6.22 — correctif candidat
 Navigation permanente, récupération volontaire du dialogue principal et repère de projet 🌉 dans les nouveaux prompts et habillages. Continuité sans mémoire fournisseur : cadrage exportable ; restauration complète du contexte à concevoir. Recette réelle et suite Node non exécutées ; aucune promotion main.
+
+## Décision — BJB/2, conteneurs minifiés et signature B!
+Unifier toutes les balises visibles et titres suggérés sous B!, sans changer silencieusement BJB/1 ou Q-000. Identité, progression minimale, sauvegarde de reprise volontaire ; aucune dépendance obligatoire à la mémoire fournisseur, Git ou un compte. [Contrat de conception BJB/2](docs/PROTOCOL-BJB2.md). P0 : recette navigation/associations et stabilité des balises existantes, puis rendu commun, grammaire stricte et tests, avant émission BJB/2. Lot documentaire uniquement ; aucune nouvelle version ni qualification.

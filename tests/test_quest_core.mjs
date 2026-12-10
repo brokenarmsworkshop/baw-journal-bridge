@@ -1,3 +1,4 @@
+import {replyFixture} from "./fixtures/quest-dom.mjs";
 import {message,chatDocument} from "./fixtures/quest-dom.mjs";
 import test from "node:test";import assert from "node:assert/strict";
 import {buildPrompt,estimateVisibleTokens,parseOpportunity,isChatRoot,isChatThread,summarizeSession,fillComposer,inspectChat,normalizeDraft} from "../extension/quest-core.mjs";
@@ -33,4 +34,28 @@ test("pre-association observation detects a reply without interpreting its signa
   delete globalThis.document;
   delete globalThis.NodeFilter;
  }
+});
+
+test("only one standalone terminal assistant signal is accepted",()=>{
+ const user={innerText:"test",getClientRects:()=>[{}],compareDocumentPosition:()=>4};
+ let reply;
+ globalThis.location={origin:"https://chatgpt.com",pathname:"/c/test"};
+ globalThis.NodeFilter={SHOW_TEXT:4};
+ globalThis.document={
+  querySelector:()=>null,
+  querySelectorAll:selector=>selector.includes('"user"')?[user]:[reply],
+  createTreeWalker:element=>element.walker()
+ };
+ try{
+  for(const [text,tag,expected] of [
+   ["Cadre\nBJB-Q0: EXPORT","p","EXPORT"],
+   ["BJB-Q0: EXPORT\nTexte suivant","p",null],
+   ["BJB-Q0: EXPORT\nBJB-Q0: PROJET","p",null],
+   ["BJB-Q0: EXPORT","blockquote",null],
+   ["BJB-Q0: EXPORT","code",null]
+  ]){
+   reply=replyFixture(text,0,tag);
+   assert.equal(inspectChat("test").opportunity,expected);
+  }
+ }finally{delete globalThis.location;delete globalThis.document;delete globalThis.NodeFilter;}
 });

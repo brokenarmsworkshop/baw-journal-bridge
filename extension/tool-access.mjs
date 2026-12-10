@@ -34,7 +34,8 @@ export function findConversationTab(tabs,windowId,route){
  return tabs.find(t=>t&&!t.incognito&&t.windowId===windowId&&Number.isInteger(t.id)&&sameConversation(t.url,route))||null;
 }
 /* Standalone injected probe. Only the exact initial user message is checked; no reply is inspected. */
-export function inspectSupportOpening(expected){
+export function inspectSupportOpening(expected,route=null){
+ if(route&&location.origin+location.pathname.replace(/\/$/,"")!==route)return null;
  if(location.origin!=="https://chatgpt.com"||!/^\/c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname))return false;
  const norm=s=>String(s??"").normalize("NFC").replace(/[\u200B\uFEFF]/g,"").replace(/\s+/g," ").trim();
  const visible=e=>e&&e.getClientRects().length>0;
@@ -59,7 +60,8 @@ export function suggestDialogueTitle(idea){
  return s?s.charAt(0).toLocaleUpperCase("fr")+s.slice(1):"";
 }
 
-export function inspectIdeaOpening(expected,includeInitial=false){
+export function inspectIdeaOpening(expected,includeInitial=false,route=null){
+ if(route&&location.origin+location.pathname.replace(/\/$/,"")!==route)return null;
  if(location.origin!=="https://chatgpt.com"||!/^\/c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname))return null;
  const norm=s=>String(s??"").normalize("NFC").replace(/[\u200B\uFEFF]/g,"").replace(/\s+/g," ").trim();
  for(const selector of ['[data-message-author-role="user"]','[data-turn="user"]','[data-author-role="user"]','[class~="group/user-message"]']){

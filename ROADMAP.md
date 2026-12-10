@@ -114,3 +114,7 @@ Geler les fonctionnalités : exécuter la suite complète indépendamment de Cha
 
 ## 0.6.23 — Correctif BJB-FIX-0001
 Association explicite, navigation sur adresse durable et préparation indépendante. Migration de la copie volontaire d'idée, séparation de l'onglet technique en attente et de la liaison confirmée, actualisation de la vue sans perte de la saisie lors du changement d'onglet. 150 tests Node réussis et six contrôles Firefox Linux hors ligne. Recette ChatGPT réelle, redémarrage avec installation persistante et revue encore requis. Voir le [journal du correctif](journal/2026-12-09-dialogue-stabilisation.md).
+
+
+## Recette des dialogues · 10 décembre 2026
+Candidate laboratoire unique issue de la PR nº 3 et des cas complémentaires de la nº 2. Les 161 tests Node passent. Priorité à la recette Firefox sur ChatGPT avant promotion. [Preuves et scénario](journal/2026-12-10-candidate-dialogues.md).

@@ -213,3 +213,116 @@ test("retry never opens an assistance and never injects a sent dialogue", async 
  assert.equal(e.scripts.length,count);
  assert.equal(e.localData[key].entries.length,0);
 });
+
+test("returning to the current idea never writes draft state or injects",async()=>{
+ const session={"q000DraftWindow:1":{idea:"Test",boundPath:"/c/idea-test"}};
+ const e=fake({local:{[key]:legacy()},session,tabs});await e.api.boot();
+ await e.api.retrieveDialogue("idea",I);
+ assert.deepEqual(e.sessionData,session);
+ assert.equal(e.scripts.length,0);
+});
+
+test("canceling a stale pending action leaves an assistance linked by another panel",async()=>{
+ const e=fake({tabs,session:{"q000SupportTab:1":2}});await e.api.boot();
+ await e.browser.storage.local.set({[key]:legacy()});
+ await e.api.unlinkSupport();
+ assert.equal(registry.lookup(e.localData[key],"support").route,S);
+});
+
+test("a successful association clears the pending tab without altering the tab",async()=>{
+ const e=fake({tabs,session:{"q000SupportTab:1":2}});await e.api.boot();e.activate(2);
+ await e.api.associateSupport();
+ assert.equal(registry.lookup(e.localData[key],"support").route,S);
+ assert.equal(e.sessionData["q000SupportTab:1"],undefined);
+ assert.equal(e.created.length,0);assert.equal(e.updated.length,0);
+});
+
+test("closed pending tab does not block explicit preparation after panel reload",async()=>{
+ const e=fake({tabs:[],session:{"q000SupportTab:1":99}});await e.api.boot();
+ assert.ok(control(tech(e),"Créer une assistance"));
+ assert.equal(e.created.length,0);
+ await e.api.prepareSupport();
+ assert.equal(e.created.length,1);
+});
+
+test("external unlink clears local draft binding and prevents subsequent persistent writes",async()=>{
+ const local={[key]:legacy(),questPersistentIdea:{idea:"Initial",boundPath:"/c/idea-test"}};
+ const session={"q000DraftWindow:1":{idea:"Initial",boundPath:"/c/idea-test",persistIdea:true}};
+ const e=fake({local,session,tabs});await e.api.boot();
+ await e.browser.storage.local.set({[key]:registry.drop(e.localData[key],I)});
+ await e.browser.storage.local.remove("questPersistentIdea");
+ await e.api.saveDraft();
+ assert.equal(e.api.getState().boundPath,null);
+ assert.equal(e.nodes["persist-idea"].checked,false);
+ assert.equal(e.localData.questPersistentIdea,undefined);
+ assert.equal(registry.lookup(e.localData[key],"idea",I),null);
+});
+
+test("migration respects explicit refusal and limits legacy content to its exact route",async()=>{
+ const local={questPersistentIdea:{idea:"Identical idea",boundPath:"/c/idea-test"}};
+ const session={"q000DraftWindow:1":{idea:"Identical idea",boundPath:"/c/idea-test",persistIdea:false},
+                "q000DraftWindow:2":{idea:"Identical idea",boundPath:"/c/another-idea"}};
+ const e=fake({local,session,tabs});await e.api.boot();
+ assert.equal(e.localData[key].entries.length,2);
+ assert.ok(e.localData[key].entries.every(entry=>!entry.fiche));
+ assert.equal(e.nodes["persist-idea"].checked,false);
+ assert.equal(e.localData.questPersistentIdea,null);
+});
+
+test("recovery targets the exact recorded route, not a project URL sharing its conversation ID",async()=>{
+ const e=fake({local:{[key]:legacy()},tabs:[{...tabs[0],url:"https://chatgpt.com/g/workspace/c/idea-test"}]});
+ await e.api.boot();await e.api.retrieveDialogue("idea",I);
+ assert.equal(e.created[0].url,I);
+ assert.equal(e.updated.length,0);
+ assert.equal(e.scripts.length,0);
+});
+
+test("permission probes reject a different route before reading the DOM",()=>{
+ const run=(fn,args)=>new Function("location","document","return ("+fn.toString()+")")(
+  {origin:"https://chatgpt.com",pathname:"/c/other"},
+  {querySelectorAll:()=>assert.fail("unexpected DOM read")}
+ )(...args);
+ assert.equal(run(access.inspectIdeaOpening,["",true,I]),null);
+ assert.ok(!run(access.inspectSupportOpening,[access.SUPPORT_PROMPT,S]));
+ assert.deepEqual(run(core.inspectChat,["prompt",false,true,"",false,false,"","/c/idea-test"]),{code:"wrong-page"});
+});
+
+test("recognizing a newly sent idea does not associate it or advance its quest",async()=>{
+ const e=fake({tabs:[]});await e.api.boot();
+ e.api.setIdea("Je souhaite organiser un projet de test.");
+ await e.nodes.prepare.emit("click");
+ await e.nodes.launch.emit("click");
+ assert.equal(e.created.length,1);
+ e.changeTab(101,{url:I,kind:"idea"});
+ await e.api.observe();
+ assert.equal(e.api.getState().observing,false);
+ assert.equal(e.api.getState().boundPath,null);
+ assert.equal(registry.lookup(e.localData[key],"idea",I),null);
+ assert.ok(control(rows(e)[0],"Associer le dialogue principal actif"));
+ await e.api.associateMain();
+ assert.equal(registry.lookup(e.localData[key],"idea",I).route,I);
+ assert.equal(e.api.getState().observing,false);
+});
+
+test("three round trips then reopen both exact addresses after closing tabs and panel", async () => {
+ const panel=fake({tabs});
+ await panel.api.boot();
+ await panel.api.associateMain();
+ panel.activate(2);
+ await panel.api.associateSupport();
+ const readsAfterAssociation=panel.scripts.length;
+ for(let turn=0;turn<3;turn++){
+  await panel.api.retrieveDialogue("support",S);
+  await panel.api.retrieveDialogue("idea",I);
+ }
+ assert.deepEqual(panel.updated.map(t=>t.id),[2,1,2,1,2,1]);
+ assert.equal(panel.created.length,0);
+ assert.equal(panel.scripts.length,readsAfterAssociation);
+ const restored=fake({local:panel.localData,session:panel.sessionData,tabs:[]});
+ await restored.api.boot();
+ await restored.api.retrieveDialogue("support",S);
+ await restored.api.retrieveDialogue("idea",I);
+ assert.deepEqual(restored.created.map(t=>t.url),[S,I]);
+ assert.equal(restored.scripts.length,0);
+ assert.equal(restored.api.getState().observing,false);
+});

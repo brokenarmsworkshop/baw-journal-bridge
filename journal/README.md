@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-10 — Correctif du registre des dialogues, issue nº 4](2026-12-10-issue-4-dialogues.md)
 - [2026-12-09 — Stabilisation P0 des dialogues et preuves de recette](2026-12-09-dialogue-stabilisation.md)
 - [2026-12-09 — Qualification indépendante et verrou de recette](2026-12-09-qa-gate.md)
 - [2026-12-09 — Candidate 0.6.23 : consolidation des associations](2026-12-09-lab-0623.md)

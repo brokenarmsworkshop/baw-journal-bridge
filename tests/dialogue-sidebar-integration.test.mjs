@@ -6,7 +6,8 @@ import {readFileSync} from "node:fs";
 const read=p=>readFileSync(p,"utf8");
 const strip=s=>s.replace(/^import .*;\s*$/gm,"").replace(/^export /gm,"");
 function load(p,deps={}){const raw=read(p),names=[...raw.matchAll(/^export\s+(?:async\s+)?(?:function|const|let|class)\s+(\w+)/gm)].map(x=>x[1]);return new Function(...Object.keys(deps),strip(raw)+"\nreturn {"+names.join(",")+"};")(...Object.values(deps));}
-const access=load("extension/tool-access.mjs",{URL}),registry=load("extension/dialogue-registry.mjs"),state=load("extension/quest-state.mjs"),core=load("extension/quest-core.mjs",{...access,...state,URL});
+const routes=load("extension/conversation-route.mjs");
+const access=load("extension/tool-access.mjs",{URL,...routes}),registry=load("extension/dialogue-registry.mjs",routes),state=load("extension/quest-state.mjs"),core=load("extension/quest-core.mjs",{...access,...state,...routes,URL});
 const ids=[...read("extension/quest.html").matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 const noop=()=>{};
 class El{
@@ -19,19 +20,19 @@ class El{
  setAttribute(){} scrollIntoView(){} focus(){} contains(){return false}
 }
 const clone=v=>JSON.parse(JSON.stringify(v));
-function fake({local={},session={},tabs=[],privateWindow=false,queryFailure=false,writeFailure=false}={}){
+function fake({local={},session={},tabs=[],privateWindow=false,queryFailure=false,writeFailure=false,windowId=1,shared=null}={}){
  const nodes=Object.fromEntries(ids.map(id=>[id,new El()]));const doc={getElementById:id=>nodes[id]||null,createElement:t=>new El(t),documentElement:new El(),body:new El(),addEventListener:noop,hidden:false};
  const win={addEventListener:noop,matchMedia:()=>({matches:false})};
- let currentTabs=clone(tabs),created=[],updated=[],scripts=[],listeners=[],localData=clone(local),sessionData=clone(session),failWrite=writeFailure,failQuery=queryFailure,allow=true;
+ let currentTabs=clone(tabs),created=[],updated=[],scripts=[],listeners=shared?.listeners||[],localData=shared?.localData||clone(local),sessionData=shared?.sessionData||clone(session),failWrite=writeFailure,failQuery=queryFailure,allow=true;
  const event=()=>({handlers:[],addListener(fn){this.handlers.push(fn)},removeListener:noop,emit(...args){this.handlers.forEach(fn=>fn(...args))}});
  const storage=(getData,area)=>({async get(keys){const data=getData();if(keys===null||keys===undefined)return clone(data);if(typeof keys==="string")keys=[keys];return Object.fromEntries(keys.filter(k=>Object.hasOwn(data,k)).map(k=>[k,clone(data[k])]));},async set(obj){if(area==="local"&&failWrite)throw Error("storage");const data=getData(),changes={};for(const [k,v] of Object.entries(obj)){changes[k]={oldValue:data[k],newValue:clone(v)};data[k]=clone(v);}for(const fn of listeners)fn(changes,area);},async remove(keys){if(typeof keys==="string")keys=[keys];const data=getData(),changes={};for(const k of keys){if(Object.hasOwn(data,k)){changes[k]={oldValue:data[k]};delete data[k];}}for(const fn of listeners)fn(changes,area);}});
- const browser={storage:{local:storage(()=>localData,"local"),session:storage(()=>sessionData,"session"),onChanged:{addListener:fn=>listeners.push(fn)}},runtime:{id:"lab-journal-bridge",getManifest:()=>({version:"test"}),getPlatformInfo:async()=>({os:"linux"}),getURL:x=>"moz-extension://fake/"+x},windows:{getCurrent:async()=>({id:1,incognito:privateWindow}),get:async()=>({id:1,incognito:privateWindow}),getAll:async()=>[],update:async()=>{},onCreated:event(),onRemoved:event()},tabs:{async query(filter){if(failQuery)throw Error("tab query");return currentTabs.filter(t=>(!filter.windowId||t.windowId===filter.windowId)&&(!filter.active||t.active)).map(clone);},async get(id){const t=currentTabs.find(t=>t.id===id);if(!t)throw Error("tab missing");return clone(t);},async update(id,patch){updated.push({id,patch});const tab=currentTabs.find(t=>t.id===id);if(!tab)throw Error("tab missing");if(patch.active)currentTabs.forEach(t=>{if(t.windowId===tab.windowId)t.active=false;});Object.assign(tab,patch);return clone(tab);},async create(patch){created.push(clone(patch));const tab={id:100+created.length,windowId:patch.windowId||1,incognito:false,status:"complete",...patch};currentTabs.forEach(t=>t.active=false);currentTabs.push(tab);return clone(tab);},onActivated:event(),onCreated:event(),onRemoved:event(),onUpdated:event(),onAttached:event(),onDetached:event()},permissions:{request:async()=>allow,contains:async()=>allow,onRemoved:event()},scripting:{async executeScript({target,func,args}){scripts.push({id:target.tabId,name:func.name});const tab=currentTabs.find(t=>t.id===target.tabId);if(func.name==="inspectIdeaOpening")return [{result:tab?.kind==="idea"?{matched:true,title:"Idée test",...(args?.[1]?{initial:"Question initiale test"}:{})}:null}];if(func.name==="inspectChat")return [{result:{code:"sent",layout:"roles",users:1,replies:0}}];if(func.name==="inspectSupportOpening")return [{result:tab?.kind==="support"}];return [{result:{code:"filled"}}];}}};
+ const browser={storage:{local:storage(()=>localData,"local"),session:storage(()=>sessionData,"session"),onChanged:{addListener:fn=>listeners.push(fn)}},runtime:{id:"lab-journal-bridge",getManifest:()=>({version:"test"}),getPlatformInfo:async()=>({os:"linux"}),getURL:x=>"moz-extension://fake/"+x},windows:{getCurrent:async()=>({id:windowId,incognito:privateWindow}),get:async()=>({id:windowId,incognito:privateWindow}),getAll:async()=>[],update:async()=>{},onCreated:event(),onRemoved:event()},tabs:{async query(filter){if(failQuery)throw Error("tab query");return currentTabs.filter(t=>(!filter.windowId||t.windowId===filter.windowId)&&(!filter.active||t.active)).map(clone);},async get(id){const t=currentTabs.find(t=>t.id===id);if(!t)throw Error("tab missing");return clone(t);},async update(id,patch){updated.push({id,patch});const tab=currentTabs.find(t=>t.id===id);if(!tab)throw Error("tab missing");if(patch.active)currentTabs.forEach(t=>{if(t.windowId===tab.windowId)t.active=false;});Object.assign(tab,patch);return clone(tab);},async create(patch){created.push(clone(patch));const tab={id:100+created.length,windowId:patch.windowId||1,incognito:false,status:"complete",...patch};currentTabs.forEach(t=>t.active=false);currentTabs.push(tab);return clone(tab);},onActivated:event(),onCreated:event(),onRemoved:event(),onUpdated:event(),onAttached:event(),onDetached:event()},permissions:{request:async()=>allow,contains:async()=>allow,onRemoved:event()},scripting:{async executeScript({target,func,args}){scripts.push({id:target.tabId,name:func.name});const tab=currentTabs.find(t=>t.id===target.tabId);if(func.name==="inspectIdeaOpening")return [{result:tab?.kind==="idea"?{matched:true,title:"Idée test",...(args?.[1]?{initial:"Question initiale test"}:{})}:null}];if(func.name==="inspectChat")return [{result:{code:"sent",layout:"roles",users:1,replies:0}}];if(func.name==="inspectSupportOpening")return [{result:tab?.kind==="support"}];return [{result:{code:"filled"}}];}}};
  // Serialize locks with the same name; separate lock names remain independent.
- const locks=new Map(),nav={locks:{request(n,fn){const prior=locks.get(n)||Promise.resolve();const next=prior.catch(()=>{}).then(fn);locks.set(n,next);return next;}},clipboard:{writeText:async()=>{}}};
- const dependencies={...access,...registry,...state,...core,document:doc,window:win,browser,navigator:nav,URL,setInterval:noop,setTimeout:noop,createLivingEngine:()=>new Proxy({},{get:()=>noop}),opportunityNotice:()=>null};
+ const locks=shared?.locks||new Map(),nav={locks:{request(n,fn){const prior=locks.get(n)||Promise.resolve();const next=prior.catch(()=>{}).then(fn);locks.set(n,next);return next;}},clipboard:{writeText:async()=>{}}};
+ const dependencies={...routes,...access,...registry,...state,...core,document:doc,window:win,browser,navigator:nav,URL,setInterval:noop,setTimeout:noop,createLivingEngine:()=>new Proxy({},{get:()=>noop}),opportunityNotice:()=>null};
  const source=strip(read("extension/quest.mjs")).replace(/\bboot\(\);\s*$/,"");
  const api=new Function(...Object.keys(dependencies),source+"\nreturn {boot,associateMain,associateSupport,retrieveDialogue,prepareSupport,retrySupport,retrievePendingSupport,observe,forgetStoredMain,unlinkSupport,refreshDialogueNav,saveDraft,recoverInitial,getState:()=>({ready,registryReady,boundPath,storedRegistry,observing,supportSavedRoute,privateWindow}),setIdea:(x)=>{$(\"idea\").value=x;}};")(...Object.values(dependencies));
- return {api,nodes,created,updated,scripts,localData,sessionData,browser,failWrite:v=>failWrite=v,failQuery:v=>failQuery=v,allow:v=>allow=v,activate:id=>currentTabs.forEach(t=>t.active=t.id===id),removeTab:id=>{currentTabs=currentTabs.filter(t=>t.id!==id);browser.tabs.onRemoved.emit(id)},changeTab:(id,patch)=>Object.assign(currentTabs.find(t=>t.id===id),patch)};
+ return {shared:{localData,sessionData,listeners,locks},api,nodes,created,updated,scripts,localData,sessionData,browser,failWrite:v=>failWrite=v,failQuery:v=>failQuery=v,allow:v=>allow=v,activate:id=>currentTabs.forEach(t=>t.active=t.id===id),removeTab:id=>{currentTabs=currentTabs.filter(t=>t.id!==id);browser.tabs.onRemoved.emit(id)},changeTab:(id,patch)=>Object.assign(currentTabs.find(t=>t.id===id),patch)};
 }
 const I="https://chatgpt.com/c/idea-test",S="https://chatgpt.com/c/support-test",J="https://chatgpt.com/c/another-idea";
 const tabs=[{id:1,windowId:1,active:true,incognito:false,url:I,kind:"idea",title:"Idée test"},{id:2,windowId:1,active:false,incognito:false,url:S,kind:"support",title:"Assistance technique"}];
@@ -212,4 +213,155 @@ test("retry never opens an assistance and never injects a sent dialogue", async 
  assert.equal(e.created.length,1);
  assert.equal(e.scripts.length,count);
  assert.equal(e.localData[key].entries.length,0);
+});
+
+test("later dedicated user marker links only the prepared identity on either route",()=>{
+ const id="0123456789ab", title="Idée test";
+ const expected=core.buildPrompt("Idée test",{identity:id,title});
+ const marker="Repère BJB-"+id+" · rôle projet · Nom local : "+title+" Fin du repère BJB.";
+ const make=(path,users,assistant=[],origin="https://chatgpt.com")=>new Function("location","document","return ("+access.inspectIdeaOpening.toString()+")")(
+  {origin,pathname:path},{querySelectorAll:s=>s.includes('"user"')?users.map(x=>typeof x==="string"?{innerText:x,textContent:x,contains:()=>false,getClientRects:()=>[1]}:x):assistant});
+ for(const path of ["/c/idea-test","/g/project-test/c/idea-test"]){
+  const route="https://chatgpt.com"+path;
+  assert.equal(make(path,["Début",marker])(expected,false,route)?.id,id);
+  assert.equal(make(path,["Début",marker])("",false,route),null);
+  assert.equal(make(path,["Début","Citation : "+marker])(expected,false,route),null);
+  assert.equal(make(path,["Début","> "+marker])(expected,false,route),null);
+  assert.equal(make(path,["Début",{innerText:marker,getClientRects:()=>[1],querySelector:()=>({})}])(expected,false,route),null);
+  assert.equal(make(path,["Début"],[marker])(expected,false,route),null);
+  assert.equal(make(path,["Début",marker,marker.replace(id,"a123456789ab")])(expected,false,route),null);
+  assert.equal(make(path,["Début",marker],[],"https://other.invalid")(expected,false,route),null);
+ }
+});
+
+test("project alias retains the confirmed address and cannot take another role",()=>{
+ const alias="https://chatgpt.com/g/project-test/c/idea-test";
+ const reg=registry.put(legacy(),{role:"idea",route:alias,title:"Alias"});
+ assert.equal(registry.lookup(reg,"idea",alias).route,I);
+ assert.equal(reg.entries.length,2);
+ assert.throws(()=>registry.put(reg,{role:"support",route:alias}),/ROLE_CONFLICT/);
+});
+
+test("delayed save from window two cannot restore withdrawn fiche or copy",async()=>{
+ const reg=registry.put(legacy(),{...registry.lookup(legacy(),"idea",I),fiche:{initial:"Initial",current:"Initial"}});
+ const local={[key]:reg,questPersistentIdea:{idea:"Initial",boundPath:"/c/idea-test"}};
+ const e=fake({local,session:{"q000DraftWindow:2":{idea:"Initial",boundPath:"/c/idea-test",persistIdea:true}},windowId:2});
+ const first=fake({shared:e.shared,windowId:1});
+ await first.api.boot();await e.api.boot();
+ const original=e.browser.storage.session.set;
+ let enter,release;
+ const entered=new Promise(resolve=>enter=resolve), gate=new Promise(resolve=>release=resolve);
+ e.browser.storage.session.set=async obj=>{enter();await gate;return original(obj);};
+ const pending=e.api.saveDraft();
+ await entered;
+ const details=row(first).children.find(x=>x.tagName==="DETAILS");
+ await control(details,"Retirer le contenu de la fiche").emit("click");
+ release();await pending;
+ assert.equal(registry.lookup(e.localData[key],"idea",I).fiche,undefined);
+ assert.equal(e.localData.questPersistentIdea,undefined);
+ const restarted=fake({local:e.localData,session:e.sessionData,windowId:2});
+ await restarted.api.boot();await restarted.api.saveDraft();
+ assert.equal(registry.lookup(restarted.localData[key],"idea",I).fiche,undefined);
+ assert.equal(restarted.nodes["persist-idea"].checked,false);
+});
+
+test("voluntary idea edit updates current, preserves initial, and survives a stale window save",async()=>{
+ const reg=registry.put(legacy(),{...registry.lookup(legacy(),"idea",I),fiche:{initial:"Initial",current:"Initial"}});
+ const e=fake({local:{[key]:reg,questPersistentIdea:{idea:"Initial",boundPath:"/c/idea-test"}},session:Object.fromEntries([1,2].map(id=>["q000DraftWindow:"+id,{idea:"Initial",boundPath:"/c/idea-test",persistIdea:true}]))});
+ const stale=fake({shared:e.shared,windowId:2});
+ await e.api.boot();await stale.api.boot();
+ e.api.setIdea("Modification volontaire");
+ await e.nodes.idea.emit("input");await e.api.saveDraft();await stale.api.saveDraft();
+ assert.deepEqual(registry.lookup(e.localData[key],"idea",I).fiche,{initial:"Initial",current:"Modification volontaire"});
+});
+
+test("migration deduplicates aliases and preserves the first confirmed address and opt-in",async()=>{
+ const alias="/g/fixture-project/c/idea-test";
+ const e=fake({local:{questPersistentIdea:{idea:"Initial",boundPath:alias}},session:{
+  "q000DraftWindow:2":{idea:"Initial",boundPath:"/c/idea-test",replySeen:true},
+  "q000DraftWindow:3":{idea:"Initial",boundPath:"/c/idea-test",prepared:true}
+ }});
+ await e.api.boot();
+ const entry=registry.lookup(e.localData[key],"idea",I);
+ assert.equal(e.localData[key].entries.length,1);
+ assert.equal(entry.route,"https://chatgpt.com"+alias);
+ assert.equal(entry.stage,"progression");
+ assert.equal(entry.fiche.initial,"Initial");
+});
+
+test("project route works in support and observation probes with exact address checks",()=>{
+ const path="/g/fixture-project/c/support-test",route="https://chatgpt.com"+path;
+ const location={origin:"https://chatgpt.com",pathname:path};
+ const document={querySelector:()=>null,querySelectorAll:s=>s.includes('"user"')?[
+  {innerText:access.SUPPORT_PROMPT,getClientRects:()=>[1]}
+ ]:[]};
+ const run=fn=>new Function("location","document","return ("+fn.toString()+")")(location,document);
+ assert.equal(run(access.inspectSupportOpening)(access.SUPPORT_PROMPT,route),true);
+ assert.equal(run(access.inspectSupportOpening)(access.SUPPORT_PROMPT,S),false);
+ assert.equal(run(core.inspectChat)("",false,false,"",false,false,"",path).code,"page");
+ assert.equal(run(core.inspectChat)("",false,false,"",false,false,"","/c/support-test").code,"wrong-page");
+ assert.equal(core.normalizeDraft({boundPath:path}).boundPath,path);
+});
+
+test("revoke, regrant and unlink invalidate queued edits and survive empty session on restart",async()=>{
+ const reg=registry.put(legacy(),{...registry.lookup(legacy(),"idea",I),fiche:{initial:"Initial",current:"Initial"}});
+ const first=fake({local:{[key]:reg,questPersistentIdea:{idea:"Initial",boundPath:"/c/idea-test"}},session:Object.fromEntries([1,2].map(n=>["q000DraftWindow:"+n,{idea:"Initial",boundPath:"/c/idea-test",persistIdea:true}]))});
+ const second=fake({shared:first.shared,windowId:2});
+ await first.api.boot();await second.api.boot();
+ const original=second.browser.storage.session.set;
+ let enter,release;
+ const entered=new Promise(resolve=>enter=resolve),gate=new Promise(resolve=>release=resolve);
+ second.browser.storage.session.set=async obj=>{enter();await gate;return original(obj);};
+ second.api.setIdea("Modification avant le retrait");
+ await second.nodes.idea.emit("input");await entered;
+ first.nodes["persist-idea"].checked=false;
+ await first.nodes["persist-idea"].emit("change");
+ assert.equal(registry.lookup(first.localData[key],"idea",I).fiche,undefined);
+ first.api.setIdea("Nouveau consentement");
+ first.nodes["persist-idea"].checked=true;
+ await first.nodes["persist-idea"].emit("change");
+ release();await second.api.saveDraft();
+ assert.equal(registry.lookup(first.localData[key],"idea",I).fiche.current,"Nouveau consentement");
+ const restored=fake({local:first.localData,tabs});
+ await restored.api.boot();
+ assert.equal(restored.nodes.idea.value,"Nouveau consentement");
+ assert.equal(restored.nodes["persist-idea"].checked,true);
+ await first.api.forgetStoredMain(I);
+ await second.api.saveDraft();
+ const restarted=fake({local:first.localData,session:second.sessionData,windowId:2});
+ await restarted.api.boot();
+ assert.equal(registry.lookup(restarted.localData[key],"idea",I),null);
+ assert.equal(restarted.localData.questPersistentIdea,undefined);
+ assert.equal(restarted.nodes["persist-idea"].checked,false);
+});
+
+test("concurrent confirmation cannot assign the same identity to idea and support",async()=>{
+ const alias="https://chatgpt.com/g/fixture-project/c/idea-test";
+ const both=[tabs[0],{...tabs[1],windowId:2,active:true,url:alias}];
+ const first=fake({tabs:both});
+ const second=fake({shared:first.shared,windowId:2,tabs:both});
+ await Promise.all([first.api.boot(),second.api.boot()]);
+ await Promise.all([first.api.associateMain(),second.api.associateSupport()]);
+ assert.equal(first.localData[key].entries.length,1);
+ assert.equal(first.localData[key].entries[0].id,"idea-test");
+ assert.equal(first.scripts.filter(x=>x.name==="fillComposer").length,0);
+ assert.equal(second.scripts.filter(x=>x.name==="fillComposer").length,0);
+});
+
+test("unbound opt-out invalidates the slot token held by a queued save in another window",async()=>{
+ const initial={idea:"Idée avant liaison",boundPath:null};
+ const first=fake({local:{questPersistentIdea:initial}});
+ const second=fake({shared:first.shared,windowId:2});
+ await first.api.boot();await second.api.boot();
+ const original=second.browser.storage.session.set;
+ let enter,release;
+ const entered=new Promise(resolve=>enter=resolve),gate=new Promise(resolve=>release=resolve);
+ second.browser.storage.session.set=async obj=>{enter();await gate;return original(obj);};
+ const pending=second.api.saveDraft();
+ await entered;
+ first.nodes["persist-idea"].checked=false;
+ await first.nodes["persist-idea"].emit("change");
+ release();await pending;
+ assert.equal(first.localData.questPersistentIdea,undefined);
+ assert.equal(second.nodes["persist-idea"].checked,false);
 });

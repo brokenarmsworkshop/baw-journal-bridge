@@ -107,3 +107,7 @@ Le workflow Bridge QA vérifie syntaxe et suite Node complète sur le SHA exact 
 ## Banc Firefox hors ligne du registre — BJB-FIX-0001
 
 Dans un profil temporaire local, lancer geckodriver avec `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 geckodriver --port 4444`. Depuis le dépôt, exécuter `python3 tests/firefox-dialogue-smoke.py`. Le script installe le module temporairement, utilise des associations synthétiques et passe Firefox hors ligne avant le scénario. L'option `--firefox` sélectionne le binaire et `--driver` l'adresse du serveur WebDriver. Le test vérifie les API et le rendu du panneau sans compte. Pour la couverture, les échecs et les limites observés, voir le [journal du correctif](../journal/2026-12-09-dialogue-stabilisation.md).
+
+## Issue nº 4 · Registre des dialogues
+
+Lancer `node --test tests/*.mjs` et `node scripts/build-bjb.mjs --check`. Le banc Firefox hors ligne couvre aussi la route de projet, une sonde sur DOM synthétique et la propagation du retrait entre fenêtres. [Scénarios, preuves et recette fournisseur](../journal/2026-12-10-issue-4-dialogues.md)

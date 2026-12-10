@@ -92,7 +92,7 @@ $("associate").addEventListener("click", async () => {
    const target = findRoute(current, project, role);
    const conflicts = [];
    if (prior && (prior.project !== project || prior.role !== role)) conflicts.push(routeTitle(prior));
-   if (target && target.url !== url) conflicts.push(routeTitle(target));
+   if (target && !sameConversation(target.url,url)) conflicts.push(routeTitle(target));
    if (conflicts.length) throw new Error("Association déjà existante : "+conflicts.join(", ")+". Ouvre un autre chat ou oublie explicitement le lien dans Agents.");
    const live = await active();
    if (live?.id !== tab.id || conversationUrl(live.url) !== url) throw new Error("Conversation modifiée.");
@@ -127,17 +127,17 @@ async function openAgent(project,role){
  if(!conversationUrl(target.url)){status("Adresse invalide.");return;}
  // Optional tabs permission is requested only on explicit navigation.
  let allowed=false;try{allowed=await browser.permissions.request({permissions:["tabs"]});}catch{/* fallback opens a new tab */}
- if(allowed){const tabs=await browser.tabs.query({url:"https://chatgpt.com/*"});const hit=tabs.find(t=>conversationUrl(t.url)===target.url);
+ if(allowed){const tabs=await browser.tabs.query({url:"https://chatgpt.com/*"});const hit=tabs.find(t=>sameConversation(t.url,target.url));
  if(hit&&!hit.incognito){await browser.windows.update(hit.windowId,{focused:true});await browser.tabs.update(hit.id,{active:true});return;}}
  await browser.tabs.create({url:target.url});
 }
 $("target").addEventListener("click",async()=>{try{const i=identity();await openAgent(i.project,i.role);}catch(e){status(e.message);}});
 $("scan").addEventListener("click",async()=>{try{
  manualResult=true;handoffKey="";$("handoffs").replaceChildren();log("MANUAL_START");const t=await active();if(!conversationUrl(t?.url))throw new Error("Ouvre une conversation ChatGPT.");
- const sender=identifyRoute(routes,t.url);if(!sender)throw new Error("Associe d’abord cette conversation à son agent.");
+ const sampledUrl=conversationUrl(t.url),sender=identifyRoute(routes,sampledUrl);if(!sender)throw new Error("Associe d’abord cette conversation à son agent.");
  if(t.incognito)throw new Error("Navigation privée exclue.");
- const result=await browser.scripting.executeScript({target:{tabId:t.id},func:scanLastAssistant,args:[sender.url]});
- const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==sender.url)throw new Error("Conversation modifiée.");
+ const result=await browser.scripting.executeScript({target:{tabId:t.id},func:scanLastAssistant,args:[sampledUrl]});
+ const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==sampledUrl)throw new Error("Conversation modifiée.");
  const data=result[0]?.result;if(data?.status!=="ok"){if(/^THREAD_R\d+_V\d+_U\d+_P\d+_Q\d+_S\d+_A\d+$/.test(data?.code||""))log("MANUAL_"+data.code);log(data?.status==="unavailable"?"MANUAL_DOM_NO_ASSISTANT":data?.status==="wrong-conversation"?"MANUAL_ROUTE_CHANGED":"MANUAL_NO_RESULT");throw new Error("Dernier message non détectable — consulter le journal technique.");}
  if(data.code==="DOM_OK_THREAD_PROSE")log("MANUAL_COMPAT_THREAD_PROSE");if(!data.roles.length){log("MANUAL_DOM_OK_NO_HANDOFF");renderHandoffs(sender,[],true);status("Lecture réussie : aucune transmission explicite détectée.");return;}log("MANUAL_HANDOFF_FOUND");
  renderHandoffs(sender,data.roles,true);
@@ -288,6 +288,8 @@ async function completeDraft(tab, url) {
   if (pending[tab.id]?.message !== draft.message || conversationUrl((await browser.tabs.get(tab.id)).url) !== url) return;
   const {gitAgents = {}, routes: current = []} = await browser.storage.local.get(["gitAgents", "routes"]);
   if (!gitAgents[draft.project]?.some(agent => agent.role === draft.role)) return;
+  const {questSupportRoute,[REGISTRY_KEY]:registry}=await browser.storage.local.get(["questSupportRoute",REGISTRY_KEY]);
+  if(sameConversation(url,questSupportRoute)||registry!==undefined&&validateRegistry(registry).entries.some(entry=>sameConversation(url,entry.route)))return;
   const next = linkNewConversation(current, draft, url);
   if (next === current) return;
   await browser.storage.local.set({routes: next});
@@ -346,7 +348,7 @@ $("listen").addEventListener("click",async()=>{try{
  const t=currentTab,route=identifyRoute(routes,t?.url);if(!route||t.incognito)throw new Error("Associe une conversation hors navigation privée.");
  if(!await browser.permissions.request({origins:[host]})){status("Permission refusée. Détection manuelle toujours possible.");return;}
  const saved=await browser.storage.local.get("routes");routes=Array.isArray(saved.routes)?saved.routes:[];
- const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==route.url)throw new Error("Conversation modifiée.");
+ const live=await active();if(live?.id!==t.id||!sameConversation(live.url,route.url))throw new Error("Conversation modifiée.");
  const current=identifyRoute(routes,t.url);if(!current||current.project!==route.project||current.role!==route.role)throw new Error("Association modifiée.");
  routes=routes.map(r=>r===current?{...r,listener:true}:r);await browser.storage.local.set({routes});
  log("AUTO_INJECT_START");try{await browser.scripting.executeScript({target:{tabId:t.id},files:["auto-listener.js"]});log("AUTO_INJECT_OK");}catch{log("AUTO_INJECT_FAILED");throw new Error("Échec d’injection — journal technique disponible.");}
@@ -399,8 +401,8 @@ setInterval(update,2500);
 $("probe-dom").addEventListener("click",async()=>{try{
  log("PROBE_START");const t=await active(),saved=await browser.storage.local.get("routes");const route=identifyRoute(Array.isArray(saved.routes)?saved.routes:[],t?.url);
  if(t?.incognito||!route){log("PROBE_NOT_ASSOCIATED");throw new Error("Associe la conversation avant le diagnostic.");}
- const result=await browser.scripting.executeScript({target:{tabId:t.id},func:probeStructure,args:[route.url]});
- const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==route.url){log("PROBE_ROUTE_CHANGED");return;}
+ const result=await browser.scripting.executeScript({target:{tabId:t.id},func:probeStructure,args:[conversationUrl(t.url)]});
+ const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==conversationUrl(t.url)){log("PROBE_ROUTE_CHANGED");return;}
  const data=result[0]?.result;if(data?.status!=="ok"){log("PROBE_NO_RESULT");return;}
  const keys=["MAIN","ARTICLES","ROLE_ASSISTANT","TURN_ASSISTANT","AUTHOR_ASSISTANT","ROLE_USER","TURN_USER","MESSAGE_ROLE","TURN_ATTRIBUTE","AUTHOR_ROLE","TURN_TESTID","MESSAGE_TESTID","ASSISTANT_TESTID","MARKDOWN","PROSE","IFRAMES","CHAT_REGION","LIVE_REGION","ASSISTANT_LABEL","MESSAGE_ID","ARTICLE_ROLE","TURN_ID","TURN_ROLE","ASSISTANT_CLASS","OPEN_SHADOW_ROOTS"];
  for(const key of keys){const n=data.counts?.[key];if(Number.isInteger(n)&&n>=0&&n<=99999)log("PROBE_"+key+"_"+n);}
@@ -410,8 +412,8 @@ $("probe-dom").addEventListener("click",async()=>{try{
 $("probe-selection").addEventListener("click",async()=>{try{
  log("SEL_START");const t=await active(),saved=await browser.storage.local.get("routes");const route=identifyRoute(Array.isArray(saved.routes)?saved.routes:[],t?.url);
  if(t?.incognito||!route){log("SEL_NOT_ASSOCIATED");return;}
- const result=await browser.scripting.executeScript({target:{tabId:t.id},func:probeSelection,args:[route.url]});
- const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==route.url){log("SEL_ROUTE_CHANGED");return;}
+ const result=await browser.scripting.executeScript({target:{tabId:t.id},func:probeSelection,args:[conversationUrl(t.url)]});
+ const live=await active();if(live?.id!==t.id||conversationUrl(live.url)!==conversationUrl(t.url)){log("SEL_ROUTE_CHANGED");return;}
  const data=result[0]?.result;
  if(data?.status==="no-selection"){log("SEL_NO_SELECTION");for(const key of ["total","accessible"]){const n=data.frames?.[key];if(Number.isInteger(n)&&n>=0&&n<=99999)log("SEL_FRAMES_"+key.toUpperCase()+"_"+n);}status("Aucune sélection visible. Sélectionne un mot de la réponse.");return;}
  if(data?.status!=="ok"||!Array.isArray(data.levels)){log("SEL_NO_RESULT");return;}
@@ -423,11 +425,11 @@ async function signalContext(){
  const t=await active(),saved=await browser.storage.local.get(["routes","bjbState"]);
  const all=Array.isArray(saved.routes)?saved.routes:[],route=identifyRoute(all,t?.url);
  if(t?.incognito||!route)throw Error("Associe le chat actif hors navigation privée.");
- return {t,all,route,state:saved.bjbState};
+ return {t,all,route,url:conversationUrl(t.url),state:saved.bjbState};
 }
 async function checkSignalContext(c){
  const live=await signalContext();
- if(live.t.id!==c.t.id||live.route.url!==c.route.url||live.route.project!==c.route.project||live.route.role!==c.route.role||live.route.conversationId!==c.route.conversationId)throw Error("Association modifiée.");
+ if(live.t.id!==c.t.id||live.url!==c.url||live.route.url!==c.route.url||live.route.project!==c.route.project||live.route.role!==c.route.role||live.route.conversationId!==c.route.conversationId)throw Error("Association modifiée.");
 }
 $("signal-create").addEventListener("click",async()=>{try{
  const c=await signalContext(),dest=$("signal-target").value.trim().toUpperCase();
@@ -445,7 +447,7 @@ $("signal-copy").addEventListener("click",async()=>{try{
 $("signal-scan").addEventListener("click",async()=>{try{
  $("signal-results").replaceChildren();log("BJB_SCAN_START");const c=await signalContext(),markers=issuedFor(c.state,c.route);
  if(!markers.length)throw Error("Crée d’abord un signal pour ce chat.");
- const res=await browser.scripting.executeScript({target:{tabId:c.t.id},func:scanIssuedSignals,args:[c.route.url,markers]});
+ const res=await browser.scripting.executeScript({target:{tabId:c.t.id},func:scanIssuedSignals,args:[c.url,markers]});
  await checkSignalContext(c);
  const d=res[0]?.result;if(d?.status!=="ok"||!Array.isArray(d.matches))throw Error("Zone de conversation indisponible.");
  const valid=[...new Set(d.matches)].filter(x=>markers.includes(x)).map(parseSignal);
@@ -499,7 +501,7 @@ async function presentation(mode){try{
  const c=await signalContext(),markers=mode==="compact"?issuedFor(c.state,c.route):[];
  if(mode==="compact"&&!markers.length)throw Error("Crée d’abord un signal pour ce chat.");
  await checkSignalContext(c);
- const res=await browser.scripting.executeScript({target:{tabId:c.t.id},func:setSignalBadges,args:[c.route.url,markers,mode]});
+ const res=await browser.scripting.executeScript({target:{tabId:c.t.id},func:setSignalBadges,args:[c.url,markers,mode]});
  const result=res[0]?.result;
  await checkSignalContext(c);
  if(result?.status!=="ok"||!Number.isInteger(result.count))throw Error("Affichage compact indisponible.");
@@ -539,7 +541,7 @@ $("bjb-auto-start").addEventListener("click",async()=>{try{
 }catch(e){status(e.message);log("BJB_AUTO_ENABLE_FAILED");}});
 $("bjb-auto-stop").addEventListener("click",async()=>{try{
  const c=await signalContext();await checkSignalContext(c);await browser.storage.local.set({routes:c.all.map(r=>r===c.route?{...r,bjbAuto:false}:r)});
- await browser.scripting.executeScript({target:{tabId:c.t.id},func:setSignalBadges,args:[c.route.url,[],"restore"]});status("BJB/1 arrêté ; texte original rétabli.");await refreshListener();
+ await browser.scripting.executeScript({target:{tabId:c.t.id},func:setSignalBadges,args:[c.url,[],"restore"]});status("BJB/1 arrêté ; texte original rétabli.");await refreshListener();
 }catch(e){status(e.message);log("BJB_AUTO_STOP_FAILED");}});
 
 let editingProject=null,verifiedProjects={},availableRepos=[],chatConfirmed=false,setupAction="git";

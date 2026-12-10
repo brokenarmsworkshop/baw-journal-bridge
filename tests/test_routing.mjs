@@ -15,3 +15,16 @@ test("safe association never replaces A00 with A03 or loses identity",async()=>{
  assert.equal(registerRouteSafely(routes,"demo","A00",routes[0].url),routes);
  assert.deepEqual(registerRouteSafely(routes,"demo","A03","https://chatgpt.com/c/second")[0],routes[0]);
 });
+
+test("historical identity recognises aliases, preserves the address and rejects collisions",async()=>{
+ const {registerRouteSafely}=await import("../extension/routing.mjs");
+ const confirmed="https://chatgpt.com/g/fixture-project/c/fixture-thread";
+ const alias="https://chatgpt.com/c/fixture-thread";
+ const routes=registerRouteSafely([],"demo","A00",confirmed);
+ assert.equal(identifyRoute(routes,alias).url,confirmed);
+ assert.equal(registerRouteSafely(routes,"demo","A00",alias),routes);
+ assert.throws(()=>registerRouteSafely(routes,"demo","A03",alias));
+ assert.equal(identifyRoute([...routes,{project:"demo",role:"A03",url:alias}],alias),null);
+ assert.equal(conversationUrl("https://chatgpt.com/g/../c/fixture-thread"),null);
+ assert.equal(conversationUrl("https://chatgpt.com/g/fixture-project/c/fixture-thread/extra"),null);
+});

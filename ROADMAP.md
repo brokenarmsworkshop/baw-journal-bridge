@@ -114,3 +114,7 @@ Geler les fonctionnalités : exécuter la suite complète indépendamment de Cha
 
 ## 0.6.23 — Correctif BJB-FIX-0001
 Association explicite, navigation sur adresse durable et préparation indépendante. Migration de la copie volontaire d'idée, séparation de l'onglet technique en attente et de la liaison confirmée, actualisation de la vue sans perte de la saisie lors du changement d'onglet. 150 tests Node réussis et six contrôles Firefox Linux hors ligne. Recette ChatGPT réelle, redémarrage avec installation persistante et revue encore requis. Voir le [journal du correctif](journal/2026-12-09-dialogue-stabilisation.md).
+
+## Candidate 0.6.23 · Issue nº 4
+
+AUD-001 à AUD-005 corrigés sur la branche issue de la PR nº 3. Suite Node, parité des bundles et banc Firefox Linux hors ligne vérifiés. La recette sur ChatGPT, les permissions interactives, l’installation persistante, le redémarrage complet et Windows précèdent l’arbitrage A00. [Journal et preuves](journal/2026-12-10-issue-4-dialogues.md)

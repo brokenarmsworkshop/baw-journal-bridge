@@ -1,4 +1,4 @@
-import {conversationUrl, findRoute, identifyRoute, registerRoute} from "./routing.mjs";
+import {conversationUrl, findRoute, identifyRoute, registerRouteSafely} from "./routing.mjs";
 
 export const githubOrigin = "https://api.github.com/*";
 const mandatesPath = "agents/MANDATS.md";
@@ -35,7 +35,7 @@ export async function readGitAgents(profile, request = fetch, token = "") {
 export function linkNewConversation(routes, draft, rawUrl) {
   const url = conversationUrl(rawUrl);
   if (!url || findRoute(routes, draft.project, draft.role) || identifyRoute(routes, url)) return routes;
-  return registerRoute(routes, draft.project, draft.role, url);
+  return registerRouteSafely(routes, draft.project, draft.role, url);
 }
 
 // Runs in the prepared tab. Only a boolean leaves the page.

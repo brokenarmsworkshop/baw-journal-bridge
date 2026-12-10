@@ -1,3 +1,5 @@
+import {conversationUrl,sameConversation} from "./conversation-route.mjs";
+export {sameConversation};
 export const SUPPORT_PROMPT="ASSISTANCE TECHNIQUE — BAW Journal Bridge. Aide-moi à diagnostiquer le fonctionnement du Bridge, séparément de mon projet. Demande uniquement des informations techniques nécessaires et anonymisées. Ne demande aucun jeton, mot de passe, contenu privé ou URL de conversation. Ne prétends pas avoir accès au navigateur, aux fichiers, aux comptes ou à Git. Distingue faits observés, hypothèses et tests. Pose une question utile à la fois. Ne produis pas de balise Q-000 ; ce dialogue n’est pas celui de l’idée.";
 export function ideaExcerpt(value,max=180){const s=String(value??"").replace(/\s+/gu," ").trim();return s.length>max?s.slice(0,max-1).trimEnd()+"…":s;}
 // View adapter; existing storage remains authoritative. No new persistence.
@@ -14,15 +16,12 @@ export function dialogueRegistry({ideaTitle="",ideaPath=null,ideaTabId=null,supp
  }
  return entries.map(e=>({...e,associated:!!e.route,active:!!activeTab&&(e.route?sameConversation(activeTab.url,e.route):Number.isInteger(e.tabId)&&activeTab.id===e.tabId)}));
 }
-export function supportRoute(raw){return typeof raw==="string"&&/^https:\/\/chatgpt\.com\/c\/[A-Za-z0-9_-]+\/?$/.test(raw)?raw.replace(/\/$/,""):null;}
-export function supportCandidate(tab,windowId,ideaTabId,ideaPath){if(!tab||tab.incognito||!Number.isInteger(tab.id)||tab.windowId!==windowId||tab.id===ideaTabId)return null;const route=supportRoute(tab.url);if(!route||ideaPath&&route===supportRoute("https://chatgpt.com"+ideaPath))return null;return route;}
+export const supportRoute=conversationUrl;
+export function supportCandidate(tab,windowId,ideaTabId,ideaPath){if(!tab||tab.incognito||!Number.isInteger(tab.id)||tab.windowId!==windowId||tab.id===ideaTabId)return null;const route=supportRoute(tab.url);if(!route||ideaPath&&sameConversation(route,"https://chatgpt.com"+ideaPath))return null;return route;}
 export function supportProbeAccepted(probe){return !!probe&&["sent","generating","reply","ambiguous-reply"].includes(probe.code)&&probe.users>=1;}
 
 /* Local navigation only. No chat text or private route leaves the extension. */
-export function projectRoute(raw){
- try{const u=new URL(raw);return u.origin==="https://chatgpt.com"&&!u.username&&!u.password&&/^\/(?:g\/[A-Za-z0-9_-]+\/)?c\/[A-Za-z0-9_-]+\/?$/.test(u.pathname)?u.origin+u.pathname.replace(/\/$/,""):null;}catch{return null;}
-}
-export function sameConversation(a,b){const x=projectRoute(a),y=projectRoute(b);return !!x&&!!y&&x.split("/").at(-1)===y.split("/").at(-1);}
+export const projectRoute=conversationUrl;
 export function projectDestinations(routes,project,technical){
  const list=Array.isArray(routes)?routes.filter(r=>r?.project===project&&projectRoute(r.url)&&!sameConversation(r.url,technical)):[];
  return {last:list.at(-1)?.url||null,pilot:list.find(r=>r.role==="A00")?.url||null};
@@ -34,8 +33,9 @@ export function findConversationTab(tabs,windowId,route){
  return tabs.find(t=>t&&!t.incognito&&t.windowId===windowId&&Number.isInteger(t.id)&&sameConversation(t.url,route))||null;
 }
 /* Standalone injected probe. Only the exact initial user message is checked; no reply is inspected. */
-export function inspectSupportOpening(expected){
- if(location.origin!=="https://chatgpt.com"||!/^\/c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname))return false;
+export function inspectSupportOpening(expected,route=null){
+ if(route&&location.origin+location.pathname.replace(/\/$/,"")!==route)return false;
+ if(location.origin!=="https://chatgpt.com"||!/^\/(?:g\/[A-Za-z0-9_-]+\/)?c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname))return false;
  const norm=s=>String(s??"").normalize("NFC").replace(/[\u200B\uFEFF]/g,"").replace(/\s+/g," ").trim();
  const visible=e=>e&&e.getClientRects().length>0;
  for(const selector of ['[data-message-author-role="user"]','[data-turn="user"]','[data-author-role="user"]','[class~="group/user-message"]']){
@@ -59,21 +59,47 @@ export function suggestDialogueTitle(idea){
  return s?s.charAt(0).toLocaleUpperCase("fr")+s.slice(1):"";
 }
 
-export function inspectIdeaOpening(expected,includeInitial=false){
- if(location.origin!=="https://chatgpt.com"||!/^\/c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname))return null;
+export function inspectIdeaOpening(expected,includeInitial=false,route=null){
+ if(location.origin!=="https://chatgpt.com"||!/^\/(?:g\/[A-Za-z0-9_-]+\/)?c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname))return null;
+ if(route&&location.origin+location.pathname.replace(/\/$/,"")!==route)return null;
  const norm=s=>String(s??"").normalize("NFC").replace(/[\u200B\uFEFF]/g,"").replace(/\s+/g," ").trim();
+ const header="INITIALISATION — BAW Journal Bridge / Q-000 ";
+ const ideaMarker="MON IDÉE (texte utilisateur) :";
+ const identity=text=>text.match(/^Repère BJB-([a-f0-9]{12}) · rôle projet · Nom local : (.{1,80}?) Fin du repère BJB\.$/u);
+ const openingMarker=text=>text.startsWith(header)?text.slice(header.length).match(/^Repère BJB-[a-f0-9]{12} · rôle projet · Nom local : .{1,80}? Fin du repère BJB\.(?= |$)/u)?.[0]:null;
+ const wanted=openingMarker(norm(expected));
+ const quoted='blockquote,pre,code,q,[data-message-author-role="assistant"],[data-turn="assistant"],[data-author-role="assistant"]';
  for(const selector of ['[data-message-author-role="user"]','[data-turn="user"]','[data-author-role="user"]','[class~="group/user-message"]']){
-  const nodes=[...document.querySelectorAll(selector)].filter(e=>e.getClientRects().length>0);
-  if(!nodes.length)continue;
-  const first=nodes.find(e=>!nodes.some(other=>other!==e&&e.contains(other)));
-  if(!first)return null;
-  for(const raw of [first.innerText,first.textContent]){
-   const text=norm(raw);
-   if(expected?text!==norm(expected):!(text.startsWith("INITIALISATION — BAW Journal Bridge / Q-000 ")&&text.includes("MON IDÉE (texte utilisateur) :")))continue;
-   const identity=text.match(/^INITIALISATION — BAW Journal Bridge \/ Q-000 Repère BJB-([a-f0-9]{12}) · rôle projet · Nom local : (.{1,80}?) Fin du repère BJB\./u);
-   const marker="MON IDÉE (texte utilisateur) :";const original=String(raw??""),rawAt=original.indexOf(marker),at=text.indexOf(marker);return {matched:true,title:identity?identity[2]:"",id:identity?identity[1]:null,...(includeInitial&&at>=0?{initial:(rawAt>=0?original.slice(rawAt+marker.length):text.slice(at+marker.length)).trim().slice(0,4000)}:{})};
+  const visible=[...document.querySelectorAll(selector)].filter(e=>e.getClientRects().length>0);
+  if(!visible.length)continue;
+  const nodes=visible.filter(e=>!visible.some(other=>other!==e&&other.contains?.(e)));
+  const markers=new Set();
+  let first=null,later=false;
+  for(const [index,node] of nodes.entries()){
+   if(node.closest?.(quoted)||node.querySelector?.(quoted))continue;
+   const raw=node.innerText??node.textContent??"";
+   const text=norm(raw), standalone=identity(text);
+   const opening=openingMarker(text);
+   if(standalone)markers.add(text);
+   if(opening)markers.add(opening);
+   if(index===0&&text.startsWith(header)&&text.includes(ideaMarker)&&(!expected||text===norm(expected))){
+    const parsed=opening&&identity(opening);
+    first={matched:true,title:parsed?.[2]||"",id:parsed?.[1]||null};
+    if(includeInitial)first.initial=raw.slice(raw.indexOf(ideaMarker)+ideaMarker.length).trim().slice(0,4000);
+   }
+   if(index>0&&wanted&&text===wanted)later=true;
+  }
+  if(markers.size>1||wanted&&[...markers].some(marker=>marker!==wanted))return null;
+  if(first)return first;
+  if(later){
+   const [,id,title]=identity(wanted);
+   return {matched:true,id,title,later:true};
   }
   return null;
  }
  return null;
+}
+
+export function preparedIdeaMarker(prompt){
+ return prompt?.split("\n")[2]?.match(/^Repère BJB-[a-f0-9]{12} · rôle projet · Nom local : .{1,80}? Fin du repère BJB\./u)?.[0]||"";
 }

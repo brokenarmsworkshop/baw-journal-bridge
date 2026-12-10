@@ -62,19 +62,34 @@ function makePrompt(id, role, mode) {
 function updateProject(id,p){const prior=getProject(id);if(id==="demo"||prior.repo!==p.repo||prior.branch!==p.branch)throw Error("Identité du projet inchangée requise.");delete projects[id];try{return addProject(id,p);}catch(e){projects[id]=prior;throw e;}}
 
 function conversationUrl(raw) {
-  try {const u=new URL(raw);if(u.origin!=="https://chatgpt.com"||u.username||u.password)return null;
-    const match=u.pathname.match(/^\/(?:g\/[A-Za-z0-9_-]+\/)?c\/[A-Za-z0-9_-]+\/?$/);
-    return match?u.origin+u.pathname.replace(/\/$/,""):null;
-  }catch{return null;}
+ if(typeof raw!=="string")return null;
+ const match=/^https:\/\/chatgpt\.com(\/(?:g\/[A-Za-z0-9_-]+\/)?c\/[A-Za-z0-9_-]+)\/?(?:[?#][^\s]*)?$/.exec(raw);
+ return match&&match[0]===raw?"https://chatgpt.com"+match[1]:null;
 }
+
+function conversationId(raw) {
+ return conversationUrl(raw)?.split("/").at(-1)||null;
+}
+
+function sameConversation(a,b) {
+ const id=conversationId(a);
+ return id!==null&&id===conversationId(b);
+}
+
+function uniqueConversationRoute(routes,url) {
+ const matches=Array.isArray(routes)?routes.filter(route=>sameConversation(route?.url,url)):[];
+ return matches.length===1?matches[0]:null;
+}
+
 function normalizeRole(raw){const r=String(raw).trim().toUpperCase();if(!/^(A[0-9]{2}|[0-9]{2}|PILOTE)$/.test(r))throw new Error("Agent invalide");return r;}
 function registerRoute(routes,project,role,url){
   getProject(project);role=normalizeRole(role);url=conversationUrl(url);if(!url)throw new Error("Ouvre une conversation ChatGPT existante.");
-  const existing=routes.find(x=>x.project===project&&x.role===role&&x.url===url);if(existing)return routes;
-  return [...routes.filter(x=>!(x.project===project&&x.role===role)&&x.url!==url),{project,role,url}];
+  const existing=routes.find(x=>x.project===project&&x.role===role&&sameConversation(x.url,url));
+  if(existing)return routes;
+  return [...routes.filter(x=>!(x.project===project&&x.role===role)&&!sameConversation(x.url,url)),{project,role,url}];
 }
 function findRoute(routes,project,role){return routes.find(x=>x.project===project&&x.role===normalizeRole(role))||null;}
-function identifyRoute(routes,url){const normalized=conversationUrl(url);return normalized?routes.find(x=>x.url===normalized)||null:null;}
+const identifyRoute=uniqueConversationRoute;
 /* Also usable as a standalone injected function; never returns message text. */
 function detectHandoffs(text){
   const found=[];const re=/^\s*(?:[-*#>]+\s*)?(?:\*\*)?(?:transmission\s+(?:à|a|vers|pour)|handoff\s+to)\s+(?:l['’]agent\s+|agent\s+)?(?:\*\*)?(A\d{2}|\d{2}|PILOTE)\b/gimu;
@@ -85,8 +100,9 @@ function detectHandoffs(text){
 // An intentional unlink is separate from association. Never silently replace a route.
 function registerRouteSafely(routes,project,role,url){
  role=normalizeRole(role);url=conversationUrl(url);if(!url)throw new Error("Conversation invalide");
- const prior=identifyRoute(routes,url),target=findRoute(routes,project,role);
- if((prior&&(prior.project!==project||prior.role!==role))||(target&&target.url!==url))throw new Error("Association existante : aucun remplacement automatique.");
+ const owners=routes.filter(x=>sameConversation(x.url,url)),target=findRoute(routes,project,role);
+ if(owners.length>1||owners.some(x=>x.project!==project||x.role!==role)||target&&!sameConversation(target.url,url))
+  throw new Error("Association existante : aucun remplacement automatique.");
  return registerRoute(routes,project,role,url);
 }
 
@@ -100,7 +116,7 @@ async function navigateBadge(api,msg,sender){
  if(!p||!url||url!==msg.url||conversationUrl(sender.tab.url)!==url)return result("DENIED");
  const live=await api.tabs.get(sender.tab.id);if(live.incognito||conversationUrl(live.url)!==url)return result("DENIED");
  const saved=await api.storage.local.get(["routes","bjbState","profiles"]),all=Array.isArray(saved.routes)?saved.routes:[];
- const sources=all.filter(r=>r.url===url);if(sources.length!==1)return result("DENIED");const route=sources[0];
+ const route=uniqueConversationRoute(all,url);if(!route)return result("DENIED");
  if(!issuedFor(saved.bjbState,route).includes(msg.marker))return result("DENIED");
  let target;
  if(msg.action==="journal"){
@@ -118,9 +134,9 @@ async function navigateBadge(api,msg,sender){
   target=conversationUrl(targets[0].url);if(!target||target!==targets[0].url)return result("DENIED");
  }
  // Only look up accessible matching tabs. No new permissions.
- let hit;try{const tabs=await api.tabs.query({url:msg.action==="agent"?"https://chatgpt.com/*":"https://github.com/*"});hit=tabs.find(t=>!t.incognito&&t.url&&(msg.action==="agent"?conversationUrl(t.url)===target:t.url===target));}catch{}
+ let hit;try{const tabs=await api.tabs.query({url:msg.action==="agent"?"https://chatgpt.com/*":"https://github.com/*"});hit=tabs.find(t=>!t.incognito&&t.url&&(msg.action==="agent"?sameConversation(t.url,target):t.url===target));}catch{}
  const current=await api.tabs.get(sender.tab.id);if(current.incognito||conversationUrl(current.url)!==url)return result("DENIED");
- if(hit){let check;try{check=await api.tabs.get(hit.id);}catch{}if(check&&!check.incognito&&(msg.action==="agent"?conversationUrl(check.url)===target:check.url===target)){await api.tabs.update(hit.id,{active:true});await api.windows.update(check.windowId,{focused:true});return result("FOCUSED");}}
+ if(hit){let check;try{check=await api.tabs.get(hit.id);}catch{}if(check&&!check.incognito&&(msg.action==="agent"?sameConversation(check.url,target):check.url===target)){await api.tabs.update(hit.id,{active:true});await api.windows.update(check.windowId,{focused:true});return result("FOCUSED");}}
  await api.tabs.create({url:target});return result("OPENED");
  }catch{return result("ERROR");}
 }

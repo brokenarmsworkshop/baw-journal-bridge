@@ -54,12 +54,12 @@ try:
         archive = shutil.make_archive(str(Path(work) / "bridge"), "zip", source)
         identity = call(sid + "/moz/addon/install", {"path": archive, "temporary": True})
     call(sid+"/moz/context",{"context":"chrome"})
-    url=script("return WebExtensionPolicy.getByID(arguments[0]).getURL('quest.html');",identity)
+    panel_url=script("return WebExtensionPolicy.getByID(arguments[0]).getURL('quest.html');",identity)
     assert script("const id=Array.from(SidebarController.sidebars.keys()).find(k=>k.includes('lab-journal-bridge')); SidebarController.show(id).then(()=>arguments[0](SidebarController.currentID===id),e=>arguments[0](String(e)));",async_=True) is True
     script("Services.io.offline=true;")
     print("PASS temporary install and native sidebar",flush=True)
     call(sid+"/moz/context",{"context":"content"})
-    call(sid+"/url",{"url":url})
+    call(sid+"/url",{"url":panel_url})
     wait(lambda:script("return !document.getElementById('prepare').disabled && document.querySelectorAll('#dialogue-list button').length===4;"))
     assert script("return [typeof navigator.locks.request,typeof browser.storage.session.get];")==["function","function"]
     print("PASS fresh panel initialized with real extension APIs",flush=True)
@@ -99,5 +99,74 @@ try:
     assert registry_script("return (await browser.storage.local.get('questDialogueRegistryV1')).questDialogueRegistryV1.entries.map(e=>e.role);")==["idea"]
     assert len(call(sid+"/window/handles"))==len(before)+1
     print("PASS unlink updates real UI and storage without navigating",flush=True)
+    assert registry_script("""
+        return !await browser.permissions.contains({origins:['https://chatgpt.com/*']});
+    """) is True
+    print("PASS fresh install has no ChatGPT host grant",flush=True)
+
+    assert registry_script("""
+      const mod=await import(browser.runtime.getURL("tool-access.mjs"));
+      const core=await import(browser.runtime.getURL("quest-core.mjs"));
+      const expected=core.buildPrompt("Fixture",{identity:"0123456789ab",title:"Fixture"});
+      const marker=mod.preparedIdeaMarker(expected);
+      const root=document.createElement("section");
+      document.body.append(root);
+      function user(text,tag="div"){
+        const turn=document.createElement("div"),node=document.createElement(tag);
+        turn.dataset.messageAuthorRole="user";node.textContent=text;turn.append(node);root.append(turn);
+      }
+      user("Premier message synthétique");
+      const path="/g/fixture-project/c/fixture-idea";
+      const probe=new Function("location","document","return ("+mod.inspectIdeaOpening.toString()+")")(
+       {origin:"https://chatgpt.com",pathname:path},root);
+      user(marker,"blockquote");
+      const quoteRejected=probe(expected,false,"https://chatgpt.com"+path)===null;
+      user(marker);
+      const laterAccepted=probe(expected,false,"https://chatgpt.com"+path)?.later===true;
+      user(marker.replace("0123456789ab","123456789abc"));
+      const conflictRejected=probe(expected,false,"https://chatgpt.com"+path)===null;
+      root.remove();
+      return quoteRejected&&laterAccepted&&conflictRejected;
+    """) is True
+    print("PASS real Firefox DOM fixture rejects quotation/conflict and accepts dedicated later user marker",flush=True)
+
+    assert registry_script("""
+      const key="questDialogueRegistryV1";
+      const data=(await browser.storage.local.get(key))[key];
+      const route="https://chatgpt.com/g/fixture-project/c/fixture-idea";
+      data.entries[0].route=route;
+      await browser.storage.local.set({[key]:data,questPersistentIdea:{boundPath:new URL(route).pathname}});
+      return true;
+    """) is True
+    call(sid+"/refresh",{})
+    wait(lambda:script("return [...document.querySelectorAll('#dialogue-list button')].some(e=>e.textContent==='Retirer le contenu de la fiche');"))
+    before=call(sid+"/window/handles")
+    script("document.querySelector('#dialogue-list button').click();")
+    wait(lambda:len(call(sid+"/window/handles"))==len(before)+1)
+    target=next(handle for handle in call(sid+"/window/handles") if handle not in before)
+    call(sid+"/window",{"handle":target})
+    current = wait(lambda: (url if (url := call(sid+"/url")) != "about:blank" else None))
+    assert current=="https://chatgpt.com/g/fixture-project/c/fixture-idea",current
+    print("PASS offline Firefox navigation preserves the confirmed project address",flush=True)
+
+    call(sid+"/window",{"handle":old})
+    second=call(sid+"/window/new",{"type":"window"})["handle"]
+    call(sid+"/window",{"handle":second})
+    call(sid+"/url",{"url":panel_url})
+    wait(lambda:script("return document.getElementById('persist-idea').checked;"))
+    call(sid+"/window",{"handle":old})
+    script("""[...document.querySelectorAll('#dialogue-list button')].find(e=>e.textContent==='Retirer le contenu de la fiche').click();""")
+    wait(lambda:registry_script("""
+      const data=await browser.storage.local.get(["questDialogueRegistryV1","questPersistentIdea"]);
+      return data.questDialogueRegistryV1.entries.length===1&&
+       !data.questDialogueRegistryV1.entries[0].fiche&&data.questPersistentIdea==null;
+    """))
+    call(sid+"/window",{"handle":second})
+    wait(lambda:script("return !document.getElementById('persist-idea').checked;"))
+    call(sid+"/refresh",{})
+    wait(lambda:script("return !document.getElementById('prepare').disabled;"))
+    assert script("return !document.getElementById('persist-idea').checked;")
+    print("PASS withdrawal propagates between Firefox windows and survives panel reload",flush=True)
+
 finally:
     call(sid,method="DELETE")

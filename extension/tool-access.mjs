@@ -69,33 +69,41 @@ export function inspectIdeaOpening(expected,includeInitial=false,route=null){
  const openingMarker=text=>text.startsWith(header)?text.slice(header.length).match(/^Repère BJB-[a-f0-9]{12} · rôle projet · Nom local : .{1,80}? Fin du repère BJB\.(?= |$)/u)?.[0]:null;
  const wanted=openingMarker(norm(expected));
  const quoted='blockquote,pre,code,q,[data-message-author-role="assistant"],[data-turn="assistant"],[data-author-role="assistant"]';
- for(const selector of ['[data-message-author-role="user"]','[data-turn="user"]','[data-author-role="user"]','[class~="group/user-message"]']){
-  const visible=[...document.querySelectorAll(selector)].filter(e=>e.getClientRects().length>0);
-  if(!visible.length)continue;
-  const nodes=visible.filter(e=>!visible.some(other=>other!==e&&other.contains?.(e)));
-  const markers=new Set();
-  let first=null,later=false;
-  for(const [index,node] of nodes.entries()){
-   if(node.closest?.(quoted)||node.querySelector?.(quoted))continue;
-   const raw=node.innerText??node.textContent??"";
-   const text=norm(raw), standalone=identity(text);
-   const opening=openingMarker(text);
-   if(standalone)markers.add(text);
-   if(opening)markers.add(opening);
-   if(index===0&&text.startsWith(header)&&text.includes(ideaMarker)&&(!expected||text===norm(expected))){
-    const parsed=opening&&identity(opening);
-    first={matched:true,title:parsed?.[2]||"",id:parsed?.[1]||null};
-    if(includeInitial)first.initial=raw.slice(raw.indexOf(ideaMarker)+ideaMarker.length).trim().slice(0,4000);
-   }
-   if(index>0&&wanted&&text===wanted)later=true;
+ const userSelector='[data-message-author-role="user"],[data-turn="user"],[data-author-role="user"],[class~="group/user-message"]';
+ const visible=[...document.querySelectorAll(userSelector)].filter(e=>e.getClientRects().length>0);
+ const nodes=visible.filter(e=>!visible.some(other=>other!==e&&other.contains?.(e)));
+ const markers=new Set();
+ let first=null,later=false;
+ for(const [index,node] of nodes.entries()){
+  if(node.closest?.(quoted))continue;
+  const nested=node.querySelector?.(quoted);
+  const raw=node.innerText??node.textContent??"";
+  const text=norm(raw), standalone=identity(text);
+  // A legacy opening can contain formatted quotes or code inside the idea.
+  // The opening and its identity must precede the first excluded element.
+  if(nested){
+   if(!text.startsWith(header)||!document.createRange)continue;
+   const prefix=document.createRange();
+   prefix.selectNodeContents(node);
+   prefix.setEndBefore(nested);
+   const unquoted=norm(prefix.toString());
+   if(!unquoted.startsWith(header)||!unquoted.includes(ideaMarker))continue;
   }
-  if(markers.size>1||wanted&&[...markers].some(marker=>marker!==wanted))return null;
-  if(first)return first;
-  if(later){
-   const [,id,title]=identity(wanted);
-   return {matched:true,id,title,later:true};
+  const opening=openingMarker(text);
+  if(standalone)markers.add(text);
+  if(opening)markers.add(opening);
+  if(index===0&&text.startsWith(header)&&text.includes(ideaMarker)&&(!expected||text===norm(expected))){
+   const parsed=opening&&identity(opening);
+   first={matched:true,title:parsed?.[2]||"",id:parsed?.[1]||null};
+   if(includeInitial)first.initial=raw.slice(raw.indexOf(ideaMarker)+ideaMarker.length).trim().slice(0,4000);
   }
-  return null;
+  if(index>0&&wanted&&text===wanted)later=true;
+ }
+ if(markers.size>1||wanted&&[...markers].some(marker=>marker!==wanted))return null;
+ if(first)return first;
+ if(later){
+  const [,id,title]=identity(wanted);
+  return {matched:true,id,title,later:true};
  }
  return null;
 }

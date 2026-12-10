@@ -136,36 +136,65 @@ $("journal-export").addEventListener("click",()=>{const body=entries.map(e=>"## 
 $("keywords").addEventListener("change",()=>{if(!$("keywords").checked){topics=[];dismissed=[];renderTopics()}saveDraft();if(observing)refreshEnvironment()});
 $("sparkle-mode").addEventListener("change",()=>{document.documentElement.dataset.sparkle=$("sparkle-mode").value;browser.storage.local.set({questSparkleMode:$("sparkle-mode").value}).catch(()=>{})});
 function diagnostic(code,detail=""){const node=$("launch-diagnostic");node.textContent=code+(detail?" · "+detail:"");show("diagnostic-panel");}
-let unboundConsent=null, ideaEditRevision=null;
+let unboundConsent=null, ideaEditRevision=null, titleEditBase=null, consentChange=0;
+const draftConflicts=new Set();
+const conflictMessage="Conflit de sauvegarde. Votre saisie reste dans cette session Firefox. Relisez la fiche avant de la modifier.";
+function draftStatus(message){
+ $("draft-state").textContent=draftConflicts.size?conflictMessage:message;
+ if(draftConflicts.size)feedback(conflictMessage);
+ else if($("feedback").textContent===conflictMessage)feedback("");
+}
 const persistentKey="questPersistentIdea";
 
-function saveDraft(editIdea=false){
+function saveDraft(editField=null){
  if(!ready||privateWindow||!draftKey)return Promise.resolve();
  const data=normalizeDraft({quest,idea:$("idea").value,dialogueTitle:$("dialogue-name").value,prepared:!!prompt,persistIdea:$("persist-idea").checked,prompt,cadrage:$("cadrage").value,metrics:$("metrics").checked,started,replyChars,acceptance:$("acceptance").value,progress:!$("progress-panel").hidden,replySeen,turn,opportunity,topics,dismissed,boundPath,entries,journalEnabled,reviewOfferedFor,keywordsEnabled:$("keywords").checked,tabId:ownedTabId});
  // Queued snapshots carry the authority observed when the user made the edit.
- const consent=unboundConsent,editBasis=ideaEditRevision;
+ const consent=unboundConsent,editBasis=ideaEditRevision,titleBasis=titleEditBase;
  const link=lookup(storedRegistry,"idea",routeFromPath(data.boundPath));
  saveQueue=saveQueue.catch(()=>{}).then(async()=>{
-  await browser.storage.session.set({[draftKey]:{...data,ficheRevision:editBasis?.revision||null}});
+  const writeSession=()=>browser.storage.session.set({[draftKey]:{...data,
+   ficheRevision:editBasis?.revision||null,draftConflicts:[...draftConflicts]}});
+  await writeSession();
+  const previousConflict=draftConflicts.has(editField);
   const route=routeFromPath(data.boundPath);
   let kept=false;
   if(route&&registryReady){
-   let writtenRevision;
+   let ideaAccepted,titleAccepted,conflict=false;
    const next=await mutateRegistry(reg=>{
     const old=lookup(reg,"idea",route);
-    if(!link||!old||link.linkRevision!==old.linkRevision)return reg;
+    if(!link||!old||link.linkRevision!==old.linkRevision){
+     conflict=editField==="title"||editField==="idea"&&data.persistIdea;
+     return reg;
+    }
     const stage=stageFrom({prepared:data.prepared,replySeen:data.replySeen,capitalized:data.quest?.state==="validated"});
-    const edit=editIdea===true&&data.persistIdea&&old.fiche&&editBasis&&
-     sameConversation(editBasis.route,route)&&editBasis.revision===(old.ficheRevision||null);
-    const updated={...old,title:cleanDialogueTitle(data.dialogueTitle)||old.title,
-     stage:mergeStage(old.stage,stage,data.quest?.state==="withdrawn")};
-    if(edit&&data.idea.trim()&&data.idea.trim()!==old.fiche.current){
-     updated.fiche={...old.fiche,current:data.idea};
-     updated.ficheRevision=writtenRevision=crypto.randomUUID();
+    const updated={...old,stage:mergeStage(old.stage,stage,data.quest?.state==="withdrawn")};
+    const idea=data.idea.trim(),title=cleanDialogueTitle(data.dialogueTitle);
+    if(editField==="idea"&&data.persistIdea&&idea){
+     if(old.fiche&&idea===old.fiche.current)ideaAccepted=old;
+     else if(old.fiche&&editBasis?.route===old.route&&editBasis.revision===(old.ficheRevision||null)){
+      updated.fiche={...old.fiche,current:idea};
+      updated.ficheRevision=crypto.randomUUID();
+      ideaAccepted=updated;
+     }else conflict=true;
+    }
+    if(editField==="title"&&title){
+     if(title===old.title)titleAccepted=old;
+     else if(titleBasis?.route===old.route&&titleBasis.title===old.title){
+      updated.title=title;
+      titleAccepted=updated;
+     }else conflict=true;
     }
     return put(reg,updated);
    });
-   if(writtenRevision)editBasis.revision=writtenRevision;
+   if(ideaAccepted){
+    const revision=ideaAccepted.ficheRevision||null;
+    if(editBasis)editBasis.revision=revision;
+    else if(sameConversation(currentRoute(),ideaAccepted.route))setIdeaEditBasis(ideaAccepted);
+   }
+   if(titleAccepted&&titleBasis)titleBasis.title=titleAccepted.title;
+   if(conflict)draftConflicts.add(editField);
+   else if(ideaAccepted||titleAccepted)draftConflicts.delete(editField);
    const saved=lookup(next,"idea",route);
    kept=data.persistIdea&&!!saved?.fiche;
   }else if(!route&&data.persistIdea&&consent){
@@ -176,7 +205,8 @@ function saveDraft(editIdea=false){
     kept=true;
    });
   }
-  $("draft-state").textContent=kept?"Idée conservée sur cet appareil.":"Idée conservée pendant cette session Firefox.";
+  if(draftConflicts.has(editField)!==previousConflict)await writeSession();
+  draftStatus(kept?"Idée conservée sur cet appareil.":"Idée conservée pendant cette session Firefox.");
  }).catch(()=>{$("draft-state").textContent="Sauvegarde non confirmée. Copiez votre idée avant de quitter.";});
  return saveQueue;
 }
@@ -191,13 +221,13 @@ function restoreDraft(data){
  }
  paintMetrics();
 }
-$("idea").addEventListener("input",()=>{refreshIdeaExcerpt();saveDraft(true)});
-$("dialogue-name").addEventListener("input",()=>{refreshIdeaExcerpt();saveDraft()});
-$("cadrage").addEventListener("input",saveDraft);
+$("idea").addEventListener("input",()=>{refreshIdeaExcerpt();saveDraft("idea")});
+$("dialogue-name").addEventListener("input",()=>{refreshIdeaExcerpt();saveDraft("title")});
+$("cadrage").addEventListener("input",()=>saveDraft());
 $("persist-idea").addEventListener("change",async()=>{
  if(!ready||privateWindow)return;
  const route=currentRoute(),keep=$("persist-idea").checked,idea=$("idea").value.trim();
- const previousConsent=unboundConsent;
+ const change=++consentChange;
  try{
   if(route){
    if(keep){
@@ -216,13 +246,16 @@ $("persist-idea").addEventListener("change",async()=>{
      unboundConsent=consent;
     }else{
      const saved=(await browser.storage.local.get(persistentKey))[persistentKey];
-     if(previousConsent&&saved?.consent===previousConsent)await browser.storage.local.remove(persistentKey);
+     if(unboundConsent&&saved?.consent===unboundConsent)await browser.storage.local.remove(persistentKey);
      unboundConsent=null;
     }
    });
   }
+  if(change!==consentChange)return;
+  $("persist-idea").checked=keep;
   await saveDraft();
  }catch{
+  if(change!==consentChange)return;
   $("persist-idea").checked=!keep;
   $("draft-state").textContent="Modification de la conservation locale non confirmée.";
  }
@@ -230,7 +263,7 @@ $("persist-idea").addEventListener("change",async()=>{
 $("forget-idea").addEventListener("click",async()=>{
  if(!ready||privateWindow||launching)return;
  const forgottenRoute=currentRoute(),consent=unboundConsent;
- unboundConsent=null;ideaEditRevision=null;
+ unboundConsent=null;ideaEditRevision=null;titleEditBase=null;draftConflicts.clear();
  halt();ownedTabId=null;prompt="";started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;observedPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";
  $("idea").value="";$("dialogue-name").value="";refreshIdeaExcerpt();$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("metrics").checked=false;$("persist-idea").checked=false;
  living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");setIdeaOpen(true);for(const id of ["preview-panel","env-panel","listener-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
@@ -509,7 +542,7 @@ function renderDialogueNav(){
         if(!old?.fiche||old.ficheRevision!==entry.ficheRevision)throw Error("FICHE_MODIFIED");
         return put(reg,{...old,fiche:{...old.fiche,current:input.value.trim()},ficheRevision:crypto.randomUUID()});
        });
-       if(sameConversation(currentRoute(),entry.route)&&$("persist-idea").checked){
+       if(sameConversation(currentRoute(),entry.route)&&$("persist-idea").checked&&!draftConflicts.has("idea")){
         const updated=lookup(reg,"idea",entry.route);
         $("idea").value=updated.fiche.current;
         setIdeaEditBasis(updated);
@@ -757,6 +790,8 @@ async function associateMain(){
    unboundConsent=null;
    boundPath=new URL(entry.route).pathname;
    setIdeaEditBasis(entry);
+   titleEditBase={route:entry.route,title:entry.title};
+   draftConflicts.clear();
    $("persist-idea").checked=keep&&!!entry.fiche;
    ownedTabId=t.id;
    if(!inputName&&$("dialogue-name").value===inputName)$("dialogue-name").value=entry.title;
@@ -818,7 +853,7 @@ function reconcileRegistry(raw){
 }
 async function initializeRegistry(){
  browser.storage.onChanged.addListener((changes,area)=>{
-  if(area==="local"&&unboundConsent&&changes[persistentKey]&&changes[persistentKey].newValue?.consent!==unboundConsent){
+  if(area==="local"&&unboundConsent&&changes[persistentKey]?.oldValue?.consent===unboundConsent&&changes[persistentKey].newValue?.consent!==unboundConsent){
    unboundConsent=null;
    if(!currentRoute())$("persist-idea").checked=false;
   }
@@ -883,7 +918,12 @@ async function boot(){
    setDevMode(s.questDevMode===true);
    const session=await browser.storage.session.get(draftKey).catch(()=>({}));
    const restored=session[draftKey];
-   if(restored)restoreDraft(restored);
+   if(restored){
+    restoreDraft(restored);
+    for(const field of ["idea","title"]){
+     if(Array.isArray(restored.draftConflicts)&&restored.draftConflicts.includes(field))draftConflicts.add(field);
+    }
+   }
    await initializeRegistry();
    const legacy=(await browser.storage.local.get(persistentKey))[persistentKey];
    if(!restored&&legacy)restoreDraft(legacy);
@@ -892,13 +932,15 @@ async function boot(){
    if(!restored&&legacy?.boundPath){
     $("idea").value=entry?.fiche?.current||"";
     $("dialogue-name").value=entry?.title||"";
-   }else if(entry?.fiche&&restored?.persistIdea===true&&
+   }else if(!draftConflicts.has("idea")&&entry?.fiche&&restored?.persistIdea===true&&
      (restored.ficheRevision||null)!==(entry.ficheRevision||null)){
     $("idea").value=entry.fiche.current;
    }
    if(route){
     $("persist-idea").checked=!!entry?.fiche&&(!restored||restored.persistIdea!==false);
     setIdeaEditBasis(entry);
+    if(ideaEditRevision&&draftConflicts.has("idea"))ideaEditRevision.revision=restored.ficheRevision||null;
+    titleEditBase=entry?{route:entry.route,title:draftConflicts.has("title")?null:entry.title}:null;
    }else if(!restored||restored.persistIdea!==false){
     await withRegistryLock(async()=>{
      const saved=(await browser.storage.local.get(persistentKey))[persistentKey];
@@ -909,7 +951,7 @@ async function boot(){
     });
    }
    await refreshPendingSupport().catch(()=>{});
-   $("draft-state").textContent=$("persist-idea").checked?"Idée conservée sur cet appareil.":"Brouillon repris pendant cette session Firefox.";
+   draftStatus($("persist-idea").checked?"Idée conservée sur cet appareil.":"Brouillon repris pendant cette session Firefox.");
   }
   ready=true;$("prepare").disabled=false;refreshIdeaExcerpt();refreshSupportUI();
   if(!$("env-panel").hidden)refreshEnvironment();

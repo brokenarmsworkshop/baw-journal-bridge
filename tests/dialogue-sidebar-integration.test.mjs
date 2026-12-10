@@ -365,3 +365,128 @@ test("unbound opt-out invalidates the slot token held by a queued save in anothe
  assert.equal(first.localData.questPersistentIdea,undefined);
  assert.equal(second.nodes["persist-idea"].checked,false);
 });
+
+function panelsWithFiche() {
+ const reg=registry.put(legacy(),{...registry.lookup(legacy(),"idea",I),fiche:{initial:"Initial",current:"Initial"}});
+ const first=fake({tabs,local:{[key]:reg,questPersistentIdea:{boundPath:"/c/idea-test"}}});
+ return [first,fake({tabs,shared:first.shared,windowId:2})];
+}
+
+test("a stale idea edit reports a conflict and keeps the local text across panel reload",async()=>{
+ const [a,b]=panelsWithFiche();
+ await a.api.boot();await b.api.boot();
+ a.api.setIdea("Modification A");await a.nodes.idea.emit("input");await a.api.saveDraft();
+ b.api.setIdea("Modification B");await b.nodes.idea.emit("input");await b.api.saveDraft();
+ assert.equal(registry.lookup(a.localData[key],"idea",I).fiche.current,"Modification A");
+ assert.equal(b.nodes.idea.value,"Modification B");
+ assert.match(b.nodes["draft-state"].textContent,/conflit/i);
+ const reloaded=fake({local:a.localData,session:b.sessionData,windowId:2});
+ await reloaded.api.boot();
+ assert.equal(reloaded.nodes.idea.value,"Modification B");
+ assert.match(reloaded.nodes["draft-state"].textContent,/conflit/i);
+});
+
+test("ordinary save from a stale panel cannot restore a previous title",async()=>{
+ const [a,b]=panelsWithFiche();
+ await a.api.boot();await b.api.boot();
+ a.nodes["dialogue-name"].value="Nouveau titre";
+ await a.nodes["dialogue-name"].emit("input");await a.api.saveDraft();
+ await b.api.saveDraft();
+ assert.equal(registry.lookup(a.localData[key],"idea",I).title,"Nouveau titre");
+});
+
+test("quick opt-in and opt-out before the unbound slot is written leaves no persistent copy",async()=>{
+ const a=fake();
+ await a.api.boot();a.api.setIdea("Brouillon synthétique");
+ a.nodes["persist-idea"].checked=true;
+ const enable=a.nodes["persist-idea"].emit("change");
+ a.nodes["persist-idea"].checked=false;
+ const disable=a.nodes["persist-idea"].emit("change");
+ await Promise.all([enable,disable]);
+ assert.equal(a.localData.questPersistentIdea,undefined);
+ assert.equal(a.nodes["persist-idea"].checked,false);
+});
+
+test("quick bound opt-out then opt-in ends with a fiche and a checked control",async()=>{
+ const [a]=panelsWithFiche();
+ await a.api.boot();
+ a.nodes["persist-idea"].checked=false;
+ const disable=a.nodes["persist-idea"].emit("change");
+ a.nodes["persist-idea"].checked=true;
+ const enable=a.nodes["persist-idea"].emit("change");
+ await Promise.all([disable,enable]);
+ assert.ok(registry.lookup(a.localData[key],"idea",I).fiche);
+ assert.equal(a.nodes["persist-idea"].checked,true);
+});
+
+test("a legacy Q-000 can contain quoted code in the idea, but the opening itself must be unquoted",()=>{
+ const idea="Une idée synthétique\nExemple de code";
+ const text=core.buildPrompt(idea);
+ const quote={};
+ const make=prefix=>{
+  const node={innerText:text,querySelector:()=>quote,getClientRects:()=>[1]};
+  const document={querySelectorAll:()=>[node],createRange:()=>({
+   selectNodeContents(){},setEndBefore(){},toString:()=>prefix
+  })};
+  return new Function("location","document","return ("+access.inspectIdeaOpening.toString()+")")(
+   {origin:"https://chatgpt.com",pathname:"/c/idea-test"},document);
+ };
+ assert.equal(make(text.split("Exemple de code")[0])("",true)?.initial,idea);
+ assert.equal(make("")("",true),null);
+});
+
+test("an edit queued before unlink cannot change a newly associated copy at the same address",async()=>{
+ const [a,b]=panelsWithFiche();
+ await a.api.boot();await b.api.boot();
+ const original=b.browser.storage.session.set;
+ let enter,release;
+ const entered=new Promise(resolve=>enter=resolve),gate=new Promise(resolve=>release=resolve);
+ b.browser.storage.session.set=async obj=>{enter();await gate;return original(obj);};
+ b.api.setIdea("Modification retardée");await b.nodes.idea.emit("input");await entered;
+ await a.api.forgetStoredMain(I);
+ a.api.setIdea("Nouvelle liaison");a.nodes["persist-idea"].checked=true;
+ await a.nodes["persist-idea"].emit("change");
+ assert.ok(a.localData.questPersistentIdea.consent);
+ await a.api.associateMain();
+ const linked=registry.lookup(a.localData[key],"idea",I);
+ assert.ok(linked.linkRevision);
+ assert.deepEqual(linked.fiche,{initial:"Nouvelle liaison",current:"Nouvelle liaison"});
+ release();await b.api.saveDraft();
+ assert.deepEqual(registry.lookup(a.localData[key],"idea",I),linked);
+ assert.equal(b.nodes.idea.value,"Modification retardée");
+});
+
+test("legacy registry without revisions loads its fiche and rejects a conflicting stale recovery",async()=>{
+ const [a,b]=panelsWithFiche();
+ await a.api.boot();await b.api.boot();
+ const before=registry.lookup(a.localData[key],"idea",I);
+ assert.equal(before.ficheRevision,undefined);
+ assert.equal(a.nodes.idea.value,before.fiche.current);
+ await a.api.recoverInitial(I);
+ assert.deepEqual(registry.lookup(a.localData[key],"idea",I),before);
+ a.nodes["persist-idea"].checked=false;
+ await a.nodes["persist-idea"].emit("change");
+ const next=fake({tabs,local:a.localData,session:b.sessionData,windowId:2});
+ await next.api.boot();
+ assert.equal(next.nodes["persist-idea"].checked,false);
+ assert.equal(registry.lookup(next.localData[key],"idea",I).fiche,undefined);
+});
+
+test("a contradictory later user turn cannot hide behind an alternate role attribute",()=>{
+ const expected=core.buildPrompt("Idée test",{identity:"0123456789ab",title:"Idée test"});
+ const marker=access.preparedIdeaMarker(expected);
+ const turn=(attribute,raw)=>({attribute,innerText:raw,getClientRects:()=>[1]});
+ const first=turn("data-message-author-role","Message précédent");
+ const matching=turn("data-message-author-role",marker);
+ const contradiction=turn("data-turn",marker.replace("0123456789ab","123456789abc"));
+ const assistant=turn("assistant",contradiction.innerText);
+ let nodes=[first,matching,contradiction,assistant];
+ const document={querySelectorAll:selector=>nodes.filter(n=>selector.includes(n.attribute+"="))};
+ const probe=new Function("location","document","return ("+access.inspectIdeaOpening.toString()+")")(
+  {origin:"https://chatgpt.com",pathname:"/c/idea-test"},document);
+ assert.equal(probe(expected),null);
+ nodes=[first,matching,assistant];
+ assert.equal(probe(expected)?.later,true);
+ nodes=[matching,assistant];
+ assert.equal(probe(expected),null);
+});

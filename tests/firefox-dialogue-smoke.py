@@ -16,6 +16,7 @@ from urllib.error import HTTPError
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--driver", default="http://127.0.0.1:4444")
 parser.add_argument("--firefox", help="Path to the Firefox binary")
+parser.add_argument("--archive", type=Path, help="Install the ZIP under test")
 args = parser.parse_args()
 
 def call(path, data=None, method=None):
@@ -51,8 +52,8 @@ try:
     print("Firefox",root["capabilities"]["browserVersion"],flush=True)
     with TemporaryDirectory() as work:
         source = Path(__file__).resolve().parents[1] / "extension"
-        archive = shutil.make_archive(str(Path(work) / "bridge"), "zip", source)
-        identity = call(sid + "/moz/addon/install", {"path": archive, "temporary": True})
+        archive = args.archive.resolve() if args.archive else shutil.make_archive(str(Path(work) / "bridge"), "zip", source)
+        identity = call(sid + "/moz/addon/install", {"path": str(archive), "temporary": True})
     call(sid+"/moz/context",{"context":"chrome"})
     panel_url=script("return WebExtensionPolicy.getByID(arguments[0]).getURL('quest.html');",identity)
     assert script("const id=Array.from(SidebarController.sidebars.keys()).find(k=>k.includes('lab-journal-bridge')); SidebarController.show(id).then(()=>arguments[0](SidebarController.currentID===id),e=>arguments[0](String(e)));",async_=True) is True
@@ -118,17 +119,30 @@ try:
       user("Premier message synthétique");
       const path="/g/fixture-project/c/fixture-idea";
       const probe=new Function("location","document","return ("+mod.inspectIdeaOpening.toString()+")")(
-       {origin:"https://chatgpt.com",pathname:path},root);
+       {origin:"https://chatgpt.com",pathname:path},{
+        querySelectorAll:selector=>root.querySelectorAll(selector),createRange:()=>document.createRange()
+       });
       user(marker,"blockquote");
       const quoteRejected=probe(expected,false,"https://chatgpt.com"+path)===null;
       user(marker);
       const laterAccepted=probe(expected,false,"https://chatgpt.com"+path)?.later===true;
       user(marker.replace("0123456789ab","123456789abc"));
+      root.lastElementChild.removeAttribute("data-message-author-role");
+      root.lastElementChild.dataset.turn="user";
       const conflictRejected=probe(expected,false,"https://chatgpt.com"+path)===null;
+      root.replaceChildren();
+      const legacy=core.buildPrompt("Fixture");
+      user(legacy);
+      const code=document.createElement("pre");
+      code.textContent="Exemple de code";
+      root.firstElementChild.append(code);
+      const legacyAccepted=probe("",true,"https://chatgpt.com"+path)?.initial.includes("Exemple de code");
+      root.firstElementChild.prepend(code);
+      const quotedOpeningRejected=probe("",true,"https://chatgpt.com"+path)===null;
       root.remove();
-      return quoteRejected&&laterAccepted&&conflictRejected;
+      return quoteRejected&&laterAccepted&&conflictRejected&&legacyAccepted&&quotedOpeningRejected;
     """) is True
-    print("PASS real Firefox DOM fixture rejects quotation/conflict and accepts dedicated later user marker",flush=True)
+    print("PASS real Firefox DOM fixture covers legacy markup, mixed role attributes and a dedicated later marker",flush=True)
 
     assert registry_script("""
       const key="questDialogueRegistryV1";
@@ -154,6 +168,23 @@ try:
     call(sid+"/window",{"handle":second})
     call(sid+"/url",{"url":panel_url})
     wait(lambda:script("return document.getElementById('persist-idea').checked;"))
+    call(sid+"/window",{"handle":old})
+    script("""const f=document.getElementById('idea'); f.value='Modification A'; f.dispatchEvent(new Event('input',{bubbles:true}));""")
+    wait(lambda:registry_script("""
+      const key="questDialogueRegistryV1";
+      return (await browser.storage.local.get(key))[key].entries[0].fiche.current==="Modification A";
+    """))
+    call(sid+"/window",{"handle":second})
+    script("""const f=document.getElementById('idea'); f.value='Modification B'; f.dispatchEvent(new Event('input',{bubbles:true}));""")
+    wait(lambda:script("return document.getElementById('draft-state').textContent.includes('Conflit');"))
+    call(sid+"/refresh",{})
+    wait(lambda:script("""return document.getElementById('idea').value==='Modification B' &&
+      document.getElementById('draft-state').textContent.includes('Conflit');"""))
+    assert registry_script("""
+      const key="questDialogueRegistryV1";
+      return (await browser.storage.local.get(key))[key].entries[0].fiche.current==="Modification A";
+    """) is True
+    print("PASS conflicting edits keep both the saved value and the local draft after panel reload",flush=True)
     call(sid+"/window",{"handle":old})
     script("""[...document.querySelectorAll('#dialogue-list button')].find(e=>e.textContent==='Retirer le contenu de la fiche').click();""")
     wait(lambda:registry_script("""

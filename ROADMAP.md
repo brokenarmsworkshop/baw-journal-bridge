@@ -118,3 +118,5 @@ Association explicite, navigation sur adresse durable et préparation indépenda
 
 ## Recette des dialogues · 10 décembre 2026
 Candidate laboratoire unique issue de la PR nº 3 et des cas complémentaires de la nº 2. Les 161 tests Node passent. Priorité à la recette Firefox sur ChatGPT avant promotion. [Preuves et scénario](journal/2026-12-10-candidate-dialogues.md).
+
+Candidate laboratoire 0.6.23.1 après signalement du clic sans effet. [Correction, résultats et essai à reprendre](journal/2026-12-10-association-idee.md).

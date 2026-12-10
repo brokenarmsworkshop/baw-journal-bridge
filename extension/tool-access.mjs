@@ -64,16 +64,24 @@ export function inspectIdeaOpening(expected,includeInitial=false,route=null){
  if(route&&location.origin+location.pathname.replace(/\/$/,"")!==route)return null;
  if(location.origin!=="https://chatgpt.com"||!/^\/c\/[A-Za-z0-9_-]+\/?$/.test(location.pathname))return null;
  const norm=s=>String(s??"").normalize("NFC").replace(/[\u200B\uFEFF]/g,"").replace(/\s+/g," ").trim();
+ const marker="MON IDÉE (texte utilisateur) :";
+ const heading="INITIALISATION — BAW Journal Bridge / Q-000 ";
+ const identityPattern=/^INITIALISATION — BAW Journal Bridge \/ Q-000 Repère BJB-([a-f0-9]{12}) · rôle projet · Nom local : (.{1,80}?) Fin du repère BJB\./u;
+ const reference=norm(expected), expectedIdentity=reference.match(identityPattern);
  for(const selector of ['[data-message-author-role="user"]','[data-turn="user"]','[data-author-role="user"]','[class~="group/user-message"]']){
   const nodes=[...document.querySelectorAll(selector)].filter(e=>e.getClientRects().length>0);
   if(!nodes.length)continue;
   const first=nodes.find(e=>!nodes.some(other=>other!==e&&e.contains(other)));
   if(!first)return null;
-  for(const raw of [first.innerText,first.textContent]){
+  // Prefer the message body when the turn also contains buttons or speaker labels.
+  const body=first.querySelector?.(".whitespace-pre-wrap");
+  for(const raw of [body?.innerText,body?.textContent,first.innerText,first.textContent]){
    const text=norm(raw);
-   if(expected?text!==norm(expected):!(text.startsWith("INITIALISATION — BAW Journal Bridge / Q-000 ")&&text.includes("MON IDÉE (texte utilisateur) :")))continue;
-   const identity=text.match(/^INITIALISATION — BAW Journal Bridge \/ Q-000 Repère BJB-([a-f0-9]{12}) · rôle projet · Nom local : (.{1,80}?) Fin du repère BJB\./u);
-   const marker="MON IDÉE (texte utilisateur) :";const original=String(raw??""),rawAt=original.indexOf(marker),at=text.indexOf(marker);return {matched:true,title:identity?identity[2]:"",id:identity?identity[1]:null,...(includeInitial&&at>=0?{initial:(rawAt>=0?original.slice(rawAt+marker.length):text.slice(at+marker.length)).trim().slice(0,4000)}:{})};
+   if(!text.startsWith(heading)||!text.includes(marker))continue;
+   const identity=text.match(identityPattern);
+   if(reference&&text!==reference&&!(expectedIdentity&&identity?.[1]===expectedIdentity[1]))continue;
+   const original=String(raw),rawAt=original.indexOf(marker);
+   return {matched:true,title:identity?.[2]||"",id:identity?.[1]||null,...(includeInitial?{initial:(rawAt>=0?original.slice(rawAt+marker.length):text.slice(text.indexOf(marker)+marker.length)).trim().slice(0,4000)}:{})};
   }
   return null;
  }

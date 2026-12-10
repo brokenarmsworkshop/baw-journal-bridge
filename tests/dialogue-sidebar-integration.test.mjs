@@ -326,3 +326,28 @@ test("three round trips then reopen both exact addresses after closing tabs and 
  assert.equal(restored.scripts.length,0);
  assert.equal(restored.api.getState().observing,false);
 });
+
+test("idea association reads the first user message body inside labelled controls and checks its project marker",()=>{
+ const make=id=>"INITIALISATION — BAW Journal Bridge / Q-000\nRepère BJB-"+id+" · rôle projet · Nom local : Test Fin du repère BJB.\nNotice.\nMON IDÉE (texte utilisateur) :\nEssai";
+ const expected=make("000000000001");
+ function probe(text){
+  const first={innerText:"Vous avez dit : "+text+" Copier",getClientRects:()=>[1],querySelector:()=>({innerText:text})};
+  return new Function("location","document","return ("+access.inspectIdeaOpening.toString()+")")(
+   {origin:"https://chatgpt.com",pathname:"/c/test"},{querySelectorAll:()=>[first]})(expected,false);
+ }
+ assert.equal(probe(expected.replace("Notice.","Notice relue.")).id,"000000000001");
+ assert.equal(probe(make("000000000002")),null);
+ assert.equal(probe(access.SUPPORT_PROMPT),null);
+ assert.equal(probe(expected).initial,undefined);
+});
+
+test("click gives immediate visible feedback then explains an unrecognized opening",async()=>{
+ const e=fake({tabs:[{...tabs[0],kind:"other"}]});
+ await e.api.boot();
+ const status=e.nodes["dialogue-action-status"];
+ const click=control(rows(e)[0],"Associer le dialogue principal actif").emit("click");
+ assert.match(status.textContent,/Vérification/);
+ await click; await drain();
+ assert.match(status.textContent,/Premier message Q-000 non reconnu/);
+ assert.equal(e.localData[key].entries.length,0);
+});

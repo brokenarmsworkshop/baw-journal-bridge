@@ -490,7 +490,7 @@ $("dev-support").addEventListener("click",showSupport);
 $("dev-diagnostics").addEventListener("click",()=>{show("listener-panel");goPanel("listener-panel","listener-fold");$("diagnostic-fold").open=true;});
 $("dev-copy").addEventListener("click",async()=>{if(!devMode)return;const code=String($("launch-diagnostic").textContent||"").match(/^Q0_[A-Z0-9_]+/)?.[0]||"NON_MESURE";const report=["BAW Journal Bridge "+browser.runtime.getManifest().version,"Système : "+os,"Suivi : "+(observing?"actif":"arrêté"),"Réponse observée : "+(replySeen?"oui":"non"),"Diagnostic : "+code,"Quête : "+(quest?.state||"aucune")].join("\n");try{await navigator.clipboard.writeText(report);$("dev-status").textContent="État copié. Aucun texte de projet, URL ou jeton.";}catch{$("dev-status").textContent="Copie indisponible.";}});
 
-async function supportAction(fn){if(!ready||privateWindow||!registryReady||supportBusy)return;supportBusy=true;try{await navigator.locks.request("baw-agent-drafts",fn);}catch{supportStatus("Action impossible ; aucune confirmation supplémentaire.");}finally{supportBusy=false;}}
+async function supportAction(fn){if(supportBusy){supportStatus("Une opération est en cours. Réessayez après sa fin.");return;}if(!ready||privateWindow||!registryReady)return;supportBusy=true;try{await navigator.locks.request("baw-agent-drafts",fn);}catch{supportStatus("Action impossible ; aucune confirmation supplémentaire.");}finally{supportBusy=false;}}
 async function readDialogueContext(){
  const saved=await browser.storage.local.get([REGISTRY_KEY,"routes"]);
  const registry=validateRegistry(saved[REGISTRY_KEY]);
@@ -599,18 +599,22 @@ async function unlinkSupport(route=null){
 }
 $("support-unlink").addEventListener("click",()=>unlinkSupport());
 async function associateMain(){
- if(!ready||privateWindow||!registryReady||boundPath||launching||supportBusy)return;
+ if(!ready||privateWindow||!registryReady){supportStatus("Association indisponible. Vérifiez le stockage du Bridge et utilisez une fenêtre normale.");return;}
+ if(boundPath){supportStatus("Une idée est déjà associée à ce brouillon. Utilisez Retrouver.");return;}
+ if(launching||supportBusy){supportStatus("Une opération est en cours. Réessayez après sa fin.");return;}
+ supportStatus("Vérification du dialogue actif…");
  try{
   if(!await browser.permissions.request({origins:[HOST]})){supportStatus("Autorisation refusée ; aucune liaison créée.");return;}
   await supportAction(async()=>{
-   if(boundPath||launching)return;
+   if(boundPath||launching){supportStatus("Le brouillon a changé. Vérifiez la ligne de l’idée.");return;}
    const saved=await readDialogueContext(),t=(await browser.tabs.query({windowId,active:true}))[0];
    const route=normal(t)?supportRoute(t.url):null;
    if(!route||(observing&&tabId!==t.id)||(observedPath&&new URL(route).pathname!==observedPath)||sameConversation(route,saved.questSupportRoute)||(Array.isArray(saved.routes)&&saved.routes.some(r=>sameConversation(r?.url,route)))){supportStatus("Sélectionnez le dialogue principal, distinct de l’assistance et des agents.");return;}
    const expected=prompt;
    const probe=(await browser.scripting.executeScript({target:{tabId:t.id},func:inspectIdeaOpening,args:[expected,$("persist-idea").checked&&!$("idea").value.trim(),route]}))[0]?.result;
    const live=(await browser.tabs.query({windowId,active:true}))[0];
-   if(!probe?.matched||!normal(live)||live.id!==t.id||supportRoute(live.url)!==route||prompt!==expected||boundPath){supportStatus("Consigne d’origine non reconnue ou dialogue modifié. Aucune association effectuée.");return;}
+   if(!probe?.matched){supportStatus("Premier message Q-000 non reconnu. Affichez le début du dialogue d’idée, puis réessayez.");return;}
+   if(!normal(live)||live.id!==t.id||supportRoute(live.url)!==route||prompt!==expected||boundPath){supportStatus("L’onglet ou le brouillon a changé pendant la vérification. Revenez au dialogue d’idée.");return;}
    const inputName=$("dialogue-name").value,inputIdea=$("idea").value;
    const keep=$("persist-idea").checked;
    const idea=inputIdea.trim()||(keep?probe.initial||"":"");

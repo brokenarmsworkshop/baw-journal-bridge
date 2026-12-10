@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-10 — association du dialogue d’idée 0.6.23.1](2026-12-10-association-idee.md)
 - [2026-12-10 — candidate consolidée pour la recette des dialogues](2026-12-10-candidate-dialogues.md)
 - [2026-12-09 — Stabilisation P0 des dialogues et preuves de recette](2026-12-09-dialogue-stabilisation.md)
 - [2026-12-09 — Qualification indépendante et verrou de recette](2026-12-09-qa-gate.md)

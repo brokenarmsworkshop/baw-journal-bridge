@@ -118,3 +118,7 @@ Association explicite, navigation sur adresse durable et préparation indépenda
 ## Candidate 0.6.23 · Issue nº 4
 
 AUD-001 à AUD-005 corrigés sur la branche issue de la PR nº 3. Suite Node, parité des bundles et banc Firefox Linux hors ligne vérifiés. La recette sur ChatGPT, les permissions interactives, l’installation persistante, le redémarrage complet et Windows précèdent l’arbitrage A00. [Journal et preuves](journal/2026-12-10-issue-4-dialogues.md)
+
+## Candidate 0.6.23 · Issue nº 6
+
+Conflits de fiche, titres obsolètes, consentement rapproché et lecture des anciens Q-000 vérifiés sur la branche issue de la PR nº 5. ZIP laboratoire reproductible et procédure Linux disponibles pour la recette de Philippe. Qualification fournisseur et arbitrage A00 en attente. [Journal et preuves](journal/2026-12-10-issue-6-qualification.md)

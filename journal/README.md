@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-10 — Qualification du registre et recette Firefox Linux, issue nº 6](2026-12-10-issue-6-qualification.md)
 - [2026-12-10 — Correctif du registre des dialogues, issue nº 4](2026-12-10-issue-4-dialogues.md)
 - [2026-12-09 — Stabilisation P0 des dialogues et preuves de recette](2026-12-09-dialogue-stabilisation.md)
 - [2026-12-09 — Qualification indépendante et verrou de recette](2026-12-09-qa-gate.md)

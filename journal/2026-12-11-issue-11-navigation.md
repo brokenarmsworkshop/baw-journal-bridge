@@ -16,3 +16,11 @@ Base vérifiée : PR nº 7, `f5e13910fa024fb13afccfa3a4bcb6e190d2f34e`, candidat
 - En recette fournisseur avec des dialogues fictifs, préparer une idée, associer le principal puis l’assistance, retrouver chacun sans nouveau chat, revenir au principal, retirer puis réassocier volontairement l’assistance, recharger le panneau, reprendre le suivi volontairement et vérifier son arrêt après révocation ou navigation hors du dialogue autorisé.
 
 Le banc Firefox 140.0 Linux hors ligne a passé 14 contrôles, dont l’ordre visuel, la disposition des commandes, le retour vers l’adresse exacte et l’absence de doublon après masquage des adresses. Le DOM ChatGPT réel, le dialogue interactif de permission, Windows et l’installation persistante signée restent à qualifier. Prochaine étape : recette fournisseur et décision A00 avant promotion. Lot B à part.
+
+## Reprise après le retour de recette
+
+Sur le premier ZIP du lot A (`f75655b`), le panneau indiquait `Q0_FILLED`, `no-user` et « Aucun dialogue associé actif ». Le préremplissage était confirmé et le listener ne voyait aucun message utilisateur. Ces codes seuls ne permettent pas de savoir si le texte a été envoyé. L’association principale refusait jusque-là tout dialogue sans repère Q-000 reconnu.
+
+Dans **Mes dialogues**, sélectionner **Associer le dialogue principal actif** puis, si aucun repère n’est reconnu, **Confirmer la liaison sans suivi**. Le Bridge vérifie à nouveau l’onglet et la permission. Il conserve l’adresse et le nom local pour « Retrouver », sans message, fiche ni rattachement au suivi du brouillon. Une assistance ou un dialogue d’agent déjà réservé reste exclu. Lorsqu’une consigne est encore préremplie, son envoi reste une action manuelle distincte.
+
+Trois régressions reproduites sur le premier ZIP au niveau de la fixture : accès au raccourci sans Q-000, confirmation invalidée par un changement d’onglet ou retrait de permission, et parcours `Q0_FILLED` suivi de `no-user`. Suite du correctif : 176 tests Node. La recette sur le dialogue fournisseur n’a pas été effectuée.

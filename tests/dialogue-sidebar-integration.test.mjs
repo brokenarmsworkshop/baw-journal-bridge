@@ -20,13 +20,13 @@ class El{
  setAttribute(){} scrollIntoView(){} focus(){} contains(){return false}
 }
 const clone=v=>JSON.parse(JSON.stringify(v));
-function fake({local={},session={},tabs=[],privateWindow=false,queryFailure=false,writeFailure=false,windowId=1,shared=null}={}){
+function fake({local={},session={},tabs=[],privateWindow=false,queryFailure=false,writeFailure=false,windowId=1,shared=null,chatResult={code:"sent",layout:"roles",users:1,replies:0}}={}){
  const nodes=Object.fromEntries(ids.map(id=>[id,new El()]));const doc={getElementById:id=>nodes[id]||null,createElement:t=>new El(t),documentElement:new El(),body:new El(),addEventListener:noop,hidden:false};
  const win={addEventListener:noop,matchMedia:()=>({matches:false})};
  let currentTabs=clone(tabs),created=[],updated=[],scripts=[],listeners=shared?.listeners||[],localData=shared?.localData||clone(local),sessionData=shared?.sessionData||clone(session),failWrite=writeFailure,failQuery=queryFailure,allow=true;
  const event=()=>({handlers:[],addListener(fn){this.handlers.push(fn)},removeListener:noop,emit(...args){this.handlers.forEach(fn=>fn(...args))}});
  const storage=(getData,area)=>({async get(keys){const data=getData();if(keys===null||keys===undefined)return clone(data);if(typeof keys==="string")keys=[keys];return Object.fromEntries(keys.filter(k=>Object.hasOwn(data,k)).map(k=>[k,clone(data[k])]));},async set(obj){if(area==="local"&&failWrite)throw Error("storage");const data=getData(),changes={};for(const [k,v] of Object.entries(obj)){changes[k]={oldValue:data[k],newValue:clone(v)};data[k]=clone(v);}for(const fn of listeners)fn(changes,area);},async remove(keys){if(typeof keys==="string")keys=[keys];const data=getData(),changes={};for(const k of keys){if(Object.hasOwn(data,k)){changes[k]={oldValue:data[k]};delete data[k];}}for(const fn of listeners)fn(changes,area);}});
- const browser={storage:{local:storage(()=>localData,"local"),session:storage(()=>sessionData,"session"),onChanged:{addListener:fn=>listeners.push(fn)}},runtime:{id:"lab-journal-bridge",getManifest:()=>({version:"test"}),getPlatformInfo:async()=>({os:"linux"}),getURL:x=>"moz-extension://fake/"+x},windows:{getCurrent:async()=>({id:windowId,incognito:privateWindow}),get:async()=>({id:windowId,incognito:privateWindow}),getAll:async()=>[],update:async()=>{},onCreated:event(),onRemoved:event()},tabs:{async query(filter){if(failQuery)throw Error("tab query");return currentTabs.filter(t=>(!filter.windowId||t.windowId===filter.windowId)&&(!filter.active||t.active)).map(clone);},async get(id){const t=currentTabs.find(t=>t.id===id);if(!t)throw Error("tab missing");return clone(t);},async update(id,patch){updated.push({id,patch});const tab=currentTabs.find(t=>t.id===id);if(!tab)throw Error("tab missing");if(patch.active)currentTabs.forEach(t=>{if(t.windowId===tab.windowId)t.active=false;});Object.assign(tab,patch);return clone(tab);},async create(patch){created.push(clone(patch));const tab={id:100+created.length,windowId:patch.windowId||1,incognito:false,status:"complete",...patch};currentTabs.forEach(t=>t.active=false);currentTabs.push(tab);return clone(tab);},onActivated:event(),onCreated:event(),onRemoved:event(),onUpdated:event(),onAttached:event(),onDetached:event()},permissions:{request:async()=>allow,contains:async()=>allow,onRemoved:event()},scripting:{async executeScript({target,func,args}){scripts.push({id:target.tabId,name:func.name});const tab=currentTabs.find(t=>t.id===target.tabId);if(func.name==="inspectIdeaOpening")return [{result:tab?.kind==="idea"?{matched:true,title:"Idée test",...(args?.[1]?{initial:"Question initiale test"}:{})}:null}];if(func.name==="inspectChat")return [{result:{code:"sent",layout:"roles",users:1,replies:0}}];if(func.name==="inspectSupportOpening")return [{result:tab?.kind==="support"}];return [{result:{code:"filled"}}];}}};
+ const browser={storage:{local:storage(()=>localData,"local"),session:storage(()=>sessionData,"session"),onChanged:{addListener:fn=>listeners.push(fn)}},runtime:{id:"lab-journal-bridge",getManifest:()=>({version:"test"}),getPlatformInfo:async()=>({os:"linux"}),getURL:x=>"moz-extension://fake/"+x},windows:{getCurrent:async()=>({id:windowId,incognito:privateWindow}),get:async()=>({id:windowId,incognito:privateWindow}),getAll:async()=>[],update:async()=>{},onCreated:event(),onRemoved:event()},tabs:{async query(filter){if(failQuery)throw Error("tab query");return currentTabs.filter(t=>(!filter.windowId||t.windowId===filter.windowId)&&(!filter.active||t.active)).map(clone);},async get(id){const t=currentTabs.find(t=>t.id===id);if(!t)throw Error("tab missing");return clone(t);},async update(id,patch){updated.push({id,patch});const tab=currentTabs.find(t=>t.id===id);if(!tab)throw Error("tab missing");if(patch.active)currentTabs.forEach(t=>{if(t.windowId===tab.windowId)t.active=false;});Object.assign(tab,patch);return clone(tab);},async create(patch){created.push(clone(patch));const tab={id:100+created.length,windowId:patch.windowId||1,incognito:false,status:"complete",...patch};currentTabs.forEach(t=>t.active=false);currentTabs.push(tab);return clone(tab);},onActivated:event(),onCreated:event(),onRemoved:event(),onUpdated:event(),onAttached:event(),onDetached:event()},permissions:{request:async()=>allow,contains:async()=>allow,onRemoved:event()},scripting:{async executeScript({target,func,args}){scripts.push({id:target.tabId,name:func.name});const tab=currentTabs.find(t=>t.id===target.tabId);if(func.name==="inspectIdeaOpening")return [{result:tab?.kind==="idea"?{matched:true,title:"Idée test",...(args?.[1]?{initial:"Question initiale test"}:{})}:null}];if(func.name==="inspectChat")return [{result:chatResult}];if(func.name==="inspectSupportOpening")return [{result:tab?.kind==="support"}];return [{result:{code:"filled"}}];}}};
  // Serialize locks with the same name; separate lock names remain independent.
  const locks=shared?.locks||new Map(),nav={locks:{request(n,fn){const prior=locks.get(n)||Promise.resolve();const next=prior.catch(()=>{}).then(fn);locks.set(n,next);return next;}},clipboard:{writeText:async()=>{}}};
  const dependencies={...routes,...access,...registry,...state,...core,document:doc,window:win,browser,navigator:nav,URL,setInterval:noop,setTimeout:noop,createLivingEngine:()=>new Proxy({},{get:()=>noop}),opportunityNotice:()=>null};
@@ -562,4 +562,60 @@ test("Retrouver refuses to create a duplicate when Firefox hides an existing add
  await e.api.retrieveDialogue("support",S);
  assert.equal(e.updated.at(-1).id,2);
  assert.equal(e.created.length,0);
+});
+
+test("an active existing dialogue without Q-000 can be explicitly associated for navigation",async()=>{
+ const existing={...tabs[0],url:J,kind:"ordinary",title:"Conversation existante"};
+ const e=fake({tabs:[existing,tabs[1]]});await e.api.boot();await e.api.refreshDialogueNav();
+ assert.match(e.nodes["dialogue-active"].textContent,/actif · non associé/);
+ e.api.setIdea("Organisation fictive");await e.nodes.prepare.emit("click");await drain();
+ await e.api.associateMain();
+ assert.match(e.nodes["dialogue-action-status"].textContent,/Repère Q-000 non reconnu/);
+ assert.equal(e.localData[key].entries.length,0);
+ assert.equal(e.nodes["main-link-confirm"].hidden,false);
+ const reads=e.scripts.length;
+ await e.nodes["main-link-confirm"].emit("click");await drain();
+ const saved=registry.lookup(e.localData[key],"idea",J);
+ assert.equal(saved.route,J);
+ assert.equal(saved.fiche,undefined);
+ assert.equal(e.api.getState().boundPath,null);
+ assert.equal(e.api.getState().observing,false);
+ assert.equal(e.scripts.length,reads);
+ assert.equal(e.created.length,0);
+ const reloaded=fake({tabs:[existing,tabs[1]],local:e.localData,session:e.sessionData});await reloaded.api.boot();
+ assert.equal(reloaded.nodes["main-link-confirm"].hidden,true);
+ await reloaded.api.retrieveDialogue("idea",J);
+ assert.equal(reloaded.updated.at(-1).id,1);
+ assert.equal(reloaded.created.length,0);
+});
+
+test("navigation-only confirmation rejects a changed tab and revoked permission",async()=>{
+ const existing={...tabs[0],url:J,kind:"ordinary"};
+ const e=fake({tabs:[existing,tabs[1]]});await e.api.boot();
+ await e.api.associateMain();assert.equal(e.nodes["main-link-confirm"].hidden,false);
+ e.activate(2);await e.nodes["main-link-confirm"].emit("click");
+ assert.match(e.nodes["dialogue-action-status"].textContent,/dialogue actif a changé/);
+ assert.equal(e.localData[key].entries.length,0);
+ e.activate(1);await e.api.associateMain();e.allow(false);
+ await e.nodes["main-link-confirm"].emit("click");
+ assert.match(e.nodes["dialogue-action-status"].textContent,/Autorisation retirée/);
+ assert.equal(e.localData[key].entries.length,0);
+});
+
+test("prefill with zero detected messages explains the state and allows a local shortcut",async()=>{
+ const e=fake({chatResult:{code:"no-user",layout:"roles",users:0,replies:0}});
+ await e.api.boot();
+ e.api.setIdea("Organisation fictive");await e.nodes.prepare.emit("click");await drain();
+ await e.nodes.launch.emit("click");await drain();
+ assert.match(e.nodes["launch-diagnostic"].textContent,/^Q0_FILLED/);
+ e.changeTab(101,{url:J,kind:"ordinary",title:"Conversation existante"});
+ await e.api.observe();
+ assert.match(e.nodes["listener-state"].textContent,/Aucun message utilisateur détecté/);
+ assert.equal(e.localData[key].entries.length,0);
+ await e.api.associateMain();
+ await e.nodes["main-link-confirm"].emit("click");await drain();
+ assert.equal(registry.lookup(e.localData[key],"idea",J)?.route,J);
+ assert.equal(e.api.getState().observing,false);
+ assert.equal(e.nodes["resume-observe"].hidden,true);
+ assert.equal(e.created.length,1);
 });

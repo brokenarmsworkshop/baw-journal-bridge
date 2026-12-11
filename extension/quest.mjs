@@ -22,7 +22,6 @@ function refreshIdeaExcerpt(){
  show("dialogue-name-panel",!!idea);
  $("dialogue-summary").textContent=name?"Dialogue · "+name:"Mon dialogue IA";
  $("main-dialogue-return").textContent=name?"Reprendre « "+name+" »":"Reprendre mon dialogue principal";
- $("support-return").textContent=name?"Revenir à « "+name+" »":"Retour à mon dialogue principal";
  show("main-dialogue-return",false);
  if(ready)void refreshDialogueNav();
 }
@@ -322,7 +321,15 @@ async function observe(){
   if(e!==epoch)return;
   const r=res[0]?.result;
   if(!r){$("listener-state").textContent="Aucun résultat du suivi.";$("live-listener").textContent=$("listener-state").textContent;return;}
-  $("listener-state").textContent=r.code==="reply"?"Dialogue suivi · réponse détectée.":r.code==="sent"||r.code==="generating"?"Dialogue suivi · réponse attendue.":r.code==="unmatched"?"Message initial non reconnu.":"Dialogue suivi · en attente."; $("listener-detail").textContent=r.code+" · "+(r.layout||"inconnu")+" · messages "+(r.users??0)+"/"+(r.replies??0)+" · balise "+(r.opportunity||"non reconnue");
+  const listenerMessage={
+   reply:"Dialogue suivi · réponse détectée.",
+   sent:"Dialogue suivi · réponse attendue.",
+   generating:"Dialogue suivi · réponse attendue.",
+   unmatched:"Message initial non reconnu.",
+   "no-user":"Aucun message utilisateur détecté. Si la consigne est encore dans le champ, relisez-la avant de l’envoyer."
+  };
+  $("listener-state").textContent=listenerMessage[r.code]||"Dialogue suivi · en attente.";
+  $("listener-detail").textContent=r.code+" · "+(r.layout||"inconnu")+" · messages "+(r.users??0)+"/"+(r.replies??0)+" · balise "+(r.opportunity||"non reconnue");
   $("live-listener").textContent=r.code==="reply"?"Suivi actif · tour "+r.turn:r.code==="sent"||r.code==="generating"?"Suivi actif · réponse attendue":r.code==="unmatched"?"Message initial non reconnu":r.code==="ambiguous-reply"?"Réponse à vérifier":"Suivi actif · en attente";
   const hint=r.hint==="login-visible"?"Connexion proposée par le site":r.hint==="profile-visible"?"Contrôle de profil visible":"État du compte inconnu";
   $("chat-state").textContent="ChatGPT · "+hint+" · formule non vérifiée.";
@@ -501,10 +508,13 @@ function renderDialogueNav(){
  const rows=enabled?storedRegistry.entries:[];
  const current=currentRoute(),activeRoute=supportRoute(navActive?.url);
  const followedRoute=observing?current:null;
- const selected=rows.find(e=>e.role==="idea"&&sameConversation(e.route,current));
+ const ideas=rows.filter(e=>e.role==="idea");
+ const selected=ideas.find(e=>sameConversation(e.route,current));
  const support=rows.find(e=>e.role==="support");
- $("dialogue-active").textContent=privateWindow?"Fenêtre privée : associations indisponibles.":!registryReady?"Stockage des associations indisponible ou en cours de lecture.":rows.some(e=>sameConversation(e.route,activeRoute))?"Dialogue associé actif.":"Aucun dialogue associé actif.";
- show("support-return",!!selected&&sameConversation(support?.route,activeRoute));
+ $("dialogue-active").textContent=privateWindow?"Fenêtre privée : associations indisponibles.":!registryReady?"Stockage des associations indisponible ou en cours de lecture.":rows.some(e=>sameConversation(e.route,activeRoute))?"Dialogue associé actif.":activeRoute?"Dialogue ChatGPT actif · non associé.":"Aucun dialogue associé actif.";
+ const returnIdea=selected||(ideas.length===1?ideas[0]:null);
+ show("support-return",enabled&&!!returnIdea&&sameConversation(support?.route,activeRoute));
+ if(returnIdea)$("support-return").textContent="Revenir à « "+returnIdea.title+" »";
  $("check-now").disabled=privateWindow||!observing;
  show("resume-observe",enabled&&!observing&&!!prompt&&(ownedTabId!==null||!!boundPath));
  $("main-link").disabled=!enabled||!!boundPath||launching;
@@ -575,7 +585,7 @@ function renderDialogueNav(){
   root.append(item);
  }
  if(!selected)row(null,"idea");
- for(const entry of rows.filter(e=>e.role==="idea").reverse())row(entry,"idea");
+ for(const entry of ideas.reverse())row(entry,"idea");
  row(support,"support");
  updateActiveLabels();
  renderedNav=key;
@@ -770,19 +780,56 @@ async function unlinkSupport(route=null){
  });
 }
 $("support-unlink").addEventListener("click",()=>unlinkSupport());
+let pendingMainLink=null;
+function setPendingMainLink(candidate){
+ pendingMainLink=candidate;
+ show("main-link-confirm",!!candidate);
+}
+function mainAssociationRoute(tab,saved){
+ const route=normal(tab)?supportRoute(tab.url):null;
+ if(!route||(observing&&tabId!==tab.id)||(observedPath&&!matchesPath(route,observedPath))||sameConversation(route,saved.questSupportRoute)||supportConflict(route,null,saved.routes))return null;
+ return route;
+}
+$("main-link-confirm").addEventListener("click",async()=>{
+ const candidate=pendingMainLink;
+ setPendingMainLink(null);
+ if(!candidate||!ready||privateWindow||!registryReady||boundPath||launching||supportBusy)return;
+ await supportAction(async()=>{
+  if(!await browser.permissions.contains({origins:[HOST]})){supportStatus("Autorisation retirée ; aucune liaison créée.");return;}
+  const saved=await readDialogueContext(),live=(await browser.tabs.query({windowId,active:true}))[0];
+  if(live?.id!==candidate.tabId||mainAssociationRoute(live,saved)!==candidate.route||boundPath||launching){
+   supportStatus("Le dialogue actif a changé. Relancez l’association depuis l’onglet voulu.");return;
+  }
+  await mutateRegistry(reg=>lookup(reg,"idea",candidate.route)?reg:put(reg,{
+   role:"idea",route:candidate.route,title:candidate.title,stage:"associé",linkRevision:crypto.randomUUID()
+  }));
+  if(ownedTabId===candidate.tabId||tabId===candidate.tabId){
+   await halt();ownedTabId=null;observedPath=null;await saveDraft();
+  }
+  void refreshDialogueNav();
+  supportStatus("Dialogue associé pour le retrouver. Aucun suivi activé, aucun message conservé.");
+ });
+});
 async function associateMain(){
  if(!ready||privateWindow||!registryReady||boundPath||launching||supportBusy)return;
+ setPendingMainLink(null);
  try{
   if(!await browser.permissions.request({origins:[HOST]})){supportStatus("Autorisation refusée ; aucune liaison créée.");return;}
   await supportAction(async()=>{
    if(boundPath||launching)return;
    const saved=await readDialogueContext(),t=(await browser.tabs.query({windowId,active:true}))[0];
-   const route=normal(t)?supportRoute(t.url):null;
-   if(!route||(observing&&tabId!==t.id)||(observedPath&&!matchesPath(route,observedPath))||sameConversation(route,saved.questSupportRoute)||(Array.isArray(saved.routes)&&saved.routes.some(r=>sameConversation(r?.url,route)))){supportStatus("Sélectionnez le dialogue principal, distinct de l’assistance et des agents.");return;}
+   const route=mainAssociationRoute(t,saved);
+   if(!route){supportStatus("Sélectionnez le dialogue principal, distinct de l’assistance et des agents.");return;}
    const expected=prompt;
    const probe=(await browser.scripting.executeScript({target:{tabId:t.id},func:inspectIdeaOpening,args:[expected,$("persist-idea").checked&&!$("idea").value.trim(),route]}))[0]?.result;
    const live=(await browser.tabs.query({windowId,active:true}))[0];
-   if(!probe?.matched||!normal(live)||live.id!==t.id||supportRoute(live.url)!==route||prompt!==expected||boundPath){supportStatus("Consigne d’origine non reconnue ou dialogue modifié. Aucune association effectuée.");return;}
+   if(!normal(live)||live.id!==t.id||supportRoute(live.url)!==route||prompt!==expected||boundPath){supportStatus("Le dialogue actif ou la consigne a changé. Relancez l’association.");return;}
+   if(!probe?.matched){
+    supportStatus("Repère Q-000 non reconnu. Vous pouvez associer ce dialogue pour le retrouver, sans activer le suivi.");
+    setPendingMainLink({tabId:t.id,route,title:cleanDialogueTitle($("dialogue-name").value||live.title)||currentTitle()});
+    $("main-link-confirm").focus();
+    return;
+   }
    const inputName=$("dialogue-name").value,inputIdea=$("idea").value;
    const keep=$("persist-idea").checked;
    const idea=inputIdea.trim()||(keep?probe.initial||"":"");
@@ -814,7 +861,11 @@ $("main-unlink").addEventListener("click",async()=>{
  if(!ready||privateWindow||launching||supportBusy)return;
  await forgetStoredMain(currentRoute());
 });
-$("support-return").addEventListener("click",()=>{if(currentRoute())void retrieveDialogue("idea",currentRoute());});
+$("support-return").addEventListener("click",()=>{
+ const ideas=storedRegistry.entries.filter(e=>e.role==="idea");
+ const route=currentRoute()||(ideas.length===1?ideas[0].route:null);
+ if(route)void retrieveDialogue("idea",route);
+});
 $("main-dialogue-return").addEventListener("click",()=>{if(currentRoute())void retrieveDialogue("idea",currentRoute());});
 function openProgressPath(path){show("progress-panel");$("progress-fold").open=true;$("other-paths").open=true;$(path).open=true;$(path).scrollIntoView({block:"start"});}
 $("tool-list").addEventListener("click",async event=>{const key=event.target.closest?.("[data-tool]")?.dataset.tool;if(!key||!ready)return;switch(key){

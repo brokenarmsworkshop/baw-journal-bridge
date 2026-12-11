@@ -24,3 +24,17 @@ Sur le premier ZIP du lot A (`f75655b`), le panneau indiquait `Q0_FILLED`, `no-u
 Dans **Mes dialogues**, sélectionner **Associer le dialogue principal actif** puis, si aucun repère n’est reconnu, **Confirmer la liaison sans suivi**. Le Bridge vérifie à nouveau l’onglet et la permission. Il conserve l’adresse et le nom local pour « Retrouver », sans message, fiche ni rattachement au suivi du brouillon. Une assistance ou un dialogue d’agent déjà réservé reste exclu. Lorsqu’une consigne est encore préremplie, son envoi reste une action manuelle distincte.
 
 Trois régressions reproduites sur le premier ZIP au niveau de la fixture : accès au raccourci sans Q-000, confirmation invalidée par un changement d’onglet ou retrait de permission, et parcours `Q0_FILLED` suivi de `no-user`. Suite du correctif : 176 tests Node. La recette sur le dialogue fournisseur n’a pas été effectuée.
+
+## Harmonisation du panneau après recette
+
+Le retour montrait simultanément un dialogue actif associé, une carte d’association vide et une confirmation devenue inutile. Le panneau affiche désormais l’état actif sur la carte concernée. Lorsqu’une confirmation est nécessaire, elle remplace l’action d’association et disparaît si l’onglet change. La vérification volontaire d’un repère de suivi se trouve dans la gestion du dialogue déjà associé.
+
+La préparation expose l’action principale et le retour à l’idée. Les commandes de secours se déplient à la demande. L’état du suivi reste visible et ses réglages et diagnostics sont dans un seul volet. Les messages d’action sont annoncés une seule fois.
+
+### Premier lancement
+
+L’audit du panneau a identifié trois points de friction : plusieurs commandes pour le même chat, une lecture et une assistance proposées en même temps que l’idée, et un en-tête fixe qui réduisait l’espace utile. Le parcours commence maintenant par « Commencer par mon idée ». Les chats arrivent après la préparation, puis l’assistance facultative et le volet de lecture. Connecter un chat ne démarre pas la lecture. La durée reste facultative dans les réglages de lecture. Une quête existante apparaît après l’idée. Sparkie se montre uniquement à la demande.
+
+Le nouvel emblème du Bridge ouvre trois niveaux d’aide : présentation, fonctionnement et liens vers le guide, le dépôt et la confidentialité. L’aide est repliée au départ. Le précédent candidat intermédiaire `3b51d28` est remplacé par ce parcours.
+
+L’ouverture du volet d’aide lance une animation courte, désactivée en mouvement réduit. Le son reste sous le contrôle du réglage « Sons de Sparkie ». Le premier écran a été vérifié à une largeur de panneau étroite dans Firefox.

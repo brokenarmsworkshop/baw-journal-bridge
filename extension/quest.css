@@ -11,8 +11,8 @@
 @keyframes drift{50%{transform:translate(5px,-6px)}}@keyframes glow{0%,100%{opacity:.15}50%{opacity:1}}@keyframes knock{0%,100%{transform:translate(0,0)}45%{transform:translate(24px,2px) scale(1.05)}58%{transform:translate(17px,2px)}}@keyframes ring{0%{opacity:.8;transform:scale(.6)}100%{opacity:0;transform:scale(1.8)}}@keyframes beam{0%{opacity:.8;stroke-dashoffset:110}80%{opacity:.9;stroke-dashoffset:0}100%{opacity:0}}@keyframes ideaBloom{0%{transform:scale(.9)}65%{transform:scale(1.12)}100%{transform:scale(1.05)}}@keyframes windowPulse{50%{box-shadow:0 0 9px #ffcf8466}}
 :root[data-sparkle=rich] .companion{animation-iteration-count:4}:root[data-sparkle=rich] .hero[data-event=knock] .companion{animation-iteration-count:3}:root[data-sparkle=off] .hero *, :root[data-sparkle=off] .porthole{animation:none!important;transition:none!important}.hero[data-paused=true] *,.hero[data-paused=true] .porthole{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){.hero *, .porthole{animation:none!important;transition:none!important}}
 
-/* Persistent compact porthole in the Q-000 sidebar, native accessible button. */
-.hero{position:sticky;top:0;z-index:8;box-shadow:0 4px 12px #0002;max-height:48vh;overflow:auto}.hero .porthole{display:block;width:min(100%,340px);margin:0 auto;padding:3px;cursor:pointer}.hero .living{max-height:110px}.hero h1{font-size:17px;margin:3px 0}.hero .eyebrow{margin:2px}.hero .spark-intro{margin:2px}.hero #live-listener{margin:3px;font-size:11px}.hero[data-stage=reply] h1{display:none}.discovery-jump{position:relative;top:auto}.quest-nav{display:flex;gap:4px}.quest-nav button{flex:1;min-width:0;font-size:12px;padding:5px}.history{white-space:pre-wrap;overflow-wrap:anywhere} .panel{scroll-margin-top:48vh}
+/* Compact porthole in the Q-000 sidebar. */
+.hero{box-shadow:0 4px 12px #0002}.hero .porthole{display:block;width:min(100%,340px);margin:0 auto;padding:3px;cursor:pointer}.hero .living{max-height:110px}.hero h1{font-size:17px;margin:3px 0}.hero .eyebrow{margin:2px}.hero .spark-intro{margin:2px}.hero #live-listener{margin:3px;font-size:11px}.hero[data-stage=reply] h1{display:none}.discovery-jump{position:relative;top:auto}.quest-nav{display:flex;gap:4px}.quest-nav button{flex:1;min-width:0;font-size:12px;padding:5px}.history{white-space:pre-wrap;overflow-wrap:anywhere} .panel{scroll-margin-top:8px}
 
 /* 0.6.17 — uncropped brand, explicit separation of listener and environment. */
 header{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px}.quest-brand-logo{display:block;flex:0 0 44px;width:44px;height:44px;max-width:none;object-fit:contain;object-position:center;overflow:visible;clip-path:none;filter:none}.quest-brand-title{min-width:0;flex:1;line-height:1.25}.quest-brand-title strong{overflow-wrap:normal;word-break:normal} :root[data-theme=dark] .quest-brand-logo{filter:invert(1)} @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .quest-brand-logo{filter:invert(1)}}@media(max-width:220px){.quest-brand-logo{width:36px;height:36px;flex-basis:36px}header{gap:6px;padding:7px}.quest-brand-title strong{font-size:12px}}
@@ -28,3 +28,40 @@ body:has(.discovery-rail.rail-folded:not([hidden])) main{padding-inline-start:45
 .dialogue-nav button{width:100%;margin-top:4px;text-align:left}.dialogue-entry{display:grid;gap:4px;padding:8px 0;border-top:1px solid currentColor}.dialogue-entry strong{overflow-wrap:anywhere}.dialogue-entry small{opacity:.8}.dialogue-nav p:empty{display:none}
 
 #dialogue-nav details{margin-top:8px}#dialogue-nav [hidden]{display:none!important}
+
+#listener-chat:empty{display:none}
+
+.reading-tab{display:flex;justify-content:flex-end}.reading-tab button{width:auto}.reading-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.reading-heading button{width:auto;margin:0}
+
+#idea-panel>details:not([open])>.idea-start{cursor:pointer;color:var(--accent);padding-block:6px}
+
+.bridge-header{display:block;padding:12px}
+.bridge-header details{margin:0}
+.bridge-header #bridge-about{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.bridge-brand{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:9px 10px}
+.bridge-brand::-webkit-details-marker{display:none}
+.bridge-brand::after{content:"›";margin-inline-start:auto;color:var(--accent);font-size:20px;line-height:1}
+.bridge-header details[open]>.bridge-brand::after{content:"⌄"}
+.bridge-brand .quest-brand-logo{background:#edf4f2;border-radius:10px;padding:2px}
+.bridge-intro{position:relative;padding:0 12px 12px}
+.bridge-intro p{margin:8px 0}
+.bridge-intro small{color:var(--muted)}
+.bridge-intro details{border-top:1px solid var(--line);padding-top:7px;margin-top:8px}
+.bridge-intro ul{padding-inline-start:20px}
+.bridge-brand:focus-visible,.idea-start:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#idea-panel>details:not([open])>.idea-start{cursor:pointer;background:var(--accent);color:var(--accenttext);padding:10px 12px;border-radius:9px}
+#bridge-about[open]>.bridge-brand::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;
+ background:linear-gradient(112deg,transparent 30%,#58e1c455 47%,#ffe4a988 50%,#58e1c455 53%,transparent 70%);
+ background-size:280% 100%;animation:bridge-energy 640ms ease-out;
+}
+#bridge-about[open]>.bridge-intro{animation:bridge-intro-in 260ms ease-out}
+@keyframes bridge-energy{from{background-position:100% 0;opacity:.8}to{background-position:0 0;opacity:0}}
+@keyframes bridge-intro-in{from{transform:translateY(-5px);opacity:.45}to{transform:translateY(0);opacity:1}}
+:root[data-motion=reduce] #bridge-about[open]>.bridge-brand::before,
+:root[data-motion=reduce] #bridge-about[open]>.bridge-intro,
+:root[data-sparkle=off] #bridge-about[open]>.bridge-brand::before,
+:root[data-sparkle=off] #bridge-about[open]>.bridge-intro{animation:none}
+@media(prefers-reduced-motion:reduce){
+ #bridge-about[open]>.bridge-brand::before,#bridge-about[open]>.bridge-intro{animation:none}
+}

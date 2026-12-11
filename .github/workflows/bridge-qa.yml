@@ -27,10 +27,10 @@ jobs:
       - name: Complete regression suite
         run: node --test tests/*.mjs
       - name: Laboratory ZIP and SHA256
-        if: github.event_name == 'push' && github.ref_name == 'fix/issue-6-dialogue-qualification'
+        if: github.event_name == 'push' && (github.ref_name == 'fix/issue-6-dialogue-qualification' || github.ref_name == 'fix/issue-11-rec-navigation')
         run: python3 scripts/package-lab.py "$GITHUB_SHA" lab-artifact
       - name: Upload laboratory ZIP
-        if: github.event_name == 'push' && github.ref_name == 'fix/issue-6-dialogue-qualification'
+        if: github.event_name == 'push' && (github.ref_name == 'fix/issue-6-dialogue-qualification' || github.ref_name == 'fix/issue-11-rec-navigation')
         uses: actions/upload-artifact@v4
         with:
           name: BAW-Journal-Bridge-laboratoire

@@ -64,8 +64,26 @@ try:
     wait(lambda:script("return !document.getElementById('prepare').disabled && document.querySelectorAll('#dialogue-list button').length===4;"))
     assert script("return [typeof navigator.locks.request,typeof browser.storage.session.get];")==["function","function"]
     print("PASS fresh panel initialized with real extension APIs",flush=True)
+    assert script("""
+        const blocks = ['idea-panel','dialogue-nav','listener-panel'].map(id=>document.getElementById(id));
+        return blocks.every(el=>el.parentElement.tagName==='MAIN')
+            && blocks[0].getBoundingClientRect().top < blocks[1].getBoundingClientRect().top
+            && blocks[1].getBoundingClientRect().top < blocks[2].getBoundingClientRect().top;
+    """) is True
+    handles=call(sid+"/window/handles")
+    script("""
+        const idea=document.getElementById('idea');
+        idea.value='Créer une bibliothèque pour mes plantes fictives';
+        idea.dispatchEvent(new Event('input',{bubbles:true}));
+        document.getElementById('prepare').click();
+    """)
+    wait(lambda:script("return document.getElementById('preview').value.includes('plantes fictives');"))
+    assert call(sid+"/window/handles")==handles
+    assert script("return document.getElementById('stop').hidden;") is True
+    print("PASS idea, dialogues and follow-up in visual order; local preparation opens no tab",flush=True)
     assert registry_script("""
         const key='questDialogueRegistryV1';
+        await browser.storage.session.clear();
         await browser.storage.local.set({questPersistentIdea:{boundPath:'/c/fixture-idea',idea:'Fixture',dialogueTitle:'Idée synthétique'},questSupportRoute:'https://chatgpt.com/c/fixture-support'});
         await browser.storage.local.remove(key);
         return true;
@@ -83,6 +101,15 @@ try:
     call(sid+"/refresh",{})
     wait(lambda:script("return [...document.querySelectorAll('#dialogue-list button')].filter(e=>e.textContent==='Retrouver').length===2;"))
     print("PASS both routes survived panel reload with empty session store",flush=True)
+    assert script("""
+        return [...document.querySelectorAll('#dialogue-list .dialogue-entry')].every(row=>{
+            const button=row.querySelector(':scope > button');
+            const details=row.querySelector(':scope > details');
+            return button.textContent==='Retrouver' && details.firstElementChild.textContent==='Gérer l’association'
+                && details.children[1].textContent==='Retirer la liaison';
+        });
+    """) is True
+    print("PASS both associated cards expose identically placed shared commands",flush=True)
     old=call(sid+"/window")
     before=call(sid+"/window/handles")
     script("const rows=[...document.querySelectorAll('#dialogue-list .dialogue-entry')]; rows.find(e=>e.querySelector('strong').textContent.includes('Assistance')).querySelector('button').click();")
@@ -94,6 +121,14 @@ try:
     assert current=="https://chatgpt.com/c/fixture-support",current
     print("PASS Retrouver opened only the exact stored route (offline)",flush=True)
     call(sid+"/window",{"handle":old})
+    script("""
+        const support=[...document.querySelectorAll('#dialogue-list .dialogue-entry')].find(
+          row=>row.querySelector('strong').textContent.includes('Assistance'));
+        support.querySelector(':scope > button').click();
+    """)
+    wait(lambda:script("return document.getElementById('dialogue-action-status').textContent.includes('Firefox masque');"))
+    assert len(call(sid+"/window/handles"))==len(before)+1
+    print("PASS without URL access, finding a dialogue cannot create a duplicate tab",flush=True)
     script("""const rows=[...document.querySelectorAll('#dialogue-list .dialogue-entry')];
         rows.find(e=>e.querySelector('strong').textContent.includes('Assistance')).querySelector('details button').click();""")
     wait(lambda:script("return [...document.querySelectorAll('#dialogue-list button')].some(e=>e.textContent==='Créer une assistance');"))
@@ -104,6 +139,9 @@ try:
         return !await browser.permissions.contains({origins:['https://chatgpt.com/*']});
     """) is True
     print("PASS fresh install has no ChatGPT host grant",flush=True)
+    call(sid+"/window",{"handle":target})
+    call(sid+"/window",method="DELETE")
+    call(sid+"/window",{"handle":old})
 
     assert registry_script("""
       const mod=await import(browser.runtime.getURL("tool-access.mjs"));

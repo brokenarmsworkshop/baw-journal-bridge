@@ -490,3 +490,76 @@ test("a contradictory later user turn cannot hide behind an alternate role attri
  nodes=[matching,assistant];
  assert.equal(probe(expected),null);
 });
+
+test("REC-002 places the idea before dialogues and the separate follow-up panel",()=>{
+ const html=read("extension/quest.html");
+ const idea=html.indexOf('id="idea-panel"');
+ const dialogues=html.indexOf('id="dialogue-nav"');
+ const follow=html.indexOf('id="listener-panel"');
+ assert.ok(idea>=0&&idea<dialogues&&dialogues<follow);
+ assert.match(html.slice(dialogues,follow),/<\/section>\s*<section class="panel"\s*$/);
+});
+
+test("REC-001 aligns comparable actions and returns from assistance without a duplicate",async()=>{
+ const e=fake({tabs});await e.api.boot();
+ for(const card of [rows(e)[0],tech(e)]){
+  assert.match(card.children[2].textContent,/^Associer .* actif$/);
+  assert.equal(card.children[2].className,"secondary");
+ }
+ await e.api.associateMain();
+ e.activate(2);await e.api.associateSupport();await e.api.refreshDialogueNav();
+ for(const card of [row(e),tech(e)]){
+  assert.equal(card.children[2].textContent,"Retrouver");
+  const management=card.children[3];
+  assert.equal(management.children[0].textContent,"Gérer l’association");
+  assert.equal(management.children[1].textContent,"Retirer la liaison");
+ }
+ assert.equal(tech(e).children[1].textContent,"Associé · Actif");
+ assert.equal(e.nodes["support-return"].hidden,false);
+ const reads=e.scripts.length;
+ await e.nodes["support-return"].emit("click");await drain();
+ assert.equal(e.updated.at(-1).id,1);
+ assert.equal(e.created.length,0);
+ assert.equal(e.scripts.length,reads);
+ assert.equal(e.nodes["support-return"].hidden,true);
+});
+
+test("local idea and voluntary follow-up distinguish active, followed and revoked",async()=>{
+ const e=fake({tabs});await e.api.boot();
+ e.api.setIdea("Créer une bibliothèque pour mes plantes fictives");
+ await e.nodes.prepare.emit("click");await drain();
+ assert.ok(e.nodes.preview.value.includes("plantes fictives"));
+ assert.equal(e.scripts.length,0);
+ await e.api.associateMain();
+ await e.nodes["resume-observe"].emit("click");await e.api.refreshDialogueNav();
+ assert.match(rows(e)[0].children[1].textContent,/ · Actif · Suivi$/);
+ e.activate(2);await e.api.refreshDialogueNav();
+ assert.match(rows(e)[0].children[1].textContent,/ · Suivi$/);
+ assert.doesNotMatch(rows(e)[0].children[1].textContent,/Actif/);
+ const reads=()=>e.scripts.filter(x=>x.name==="inspectChat").length;
+ const beforeRevoke=reads();
+ e.allow(false);await e.api.observe();await drain();
+ assert.equal(e.api.getState().observing,false);
+ assert.doesNotMatch(rows(e)[0].children[1].textContent,/Suivi/);
+ assert.equal(reads(),beforeRevoke);
+ e.allow(true);e.activate(1);await e.nodes["resume-observe"].emit("click");await drain();
+ assert.equal(e.api.getState().observing,true);
+ const beforeNavigation=reads();
+ e.changeTab(1,{url:J});await e.api.observe();await drain();
+ assert.equal(e.api.getState().observing,false);
+ assert.equal(reads(),beforeNavigation);
+ assert.equal(e.created.length,0);
+});
+
+test("Retrouver refuses to create a duplicate when Firefox hides an existing address",async()=>{
+ const e=fake({local:{[key]:legacy()},tabs:[tabs[0],{...tabs[1],url:undefined}]});
+ e.allow(false);
+ await e.api.boot();
+ await e.api.retrieveDialogue("support",S);
+ assert.equal(e.created.length,0);
+ assert.match(e.nodes["dialogue-action-status"].textContent,/Firefox masque/);
+ e.changeTab(2,{url:S});
+ await e.api.retrieveDialogue("support",S);
+ assert.equal(e.updated.at(-1).id,2);
+ assert.equal(e.created.length,0);
+});

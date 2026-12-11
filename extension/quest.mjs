@@ -358,7 +358,7 @@ $("resume-observe").addEventListener("click",async()=>{
   let t=ownedTabId===null?null:await browser.tabs.get(ownedTabId).catch(()=>null);
   if(boundPath&&(!normal(t)||!sameConversation(t.url,currentRoute())))t=await retrieveSavedTab("idea",currentRoute());
   if(!normal(t)||!isChatThread(t.url)||((boundPath||observedPath)&&!matchesPath(t.url,boundPath||observedPath)))throw Error();
-  ownedTabId=t.id;tabId=t.id;observing=true;show("stop");show("resume-observe",false);$("check-now").disabled=false;$("listener-state").textContent="Vérification du dialogue…";await saveDraft();await refreshEnvironment();
+  ownedTabId=t.id;tabId=t.id;observing=true;show("stop");show("resume-observe",false);$("check-now").disabled=false;$("listener-state").textContent="Vérification du dialogue…";renderDialogueNav();await saveDraft();await refreshEnvironment();
  }catch{feedback("Onglet d'origine indisponible. Reprenez le dialogue manuellement.")}
 });
 $("check-now").addEventListener("click",()=>{if(observing)observe();else feedback("Reprenez d’abord le suivi du dialogue.")});
@@ -500,9 +500,11 @@ function renderDialogueNav(){
  const enabled=ready&&registryReady&&!privateWindow&&windowId!==null;
  const rows=enabled?storedRegistry.entries:[];
  const current=currentRoute(),activeRoute=supportRoute(navActive?.url);
+ const followedRoute=observing?current:null;
  const selected=rows.find(e=>e.role==="idea"&&sameConversation(e.route,current));
  const support=rows.find(e=>e.role==="support");
- $("dialogue-active").textContent=privateWindow?"Fenêtre privée : associations indisponibles.":!registryReady?"Stockage des associations indisponible ou en cours de lecture.":rows.some(e=>sameConversation(e.route,activeRoute))?"Dialogue associé actif.":"Associations locales · suivi indépendant";
+ $("dialogue-active").textContent=privateWindow?"Fenêtre privée : associations indisponibles.":!registryReady?"Stockage des associations indisponible ou en cours de lecture.":rows.some(e=>sameConversation(e.route,activeRoute))?"Dialogue associé actif.":"Aucun dialogue associé actif.";
+ show("support-return",!!selected&&sameConversation(support?.route,activeRoute));
  $("check-now").disabled=privateWindow||!observing;
  show("resume-observe",enabled&&!observing&&!!prompt&&(ownedTabId!==null||!!boundPath));
  $("main-link").disabled=!enabled||!!boundPath||launching;
@@ -514,7 +516,7 @@ function renderDialogueNav(){
  show("support-unlink",!support&&supportTabId!==null);
  $("support-retry").disabled=!enabled||!!support||supportTabId===null;
  function updateActiveLabels(){
-  for(const [route,{node,label}] of navStates)node.textContent=label+(sameConversation(route,activeRoute)?" · Actif":"");
+  for(const [route,{node,label}] of navStates)node.textContent=label+(sameConversation(route,activeRoute)?" · Actif":"")+(sameConversation(route,followedRoute)?" · Suivi":"");
  }
  const key=JSON.stringify([rows,enabled,current,currentTitle(),supportTabId,launching]);
  if(key===renderedNav){updateActiveLabels();return;}
@@ -532,7 +534,8 @@ function renderDialogueNav(){
   function action(label,fn,disabled=false,parent=item){const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent=label;b.disabled=!enabled||disabled;b.addEventListener("click",fn);parent.append(b);}
   if(entry){
    action("Retrouver",()=>void retrieveDialogue(role,entry.route));
-   const detail=document.createElement("details"),sum=document.createElement("summary");sum.textContent=role==="idea"?"Fiche et association":"Gérer l’association";detail.append(sum);
+   const detail=document.createElement("details"),sum=document.createElement("summary");sum.textContent="Gérer l’association";detail.append(sum);
+   action("Retirer la liaison",()=>void (role==="idea"?forgetStoredMain(entry.route):unlinkSupport(entry.route)),false,detail);
    if(role==="idea"){
     if(entry.fiche){const p=document.createElement("p"),label=document.createElement("label"),input=document.createElement("textarea");p.textContent="Question initiale : "+(entry.fiche.initial||"Non conservée");label.textContent="Reformulation actuelle (facultative)";input.value=entry.fiche.current;input.maxLength=4000;input.rows=3;input.setAttribute("aria-label","Reformulation actuelle");detail.append(p,label,input);
      action("Enregistrer la reformulation",async()=>{
@@ -559,8 +562,7 @@ function renderDialogueNav(){
       }catch{supportStatus("Retrait non confirmé.");}
      },false,detail);
     }else{const p=document.createElement("p");p.textContent="Question initiale non conservée dans le registre. Retrouvez le dialogue, puis choisissez de conserver sa question initiale localement.";detail.append(p);action("Récupérer et conserver la question initiale",()=>void recoverInitial(entry.route),false,detail);}
-    action("Retirer la liaison",()=>void forgetStoredMain(entry.route),false,detail);
-   }else action("Retirer la liaison",()=>void unlinkSupport(entry.route),false,detail);
+   }
    item.append(detail);
   }else if(role==="idea"){
    action("Associer le dialogue principal actif",()=>void associateMain(),!!boundPath||launching);
@@ -594,7 +596,9 @@ async function retrieveDialogue(role,route){
   const t=await retrieveSavedTab(role,route);
   if(!t){supportStatus("Association introuvable. Associez le dialogue existant ; aucun chat créé.");return;}
   supportStatus("Adresse associée ouverte. Contenu et compte à vérifier ; aucun préremplissage.");void refreshDialogueNav();
- }catch{supportStatus("Dialogue indisponible. Aucun nouveau chat vide créé.");}
+ }catch(error){supportStatus(error.message==="TAB_ADDRESS_UNAVAILABLE"
+  ?"Firefox masque des adresses d’onglets. Sélectionnez le dialogue déjà ouvert, ou fermez les onglets concernés avant de réessayer."
+  :"Dialogue indisponible. Aucun nouveau chat vide créé.");}
 }
 async function retrievePendingSupport(){
  try{
@@ -681,12 +685,15 @@ async function retrieveSavedTab(role,route){
   const { [REGISTRY_KEY]: raw }=await browser.storage.local.get(REGISTRY_KEY);
   const entry=lookup(validateRegistry(raw),role,route);
   if(!entry)return null;
-  const tabs=await browser.tabs.query({windowId});
+  const tabs=(await browser.tabs.query({windowId})).filter(normal);
+  let addressUnavailable=tabs.some(t=>!t.url);
   for(const candidate of tabs){
-   if(!normal(candidate)||supportRoute(candidate.url)!==entry.route)continue;
+   if(supportRoute(candidate.url)!==entry.route)continue;
    const live=await browser.tabs.get(candidate.id).catch(()=>null);
    if(normal(live)&&supportRoute(live.url)===entry.route)return browser.tabs.update(live.id,{active:true});
+   if(normal(live)&&!live.url)addressUnavailable=true;
   }
+  if(addressUnavailable&&!await browser.permissions.contains({origins:[HOST]}))throw Error("TAB_ADDRESS_UNAVAILABLE");
   return browser.tabs.create({windowId,url:entry.route,active:true});
  });
 }

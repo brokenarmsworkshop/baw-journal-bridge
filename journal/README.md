@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-11 — Issue nº 11, lot A : REC-001/REC-002](2026-12-11-issue-11-navigation.md)
 - [2026-12-10 — Qualification du registre et recette Firefox Linux, issue nº 6](2026-12-10-issue-6-qualification.md)
 - [2026-12-10 — Correctif du registre des dialogues, issue nº 4](2026-12-10-issue-4-dialogues.md)
 - [2026-12-09 — Stabilisation P0 des dialogues et preuves de recette](2026-12-09-dialogue-stabilisation.md)

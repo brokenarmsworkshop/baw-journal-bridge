@@ -20,13 +20,13 @@ class El{
  setAttribute(){} scrollIntoView(){} focus(){} contains(){return false}
 }
 const clone=v=>JSON.parse(JSON.stringify(v));
-function fake({local={},session={},tabs=[],privateWindow=false,queryFailure=false,writeFailure=false,windowId=1,shared=null}={}){
+function fake({local={},session={},tabs=[],privateWindow=false,queryFailure=false,writeFailure=false,windowId=1,shared=null,chatResult={code:"sent",layout:"roles",users:1,replies:0}}={}){
  const nodes=Object.fromEntries(ids.map(id=>[id,new El()]));const doc={getElementById:id=>nodes[id]||null,createElement:t=>new El(t),documentElement:new El(),body:new El(),addEventListener:noop,hidden:false};
  const win={addEventListener:noop,matchMedia:()=>({matches:false})};
  let currentTabs=clone(tabs),created=[],updated=[],scripts=[],listeners=shared?.listeners||[],localData=shared?.localData||clone(local),sessionData=shared?.sessionData||clone(session),failWrite=writeFailure,failQuery=queryFailure,allow=true;
  const event=()=>({handlers:[],addListener(fn){this.handlers.push(fn)},removeListener:noop,emit(...args){this.handlers.forEach(fn=>fn(...args))}});
  const storage=(getData,area)=>({async get(keys){const data=getData();if(keys===null||keys===undefined)return clone(data);if(typeof keys==="string")keys=[keys];return Object.fromEntries(keys.filter(k=>Object.hasOwn(data,k)).map(k=>[k,clone(data[k])]));},async set(obj){if(area==="local"&&failWrite)throw Error("storage");const data=getData(),changes={};for(const [k,v] of Object.entries(obj)){changes[k]={oldValue:data[k],newValue:clone(v)};data[k]=clone(v);}for(const fn of listeners)fn(changes,area);},async remove(keys){if(typeof keys==="string")keys=[keys];const data=getData(),changes={};for(const k of keys){if(Object.hasOwn(data,k)){changes[k]={oldValue:data[k]};delete data[k];}}for(const fn of listeners)fn(changes,area);}});
- const browser={storage:{local:storage(()=>localData,"local"),session:storage(()=>sessionData,"session"),onChanged:{addListener:fn=>listeners.push(fn)}},runtime:{id:"lab-journal-bridge",getManifest:()=>({version:"test"}),getPlatformInfo:async()=>({os:"linux"}),getURL:x=>"moz-extension://fake/"+x},windows:{getCurrent:async()=>({id:windowId,incognito:privateWindow}),get:async()=>({id:windowId,incognito:privateWindow}),getAll:async()=>[],update:async()=>{},onCreated:event(),onRemoved:event()},tabs:{async query(filter){if(failQuery)throw Error("tab query");return currentTabs.filter(t=>(!filter.windowId||t.windowId===filter.windowId)&&(!filter.active||t.active)).map(clone);},async get(id){const t=currentTabs.find(t=>t.id===id);if(!t)throw Error("tab missing");return clone(t);},async update(id,patch){updated.push({id,patch});const tab=currentTabs.find(t=>t.id===id);if(!tab)throw Error("tab missing");if(patch.active)currentTabs.forEach(t=>{if(t.windowId===tab.windowId)t.active=false;});Object.assign(tab,patch);return clone(tab);},async create(patch){created.push(clone(patch));const tab={id:100+created.length,windowId:patch.windowId||1,incognito:false,status:"complete",...patch};currentTabs.forEach(t=>t.active=false);currentTabs.push(tab);return clone(tab);},onActivated:event(),onCreated:event(),onRemoved:event(),onUpdated:event(),onAttached:event(),onDetached:event()},permissions:{request:async()=>allow,contains:async()=>allow,onRemoved:event()},scripting:{async executeScript({target,func,args}){scripts.push({id:target.tabId,name:func.name});const tab=currentTabs.find(t=>t.id===target.tabId);if(func.name==="inspectIdeaOpening")return [{result:tab?.kind==="idea"?{matched:true,title:"Idée test",...(args?.[1]?{initial:"Question initiale test"}:{})}:null}];if(func.name==="inspectChat")return [{result:{code:"sent",layout:"roles",users:1,replies:0}}];if(func.name==="inspectSupportOpening")return [{result:tab?.kind==="support"}];return [{result:{code:"filled"}}];}}};
+ const browser={storage:{local:storage(()=>localData,"local"),session:storage(()=>sessionData,"session"),onChanged:{addListener:fn=>listeners.push(fn)}},runtime:{id:"lab-journal-bridge",getManifest:()=>({version:"test"}),getPlatformInfo:async()=>({os:"linux"}),getURL:x=>"moz-extension://fake/"+x},windows:{getCurrent:async()=>({id:windowId,incognito:privateWindow}),get:async()=>({id:windowId,incognito:privateWindow}),getAll:async()=>[],update:async()=>{},onCreated:event(),onRemoved:event()},tabs:{async query(filter){if(failQuery)throw Error("tab query");return currentTabs.filter(t=>(!filter.windowId||t.windowId===filter.windowId)&&(!filter.active||t.active)).map(clone);},async get(id){const t=currentTabs.find(t=>t.id===id);if(!t)throw Error("tab missing");return clone(t);},async update(id,patch){updated.push({id,patch});const tab=currentTabs.find(t=>t.id===id);if(!tab)throw Error("tab missing");if(patch.active)currentTabs.forEach(t=>{if(t.windowId===tab.windowId)t.active=false;});Object.assign(tab,patch);return clone(tab);},async create(patch){created.push(clone(patch));const tab={id:100+created.length,windowId:patch.windowId||1,incognito:false,status:"complete",...patch};currentTabs.forEach(t=>t.active=false);currentTabs.push(tab);return clone(tab);},onActivated:event(),onCreated:event(),onRemoved:event(),onUpdated:event(),onAttached:event(),onDetached:event()},permissions:{request:async()=>allow,contains:async()=>allow,onRemoved:event()},scripting:{async executeScript({target,func,args}){scripts.push({id:target.tabId,name:func.name});const tab=currentTabs.find(t=>t.id===target.tabId);if(func.name==="inspectIdeaOpening")return [{result:tab?.kind==="idea"?{matched:true,title:"Idée test",...(args?.[1]?{initial:"Question initiale test"}:{})}:null}];if(func.name==="inspectChat")return [{result:chatResult}];if(func.name==="inspectSupportOpening")return [{result:tab?.kind==="support"}];return [{result:{code:"filled"}}];}}};
  // Serialize locks with the same name; separate lock names remain independent.
  const locks=shared?.locks||new Map(),nav={locks:{request(n,fn){const prior=locks.get(n)||Promise.resolve();const next=prior.catch(()=>{}).then(fn);locks.set(n,next);return next;}},clipboard:{writeText:async()=>{}}};
  const dependencies={...routes,...access,...registry,...state,...core,document:doc,window:win,browser,navigator:nav,URL,setInterval:noop,setTimeout:noop,createLivingEngine:()=>new Proxy({},{get:()=>noop}),opportunityNotice:()=>null};
@@ -45,31 +45,31 @@ const control=(el,label)=>el.children.find(x=>x.tagName==="BUTTON"&&x.textConten
 const drain=async()=>{for(let i=0;i<100;i++)await Promise.resolve()};
 test("fresh sidebar: direct row association updates both rows; return never injects or creates",async()=>{
  const e=fake({tabs});await e.api.boot();assert.equal(e.api.getState().registryReady,true);
- await control(rows(e)[0],"Associer le dialogue principal actif").emit("click");await drain();
- assert.equal(e.localData[key].entries.length,1);assert.ok(control(row(e),"Retrouver"));
- e.activate(2);await control(tech(e),"Associer le dialogue technique actif").emit("click");await drain();
- assert.equal(e.localData[key].entries.length,2);assert.ok(control(tech(e),"Retrouver"));assert.equal(control(tech(e),"Créer une assistance"),undefined);
- const count=e.scripts.length;await control(row(e),"Retrouver").emit("click");await drain();await control(tech(e),"Retrouver").emit("click");await drain();
+ await control(rows(e)[0],"Connecter ce chat").emit("click");await drain();
+ assert.equal(e.localData[key].entries.length,1);assert.ok(control(row(e),"Déconnecter ce chat"));
+ e.activate(2);await control(tech(e),"Connecter comme assistance").emit("click");await drain();
+ assert.equal(e.localData[key].entries.length,2);assert.ok(control(tech(e),"Déconnecter ce chat"));assert.equal(control(tech(e),"Créer une assistance"),undefined);
+ const count=e.scripts.length;await control(row(e),"Ouvrir ce chat").emit("click");await drain();await control(tech(e),"Ouvrir ce chat").emit("click");await drain();
  assert.equal(e.created.length,0);assert.equal(e.scripts.length,count);assert.equal(e.updated.at(-1).id,2);assert.equal(e.api.getState().observing,false);
 });
 test("migration imports all accessible legacy session ideas and support",async()=>{
  const e=fake({local:{questSupportRoute:S,questPersistentIdea:{idea:"Initial",dialogueTitle:"Idée test"}},session:{"q000DraftWindow:1":{idea:"Initial",dialogueTitle:"Idée test",boundPath:"/c/idea-test",replySeen:true},"q000DraftWindow:9":{idea:"Other",dialogueTitle:"Other",boundPath:"/c/another-idea"}},tabs});await e.api.boot();
- assert.equal(e.localData[key].entries.length,3);assert.equal(registry.lookup(e.localData[key],"idea",I).stage,"progression");assert.equal(registry.lookup(e.localData[key],"idea",I).fiche.initial,"Initial");assert.equal(registry.lookup(e.localData[key],"idea",J).fiche,undefined);assert.ok(control(tech(e),"Retrouver"));
+ assert.equal(e.localData[key].entries.length,3);assert.equal(registry.lookup(e.localData[key],"idea",I).stage,"progression");assert.equal(registry.lookup(e.localData[key],"idea",I).fiche.initial,"Initial");assert.equal(registry.lookup(e.localData[key],"idea",J).fiche,undefined);assert.ok(control(tech(e),"Ouvrir ce chat"));
 });
 test("reload with empty Firefox session preserves routes and never restarts observation",async()=>{
- const e=fake({local:{[key]:legacy()},tabs});await e.api.boot();assert.ok(control(row(e),"Retrouver"));assert.ok(control(tech(e),"Retrouver"));assert.equal(e.api.getState().observing,false);assert.equal(e.scripts.length,0);
+ const e=fake({local:{[key]:legacy()},tabs});await e.api.boot();assert.ok(control(row(e),"Ouvrir ce chat"));assert.ok(control(tech(e),"Ouvrir ce chat"));assert.equal(e.api.getState().observing,false);assert.equal(e.scripts.length,0);
 });
 test("closed associated tab reopens exact URL, no root or injection",async()=>{
  const e=fake({local:{[key]:legacy()},tabs:[]});await e.api.boot();await e.api.retrieveDialogue("support",S);assert.equal(e.created.length,1);assert.equal(e.created[0].url,S);assert.equal(e.scripts.length,0);
 });
 test("missing association and unavailable tab query never create blank chats",async()=>{
- const e=fake({local:{[key]:legacy()},tabs});await e.api.boot();await e.api.retrieveDialogue("idea",J);assert.equal(e.created.length,0);e.failQuery(true);await e.api.refreshDialogueNav();assert.ok(control(row(e),"Retrouver"));await e.api.retrieveDialogue("support",S);assert.equal(e.created.length,0);
+ const e=fake({local:{[key]:legacy()},tabs});await e.api.boot();await e.api.retrieveDialogue("idea",J);assert.equal(e.created.length,0);e.failQuery(true);await e.api.refreshDialogueNav();assert.ok(control(row(e),"Ouvrir ce chat"));await e.api.retrieveDialogue("support",S);assert.equal(e.created.length,0);
 });
 test("wrong role and denied permission do not create or associate",async()=>{
  const e=fake({tabs});await e.api.boot();await e.api.associateSupport();assert.equal(e.localData[key].entries.length,0);e.activate(2);await e.api.associateMain();assert.equal(e.localData[key].entries.length,0);e.allow(false);await e.api.associateSupport();assert.equal(e.localData[key].entries.length,0);assert.equal(e.created.length,0);
 });
 test("storage failure leaves registry and UI unassociated",async()=>{
- const e=fake({tabs});await e.api.boot();e.failWrite(true);await e.api.associateMain();assert.equal(e.localData[key].entries.length,0);assert.equal(e.api.getState().boundPath,null);assert.ok(control(rows(e)[0],"Associer le dialogue principal actif"));assert.equal(e.created.length,0);
+ const e=fake({tabs});await e.api.boot();e.failWrite(true);await e.api.associateMain();assert.equal(e.localData[key].entries.length,0);assert.equal(e.api.getState().boundPath,null);assert.ok(control(rows(e)[0],"Connecter ce chat"));assert.equal(e.created.length,0);
 });
 test("private window neither displays stored names nor navigates",async()=>{
  const e=fake({local:{[key]:legacy()},tabs,privateWindow:true});await e.api.boot();assert.equal(row(e),undefined);assert.equal(e.api.getState().registryReady,false);await e.api.retrieveDialogue("support",S);await e.api.associateMain();assert.equal(e.created.length,0);assert.equal(e.scripts.length,0);
@@ -82,10 +82,10 @@ test("explicit recovery preserves original question and independent edited refor
  const e=fake({local:{[key]:legacy()},tabs});await e.api.boot();await e.api.recoverInitial(I);let saved=registry.lookup(e.localData[key],"idea",I);assert.equal(saved.fiche.initial,"Question initiale test");let details=row(e).children.find(x=>x.tagName==="DETAILS");const input=details.children.find(x=>x.tagName==="TEXTAREA");input.value="Reformulation test";await control(details,"Enregistrer la reformulation").emit("click");saved=registry.lookup(e.localData[key],"idea",I);assert.equal(saved.fiche.initial,"Question initiale test");assert.equal(saved.fiche.current,"Reformulation test");assert.equal(saved.stage,"progression");
 });
 test("unlink persists across reload and cannot be resurrected by old legacy slot",async()=>{
- const e=fake({local:{[key]:legacy(),questSupportRoute:S},tabs});await e.api.boot();await e.api.unlinkSupport(S);assert.equal(registry.lookup(e.localData[key],"support"),null);const next=fake({local:e.localData,session:e.sessionData,tabs});await next.api.boot();assert.equal(registry.lookup(next.localData[key],"support"),null);assert.ok(control(tech(next),"Associer le dialogue technique actif"));
+ const e=fake({local:{[key]:legacy(),questSupportRoute:S},tabs});await e.api.boot();await e.api.unlinkSupport(S);assert.equal(registry.lookup(e.localData[key],"support"),null);const next=fake({local:e.localData,session:e.sessionData,tabs});await next.api.boot();assert.equal(registry.lookup(next.localData[key],"support"),null);assert.ok(control(tech(next),"Connecter comme assistance"));
 });
 test("storage change from another panel updates list independently of tab lookup",async()=>{
- const e=fake({local:{[key]:legacy()},tabs});await e.api.boot();e.failQuery(true);await e.browser.storage.local.set({[key]:registry.drop(e.localData[key],S)});assert.ok(control(tech(e),"Associer le dialogue technique actif"));assert.equal(control(tech(e),"Retrouver"),undefined);
+ const e=fake({local:{[key]:legacy()},tabs});await e.api.boot();e.failQuery(true);await e.browser.storage.local.set({[key]:registry.drop(e.localData[key],S)});assert.ok(control(tech(e),"Connecter comme assistance"));assert.equal(control(tech(e),"Ouvrir ce chat"),undefined);
 });
 test("progress survives a navigation-only session save",async()=>{
  const e=fake({local:{[key]:legacy()},session:{"q000DraftWindow:1":{boundPath:"/c/idea-test",dialogueTitle:"Idée test"}},tabs});await e.api.boot();await e.api.saveDraft();assert.equal(registry.lookup(e.localData[key],"idea",I).stage,"progression");
@@ -108,14 +108,14 @@ test("removing fiche content keeps association and clears the matching persisten
  const reg=registry.put(legacy(),{...registry.lookup(legacy(),"idea",I),fiche:{initial:"Initial",current:"Reformulated"}});
  const e=fake({local:{[key]:reg,questPersistentIdea:{idea:"Initial",dialogueTitle:"Idée test",boundPath:"/c/idea-test"}},tabs});await e.api.boot();
  const details=row(e).children.find(x=>x.tagName==="DETAILS");await control(details,"Retirer le contenu de la fiche").emit("click");
- assert.equal(registry.lookup(e.localData[key],"idea",I).fiche,undefined);assert.equal(e.localData.questPersistentIdea,undefined);assert.ok(control(row(e),"Retrouver"));
+ assert.equal(registry.lookup(e.localData[key],"idea",I).fiche,undefined);assert.equal(e.localData.questPersistentIdea,undefined);assert.ok(control(row(e),"Déconnecter ce chat"));
 });
 
 test("migration recovers a durable legacy route without any session", async () => {
  const e=fake({local:{questPersistentIdea:{idea:"Initial", dialogueTitle:"Idée test",boundPath:"/c/idea-test"}}});
  await e.api.boot();
  assert.equal(registry.lookup(e.localData[key],"idea",I).fiche.initial,"Initial");
- assert.ok(control(row(e),"Retrouver"));
+ assert.ok(control(row(e),"Ouvrir ce chat"));
 });
 
 test("migration does not copy an unbound legacy idea onto two conversations with identical text", async () => {
@@ -149,7 +149,7 @@ test("pending support and saved linkage are independent across support associati
  await e.api.associateSupport();
  assert.equal(e.sessionData["q000SupportTab:1"],undefined);
  const detail=tech(e).children.find(x=>x.tagName==="DETAILS");
- await control(detail,"Retirer la liaison").emit("click");
+ await control(detail,"Déconnecter ce chat").emit("click");
  await drain();
  assert.equal(registry.lookup(e.localData[key],"support"),null);
  assert.ok(control(tech(e),"Créer une assistance"));
@@ -489,4 +489,174 @@ test("a contradictory later user turn cannot hide behind an alternate role attri
  assert.equal(probe(expected)?.later,true);
  nodes=[matching,assistant];
  assert.equal(probe(expected),null);
+});
+
+test("REC-002 places the idea before dialogues and the separate follow-up panel",()=>{
+ const html=read("extension/quest.html");
+ const idea=html.indexOf('id="idea-panel"');
+ const dialogues=html.indexOf('id="dialogue-nav"');
+ const follow=html.indexOf('id="listener-panel"');
+ assert.ok(idea>=0&&idea<dialogues&&dialogues<follow&&follow<html.indexOf('id="active-quest"'));
+ assert.match(html.slice(dialogues,follow),/<\/section>\s*<section class="panel"\s*$/);
+});
+
+test("REC-001 aligns comparable actions and returns from assistance without a duplicate",async()=>{
+ const e=fake({tabs});await e.api.boot();
+ for(const card of [rows(e)[0],tech(e)]){
+  assert.match(card.children[2].textContent,/^Connecter /);
+  assert.equal(card.children[2].className,"secondary");
+ }
+ await e.api.associateMain();
+ e.activate(2);await e.api.associateSupport();await e.api.refreshDialogueNav();
+ for(const card of [row(e),tech(e)]){
+  assert.equal(card.children[2].textContent,card===tech(e)?"Déconnecter ce chat":"Ouvrir ce chat");
+  const management=card.children[3];
+  assert.equal(management.children[0].textContent,"Gérer l’association");
+  assert.equal(management.children[1].textContent,"Déconnecter ce chat");
+ }
+ assert.equal(tech(e).children[1].textContent,"Associé · Actif");
+ const reads=e.scripts.length;
+ await control(row(e),"Ouvrir ce chat").emit("click");await drain();
+ assert.equal(e.updated.at(-1).id,1);
+ assert.equal(e.created.length,0);
+ assert.equal(e.scripts.length,reads);
+ assert.ok(control(row(e),"Déconnecter ce chat"));
+});
+
+test("local idea and voluntary follow-up distinguish active, followed and revoked",async()=>{
+ const e=fake({tabs});await e.api.boot();
+ e.api.setIdea("Créer une bibliothèque pour mes plantes fictives");
+ await e.nodes.prepare.emit("click");await drain();
+ assert.ok(e.nodes.preview.value.includes("plantes fictives"));
+ assert.equal(e.scripts.length,0);
+ await e.api.associateMain();
+ await e.nodes["resume-observe"].emit("click");await e.api.refreshDialogueNav();
+ assert.match(rows(e)[0].children[1].textContent,/ · Actif · Suivi$/);
+ assert.match(e.nodes["listener-chat"].textContent,/Chat lu :/);
+ e.activate(2);await e.api.refreshDialogueNav();
+ assert.match(rows(e)[0].children[1].textContent,/ · Suivi$/);
+ assert.doesNotMatch(rows(e)[0].children[1].textContent,/Actif/);
+ const reads=()=>e.scripts.filter(x=>x.name==="inspectChat").length;
+ const beforeRevoke=reads();
+ e.allow(false);await e.api.observe();await drain();
+ assert.equal(e.api.getState().observing,false);
+ assert.doesNotMatch(rows(e)[0].children[1].textContent,/Suivi/);
+ assert.equal(e.nodes["listener-chat"].textContent,"Chat sélectionné : Idée test");
+ assert.equal(reads(),beforeRevoke);
+ e.allow(true);e.activate(1);await e.nodes["resume-observe"].emit("click");await drain();
+ assert.equal(e.api.getState().observing,true);
+ const beforeNavigation=reads();
+ e.changeTab(1,{url:J});await e.api.observe();await drain();
+ assert.equal(e.api.getState().observing,false);
+ assert.equal(reads(),beforeNavigation);
+ assert.equal(e.created.length,0);
+});
+
+test("Retrouver refuses to create a duplicate when Firefox hides an existing address",async()=>{
+ const e=fake({local:{[key]:legacy()},tabs:[tabs[0],{...tabs[1],url:undefined}]});
+ e.allow(false);
+ await e.api.boot();
+ await e.api.retrieveDialogue("support",S);
+ assert.equal(e.created.length,0);
+ assert.match(e.nodes["dialogue-action-status"].textContent,/Firefox masque/);
+ e.changeTab(2,{url:S});
+ await e.api.retrieveDialogue("support",S);
+ assert.equal(e.updated.at(-1).id,2);
+ assert.equal(e.created.length,0);
+});
+
+test("an active existing dialogue without Q-000 can be explicitly associated for navigation",async()=>{
+ const existing={...tabs[0],url:J,kind:"ordinary",title:"Conversation existante"};
+ const e=fake({tabs:[existing,tabs[1]]});await e.api.boot();await e.api.refreshDialogueNav();
+ assert.match(e.nodes["dialogue-active"].textContent,/Chat actif : .* · non connecté/);
+ e.api.setIdea("Organisation fictive");await e.nodes.prepare.emit("click");await drain();
+ const reads=e.scripts.length;
+ await e.api.associateMain();await drain();
+ assert.equal(e.nodes["dialogue-action-status"].textContent,"Chat connecté. Lecture désactivée.");
+ const saved=registry.lookup(e.localData[key],"idea",J);
+ assert.equal(saved.route,J);
+ assert.equal(saved.fiche,undefined);
+ assert.equal(e.api.getState().boundPath,null);
+ assert.equal(e.api.getState().observing,false);
+ assert.equal(e.scripts.length,reads+2);
+ assert.equal(e.created.length,0);
+ const reloaded=fake({tabs:[existing,tabs[1]],local:e.localData,session:e.sessionData});await reloaded.api.boot();
+ await reloaded.api.retrieveDialogue("idea",J);
+ assert.equal(reloaded.updated.at(-1).id,1);
+ assert.equal(reloaded.created.length,0);
+});
+
+test("connecting rechecks the active chat and permission after probing",async()=>{
+ const existing={...tabs[0],url:J,kind:"ordinary"};
+ for(const revoke of [false,true]){
+  const e=fake({tabs:[existing,tabs[1]]});await e.api.boot();
+  const probe=e.browser.scripting.executeScript;
+  e.browser.scripting.executeScript=async args=>{
+   const result=await probe(args);
+   if(revoke)e.allow(false);else e.activate(2);
+   return result;
+  };
+  await e.api.associateMain();
+  assert.match(e.nodes["dialogue-action-status"].textContent,revoke?/Autorisation retirée/:/chat actif .*a changé/);
+  assert.equal(e.localData[key].entries.length,0);
+ }
+});
+
+test("prefill and connecting a chat do not start reading or timing",async()=>{
+ const e=fake();await e.api.boot();
+ e.api.setIdea("Organisation fictive");await e.nodes.prepare.emit("click");await drain();
+ await e.nodes.launch.emit("click");await drain();
+ assert.match(e.nodes["launch-diagnostic"].textContent,/^Q0_FILLED/);
+ e.changeTab(101,{url:J,kind:"ordinary",title:"Conversation existante"});
+ await e.api.associateMain();await drain();
+ assert.equal(registry.lookup(e.localData[key],"idea",J)?.route,J);
+ assert.equal(e.api.getState().observing,false);
+ assert.equal(e.nodes["resume-observe"].hidden,true);
+ assert.equal(e.nodes["reading-metrics"].hidden,true);
+ assert.equal(e.scripts.filter(x=>x.name==="inspectChat").length,0);
+ assert.equal(e.created.length,1);
+});
+
+test("the already-associated active dialogue never invites a second association",async()=>{
+ const existing={...tabs[0],kind:"ordinary"};
+ const e=fake({tabs:[existing,tabs[1]],local:{[key]:legacy()}});await e.api.boot();await e.api.refreshDialogueNav();
+ const placeholder=rows(e).find(card=>control(card,"Connecter ce chat"));
+ assert.equal(placeholder.hidden,true);
+ assert.match(row(e).children[1].textContent,/Associé.*Actif/);
+ assert.equal(e.nodes["dialogue-active"].textContent,"Chat actif : Idée test");
+ const reads=e.scripts.length;
+ await e.api.associateMain();
+ assert.equal(e.scripts.length,reads);
+ assert.equal(e.nodes["dialogue-action-status"].textContent,"");
+});
+
+test("the first screen defers chat, assistance, reading and timing",async()=>{
+ const e=fake({tabs});await e.api.boot();
+ assert.equal(e.nodes["dialogue-nav"].hidden,true);
+ assert.equal(e.nodes["hero"].hidden,true);
+ e.api.setIdea("Organisation fictive");await e.nodes.prepare.emit("click");await drain();
+ assert.equal(e.nodes["dialogue-nav"].hidden,false);
+ assert.equal(e.nodes["support-fold"].hidden,true);
+ assert.equal(e.nodes["listener-shortcut"].hidden,true);
+ await e.api.associateMain();await drain();
+ assert.equal(e.nodes["support-fold"].hidden,false);
+ assert.equal(tech(e).hidden,true);
+ assert.equal(e.nodes["listener-shortcut"].hidden,false);
+ assert.equal(e.nodes["listener-panel"].hidden,true);
+ await e.nodes["listener-shortcut"].emit("click");
+ assert.equal(e.nodes["listener-panel"].hidden,false);
+ assert.equal(e.nodes["reading-metrics"].hidden,true);
+ assert.equal(e.api.getState().observing,false);
+});
+
+test("disconnecting the active chat removes its link without closing or creating a tab",async()=>{
+ const e=fake({tabs,local:{[key]:legacy()}});await e.api.boot();await e.api.refreshDialogueNav();
+ const card=row(e);
+ assert.equal(card.children[3].children[1].hidden,true);
+ await control(card,"Déconnecter ce chat").emit("click");await drain();
+ assert.equal(registry.lookup(e.localData[key],"idea",I),null);
+ assert.ok(registry.lookup(e.localData[key],"support",S));
+ assert.equal(e.created.length,0);
+ assert.equal(e.updated.length,0);
+ assert.ok(control(rows(e)[0],"Connecter ce chat"));
 });

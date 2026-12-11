@@ -61,17 +61,72 @@ try:
     print("PASS temporary install and native sidebar",flush=True)
     call(sid+"/moz/context",{"context":"content"})
     call(sid+"/url",{"url":panel_url})
-    wait(lambda:script("return !document.getElementById('prepare').disabled && document.querySelectorAll('#dialogue-list button').length===4;"))
+    wait(lambda:script("return !document.getElementById('prepare').disabled && document.querySelectorAll('#dialogue-list button').length===3;"))
     assert script("return [typeof navigator.locks.request,typeof browser.storage.session.get];")==["function","function"]
     print("PASS fresh panel initialized with real extension APIs",flush=True)
+    first_screen=script("""
+        const hidden=id=>document.getElementById(id).hidden;
+        return [document.getElementById('idea-heading').textContent,
+                document.getElementById('idea-fold').open,
+                ...['sparkie-open','hero','dialogue-nav','listener-panel','support-fold','reading-metrics','active-quest'].map(hidden)];
+    """)
+    assert first_screen==["Commencer par mon idée",False,True,True,True,True,True,True,True], first_screen
+    print("PASS first screen offers the idea before any chat, assistance, reading, timing or quest",flush=True)
+    assert script("""
+        const about=document.getElementById('bridge-about');
+        const logo=about.querySelector('img');
+        return !about.open && logo.complete && logo.naturalWidth>0;
+    """) is True
+    script("document.querySelector('#bridge-about summary').click();")
+    assert script("""
+        return document.getElementById('bridge-about').open && !document.getElementById('idea-fold').open
+            && !document.getElementById('bridge-about-more').open && !document.getElementById('bridge-about-sources').open;
+    """) is True
+    script("document.querySelector('#bridge-about-more summary').click();")
+    assert script("return !document.getElementById('bridge-about-sources').open;") is True
+    script("document.querySelector('#bridge-about-sources summary').click();")
+    assert script("""
+        return [...document.querySelectorAll('#bridge-about-sources a')].every(a=>a.getClientRects().length)
+            && document.querySelectorAll('#bridge-about-sources a').length===3;
+    """) is True
+    script("document.querySelector('#bridge-about summary').click();")
+    print("PASS the Bridge logo opens the introduction without starting the idea",flush=True)
+    handles=call(sid+"/window/handles")
+    script("""
+        document.querySelector('#idea-fold summary').click();
+        const idea=document.getElementById('idea');
+        idea.value='Créer une bibliothèque pour mes plantes fictives';
+        idea.dispatchEvent(new Event('input',{bubbles:true}));
+        document.getElementById('prepare').click();
+    """)
+    wait(lambda:script("return document.getElementById('preview').value.includes('plantes fictives');"))
+    assert call(sid+"/window/handles")==handles
+    assert script("return document.getElementById('stop').hidden;") is True
+    print("PASS idea, dialogues and follow-up in visual order; local preparation opens no tab",flush=True)
+    assert script("""
+        const options=document.getElementById('prepare-options');
+        const shown=id=>{
+            const el=document.getElementById(id);
+            if(el.closest('[hidden]'))return false;
+            for(let parent=el.parentElement;parent;parent=parent.parentElement){
+                if(parent.tagName==='DETAILS'&&!parent.open&&!parent.firstElementChild.contains(el))return false;
+            }
+            return el.getClientRects().length>0;
+        };
+        return !options.open && shown('launch') && shown('dialogue-nav') && !shown('listener-panel')
+            && !shown('copy-idea-marker') && !shown('retry-active') && !shown('support-fold');
+    """) is True
+    print("PASS preparing the idea exposes chat options without displaying optional steps",flush=True)
+
     assert registry_script("""
         const key='questDialogueRegistryV1';
+        await browser.storage.session.clear();
         await browser.storage.local.set({questPersistentIdea:{boundPath:'/c/fixture-idea',idea:'Fixture',dialogueTitle:'Idée synthétique'},questSupportRoute:'https://chatgpt.com/c/fixture-support'});
         await browser.storage.local.remove(key);
         return true;
     """) is True
     call(sid+"/refresh",{})
-    wait(lambda:script("return document.querySelectorAll('#dialogue-list .dialogue-entry').length===2 && [...document.querySelectorAll('#dialogue-list button')].filter(e=>e.textContent==='Retrouver').length===2;"))
+    wait(lambda:script("return document.querySelectorAll('#dialogue-list .dialogue-entry').length===2 && [...document.querySelectorAll('#dialogue-list button')].filter(e=>e.textContent==='Ouvrir ce chat').length===2;"))
     migrated=registry_script("""
         const key='questDialogueRegistryV1';
         const data=(await browser.storage.local.get(key))[key];
@@ -79,10 +134,41 @@ try:
     """)
     assert migrated==[["support",False],["idea",True]], migrated
     print("PASS legacy migration in real storage and visible associations",flush=True)
+    script("document.getElementById('listener-shortcut').click();")
+    assert script("""
+        const shown=id=>{
+            const el=document.getElementById(id);
+            if(el.closest('[hidden]'))return false;
+            for(let parent=el.parentElement;parent;parent=parent.parentElement){
+                if(parent.tagName==='DETAILS'&&!parent.open&&!parent.firstElementChild.contains(el))return false;
+            }
+            return el.getClientRects().length>0;
+        };
+        return shown('listener-state') && !shown('reading-metrics') && !shown('stop')
+            && document.getElementById('listener-shortcut').getAttribute('aria-expanded')==='true';
+    """) is True
+    script("document.getElementById('listener-close').click();")
+    assert script("return document.getElementById('listener-panel').hidden;") is True
+    print("PASS reading opens on demand and closing its panel leaves timing disabled",flush=True)
+    assert script("return document.getElementById('hero').hidden && !document.getElementById('sparkie-open').hidden;") is True
+    script("document.getElementById('sparkie-open').click();")
+    assert script("return !document.getElementById('hero').hidden && !document.getElementById('spark-notice').hidden;") is True
+    script("document.getElementById('sparkie-open').click();")
+    assert script("return document.getElementById('hero').hidden;") is True
+    print("PASS Sparkie speaks only after the user opens it and can be dismissed",flush=True)
     assert registry_script("await browser.storage.session.clear();return true;") is True
     call(sid+"/refresh",{})
-    wait(lambda:script("return [...document.querySelectorAll('#dialogue-list button')].filter(e=>e.textContent==='Retrouver').length===2;"))
+    wait(lambda:script("return [...document.querySelectorAll('#dialogue-list button')].filter(e=>e.textContent==='Ouvrir ce chat').length===2;"))
     print("PASS both routes survived panel reload with empty session store",flush=True)
+    assert script("""
+        return [...document.querySelectorAll('#dialogue-list .dialogue-entry')].every(row=>{
+            const button=row.querySelector(':scope > button');
+            const details=row.querySelector(':scope > details');
+            return button.textContent==='Ouvrir ce chat' && details.firstElementChild.textContent==='Gérer l’association'
+                && details.children[1].textContent==='Déconnecter ce chat';
+        });
+    """) is True
+    print("PASS both associated cards expose identically placed shared commands",flush=True)
     old=call(sid+"/window")
     before=call(sid+"/window/handles")
     script("const rows=[...document.querySelectorAll('#dialogue-list .dialogue-entry')]; rows.find(e=>e.querySelector('strong').textContent.includes('Assistance')).querySelector('button').click();")
@@ -94,6 +180,14 @@ try:
     assert current=="https://chatgpt.com/c/fixture-support",current
     print("PASS Retrouver opened only the exact stored route (offline)",flush=True)
     call(sid+"/window",{"handle":old})
+    script("""
+        const support=[...document.querySelectorAll('#dialogue-list .dialogue-entry')].find(
+          row=>row.querySelector('strong').textContent.includes('Assistance'));
+        support.querySelector(':scope > button').click();
+    """)
+    wait(lambda:script("return document.getElementById('dialogue-action-status').textContent.includes('Firefox masque');"))
+    assert len(call(sid+"/window/handles"))==len(before)+1
+    print("PASS without URL access, finding a dialogue cannot create a duplicate tab",flush=True)
     script("""const rows=[...document.querySelectorAll('#dialogue-list .dialogue-entry')];
         rows.find(e=>e.querySelector('strong').textContent.includes('Assistance')).querySelector('details button').click();""")
     wait(lambda:script("return [...document.querySelectorAll('#dialogue-list button')].some(e=>e.textContent==='Créer une assistance');"))
@@ -104,6 +198,9 @@ try:
         return !await browser.permissions.contains({origins:['https://chatgpt.com/*']});
     """) is True
     print("PASS fresh install has no ChatGPT host grant",flush=True)
+    call(sid+"/window",{"handle":target})
+    call(sid+"/window",method="DELETE")
+    call(sid+"/window",{"handle":old})
 
     assert registry_script("""
       const mod=await import(browser.runtime.getURL("tool-access.mjs"));

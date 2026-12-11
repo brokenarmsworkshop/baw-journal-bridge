@@ -122,3 +122,7 @@ AUD-001 à AUD-005 corrigés sur la branche issue de la PR nº 3. Suite Node, pa
 ## Candidate 0.6.23 · Issue nº 6
 
 Conflits de fiche, titres obsolètes, consentement rapproché et lecture des anciens Q-000 vérifiés sur la branche issue de la PR nº 5. ZIP laboratoire reproductible et procédure Linux disponibles pour la recette de Philippe. Qualification fournisseur et arbitrage A00 en attente. [Journal et preuves](journal/2026-12-10-issue-6-qualification.md)
+
+## Candidate 0.6.23 · Issue nº 11, lot A
+
+REC-001 et REC-002 : commandes communes alignées, retour depuis l’assistance et ordre idée → dialogues → suivi. L’accueil Sparkie sur événements locaux confirmés relève du lot B. [Recette et limites](journal/2026-12-11-issue-11-navigation.md)

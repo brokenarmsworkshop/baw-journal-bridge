@@ -1,14 +1,31 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Du carnet au projet · BAW Journal Bridge</title>
-<link rel="stylesheet" href="style.css?v=3"><script defer src="demo.js?v=3"></script></head>
+<link rel="stylesheet" href="style.css?v=4"><script defer src="demo.js?v=4"></script></head>
 <body><main>
 <header><strong>Journal Bridge</strong><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge">Dépôt GitHub</a></header>
+<div id="intro">
+<h1 id="slide-title" tabindex="-1">Une idée, un fil commun.</h1>
+<p id="slide-body">Le Bridge t’aide à garder le fil d’un projet quand tu passes d’une conversation à une autre.</p>
+<div class="commands">
+<button id="slide-back" type="button" hidden>Écran précédent</button>
+<button id="slide-next" type="button">Continuer la visite</button>
+<button id="intro-end" type="button">Passer à l’essai</button>
+</div>
+<p id="slide-position" role="status">1 / 10</p>
+</div>
+<div id="journey" hidden>
 <h1>Une idée, <em>un fil commun.</em></h1>
 <p>Écris une idée. Avec Sparkie, trouve un premier pas et garde le fil pour la prochaine conversation.</p>
 <ol id="progress" aria-label="Progression du projet">
-<li aria-current="step">L’idée</li><li>Sparkie</li><li>Le journal</li><li>La reprise</li>
+<li aria-current="step">L’idée</li><li>Sparkie</li><li>Le journal</li><li>La reprise</li><li>Le résultat</li><li>La suite</li>
 </ol>
+<div id="workspace">
+<aside id="conversation" hidden aria-labelledby="conversation-title">
+<h2 id="conversation-title">Conversation de réalisation</h2>
+<p>Vue simulée</p>
+<p>Le volet Bridge reste à côté du dialogue pour garder l’idée et la prochaine action sous les yeux.</p>
+</aside>
 <section aria-labelledby="title">
 <h2 id="title" tabindex="-1">Poser l’idée</h2>
 <p id="note">Une phrase suffit pour commencer.</p>
@@ -33,13 +50,28 @@
 </dl>
 <label id="handoff" hidden>Consigne à reprendre dans la conversation de réalisation
 <textarea id="prompt" readonly rows="8"></textarea></label>
+<form id="result-form" hidden>
+<label for="result-input">Qu’as-tu observé pendant l’essai ?</label>
+<textarea id="result-input" rows="3" maxlength="400" required></textarea>
+<div class="commands"><button type="submit">Relire avec Sparkie</button>
+<button id="result-example" type="button" hidden>Charger un résultat fictif</button></div>
+</form>
+<div id="follow-up" hidden>
+<h3>Ce que tu gardes dans le journal</h3>
+<dl><dt>Observation</dt><dd id="observed"></dd>
+<dt>Prochaine vérification proposée</dt><dd id="next-check"></dd></dl>
+</div>
 <div class="commands">
 <button id="back" type="button" hidden>Précédent</button>
 <button id="resume" type="button" hidden>Préparer la reprise depuis le journal</button>
 <button id="copy" type="button" hidden>Copier la consigne</button>
+<button id="sidebar" type="button" hidden>Voir le Bridge à côté du chat</button>
+<button id="report" type="button" hidden>Revenir avec le résultat</button>
 </div>
 <p id="status" role="status"></p>
 </section>
-<p class="scope">Sparkie utilise quelques repères locaux pour cette démo. Ton idée reste dans la page. Le journal est simulé.</p>
+</div>
+<p class="scope">Sparkie utilise quelques repères locaux pour cette démo. Ton idée reste dans la page. Le journal et la vue du chat sont simulés.</p>
+</div>
 <footer><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/lab-sparkie-facettes/lab/sparkie-facettes">Explorer le laboratoire Sparkie</a></footer>
 </main></body></html>

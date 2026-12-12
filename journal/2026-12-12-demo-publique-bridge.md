@@ -9,3 +9,7 @@ Deuxième étape du prototype : une entrée de journal temporaire rend la décis
 Le parcours commence désormais par la saisie de l’idée. L’exemple du carnet reste facultatif. Sparkie intervient sur demande et fait ressortir une contrainte explicite de connexion quand elle est présente. Un autre projet reçoit deux pistes générales. Le journal et la reprise conservent le texte saisi. Le prototype fonctionne localement avec des règles simples. Aucun texte n’est transmis à un modèle.
 
 Vérifié en Chromium à 320 px : saisie et exemple, deux retours Sparkie, modification de l’idée après retour arrière, actualisation du journal, nouvelle consigne et copie.
+
+La visite de dix écrans présente le concept avant l’essai. La démo prolonge le parcours jusqu’au résultat observé et à une prochaine vérification. Pour le carnet fictif, Sparkie distingue un trajet qui s’affiche hors ligne des repères qui disparaissent après redémarrage. La reprise permet également de basculer du plein écran à un volet voisin d’un chat simulé. Le mobile présente les deux surfaces en pile.
+
+Vérifié en Chromium : dix écrans et navigation arrière, passage à l’essai, position du volet sur grand écran, contenu de la reprise, bilan fictif, observation libre et disposition à 320 px.

@@ -1,6 +1,6 @@
 # Une idée, un fil commun
 
-La démo suit le visiteur en quatre étapes. Il saisit une idée ou charge l’exemple du carnet de balades, demande l’aide de Sparkie, choisit une piste puis relit la décision dans le journal simulé. La consigne de reprise reprend les mots du visiteur et l’action retenue. Sparkie utilise des règles locales, dont un repère pour les usages hors ligne.
+La visite propose dix écrans courts avant l’essai. Le visiteur saisit son idée ou charge l’exemple du carnet de balades, demande l’aide de Sparkie, choisit une piste puis relit la décision dans le journal simulé. Il peut voir le Bridge se placer à côté d’un chat fictif au moment de la reprise. Après l’essai, il note une observation. Sparkie explique le résultat fictif et propose une vérification concrète à garder dans le journal. Sparkie utilise des règles locales et la vue latérale est simulée dans la page.
 
 Ouvrir `demo/index.html` dans un navigateur. Pour utiliser le bouton de copie via un serveur local, lancer depuis la racine du dépôt :
 

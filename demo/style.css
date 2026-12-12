@@ -8,7 +8,7 @@ h1 { margin: 24px 0 8px; font: 400 clamp(2.6rem,8vw,4.7rem)/1 Georgia,serif; }
 h1 em { color: #a4dffc; }
 h2 { margin: 0 0 8px; font: 400 1.8rem Georgia,serif; }
 p { margin: 8px 0 16px; }
-ol { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; list-style: none; padding: 0; }
+ol { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 5px; list-style: none; padding: 0; }
 li { color: #c1d7e4; border-top: 3px dashed #729cb1; padding: 5px; }
 li[aria-current=step], li[data-complete] { border-top-style: solid; border-top-color: #9de8d1; }
 li[aria-current=step] { color: #b5f6e2; font-weight: 700; }
@@ -30,3 +30,16 @@ textarea { display: block; width: 100%; margin: 8px 0 14px; padding: 10px; font:
 #sparkie p { margin: 3px 0 0; }
 #choices { margin-bottom: 12px; }
 #idea-input { resize: vertical; }
+
+#slide-position { color: #b7d0de; }
+#result-form { margin-bottom: 14px; }
+#follow-up { margin-bottom: 14px; overflow-wrap: anywhere; }
+#follow-up dt { font-weight: 700; }
+#follow-up dd { margin: 0 0 10px; white-space: pre-wrap; }
+#conversation { border: 1px solid #496b7c; border-radius: 16px; padding: 16px; background: #101f2a; }
+.with-sidebar { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.92fr); gap: 12px; }
+#report { margin-top: 2px; }
+@media (max-width: 575px) {
+  ol { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .with-sidebar { grid-template-columns: minmax(0,1fr); }
+}

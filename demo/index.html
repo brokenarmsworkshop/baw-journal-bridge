@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Du carnet au projet · BAW Journal Bridge</title>
+<link rel="stylesheet" href="style.css"><script defer src="demo.js"></script></head>
+<body><main>
+<header><strong>Journal Bridge</strong><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge">Dépôt GitHub</a></header>
+<h1>Une idée, <em>un fil commun.</em></h1>
+<p>Deux conversations travaillent sur le même projet. Essaie comment le Bridge transmet une décision et la prochaine action à l’autre conversation.</p>
+<ol id="progress" aria-label="Progression du projet">
+<li aria-current="step">L’idée</li><li>L’essai</li><li>La reprise</li>
+</ol>
+<section aria-labelledby="title">
+<h2 id="title" tabindex="-1">Poser l’idée</h2>
+<p id="note">La conversation de cadrage part d’une idée fictive.</p>
+<p id="idea">Créer un carnet de balades accessible hors ligne.</p>
+<div id="choices" hidden aria-label="Choisir la prochaine action">
+<button type="button" data-choice="Dessiner trois écrans avec un trajet fictif.">Essayer un croquis</button>
+<button type="button" data-choice="Lister les informations nécessaires pour une balade hors ligne.">Préciser le besoin</button>
+</div>
+<label id="handoff" hidden>Consigne à reprendre dans la conversation de réalisation
+<textarea id="prompt" readonly rows="8"></textarea></label>
+<div class="commands">
+<button id="back" type="button" hidden>Précédent</button>
+<button id="next" type="button">Choisir un premier essai</button>
+<button id="copy" type="button" hidden>Copier la consigne</button>
+</div>
+<p id="status" role="status"></p>
+</section>
+<p class="scope">Démo locale sur un projet fictif. La transmission est préparée dans la page. Tu décides de la copier ou non.</p>
+<footer><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/lab-sparkie-facettes/lab/sparkie-facettes">Explorer le laboratoire Sparkie</a></footer>
+</main></body></html>

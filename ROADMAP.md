@@ -73,3 +73,7 @@ Unifier toutes les balises visibles et titres suggérés sous B!, sans changer s
 
 ## Retour d'expérience — collaboration IA (12 décembre 2026)
 Capitaliser les pratiques de cadrage, autorisations, continuité jusqu'au résultat, dialogues par chantier, audit critique, ADR et versement Git effectivement vérifié. Fiches courtes et copiables, proposées en contexte par Sparkie et accessibles directement, sans imposer de quête ni d'outil. [Retour d'expérience](bible/retours-experience/2026-12-12-collaboration-ia.md). Lot documentaire uniquement ; intégration UI après stabilisation P0, aucune nouvelle version.
+
+## Démonstration publique du concept
+
+Parcours autonome sur données fictives, de l’idée à une consigne de reprise entre deux conversations. La démonstration expose le geste de coordination. Les connexions réelles restent du ressort des recettes de l’extension. [Journal et vérifications](journal/2026-12-12-demo-publique-bridge.md)

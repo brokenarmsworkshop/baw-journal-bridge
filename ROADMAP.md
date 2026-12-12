@@ -130,3 +130,5 @@ REC-001 et REC-002 : commandes communes alignées, retour depuis l’assistance 
 Issue nº 11, lot B : accueil local après préparation de l’idée et aide après connexion du chat principal. Préparation et report vérifiés hors ligne. Association fournisseur et continuité vers un acquis exporté à qualifier séparément. [Recette](journal/2026-12-12-issue-11-sparkie-local.md)
 
 Issue nº 11 : premier acquis sans compte et reprise par fichier Markdown, validés sur le parcours hors ligne. [Recette et format](journal/2026-12-12-issue-11-premier-acquis.md)
+
+[Continuité et pérennité des productions](docs/CONTINUITE-PRODUCTIONS.md) devient une exigence du Bridge. La consigne IA, les états visibles dans l’interface et la vérification technique des fichiers sont trois chantiers reliés. Le parcours portable hors ligne constitue le premier jalon.

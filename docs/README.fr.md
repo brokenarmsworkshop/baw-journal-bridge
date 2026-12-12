@@ -4,6 +4,14 @@
 
 Une extension Firefox indépendante, créée par Broken Arms Workshop pour retrouver le contexte de projets répartis entre plusieurs conversations ChatGPT et un dépôt GitHub.
 
+## Où en est le Bridge au 12 décembre 2026 ?
+
+**À essayer dans Firefox.** Le candidat laboratoire 0.6.23 est disponible en ZIP. Il permet de partir d’une idée, de relire une consigne préparée, d’associer un chat et de retrouver son adresse. La lecture des échanges s’active séparément. L’envoi des messages reste à l’initiative de la personne. La branche `main` contient encore le manifeste 0.6.11. [Archive et somme de contrôle](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/delivery/lab-0623-f5e1391/downloads)
+
+**En cours de validation.** REC-001 et REC-002 simplifient l’ordre idée → dialogues → suivi et harmonisent les commandes. Le retour aux chats enregistrés a été contrôlé dans Firefox hors ligne. Une autre PR ajoute l’accueil local de Sparkie après la préparation de l’idée, vérifié hors ligne, et l’aide après association. La recette de bout en bout avec un vrai dialogue ChatGPT reste à faire. [PR navigation](https://github.com/brokenarmsworkshop/baw-journal-bridge/pull/12) · [PR Sparkie](https://github.com/brokenarmsworkshop/baw-journal-bridge/pull/14)
+
+**Au laboratoire.** La frise du pont, la carte du cheminement, les facettes de Sparkie et le mixage Ogg interactif sont des prototypes autonomes. La prochaine étape pour l’extension consiste à transformer un premier travail en acquis qu’on peut conserver et reprendre. [Laboratoire Sparkie](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/lab-sparkie-facettes/lab/sparkie-facettes) · [Suite du parcours](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues/11)
+
 ## Sparkie et le pont qui porte l’idée
 
 Tout commence par une idée. Le Bridge veut rendre son développement ludique et accueillant. Au fil des choix, le pont prend forme autour de l’idée. Ses appuis représentent ce qui permet au projet d’avancer, comme une décision clarifiée, un premier essai ou un journal qui permet de reprendre le travail.
@@ -12,14 +20,13 @@ Sparkie est le compagnon d’accueil du Bridge. On peut le solliciter pour compr
 
 L’objectif est d’éclairer chaque choix. Lorsqu’un outil est proposé, Sparkie doit expliquer à quoi il sert, ce qu’il demande comme accès ou comme données, ses limites et les autres façons de poursuivre. La personne choisit ce qu’elle active et quand. Le parcours et les facettes de Sparkie sont en cours d’expérimentation. [Laboratoire Sparkie](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/lab-sparkie-facettes/lab/sparkie-facettes)
 
-## Essayer l'alpha 0.5.5
-Télécharger le ZIP du dépôt, décompresser, ouvrir Firefox 128+ à `about:debugging#/runtime/this-firefox`, charger temporairement `extension/manifest.json`. Cliquer sur l’icône du Bridge pour ouvrir ou fermer le panneau latéral natif Firefox, redimensionnable. Autoriser l’accès à ChatGPT si nécessaire (sans activation automatique du listener). Ajouter son dépôt, sa branche et les chemins du journal, du pilotage et des instructions. Associer une conversation à un agent. Autoriser le listener si souhaité. Le badge détecte les destinataires explicites, pas la réalisation effective du travail. Cliquer pour retrouver le destinataire, préparer et copier une consigne de reprise. Le connecteur GitHub ChatGPT est nécessaire à la lecture automatique des fichiers par l'assistant ; à défaut, lecture manuelle.
+## Essayer le candidat Firefox
 
-Le mode local ne demande ni inscription, ni serveur ni API IA payante. Les comptes et la synchronisation sont prévus mais non réalisés. La recette Firefox réelle et la signature restent nécessaires. Le module temporaire disparaît au redémarrage.
+Télécharger et décompresser le [ZIP laboratoire 0.6.23](https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/delivery/lab-0623-f5e1391/downloads/BAW-Journal-Bridge-0.6.23-laboratoire-f5e13910fa02.zip). Dans Firefox, ouvrir `about:debugging#/runtime/this-firefox`, choisir **Charger un module complémentaire temporaire**, puis sélectionner le `manifest.json` extrait. L’icône du Bridge ouvre le panneau latéral. L’installation temporaire dure jusqu’au redémarrage de Firefox.
 
 [Mettre en place son dépôt](SETUP-REPOSITORY.md) · [Feuille de route](../ROADMAP.md) · [Contribuer](../CONTRIBUTING.md)
 
-## BJB/1 · 0.5.5 alpha
+## Historique BJB/1 · alpha 0.5.5
 Créer un signal, copier la consigne de test, la soumettre manuellement puis parcourir le chat actif associé. Résultat non attribué et non vérifié, aucune action automatique. Recette Firefox réelle en attente.
 [Protocole](PROTOCOL-BJB1.md)
 

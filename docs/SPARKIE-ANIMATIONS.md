@@ -43,3 +43,11 @@ La frise reste au-dessus des deux vues. Les repères confirmés allument les tra
 Une extrémité ébréchée indique un appui à examiner. La démo distingue un moyen encore à renseigner et un exemple de sauvegarde fragile : un travail déclaré difficile à refaire, dont les copies sont déclarées sur un seul appareil. Elle suggère alors une copie séparée et un essai de restauration. La réalisation peut rester locale. Le prototype applique ces règles à des choix explicites et ne vérifie ni les fichiers ni la présence réelle d’une sauvegarde.
 
 Sparkie bleu est l’icône présentée à l’ouverture du laboratoire. Le pont-tuteur représente l’infrastructure qui soutient l’idée et reste comparable sur la planche d’icônes.
+
+## Repérage et ponts plus longs
+
+La frise donne accès à l’examen du pont. Dans la visite, positionner la bulle près de l’élément expliqué et souligner cet élément. Laisser le clavier suivre le parcours et retirer la surbrillance à la fermeture.
+
+Si le pont devient long ou se ramifie, garder dans la frise le point courant, les appuis à examiner et une vue d’ensemble à l’échelle. Un onglet dépliant pourrait lister les branches, avec leur nom et leur état. Ouvrir la branche choisie garderait visible son point d’origine et donnerait un retour vers la vue générale. Ce format est à prototyper à partir de vrais parcours longs, après recette des trois repères actuels.
+
+Une carte de l’environnement numérique ou physique du projet reste une piste différée. Elle ne sert pas au cheminement actuel. Aucune localisation de clients ou de participants n’est demandée dans ce prototype.

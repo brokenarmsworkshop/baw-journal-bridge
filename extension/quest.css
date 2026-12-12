@@ -65,3 +65,4 @@ body:has(.discovery-rail.rail-folded:not([hidden])) main{padding-inline-start:45
 @media(prefers-reduced-motion:reduce){
  #bridge-about[open]>.bridge-brand::before,#bridge-about[open]>.bridge-intro{animation:none}
 }
+:root header .quest-brand-logo.sparkie-brand { filter: none; background: #142a43; border-radius: 10px; padding: 2px; }

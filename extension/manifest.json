@@ -11,7 +11,7 @@
   ],
   "action": {
     "default_title": "BAW Journal Bridge",
-    "default_icon": "icons/bridge-toolbar.png"
+    "default_icon": "icons/sparkie-blue.png"
   },
   "browser_specific_settings": {
     "gecko": {
@@ -33,13 +33,13 @@
     "https://api.github.com/*"
   ],
   "icons": {
-    "48": "icons/bridge-toolbar.png",
-    "96": "icons/bridge-toolbar.png"
+    "48": "icons/sparkie-blue.png",
+    "96": "icons/sparkie-blue.png"
   },
   "sidebar_action": {
     "default_title": "BAW Journal Bridge — Laboratoire",
     "default_panel": "quest.html",
-    "default_icon": "icons/bridge-toolbar.png",
+    "default_icon": "icons/sparkie-blue.png",
     "open_at_install": false
   }
 }

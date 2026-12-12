@@ -14,3 +14,9 @@ Suite sur la même branche. Sparkie bleu devient l’icône d’ouverture du lab
 Vérifié en Chromium : vue 375 px, carte et frise synchronisées, passage entre les volets, appui manquant, alerte de sauvegarde conditionnelle, disparition à la correction, vol des fragments et mode mouvement réduit. Icône comparée sur fonds clair et sombre. Aucun changement de l’extension ni de sa version.
 
 La démo inclut une visite guidée de quatre bulles, chacune réouvrable à son ancrage. La dernière montre un exemple de travée ébréchée même avant la saisie des informations de sauvegarde. Testée au clavier, en 320 px et en mouvement réduit.
+
+### Recette du Guide et de la visite
+
+Le Guide donne accès aux deux approches dès l’ouverture. Une action affiche une explication, une seconde confirme l’approche et pose sa travée. Le pont miniature devient un bouton vers la carte. La visite éclaire l’élément qu’elle décrit et essaie de placer sa bulle à côté, puis au-dessus ou au-dessous selon l’espace disponible. Le sélecteur d’icônes a été retiré de la démo. Le candidat Firefox et la démo emploient Sparkie bleu. Les anciennes pistes restent visibles sur la planche comparative.
+
+Vérifié en Chromium à 320 et 960 px : ouvrir la carte depuis la frise au clavier, lire les deux approches avant confirmation, remettre le choix en attente après changement de l’idée, quatre surbrillances et bulles sans recouvrement sur les vues testées. 180 tests Node et 19 contrôles Firefox 140.0 Linux hors ligne réussis avec l’icône dans le candidat. Une carte géographique de l’environnement de projet est différée.

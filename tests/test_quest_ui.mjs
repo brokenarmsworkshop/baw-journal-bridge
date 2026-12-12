@@ -8,7 +8,7 @@ test("progressive panels and companion controls",()=>{const h=read("quest.html")
 
 test("living quest controls",()=>{const h=read("quest.html");assert.match(h,/<button[^>]+id="spark-knock"/);for(const id of ["active-quest","quest-nav","library-panel","quest-archive"])assert.match(h,new RegExp('id="'+id+'"[^>]*hidden'));assert.match(read("quest.css"),/position:sticky/);});
 
-test("listener, its diagnosis and environment are separate",()=>{const h=read("quest.html");assert.match(h,/<img class="quest-brand-logo" src="icons\/bridge-idea\.webp"/);const l=h.slice(h.indexOf('id="listener-panel"'),h.indexOf('id="env-panel"'));assert.match(l,/id="diagnostic-fold"/);assert.match(l,/id="listener-detail"/);assert.match(l,/id="launch-diagnostic"/);assert.match(l,/id="check-now"/);assert.doesNotMatch(l,/id="environment"/);assert.match(h,/id="listener-shortcut"/);assert.match(read("quest.css"),/object-fit:contain/)});
+test("listener, its diagnosis and environment are separate",()=>{const h=read("quest.html");assert.match(h,/<img class="quest-brand-logo sparkie-brand" src="icons\/sparkie-blue\.png"/);const l=h.slice(h.indexOf('id="listener-panel"'),h.indexOf('id="env-panel"'));assert.match(l,/id="diagnostic-fold"/);assert.match(l,/id="listener-detail"/);assert.match(l,/id="launch-diagnostic"/);assert.match(l,/id="check-now"/);assert.doesNotMatch(l,/id="environment"/);assert.match(h,/id="listener-shortcut"/);assert.match(read("quest.css"),/object-fit:contain/)});
 
 test("startup brand offers an optional explanation and one visible entry point",()=>{
  const h=read("quest.html");

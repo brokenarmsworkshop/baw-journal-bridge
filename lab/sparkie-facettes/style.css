@@ -416,3 +416,9 @@ body[data-world="ember"] .landed .torch > i, body[data-world="ember"] #help[open
 @media (max-width: 360px) { .mast { flex-wrap: wrap; } }
 #tour-gap-example { margin: 0 0 9px; padding: 7px; border: 1px solid var(--line); border-radius: 7px; }
 #tour-gap-example figcaption { margin-top: 3px; font-size: .73rem; color: var(--muted); }
+#inspect-bridge { background: transparent; padding: 5px 6px; border: 1px solid transparent; border-radius: 8px; }
+#inspect-bridge:hover { border-color: #75caff84; }
+#mark > img { filter: none; }
+.tour-highlight { outline: 2px solid #8ce9ff; outline-offset: 3px; box-shadow: 0 0 0 5px #46baff29,0 0 18px #42c8ff6b; border-radius: 10px; }
+.map-sparkie.tour-highlight { padding-inline: 5px; }
+#confirm-direction { color: var(--ink); border-color: var(--accent); margin: 3px 0; }

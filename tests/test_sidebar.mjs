@@ -74,8 +74,8 @@ test("official BAW and attributed bridge marks are packaged locally",()=>{
  assert.match(html,/src="icons\/baw-mark.png"/);
  assert.match(html,/src="icons\/bridge-mark.png"/);
  assert.doesNotMatch(html,/class="product-title">Journal Bridge/);
- for(const name of ["baw-mark.png","bridge-mark.png","bridge-toolbar.png"])assert.equal(fs.readFileSync(new URL("../extension/icons/"+name,import.meta.url)).subarray(1,4).toString(),"PNG");
- assert.equal(m.action.default_icon,"icons/bridge-toolbar.png");
+ for(const name of ["baw-mark.png","bridge-mark.png","sparkie-blue.png"])assert.equal(fs.readFileSync(new URL("../extension/icons/"+name,import.meta.url)).subarray(1,4).toString(),"PNG");
+ assert.equal(m.action.default_icon,"icons/sparkie-blue.png");
  assert.match(html,/Surprizi/);assert.match(html,/CC BY-SA 4.0/);
 });
 

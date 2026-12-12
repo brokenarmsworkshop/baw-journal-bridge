@@ -239,17 +239,6 @@ help.addEventListener("toggle", () => {
   else for (const animation of halo.getAnimations()) animation.cancel();
 });
 
-const logoModes = ["sparkie", "tutor", "simple", "woven", "solid", "energy"];
-const logoLabels = ["Sparkie bleu", "Pont-tuteur", "Pont simple", "Pont tissé", "Logo noir", "Pont bleu"];
-let logoMode = 0;
-el("logo-mode").addEventListener("click", () => {
-  const mark = el("mark");
-  mark.classList.remove("is-" + logoModes[logoMode]);
-  logoMode = (logoMode + 1) % logoModes.length;
-  mark.classList.add("is-" + logoModes[logoMode]);
-  el("logo-mode").textContent = logoLabels[(logoMode + 1) % logoModes.length];
-});
-
 el("lesson-form").addEventListener("submit", event => {
   event.preventDefault();
   const field = el("lesson");
@@ -260,8 +249,8 @@ el("lesson-form").addEventListener("submit", event => {
 });
 
 const directions = {
-  try: "Mon approche : je commence par un petit essai pour voir ce qui fonctionne.",
-  refine: "Mon approche : je commence par préciser ce que je veux obtenir."
+  try: "Utile si l’idée est claire et que tu veux la confronter à la pratique. Prépare une maquette, essaie-la avec une personne et note ce qui bloque.",
+  refine: "Utile si plusieurs résultats sont encore possibles. Écris à qui l’idée s’adresse, quel problème elle doit résoudre et comment tu sauras si elle aide."
 };
 const directionButtons = document.querySelectorAll("[data-direction]");
 const balanceScene = document.querySelector(".balance-scene");
@@ -272,11 +261,14 @@ for (const [form, field] of [["guiding-form", "guiding-idea"], ["beacon-form", "
     if (!idea) return;
     el("guiding-idea").value = idea;
     el("beacon-guiding-idea").value = idea;
+    const isNewIdea = supports.idea !== idea;
     confirmSupport("idea", idea);
     el("guiding-note").textContent = "Ton idée directrice : « " + idea + " »";
     el("beacon-note").textContent = "Ton idée directrice : « " + idea + " »";
-    el("direction-choices").hidden = false;
+    if (!isNewIdea) return;
     el("direction-note").textContent = "";
+    el("direction-confirmed").textContent = "";
+    el("confirm-direction").hidden = true;
     delete balanceScene.dataset.direction;
     for (const button of directionButtons) button.setAttribute("aria-pressed", "false");
   });
@@ -286,7 +278,7 @@ directionButtons.forEach(button => button.addEventListener("click", () => {
   balanceScene.dataset.direction = direction;
   for (const choice of directionButtons) choice.setAttribute("aria-pressed", String(choice === button));
   el("direction-note").textContent = directions[direction];
-  confirmSupport("direction", button.textContent.trim());
+  el("confirm-direction").hidden = false;
 }));
 
 el("growth-plan").addEventListener("submit", event => {
@@ -326,14 +318,19 @@ function openFacet(facet) {
 el("sparkie-next").addEventListener("click", () => openFacet(nextFacet));
 el("sparkie-tools").addEventListener("click", () => openFacet("ember"));
 el("beacon-form").addEventListener("submit", () => {
-  if (el("beacon-guiding-idea").value.trim()) setSparkieNext("moon", "Choisir mon approche");
+  if (el("beacon-guiding-idea").value.trim() && !supports.direction) setSparkieNext("moon", "Choisir mon approche");
 });
 el("guiding-form").addEventListener("submit", () => {
-  if (el("guiding-idea").value.trim()) setSparkieNext("moon", "Choisir mon approche");
+  if (el("guiding-idea").value.trim() && !supports.direction) setSparkieNext("moon", "Choisir mon approche");
 });
-directionButtons.forEach(button => button.addEventListener("click", () => {
+el("confirm-direction").addEventListener("click", () => {
+  const chosen = Array.from(directionButtons).find(button => button.dataset.direction === balanceScene.dataset.direction);
+  if (!chosen) return;
+  const approach = chosen.textContent.trim();
+  confirmSupport("direction", approach);
+  el("direction-confirmed").textContent = "Mon approche : " + approach + ".";
   setSparkieNext("seed", "Préparer mon plan");
-}));
+});
 
 const toolExplanations = {
   ai: "Une IA générative produit du texte, des images ou du code à partir d’une consigne. Elle peut proposer un résultat plausible mais faux. Relis et vérifie avant de l’utiliser.",
@@ -387,7 +384,7 @@ function renderSupports() {
 
 function confirmSupport(support, text, hasMeans = false, needsBackup = false) {
   if (supports[support] === text && (support !== "plan" || (planHasMeans === hasMeans && planNeedsBackup === needsBackup))) return;
-  if (support === "idea" && supports.idea) {
+  if (support === "idea" && (supports.direction || supports.plan)) {
     delete supports.direction;
     delete supports.plan;
     planHasMeans = false;
@@ -436,6 +433,10 @@ function showJourney(open) {
 }
 el("workshop-tab").addEventListener("click", () => showJourney(false));
 el("journey-tab").addEventListener("click", () => showJourney(true));
+el("inspect-bridge").addEventListener("click", () => {
+  showJourney(true);
+  el("journey-title").focus();
+});
 document.querySelectorAll("[data-map-go]").forEach(button => button.addEventListener("click", () => {
   const facet = button.dataset.mapGo;
   showJourney(false);
@@ -452,29 +453,45 @@ const tour = {
 const tourSteps = Object.keys(tour);
 const tourBubble = el("tour-bubble");
 let tourAnchor;
+let tourTarget;
 let tourIndex = -1;
 let tourReturn;
 
 function positionTour() {
   if (!tourAnchor || !tourBubble.matches(":popover-open")) return;
-  const anchor = tourAnchor.getBoundingClientRect();
+  const target = tourTarget.getBoundingClientRect();
   const bubble = tourBubble.getBoundingClientRect();
   const margin = 10;
-  const below = anchor.bottom + margin;
-  const above = anchor.top - bubble.height - margin;
-  tourBubble.style.left = Math.max(margin, Math.min(anchor.left, innerWidth - bubble.width - margin)) + "px";
-  tourBubble.style.top = (below + bubble.height <= innerHeight - margin ? below : Math.max(margin, above)) + "px";
+  const gap = 12;
+  const boundLeft = x => Math.max(margin, Math.min(x, innerWidth - bubble.width - margin));
+  const boundTop = y => Math.max(margin, Math.min(y, innerHeight - bubble.height - margin));
+  let left = target.right + gap;
+  let top = target.top + (target.height - bubble.height) / 2;
+  if (left + bubble.width > innerWidth - margin) {
+    left = target.left - gap - bubble.width;
+    if (left < margin) {
+      left = tourAnchor.getBoundingClientRect().left;
+      top = target.bottom + gap;
+      if (top + bubble.height > innerHeight - margin) top = target.top - bubble.height - gap;
+    }
+  }
+  tourBubble.style.left = boundLeft(left) + "px";
+  tourBubble.style.top = boundTop(top) + "px";
 }
 
 function showTourBubble(step, guided) {
   if (guided && (step === "map" || step === "gap")) showJourney(true);
   tourAnchor = document.querySelector('[data-tour="' + step + '"]');
+  tourTarget?.classList.remove("tour-highlight");
+  const targets = { sparkie: "#mark", bridge: "#inspect-bridge", map: ".map-sparkie", gap: '[data-map="plan"]' };
+  tourTarget = document.querySelector(targets[step]);
+  tourTarget.classList.add("tour-highlight");
   const [title, explanation] = tour[step];
   el("tour-title").textContent = title;
   el("tour-text").textContent = explanation;
   el("tour-gap-example").hidden = step !== "gap";
   el("tour-next").hidden = !guided || tourIndex === tourSteps.length - 1;
-  if (guided) tourAnchor.scrollIntoView({ block: "nearest" });
+  tourTarget.scrollIntoView({ block: "nearest" });
   if (!tourBubble.matches(":popover-open")) tourBubble.showPopover();
   positionTour();
   (el("tour-next").hidden ? el("tour-close") : el("tour-next")).focus({ preventScroll: true });
@@ -497,6 +514,9 @@ el("tour-next").addEventListener("click", () => {
 el("tour-close").addEventListener("click", () => {
   tourBubble.hidePopover();
   tourReturn?.focus({ preventScroll: true });
+});
+tourBubble.addEventListener("toggle", () => {
+  if (!tourBubble.matches(":popover-open")) tourTarget?.classList.remove("tour-highlight");
 });
 window.addEventListener("resize", positionTour);
 window.addEventListener("scroll", positionTour, { passive: true });

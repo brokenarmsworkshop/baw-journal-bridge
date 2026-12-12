@@ -6,3 +6,6 @@ Premières fiches : [Idée](quetes/Q-000.md), [indicateurs](indicateurs.md). Les
 La Bible est le fonds commun pédagogique ; la bibliothèque personnelle est distincte et ne publie rien automatiquement. Distinguer lecture, découverte, compréhension, pratique et compétence validée. Voir [modèle d'expérience](../docs/EXPERIENCE-MODEL.md).
 
 Quête à la demande : [Audit / Observation](quetes/Q-AUDIT.md). [Cycle de vie des quêtes et curiosités](../docs/QUEST-LIFECYCLE.md).
+
+## Retours d'expérience
+- [Piloter une collaboration IA : autorisations, continuité, mandats, audits et versement effectif](retours-experience/2026-12-12-collaboration-ia.md) — retour générique du 12 décembre 2026, intégration pédagogique à planifier.

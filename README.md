@@ -77,3 +77,7 @@ Expanded badges provide click-only navigation to registered same-project recipie
 
 ## Licenses and credits
 [Software license](LICENSE) · [Asset credits and sources](CREDITS.md) · [Visual design](docs/DESIGN.md).
+
+## Related projects and shared learning
+
+The [Broken Arms Workshop portfolio](https://github.com/brokenarmsworkshop) connects the workshop's public projects. [Expertise Locale](https://github.com/brokenarmsworkshop/expertise-locale-public) is a separate experimental R&D case: a local document assistant for forensic psychological assessment. Its public development journal shares milestones, limitations and decisions without exposing private development or judicial data. General lessons from this project inform the Bridge; the Bridge's methods in turn improve project coordination and the creator's skills. The Bridge remains the main place for methodological feedback and contributions. Never share confidential material in Issues or associated conversations.

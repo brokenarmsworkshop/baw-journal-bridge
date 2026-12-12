@@ -126,3 +126,7 @@ Conflits de fiche, titres obsolètes, consentement rapproché et lecture des anc
 ## Candidate 0.6.23 · Issue nº 11, lot A
 
 REC-001 et REC-002 : commandes communes alignées, retour depuis l’assistance et ordre idée → dialogues → suivi. L’accueil Sparkie sur événements locaux confirmés relève du lot B. [Recette et limites](journal/2026-12-11-issue-11-navigation.md)
+
+## Laboratoire · Facettes de Sparkie
+
+Démo autonome conservée sur une branche dédiée. Comparaison du pont simple, du pont-tuteur et de l’aplat à la taille d’une icône de barre. Prototyper les transitions selon leur déclencheur avant d’envisager une intégration. [Journal et recette](journal/2026-12-12-sparkie-facettes.md)

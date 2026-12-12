@@ -1,0 +1,15 @@
+# Les facettes de Sparkie — démo autonome
+
+Ouvrir `index.html` dans un navigateur. Pour la servir localement depuis la racine du dépôt :
+
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1 --directory lab/sparkie-facettes
+```
+
+- [Démo](index.html) — choisir une facette et ouvrir son volet. Sparkie bleu accueille, Le Phare garde l’idée directrice, Le Guide compare deux approches, La Pousse prépare le plan et La Flammèche explique un outil sur demande.
+- [Comparaison des icônes](icone.html) — pont simple, pont-tuteur et variante monochrome en 16, 24 et 32 px, sur fonds clair et sombre. Le bouton de l’en-tête de la démo permet aussi de comparer les variantes lumineuses.
+- [Inventaire des animations utiles](../../docs/SPARKIE-ANIMATIONS.md) — déclencheurs, états et limites avant implémentation.
+
+HTML, CSS, JavaScript et images WebP locales. Les images de recherche visuelle sont des créations générées pour cette maquette. La démo fonctionne avec les ressources de ce dossier. Les réponses et l’état de la démo restent dans la page jusqu’à son rechargement. Les raccordements au Bridge, à un fournisseur de chat et à Git sont hors de ce prototype.
+
+Le pont-tuteur est l’icône retenue pour cette démo. Une version illustrée pourrait s’élargir à mesure que l’utilisateur confirme les appuis de son idée. Voir le déclencheur proposé dans l’inventaire.

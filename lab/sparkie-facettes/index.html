@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#11181f"><title>Les facettes de Sparkie</title><link rel="stylesheet" href="style.css"><script defer src="demo.js"></script></head>
+<body data-world="amethyst">
+<div class="frame">
+<header class="mast"><div class="brand"><div id="mark" class="mark is-tutor"><img class="tutor" src="bridge-tutor.webp" alt=""><img class="simple" src="bridge.webp" alt=""><img class="energy" src="energy-bridge.webp" alt=""><img class="solid" src="solid-bridge.webp" alt=""><img class="woven" src="woven-bridge.webp" alt=""></div><span>Journal Bridge</span></div><div class="mast-actions"><button id="logo-mode" class="quiet" type="button" aria-controls="mark">Pont simple</button><button id="sound" class="quiet" type="button" aria-pressed="false">Son désactivé</button></div></header>
+<main>
+<div class="intro"><h1>Les facettes<br>de <em>Sparkie</em></h1><p>Sparkie change de geste selon ce qu’il fait. Choisissez une posture pour voir comment il ouvre le volet.</p></div>
+<div class="layout">
+<aside aria-label="Postures de Sparkie">
+<h2>Choisir une posture</h2>
+<div class="options">
+<button class="world" data-pick="amethyst" aria-pressed="true"><span class="wisp amethyst" aria-hidden="true"><i class="plant-sprout"><i></i><i></i></i><i class="wisp-tail"></i><i class="beacon-ray"></i></span><span><strong>Sparkie</strong><small>Accueil et repères</small></span></button>
+<button class="world" data-pick="ember" aria-pressed="false"><span class="wisp ember" aria-hidden="true"></span><span><strong>La Flammèche</strong><small>Grand Chaman · Transmettre</small></span></button>
+<button class="world" data-pick="lantern" aria-pressed="false"><span class="wisp lantern" aria-hidden="true"><i class="plant-sprout"><i></i><i></i></i><i class="wisp-tail"></i><i class="beacon-ray"></i></span><span><strong>Le Phare</strong><small>Garder le cap</small></span></button>
+<button class="world" data-pick="moon" aria-pressed="false"><span class="wisp moon" aria-hidden="true"></span><span><strong>Le Guide</strong><small>Choisir</small></span></button>
+<button class="world" data-pick="seed" aria-pressed="false"><span class="wisp seed" aria-hidden="true"><i class="plant-sprout"><i></i><i></i></i><i class="wisp-tail"></i><i class="beacon-ray"></i></span><span><strong>La Pousse</strong><small>Passer à l’action</small></span></button>
+</div>
+</aside>
+<section class="stage" aria-label="Scène interactive">
+<div class="landscape" aria-hidden="true"><div class="paint"></div><div class="rings"></div><div class="horizon"></div><div class="dust"></div></div>
+<div class="console">
+<div class="console-top"><span id="avatar" class="wisp amethyst" aria-hidden="true"><i class="plant-sprout"><i></i><i></i></i><i class="wisp-tail"></i><i class="beacon-ray"></i></span><div><h2 id="world-name">Sparkie</h2><p id="world-note">Un feu follet bleu. Il reste près de ton idée, puis se fond dans le décor.</p></div></div>
+<div class="actions">
+<button id="summon" class="primary" type="button" aria-expanded="false" aria-controls="reveal">Invoquer une section <span aria-hidden="true">✦</span></button>
+<button id="highlight" class="icon" type="button" aria-label="Éclairer cette touche et son icône" title="Éclairer la touche"><span aria-hidden="true">✧</span></button>
+</div>
+<div class="well" id="reveal" inert>
+<section class="invoked" aria-label="Section invoquée"><div class="halo" aria-hidden="true"><i class="vine"><i></i><i></i><i></i><i></i></i><i class="torch"><i></i><i></i><i></i></i></div><div id="arrival" class="arrival" aria-hidden="true">✦</div><div id="fusion" class="fusion" aria-hidden="true"></div><div><h3 id="section-heading">Bienvenue dans le Bridge</h3><p id="section-detail">Je suis Sparkie. On part de ton idée, puis on ouvre les volets dont tu as besoin.</p>
+<div id="sparkie-welcome" class="faceted-control">
+<button id="sparkie-next" class="quiet" type="button">Poser mon idée</button>
+<details id="sparkie-help">
+<summary>Où trouver mes repères ?</summary>
+<dl>
+<dt>Mon idée de départ</dt><dd>Écrire ou retrouver ton idée.</dd>
+<dt>Chats connectés</dt><dd>Rouvrir une conversation associée.</dd>
+<dt>Lecture du chat</dt><dd>Choisir si tu veux que le Bridge lise les échanges.</dd>
+</dl>
+<button id="sparkie-tools" class="quiet" type="button">Comprendre l’IA ou Git avec la Flammèche</button>
+</details>
+</div>
+<div id="beacon-idea" class="faceted-control" hidden>
+<form id="beacon-form"><label for="beacon-guiding-idea">Ton idée directrice</label><div class="prism-input"><input id="beacon-guiding-idea" maxlength="160" placeholder="Ce que je veux accomplir…" required><button class="quiet" type="submit">Garder le cap</button></div></form>
+<p id="beacon-note" role="status"></p>
+</div>
+<div id="tool-lessons" class="faceted-control" hidden>
+<div><button class="quiet" type="button" data-lesson="ai" aria-pressed="false">IA générative</button><button class="quiet" type="button" data-lesson="git" aria-pressed="false">Git</button></div>
+<p id="tool-explanation" role="status"></p>
+</div>
+<form id="lesson-form" class="faceted-control" hidden><label for="lesson">Que veux-tu retenir sur cet outil ?</label><div><input id="lesson" maxlength="160" required><button class="quiet" type="submit">Retenir</button></div><p id="lesson-note" role="status"></p></form>
+<form id="growth-plan" class="faceted-control" hidden>
+<label for="growth-start">Comment commencer ?</label><input id="growth-start" name="start" maxlength="160" placeholder="Mon premier geste concret" required>
+<label for="growth-cost">À quel coût ?</label><input id="growth-cost" name="cost" maxlength="120" placeholder="Temps, budget ou effort" required>
+<label for="growth-rule">Quel principe directeur ?</label><input id="growth-rule" name="rule" maxlength="160" placeholder="La règle que je veux respecter" required>
+<details class="growth-environment">
+<summary>Jalons et environnement de travail</summary>
+<label for="growth-milestones">Jalons</label><textarea id="growth-milestones" name="milestones" rows="2" maxlength="400" placeholder="Une étape par ligne"></textarea>
+<label for="growth-means">Moyens et conditions de travail</label><input id="growth-means" name="means" maxlength="200" placeholder="Lieu, outils, ressources ou contraintes">
+<label for="growth-collaboration">Collaborations</label><input id="growth-collaboration" name="collaboration" maxlength="200" placeholder="Avec qui et pour quoi ?">
+</details>
+<button class="quiet" type="submit">Poser mon plan</button>
+<dl id="growth-summary" hidden aria-live="polite">
+<dt>Premier geste</dt><dd id="growth-plan-start"></dd>
+<dt>Coût envisagé</dt><dd id="growth-plan-cost"></dd>
+<dt>Principe directeur</dt><dd id="growth-plan-rule"></dd>
+<dt hidden>Jalons</dt><dd id="growth-plan-milestones" hidden></dd>
+<dt hidden>Moyens et conditions</dt><dd id="growth-plan-means" hidden></dd>
+<dt hidden>Collaborations</dt><dd id="growth-plan-collaboration" hidden></dd>
+</dl>
+</form>
+<div id="direction-options" class="faceted-control" hidden>
+<div class="balance-scene" aria-hidden="true"><i class="balance-ray balance-in"></i><i class="balance-ray balance-upper"></i><i class="balance-ray balance-lower"></i><i class="balance-symbol"></i></div>
+<form id="guiding-form"><label for="guiding-idea">Ton idée directrice</label><div class="balance-input"><input id="guiding-idea" maxlength="160" placeholder="Ce que je veux accomplir…" required><button class="quiet" type="submit">Poser l’idée</button></div></form>
+<p id="guiding-note" role="status"></p>
+<div id="direction-choices" hidden><button class="quiet" type="button" data-direction="try" aria-pressed="false">Essayer à petite échelle</button><button class="quiet" type="button" data-direction="refine" aria-pressed="false">Préciser l’objectif</button></div>
+<p id="direction-note" role="status"></p></div></div></section>
+</div>
+<details id="help"><summary>Ouvrir le volet d’aide <span aria-hidden="true">⌄</span></summary><div class="help-content"><div id="help-halo" class="halo" aria-hidden="true"><i class="vine"><i></i><i></i><i></i><i></i></i><i class="torch"><i></i><i></i><i></i></i></div><p>Le Bridge relie une idée à un dialogue et vous laisse choisir ce que vous voulez garder.</p></div></details>
+</div>
+<div id="effects" aria-hidden="true"></div>
+</section>
+</div>
+</main></div>
+</body></html>

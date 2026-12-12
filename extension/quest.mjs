@@ -14,6 +14,33 @@ const feedback=s=>$("feedback").textContent=s;
 const normal=t=>t&&!t.incognito&&t.windowId===windowId;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function show(id,visible=true){$(id).hidden=!visible}
+let sparkieLocalRoute=null;
+function hideSparkieLocal(){
+ sparkieLocalRoute=null;
+ show("sparkie-local",false);
+}
+function showSparkieLocal(route=null){
+ const associated=route!==null;
+ sparkieLocalRoute=route;
+ show("sparkie-local");
+ $("sparkie-local-message").textContent=associated
+  ?"Ce chat est connecté à votre idée. Revenez-y pour poursuivre. La connexion seule n’active pas la lecture."
+  :"Votre idée est prête. Vous pouvez préparer un chat ou copier le message. Une fois le chat connecté, le Bridge pourra vous y ramener.";
+ $("sparkie-local-next").textContent=associated?"Revenir au chat connecté":"Voir le message préparé";
+}
+$("sparkie-local-later").addEventListener("click",()=>{
+ const target=sparkieLocalRoute?$("dialogue-list").querySelector("button"):$("dialogue-summary");
+ hideSparkieLocal();
+ target?.focus();
+});
+$("sparkie-local-next").addEventListener("click",()=>{
+ if(sparkieLocalRoute){void retrieveDialogue("idea",sparkieLocalRoute);return;}
+ $("preview-fold").open=true;
+ $("prepare-options").open=true;
+ $("preview").closest("details").open=true;
+ $("preview").scrollIntoView({block:"nearest"});
+ $("preview").focus();
+});
 function refreshIdeaExcerpt(){
  $("idea-excerpt").textContent=ideaExcerpt($("idea").value);
  $("idea-heading").textContent=$("idea").value.trim()?"Mon idée de départ":"Commencer par mon idée";
@@ -275,7 +302,7 @@ $("forget-idea").addEventListener("click",async()=>{
  if(!ready||privateWindow||launching)return;
  const forgottenRoute=currentRoute(),consent=unboundConsent;
  unboundConsent=null;ideaEditRevision=null;titleEditBase=null;draftConflicts.clear();
- halt();ownedTabId=null;prompt="";started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;observedPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";
+ hideSparkieLocal();halt();ownedTabId=null;prompt="";started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;observedPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";
  $("idea").value="";$("dialogue-name").value="";refreshIdeaExcerpt();$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("metrics").checked=false;$("persist-idea").checked=false;
  living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");setIdeaOpen(true);setListenerPanel(false);for(const id of ["preview-panel","env-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
  await saveQueue.catch(()=>{});
@@ -382,10 +409,10 @@ $("resume-observe").addEventListener("click",async()=>{
 });
 $("check-now").addEventListener("click",()=>{if(observing)observe();else feedback("Reprenez d’abord le suivi du dialogue.")});
 $("prepare").addEventListener("click",()=>{
- try{prompt=buildPrompt($("idea").value,{os,presence:$("sparkle-mode").value,identity:crypto.randomUUID().replace(/-/g,"").slice(0,12),title:cleanDialogueTitle($("dialogue-name").value)||suggestDialogueTitle($("idea").value)});$("preview").value=prompt;living.stage("prepared");living.effect("prepare");show("idea-panel");setIdeaOpen(false);show("preview-panel");$("preview-fold").open=true;show("env-panel");feedback("Votre message est prêt. Vous décidez de la suite.");saveDraft();refreshEnvironment();}
+ try{const firstPreparation=!prompt;prompt=buildPrompt($("idea").value,{os,presence:$("sparkle-mode").value,identity:crypto.randomUUID().replace(/-/g,"").slice(0,12),title:cleanDialogueTitle($("dialogue-name").value)||suggestDialogueTitle($("idea").value)});$("preview").value=prompt;living.stage("prepared");living.effect("prepare");show("idea-panel");setIdeaOpen(false);show("preview-panel");$("preview-fold").open=true;show("env-panel");feedback("Votre message est prêt. Vous décidez de la suite.");if(firstPreparation)showSparkieLocal();saveDraft();refreshEnvironment();}
  catch(e){feedback(e.message);}
 });
-$("edit").addEventListener("click",()=>{if(launching)return;halt();ownedTabId=null;observedPath=null;refreshIdeaExcerpt();turn=0;opportunity=null;topics=[];dismissed=[];show("resume-observe",false);show("new-jump",false);prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("acceptance").value="";living.stage("seed");living.clear();reviewOfferedFor=null;show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);setListenerPanel(false);show("diagnostic-panel",false);show("idea-panel");setIdeaOpen(true);$("idea").focus();feedback("");saveDraft();});
+$("edit").addEventListener("click",()=>{if(launching)return;hideSparkieLocal();halt();ownedTabId=null;observedPath=null;refreshIdeaExcerpt();turn=0;opportunity=null;topics=[];dismissed=[];show("resume-observe",false);show("new-jump",false);prompt="";started=null;replyChars=null;replySeen=false;$("metrics").checked=false;$("preview").value="";$("acceptance").value="";living.stage("seed");living.clear();reviewOfferedFor=null;show("preview-panel",false);show("manual-next",false);show("progress-panel",false);show("metrics-panel",false);show("env-panel",false);setListenerPanel(false);show("diagnostic-panel",false);show("idea-panel");setIdeaOpen(true);$("idea").focus();feedback("");saveDraft();});
 $("metrics").addEventListener("change",()=>{started=$("metrics").checked?Date.now():null;reviewOfferedFor=null;replyChars=null;paintMetrics();saveDraft()});
 $("acceptance").addEventListener("change",()=>{paintMetrics();saveDraft()});
 async function fillNewDialogue(id,message,stillValid=()=>true,onProbe=()=>{}){
@@ -532,6 +559,7 @@ let mainPlaceholder=null,supportPlaceholder=null;
 function renderDialogueNav(){
  const enabled=ready&&registryReady&&!privateWindow&&windowId!==null;
  const rows=enabled?storedRegistry.entries:[];
+ if(sparkieLocalRoute&&!rows.some(entry=>entry.role==="idea"&&sameConversation(entry.route,sparkieLocalRoute)))hideSparkieLocal();
  show("dialogue-nav",!!prompt||rows.length>0);
  show("workspace-tools",!!prompt||rows.length>0);
  show("sparkie-open",rows.length>0||!!quest);
@@ -861,6 +889,7 @@ async function associateMain(verifyRoute=null){
     $("preview-fold").open=false;
     void refreshDialogueNav();
     supportStatus("Chat connecté. Lecture désactivée.");
+    if(lookup(storedRegistry,"idea",route))showSparkieLocal(route);
     return;
    }
    const inputName=$("dialogue-name").value,inputIdea=$("idea").value;
@@ -886,6 +915,7 @@ async function associateMain(verifyRoute=null){
    refreshIdeaExcerpt();
    $("preview-fold").open=false;
    await saveDraft();
+   if(!verifyRoute&&lookup(storedRegistry,"idea",route))showSparkieLocal(route);
    supportStatus(expected&&!probe.later?"Dialogue principal associé. Le suivi reste volontaire.":"Dialogue principal associé pour la navigation seulement ; consigne de suivi non restaurée.");
   });
  }catch{supportStatus("Association indisponible. Réessayez dans le dialogue principal chargé.");}

@@ -12,3 +12,5 @@
 Suite sur la même branche. Sparkie bleu devient l’icône d’ouverture du laboratoire. Le pont-tuteur se déploie dans la frise. La carte permet de revenir vers Le Phare, Le Guide ou La Pousse. Une déclaration explicite de sauvegarde sur un seul appareil pour un travail important produit un bout de pont ébréché. Le passage à une copie séparée déclarée ferme cette alerte. La démo ne vérifie pas les sauvegardes réelles.
 
 Vérifié en Chromium : vue 375 px, carte et frise synchronisées, passage entre les volets, appui manquant, alerte de sauvegarde conditionnelle, disparition à la correction, vol des fragments et mode mouvement réduit. Icône comparée sur fonds clair et sombre. Aucun changement de l’extension ni de sa version.
+
+La démo inclut une visite guidée de quatre bulles, chacune réouvrable à son ancrage. La dernière montre un exemple de travée ébréchée même avant la saisie des informations de sauvegarde. Testée au clavier, en 320 px et en mouvement réduit.

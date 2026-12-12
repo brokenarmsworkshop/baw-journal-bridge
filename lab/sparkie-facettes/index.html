@@ -2,25 +2,25 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#11181f"><title>Les facettes de Sparkie</title><link rel="stylesheet" href="style.css"><script defer src="demo.js"></script></head>
 <body data-world="amethyst">
 <div class="frame">
-<header class="mast"><div class="brand"><div id="mark" class="mark is-sparkie"><span class="logo-sparkie wisp amethyst" aria-hidden="true"><i class="wisp-tail"></i></span><img class="tutor" src="bridge-tutor.webp" alt=""><img class="simple" src="bridge.webp" alt=""><img class="energy" src="energy-bridge.webp" alt=""><img class="solid" src="solid-bridge.webp" alt=""><img class="woven" src="woven-bridge.webp" alt=""></div><span>Journal Bridge</span></div><div class="mast-actions"><button id="logo-mode" class="quiet" type="button" aria-controls="mark">Pont-tuteur</button><button id="sound" class="quiet" type="button" aria-pressed="false">Son désactivé</button></div></header>
+<header class="mast"><div class="brand"><div id="mark" class="mark is-sparkie"><span class="logo-sparkie wisp amethyst" aria-hidden="true"><i class="wisp-tail"></i></span><img class="tutor" src="bridge-tutor.webp" alt=""><img class="simple" src="bridge.webp" alt=""><img class="energy" src="energy-bridge.webp" alt=""><img class="solid" src="solid-bridge.webp" alt=""><img class="woven" src="woven-bridge.webp" alt=""></div><span>Journal Bridge</span><button class="info-pin" type="button" data-tour="sparkie" aria-label="À propos de Sparkie">i</button></div><div class="mast-actions"><button id="logo-mode" class="quiet" type="button" aria-controls="mark">Pont-tuteur</button><button id="sound" class="quiet" type="button" aria-pressed="false">Son désactivé</button></div></header>
 <main>
 <section class="journey-strip" aria-label="Progression du pont">
-<div><strong>Le pont de ton idée</strong><p id="journey-status" role="status">En attente d’un premier appui.</p></div>
+<div><strong>Le pont de ton idée</strong> <button class="info-pin" type="button" data-tour="bridge" aria-label="À propos de la frise">i</button><p id="journey-status" role="status">En attente d’un premier appui.</p></div>
 <div class="mini-bridge" aria-hidden="true"><i data-span="idea"></i><i data-span="direction"></i><i data-span="plan"></i><i class="mini-sprout"></i></div>
 </section>
 <nav class="journey-nav" aria-label="Vues de la démo">
 <button id="workshop-tab" type="button" aria-controls="workshop-view" aria-pressed="true">Les facettes</button>
-<button id="journey-tab" type="button" aria-controls="journey-view" aria-pressed="false">Cheminement</button>
+<button id="journey-tab" type="button" aria-controls="journey-view" aria-pressed="false">Cheminement</button><button id="tour-start" type="button">Visite guidée</button>
 </nav>
 <section id="journey-view" hidden aria-labelledby="journey-title">
-<h1 id="journey-title">Ton idée <em>en chemin</em></h1>
+<div class="journey-title-row"><h1 id="journey-title">Ton idée <em>en chemin</em></h1><button class="info-pin" type="button" data-tour="map" aria-label="À propos de la carte">i</button></div>
 <div class="journey-map">
 <div class="map-sparkie"><span class="wisp amethyst" aria-hidden="true"><i class="wisp-tail"></i></span><strong>Sparkie</strong></div>
 <div class="map-rails" aria-hidden="true"></div><div id="map-effects" aria-hidden="true"></div>
 <div class="map-nodes">
 <article class="map-node" data-map="idea"><h2>Idée directrice</h2><p id="map-idea">À poser avec Le Phare.</p><button class="quiet" type="button" data-map-go="lantern">Ouvrir Le Phare</button></article>
 <article class="map-node" data-map="direction"><h2>Approche</h2><p id="map-direction">À choisir avec Le Guide.</p><button class="quiet" type="button" data-map-go="moon">Ouvrir Le Guide</button></article>
-<article class="map-node" data-map="plan"><h2>Appuis et jalons</h2><p id="map-plan">À préparer avec La Pousse.</p><p id="map-gap" class="map-gap" hidden></p><button class="quiet" type="button" data-map-go="seed">Ouvrir La Pousse</button></article>
+<article class="map-node" data-map="plan"><h2>Appuis et jalons <button class="info-pin" type="button" data-tour="gap" aria-label="À propos du bout ébréché">i</button></h2><p id="map-plan">À préparer avec La Pousse.</p><p id="map-gap" class="map-gap" hidden></p><button class="quiet" type="button" data-map-go="seed">Ouvrir La Pousse</button></article>
 </div>
 </div>
 </section>
@@ -108,4 +108,11 @@
 </section>
 </div>
 </section></main></div>
+<div id="tour-bubble" popover role="dialog" aria-labelledby="tour-title" aria-describedby="tour-text">
+<h2 id="tour-title"></h2><p id="tour-text"></p><figure id="tour-gap-example" hidden>
+<div class="mini-bridge" aria-hidden="true"><i class="built"></i><i class="built"></i><i class="needs-support"></i><i class="mini-sprout growing"></i></div>
+<figcaption>Exemple : une travée sans appui.</figcaption>
+</figure>
+<div class="tour-actions"><button id="tour-next" class="quiet" type="button">Suivant</button><button id="tour-close" class="quiet" type="button">Fermer</button></div>
+</div>
 </body></html>

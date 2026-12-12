@@ -12,6 +12,8 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory lab/sparkie-facettes
 
 HTML, CSS, JavaScript et images WebP locales. Les images de recherche visuelle sont des créations générées pour cette maquette. La démo fonctionne avec les ressources de ce dossier. Les réponses et l’état de la démo restent dans la page jusqu’à son rechargement. Les raccordements au Bridge, à un fournisseur de chat et à Git sont hors de ce prototype.
 
-Le pont-tuteur est l’icône retenue pour cette démo. Une version illustrée pourrait s’élargir à mesure que l’utilisateur confirme les appuis de son idée. Voir le déclencheur proposé dans l’inventaire.
+Le pont-tuteur représente l’infrastructure de l’idée dans la frise. Une version illustrée peut s’élargir à mesure que l’utilisateur confirme les appuis de son idée. Voir le déclencheur proposé dans l’inventaire.
 
 L’onglet **Cheminement** montre les trois repères du projet. Dans **La Pousse**, déplier **Jalons et environnement de travail** pour essayer le cas de sauvegarde. Ces renseignements sont des déclarations de recette et restent dans la page.
+
+Le bouton **Visite guidée** présente Sparkie, la frise, la carte et un exemple de travée ébréchée. Les boutons d’information réouvrent chaque bulle indépendamment.

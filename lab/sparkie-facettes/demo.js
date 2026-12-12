@@ -442,3 +442,61 @@ document.querySelectorAll("[data-map-go]").forEach(button => button.addEventList
   if (activeWorld === facet && well.classList.contains("open")) summon.focus();
   else openFacet(facet);
 }));
+
+const tour = {
+  sparkie: ["Sparkie, le feu follet bleu", "C’est le compagnon d’accueil et l’icône de la démo. Il indique où retrouver ton idée et ouvre le volet utile quand tu lui demandes un prochain pas."],
+  bridge: ["Le pont se construit", "La frise reste visible dans les deux vues. Poser l’idée fait apparaître la pousse. Choisir une approche et préparer ses appuis allument les travées du pont."],
+  map: ["La carte du cheminement", "La carte réunit ton idée, ton approche et tes appuis. Les fragments de Sparkie rejoignent le dernier repère confirmé. Chaque carte permet de revenir au volet qui l’a fait apparaître."],
+  gap: ["Le bout du pont reste en suspens", "Un bout ébréché signale un appui à examiner. Par exemple, si tu indiques qu’un travail important n’a de copies que sur un appareil, La Pousse te suggère une copie sur un support séparé."]
+};
+const tourSteps = Object.keys(tour);
+const tourBubble = el("tour-bubble");
+let tourAnchor;
+let tourIndex = -1;
+let tourReturn;
+
+function positionTour() {
+  if (!tourAnchor || !tourBubble.matches(":popover-open")) return;
+  const anchor = tourAnchor.getBoundingClientRect();
+  const bubble = tourBubble.getBoundingClientRect();
+  const margin = 10;
+  const below = anchor.bottom + margin;
+  const above = anchor.top - bubble.height - margin;
+  tourBubble.style.left = Math.max(margin, Math.min(anchor.left, innerWidth - bubble.width - margin)) + "px";
+  tourBubble.style.top = (below + bubble.height <= innerHeight - margin ? below : Math.max(margin, above)) + "px";
+}
+
+function showTourBubble(step, guided) {
+  if (guided && (step === "map" || step === "gap")) showJourney(true);
+  tourAnchor = document.querySelector('[data-tour="' + step + '"]');
+  const [title, explanation] = tour[step];
+  el("tour-title").textContent = title;
+  el("tour-text").textContent = explanation;
+  el("tour-gap-example").hidden = step !== "gap";
+  el("tour-next").hidden = !guided || tourIndex === tourSteps.length - 1;
+  if (guided) tourAnchor.scrollIntoView({ block: "nearest" });
+  if (!tourBubble.matches(":popover-open")) tourBubble.showPopover();
+  positionTour();
+  (el("tour-next").hidden ? el("tour-close") : el("tour-next")).focus({ preventScroll: true });
+}
+
+document.querySelectorAll("[data-tour]").forEach(button => button.addEventListener("click", () => {
+  tourIndex = -1;
+  tourReturn = button;
+  showTourBubble(button.dataset.tour, false);
+}));
+el("tour-start").addEventListener("click", () => {
+  tourIndex = 0;
+  tourReturn = el("tour-start");
+  showTourBubble(tourSteps[tourIndex], true);
+});
+el("tour-next").addEventListener("click", () => {
+  tourIndex += 1;
+  showTourBubble(tourSteps[tourIndex], true);
+});
+el("tour-close").addEventListener("click", () => {
+  tourBubble.hidePopover();
+  tourReturn?.focus({ preventScroll: true });
+});
+window.addEventListener("resize", positionTour);
+window.addEventListener("scroll", positionTour, { passive: true });

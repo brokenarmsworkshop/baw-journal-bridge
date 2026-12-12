@@ -4,6 +4,7 @@ import {createLivingEngine,opportunityNotice} from "./living-engine.mjs";
 import {transition,QUEST_CONTEXT,foldDue} from "./quest-state.mjs";
 import {ideaExcerpt,SUPPORT_PROMPT,supportRoute,supportCandidate,inspectSupportOpening,supportConflict,sameConversation,cleanDialogueTitle,suggestDialogueTitle,inspectIdeaOpening,preparedIdeaMarker} from "./tool-access.mjs";
 import {REGISTRY_KEY,normalizeRegistry,lookup,put,drop,migrate,stageFrom,mergeStage,validateRegistry} from "./dialogue-registry.mjs";
+import {exportJourney,importJourney,MAX_JOURNEY_BYTES} from "./portable-journey.mjs";
 const $=id=>document.getElementById(id);
 const HOST="https://chatgpt.com/*";
 let storedRegistry=normalizeRegistry(null),registryReady=false,navActive=null,renderedNav="";
@@ -45,6 +46,7 @@ function refreshIdeaExcerpt(){
  $("idea-excerpt").textContent=ideaExcerpt($("idea").value);
  $("idea-heading").textContent=$("idea").value.trim()?"Mon idée de départ":"Commencer par mon idée";
  const idea=$("idea").value.trim(),input=$("dialogue-name"),suggestion=suggestDialogueTitle(idea);
+ $("journey-export").disabled=!idea;
  input.placeholder=suggestion||"Nom proposé à partir de votre idée";
  const name=cleanDialogueTitle(input.value)||suggestion;
  show("dialogue-name-panel",!!idea);
@@ -259,6 +261,43 @@ function restoreDraft(data){
  }
  paintMetrics();
 }
+$("journey-export").addEventListener("click",()=>{
+ const status=$("journey-status");
+ try{
+  const markdown=exportJourney({idea:$("idea").value,dialogueTitle:$("dialogue-name").value,prepared:!!prompt,
+   progress:!$("progress-panel").hidden,cadrage:$("cadrage").value,quest,journalEnabled,entries});
+  const url=URL.createObjectURL(new Blob([markdown],{type:"text/markdown;charset=utf-8"}));
+  const link=document.createElement("a");
+  link.href=url;link.download="parcours-bridge.md";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  status.textContent="Fichier préparé. Vérifiez son emplacement dans les téléchargements.";
+ }catch(error){status.textContent=error.message;}
+});
+const draftIsOccupied=()=>!!($("idea").value.trim()||$("cadrage").value.trim()||prompt||boundPath||quest||entries.length);
+$("journey-file").addEventListener("change",async()=>{
+ const picker=$("journey-file"),file=picker.files[0],status=$("journey-status");
+ picker.value="";
+ if(!file)return;
+ if(!ready||privateWindow){status.textContent="Rouvrez ce fichier dans une fenêtre Firefox normale où le Bridge est prêt.";return;}
+ const occupied="Un parcours est déjà ouvert. Exportez-le avant d’ouvrir ce fichier dans une fenêtre avec un Bridge vide.";
+ if(draftIsOccupied()){status.textContent=occupied;return;}
+ if(file.size>MAX_JOURNEY_BYTES){status.textContent="Ce fichier dépasse la limite de 4 Mio.";return;}
+ try{
+  const draft=importJourney(await file.text());
+  if(draftIsOccupied()){status.textContent=occupied;return;}
+  if(draft.prepared)draft.prompt=buildPrompt(draft.idea,{os,presence:$("sparkle-mode").value,
+   identity:crypto.randomUUID().replace(/-/g,"").slice(0,12),title:draft.dialogueTitle||suggestDialogueTitle(draft.idea)});
+  restoreDraft(draft);
+  if(draft.quest?.state==="validated")$("nav-library").focus();
+  else if(draft.quest){$("active-fold").open=true;$("quest-summary").focus();}
+  else if(draft.prepared)$("dialogue-summary").focus();
+  else $("idea").focus();
+  const restored="Parcours rouvert depuis le fichier. Les connexions et la lecture nécessitent votre action.";
+  status.textContent=restored;
+  feedback(restored);
+  await saveDraft();
+ }catch(error){status.textContent=error.message;}
+});
 $("idea").addEventListener("input",()=>{refreshIdeaExcerpt();saveDraft("idea")});
 $("dialogue-name").addEventListener("input",()=>{refreshIdeaExcerpt();saveDraft("title")});
 $("cadrage").addEventListener("input",()=>saveDraft());
@@ -482,7 +521,29 @@ $("copy-idea-marker").addEventListener("click",async()=>{
 });
 $("manual").addEventListener("click",async()=>{if(!prompt)return;try{await navigator.clipboard.writeText(prompt);feedback("Message copié. Collez-le dans ChatGPT et envoyez-le vous-même.");show("progress-panel")}catch{feedback("Copie indisponible. Sélectionnez le texte préparé.")}});
 $("open-manual").addEventListener("click",async()=>{try{await browser.tabs.create({windowId:windowId??undefined,url:"https://chatgpt.com/"});show("progress-panel")}catch{feedback("Impossible d’ouvrir ChatGPT.")}});
-$("manual-next").addEventListener("click",()=>{show("progress-panel");$("progress-fold").open=true;living.stage("reply");announce("Options de continuité",{kind:"discovery",title:"Poursuivre à votre rythme",message:"Vous indiquez avoir obtenu une réponse. Si un cadrage suffit, vous n’avez pas besoin d’un nouvel outil.",target:"progress"});$("opportunity").textContent="Vous indiquez avoir obtenu une réponse. Choisissez la suite ; aucun résultat n’a été vérifié par cette action.";feedback("Parcours manuel : vous pouvez conserver votre cadrage ou créer un projet.");saveDraft();});
+function offerCapitalisation(){
+ show("progress-panel");
+ $("progress-fold").open=true;
+ living.stage("reply");
+ if(!quest){
+  questChange("propose","manual");
+  $("active-fold").open=true;
+  $("quest-summary").focus();
+ }else if(quest.state!=="validated"){
+  $("active-fold").open=true;
+  $("quest-summary").focus();
+ }
+ feedback("Vous pouvez relire un cadrage, le conserver dans la bibliothèque de cette session et l’exporter en Markdown.");
+ saveDraft();
+}
+$("continue-local").addEventListener("click",()=>{
+ $("opportunity").textContent="Vous poursuivez avec votre propre cadrage.";
+ offerCapitalisation();
+});
+$("manual-next").addEventListener("click",()=>{
+ $("opportunity").textContent="Vous indiquez avoir obtenu une réponse. Le Bridge ne l’a pas vérifiée.";
+ offerCapitalisation();
+});
 $("stop").addEventListener("click",()=>{halt();feedback("Lecture désactivée. Votre onglet et votre session restent ouverts.")});
 $("revoke").addEventListener("click",async()=>{if(launching)return;await halt();try{await browser.permissions.remove({origins:[HOST]});if(await browser.permissions.contains({origins:[HOST]}))throw Error("permission retained");await refreshEnvironment();feedback("Autorisation ChatGPT retirée du Bridge. Le site et vos comptes ne sont pas déconnectés.")}catch{feedback("Retrait non confirmé. Vérifiez les permissions du module dans Firefox.")}});
 $("capture").addEventListener("click",async()=>{

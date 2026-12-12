@@ -21,6 +21,13 @@
 <section class="panel" id="idea-panel"><details id="idea-fold"><summary class="idea-start"><span id="idea-heading">Commencer par mon idée</span><span id="idea-excerpt"></span></summary><div id="idea-content">
 <label for="idea">Qu’aimeriez-vous réaliser ?</label><textarea id="idea" rows="5" maxlength="4000" placeholder="J’aimerais…"></textarea>
 <button id="prepare" class="primary" disabled>Préparer mon idée</button>
+<details><summary>Fichier de parcours</summary>
+<p class="hint">Le fichier contient votre idée, votre cadrage et les notes de ce parcours en clair. Vous pouvez l’ouvrir dans un Bridge sans brouillon en cours.</p>
+<button id="journey-export" class="secondary" type="button" disabled>Exporter le parcours Markdown</button>
+<label for="journey-file">Rouvrir un parcours Markdown</label>
+<input id="journey-file" type="file" accept=".md,text/markdown">
+<p id="journey-status" role="status"></p>
+</details>
 <details><summary>Options du brouillon</summary>
 <div id="dialogue-name-panel" hidden><label for="dialogue-name">Nom du chat (facultatif)</label><input id="dialogue-name" type="text" maxlength="80" placeholder="Nom proposé à partir de votre idée"></div>
 <p class="hint">Le brouillon reste en mémoire pendant la session Firefox, sauf en fenêtre privée.</p></details></div></details>
@@ -29,6 +36,7 @@
 <details id="preview-fold" open><summary id="dialogue-summary">Mon dialogue IA</summary>
 <p class="notice">ChatGPT reçoit le texte prérempli. Évitez les données sensibles et vérifiez ses <a href="https://help.openai.com/fr-fr/articles/7730893-data-controls-in-chatgpt" target="_blank" rel="noopener noreferrer">contrôles des données</a>. Vous décidez de l’envoyer.</p>
 <button id="launch" class="primary" title="Autorise Firefox à accéder à ChatGPT et préremplit un nouvel onglet.">Autoriser et préparer dans ChatGPT</button>
+<button id="continue-local" class="secondary" type="button">Continuer sans chat</button>
 <button id="edit" class="quiet">Modifier mon idée</button>
 <details id="prepare-options"><summary>Autres façons de préparer le dialogue</summary>
 <details><summary>Voir le message préparé</summary><textarea id="preview" rows="8" readonly></textarea></details>

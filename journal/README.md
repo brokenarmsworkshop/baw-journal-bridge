@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-12 — Retour d'expérience collaboration IA](2026-12-12-rex-collaboration-ia.md)
 - [2026-12-09 — BJB/2 : continuité minifiée et signature B!](2026-12-09-bjb2-continuity.md)
 - [2026-12-09 — Accès direct et mode développeur](2026-12-09-tool-access.md)
 - [2026-12-09 — Croissance progressive et langage de Sparkie](2026-12-09-sparkie-croissance.md)

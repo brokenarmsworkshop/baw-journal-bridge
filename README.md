@@ -9,7 +9,7 @@ An independent Firefox extension by [Broken Arms Workshop](https://github.com/br
 
 ## Try the Bridge concept
 
-Start with a fictional idea, choose a first experiment, and prepare a handoff for a second conversation. The standalone demo runs in your browser and uses sample data. [Demo source and launch instructions](demo/README.md)
+Write an idea or load the example, see what Sparkie picks up, and prepare a handoff for a second conversation. The standalone demo runs in your browser. [Demo source and launch instructions](demo/README.md)
 
 The [Sparkie lab](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/lab-sparkie-facettes/lab/sparkie-facettes) explores a project map, optional guidance and sound built from separate audio tracks.
 

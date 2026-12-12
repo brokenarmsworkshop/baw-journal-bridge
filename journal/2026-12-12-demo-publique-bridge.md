@@ -5,3 +5,7 @@ Les README anglais et français présentent la démo autonome près de l’intro
 Vérifié en Chromium à 320 px : choix des deux approches, retour, génération distincte, copie réelle dans le presse-papiers et absence de défilement horizontal. La démo ne dépend pas de l’extension. Les échanges et opérations Git réels relèvent des essais du produit.
 
 Deuxième étape du prototype : une entrée de journal temporaire rend la décision et la prochaine action visibles avant la préparation de la consigne de reprise. Le journal est simulé en mémoire. Un changement de choix remplace l’entrée et produit une nouvelle consigne.
+
+Le parcours commence désormais par la saisie de l’idée. L’exemple du carnet reste facultatif. Sparkie intervient sur demande et fait ressortir une contrainte explicite de connexion quand elle est présente. Un autre projet reçoit deux pistes générales. Le journal et la reprise conservent le texte saisi. Le prototype fonctionne localement avec des règles simples. Aucun texte n’est transmis à un modèle.
+
+Vérifié en Chromium à 320 px : saisie et exemple, deux retours Sparkie, modification de l’idée après retour arrière, actualisation du journal, nouvelle consigne et copie.

@@ -15,11 +15,18 @@ li[aria-current=step] { color: #b5f6e2; font-weight: 700; }
 section { border: 1px solid #496b7c; border-radius: 16px; background: #172936; padding: clamp(16px,4vw,25px); }
 .commands, #choices { display: flex; flex-wrap: wrap; gap: 8px; }
 button { min-height: 44px; padding: 7px 12px; border-radius: 8px; border: 1px solid #6b95ad; color: inherit; background: #233f54; font: inherit; cursor: pointer; }
-#next, #resume, #copy { background: #afe9eb; color: #102530; }
+#analyze, #resume, #copy { background: #afe9eb; color: #102530; }
 textarea { display: block; width: 100%; margin: 8px 0 14px; padding: 10px; font: inherit; background: #10212c; border: 1px solid #668a9e; border-radius: 7px; }
 .scope, footer { font-size: .88rem; color: #c1d7e4; }
-#status:empty, [hidden] { display: none; }
+#status:empty, [hidden] { display: none !important; }
 
 #journal-entry { border-inline-start: 2px solid #9de8d1; padding-inline-start: 14px; }
 #journal-entry dt { font-weight: 700; }
 #journal-entry dd { margin: 0 0 8px; color: #c1d7e4; }
+
+#idea { margin: 0 0 16px; padding: 8px 12px; border-inline-start: 2px solid #83bdd3; overflow-wrap: anywhere; white-space: pre-wrap; }
+#sparkie { display: flex; align-items: start; gap: 12px; padding: 12px; margin-bottom: 14px; background: #19374b; border: 1px solid #4880a0; border-radius: 12px; }
+#sparkie img { width: 52px; height: 52px; object-fit: contain; }
+#sparkie p { margin: 3px 0 0; }
+#choices { margin-bottom: 12px; }
+#idea-input { resize: vertical; }

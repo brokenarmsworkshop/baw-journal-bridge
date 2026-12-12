@@ -6,7 +6,7 @@ Une extension Firefox indépendante, créée par Broken Arms Workshop pour retro
 
 ## Découvrir le concept
 
-Partir d’une idée, choisir un premier essai et préparer la reprise dans une seconde conversation. Le parcours de démonstration utilise un projet fictif. [Lancer la démo](../demo/README.md)
+Saisir une idée ou charger l’exemple, voir ce que Sparkie en retient et préparer la reprise dans une seconde conversation. [Lancer la démo](../demo/README.md)
 
 Le [laboratoire Sparkie](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/lab-sparkie-facettes/lab/sparkie-facettes) explore la carte du projet, l’aide facultative et le son en pistes séparées.
 

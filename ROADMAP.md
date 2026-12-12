@@ -76,4 +76,4 @@ Capitaliser les pratiques de cadrage, autorisations, continuité jusqu'au résul
 
 ## Démonstration publique du concept
 
-Parcours autonome sur données fictives, de l’idée à une consigne de reprise entre deux conversations, via une entrée de journal fictive. La démonstration expose le geste de coordination. Les connexions réelles restent du ressort des recettes de l’extension. [Journal et vérifications](journal/2026-12-12-demo-publique-bridge.md)
+Parcours autonome avec idée saisie, exemple facultatif et aide locale de Sparkie, de l’idée à une consigne de reprise entre deux conversations, via une entrée de journal fictive. La démonstration expose le geste de coordination. Les connexions réelles restent du ressort des recettes de l’extension. [Journal et vérifications](journal/2026-12-12-demo-publique-bridge.md)

@@ -1,21 +1,31 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Du carnet au projet · BAW Journal Bridge</title>
-<link rel="stylesheet" href="style.css"><script defer src="demo.js"></script></head>
+<link rel="stylesheet" href="style.css?v=3"><script defer src="demo.js?v=3"></script></head>
 <body><main>
 <header><strong>Journal Bridge</strong><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge">Dépôt GitHub</a></header>
 <h1>Une idée, <em>un fil commun.</em></h1>
-<p>Deux conversations travaillent sur le même projet. Essaie comment le Bridge transmet une décision et la prochaine action à l’autre conversation.</p>
+<p>Écris une idée. Avec Sparkie, trouve un premier pas et garde le fil pour la prochaine conversation.</p>
 <ol id="progress" aria-label="Progression du projet">
-<li aria-current="step">L’idée</li><li>L’essai</li><li>Le journal</li><li>La reprise</li>
+<li aria-current="step">L’idée</li><li>Sparkie</li><li>Le journal</li><li>La reprise</li>
 </ol>
 <section aria-labelledby="title">
 <h2 id="title" tabindex="-1">Poser l’idée</h2>
-<p id="note">La conversation de cadrage part d’une idée fictive.</p>
-<p id="idea">Créer un carnet de balades accessible hors ligne.</p>
+<p id="note">Une phrase suffit pour commencer.</p>
+<form id="idea-form">
+<label for="idea-input">Ton idée</label>
+<textarea id="idea-input" rows="3" maxlength="400" required placeholder="J’aimerais…"></textarea>
+<div class="commands"><button id="analyze" type="submit">Demander à Sparkie</button>
+<button id="example" type="button">Essayer un exemple</button></div>
+</form>
+<blockquote id="idea" hidden></blockquote>
+<div id="sparkie" hidden>
+<img src="sparkie.png" alt="">
+<div><strong>Sparkie</strong><p id="analysis"></p></div>
+</div>
 <div id="choices" hidden aria-label="Choisir la prochaine action">
-<button type="button" data-choice="Dessiner trois écrans avec un trajet fictif.">Essayer un croquis</button>
-<button type="button" data-choice="Lister les informations nécessaires pour une balade hors ligne.">Préciser le besoin</button>
+<button id="try" type="button">Faire un petit essai</button>
+<button id="clarify" type="button">Préciser le besoin</button>
 </div>
 <dl id="journal-entry" hidden>
 <dt>Décision</dt><dd id="decision"></dd>
@@ -25,12 +35,11 @@
 <textarea id="prompt" readonly rows="8"></textarea></label>
 <div class="commands">
 <button id="back" type="button" hidden>Précédent</button>
-<button id="next" type="button">Choisir un premier essai</button>
 <button id="resume" type="button" hidden>Préparer la reprise depuis le journal</button>
 <button id="copy" type="button" hidden>Copier la consigne</button>
 </div>
 <p id="status" role="status"></p>
 </section>
-<p class="scope">Démo locale sur un projet fictif. Le journal est simulé dans la page. Tu choisis si tu veux copier la consigne.</p>
+<p class="scope">Sparkie utilise quelques repères locaux pour cette démo. Ton idée reste dans la page. Le journal est simulé.</p>
 <footer><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/lab-sparkie-facettes/lab/sparkie-facettes">Explorer le laboratoire Sparkie</a></footer>
 </main></body></html>

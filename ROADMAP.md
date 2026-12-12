@@ -73,3 +73,7 @@ Unifier toutes les balises visibles et titres suggérés sous B!, sans changer s
 
 ## Retour d'expérience — collaboration IA (12 décembre 2026)
 Capitaliser les pratiques de cadrage, autorisations, continuité jusqu'au résultat, dialogues par chantier, audit critique, ADR et versement Git effectivement vérifié. Fiches courtes et copiables, proposées en contexte par Sparkie et accessibles directement, sans imposer de quête ni d'outil. [Retour d'expérience](bible/retours-experience/2026-12-12-collaboration-ia.md). Lot documentaire uniquement ; intégration UI après stabilisation P0, aucune nouvelle version.
+
+## Présentation publique de Sparkie
+
+La fiche présente le pont qui se construit autour de l’idée, l’accompagnement facultatif de Sparkie et les informations qui doivent éclairer chaque choix d’outil. Le laboratoire reste le lieu d’expérimentation. [Journal](journal/2026-12-12-fiche-publique-sparkie.md)

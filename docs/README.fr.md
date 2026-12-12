@@ -4,6 +4,14 @@
 
 Une extension Firefox indépendante, créée par Broken Arms Workshop pour retrouver le contexte de projets répartis entre plusieurs conversations ChatGPT et un dépôt GitHub.
 
+## Sparkie et le pont qui porte l’idée
+
+Tout commence par une idée. Le Bridge veut rendre son développement ludique et accueillant. Au fil des choix, le pont prend forme autour de l’idée. Ses appuis représentent ce qui permet au projet d’avancer, comme une décision clarifiée, un premier essai ou un journal qui permet de reprendre le travail.
+
+Sparkie est le compagnon d’accueil du Bridge. On peut le solliciter pour comprendre une étape ou découvrir un outil au moment où il peut servir le projet. Un journal Git, un export ou une aide à la réalisation deviennent des options qu’on explore à son rythme.
+
+L’objectif est d’éclairer chaque choix. Lorsqu’un outil est proposé, Sparkie doit expliquer à quoi il sert, ce qu’il demande comme accès ou comme données, ses limites et les autres façons de poursuivre. La personne choisit ce qu’elle active et quand. Le parcours et les facettes de Sparkie sont en cours d’expérimentation. [Laboratoire Sparkie](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/lab-sparkie-facettes/lab/sparkie-facettes)
+
 ## Essayer l'alpha 0.5.5
 Télécharger le ZIP du dépôt, décompresser, ouvrir Firefox 128+ à `about:debugging#/runtime/this-firefox`, charger temporairement `extension/manifest.json`. Cliquer sur l’icône du Bridge pour ouvrir ou fermer le panneau latéral natif Firefox, redimensionnable. Autoriser l’accès à ChatGPT si nécessaire (sans activation automatique du listener). Ajouter son dépôt, sa branche et les chemins du journal, du pilotage et des instructions. Associer une conversation à un agent. Autoriser le listener si souhaité. Le badge détecte les destinataires explicites, pas la réalisation effective du travail. Cliquer pour retrouver le destinataire, préparer et copier une consigne de reprise. Le connecteur GitHub ChatGPT est nécessaire à la lecture automatique des fichiers par l'assistant ; à défaut, lecture manuelle.
 

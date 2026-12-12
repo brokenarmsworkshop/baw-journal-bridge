@@ -35,3 +35,11 @@ Les deux premières scènes et les gestes propres aux facettes existent dans la 
 - La lumière guide le regard sans déplacer le focus ni imposer un défilement. Les actions clavier donnent le même résultat.
 - Les effets sont brefs. Le halo peut rester fixe, comme trace du passage. Le son reste facultatif et se déclenche sur action explicite.
 - La Flammèche transmet son savoir à la demande. Sparkie ouvre le chemin quand l’utilisateur cherche ses repères.
+
+## Prototype de cheminement — 12 décembre 2026
+
+La frise reste au-dessus des deux vues. Les repères confirmés allument les travées. L’idée fait naître une pousse. La carte sépare l’idée du Phare, l’approche du Guide et les appuis de La Pousse. Les fragments de Sparkie courent vers le dernier repère confirmé quand la carte devient visible. Le mouvement réduit rend le résultat immédiat.
+
+Une extrémité ébréchée indique un appui à examiner. La démo distingue un moyen encore à renseigner et un exemple de sauvegarde fragile : un travail déclaré difficile à refaire, dont les copies sont déclarées sur un seul appareil. Elle suggère alors une copie séparée et un essai de restauration. La réalisation peut rester locale. Le prototype applique ces règles à des choix explicites et ne vérifie ni les fichiers ni la présence réelle d’une sauvegarde.
+
+Sparkie bleu est l’icône présentée à l’ouverture du laboratoire. Le pont-tuteur représente l’infrastructure qui soutient l’idée et reste comparable sur la planche d’icônes.

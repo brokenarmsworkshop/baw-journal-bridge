@@ -2,8 +2,29 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#11181f"><title>Les facettes de Sparkie</title><link rel="stylesheet" href="style.css"><script defer src="demo.js"></script></head>
 <body data-world="amethyst">
 <div class="frame">
-<header class="mast"><div class="brand"><div id="mark" class="mark is-tutor"><img class="tutor" src="bridge-tutor.webp" alt=""><img class="simple" src="bridge.webp" alt=""><img class="energy" src="energy-bridge.webp" alt=""><img class="solid" src="solid-bridge.webp" alt=""><img class="woven" src="woven-bridge.webp" alt=""></div><span>Journal Bridge</span></div><div class="mast-actions"><button id="logo-mode" class="quiet" type="button" aria-controls="mark">Pont simple</button><button id="sound" class="quiet" type="button" aria-pressed="false">Son désactivé</button></div></header>
+<header class="mast"><div class="brand"><div id="mark" class="mark is-sparkie"><span class="logo-sparkie wisp amethyst" aria-hidden="true"><i class="wisp-tail"></i></span><img class="tutor" src="bridge-tutor.webp" alt=""><img class="simple" src="bridge.webp" alt=""><img class="energy" src="energy-bridge.webp" alt=""><img class="solid" src="solid-bridge.webp" alt=""><img class="woven" src="woven-bridge.webp" alt=""></div><span>Journal Bridge</span></div><div class="mast-actions"><button id="logo-mode" class="quiet" type="button" aria-controls="mark">Pont-tuteur</button><button id="sound" class="quiet" type="button" aria-pressed="false">Son désactivé</button></div></header>
 <main>
+<section class="journey-strip" aria-label="Progression du pont">
+<div><strong>Le pont de ton idée</strong><p id="journey-status" role="status">En attente d’un premier appui.</p></div>
+<div class="mini-bridge" aria-hidden="true"><i data-span="idea"></i><i data-span="direction"></i><i data-span="plan"></i><i class="mini-sprout"></i></div>
+</section>
+<nav class="journey-nav" aria-label="Vues de la démo">
+<button id="workshop-tab" type="button" aria-controls="workshop-view" aria-pressed="true">Les facettes</button>
+<button id="journey-tab" type="button" aria-controls="journey-view" aria-pressed="false">Cheminement</button>
+</nav>
+<section id="journey-view" hidden aria-labelledby="journey-title">
+<h1 id="journey-title">Ton idée <em>en chemin</em></h1>
+<div class="journey-map">
+<div class="map-sparkie"><span class="wisp amethyst" aria-hidden="true"><i class="wisp-tail"></i></span><strong>Sparkie</strong></div>
+<div class="map-rails" aria-hidden="true"></div><div id="map-effects" aria-hidden="true"></div>
+<div class="map-nodes">
+<article class="map-node" data-map="idea"><h2>Idée directrice</h2><p id="map-idea">À poser avec Le Phare.</p><button class="quiet" type="button" data-map-go="lantern">Ouvrir Le Phare</button></article>
+<article class="map-node" data-map="direction"><h2>Approche</h2><p id="map-direction">À choisir avec Le Guide.</p><button class="quiet" type="button" data-map-go="moon">Ouvrir Le Guide</button></article>
+<article class="map-node" data-map="plan"><h2>Appuis et jalons</h2><p id="map-plan">À préparer avec La Pousse.</p><p id="map-gap" class="map-gap" hidden></p><button class="quiet" type="button" data-map-go="seed">Ouvrir La Pousse</button></article>
+</div>
+</div>
+</section>
+<section id="workshop-view" aria-label="Les facettes de Sparkie">
 <div class="intro"><h1>Les facettes<br>de <em>Sparkie</em></h1><p>Sparkie change de geste selon ce qu’il fait. Choisissez une posture pour voir comment il ouvre le volet.</p></div>
 <div class="layout">
 <aside aria-label="Postures de Sparkie">
@@ -55,6 +76,13 @@
 <summary>Jalons et environnement de travail</summary>
 <label for="growth-milestones">Jalons</label><textarea id="growth-milestones" name="milestones" rows="2" maxlength="400" placeholder="Une étape par ligne"></textarea>
 <label for="growth-means">Moyens et conditions de travail</label><input id="growth-means" name="means" maxlength="200" placeholder="Lieu, outils, ressources ou contraintes">
+<label class="backup-critical"><input type="checkbox" name="critical"> Perdre ce travail serait difficile à rattraper</label>
+<label for="growth-backup">Où sont les copies de sauvegarde ?</label>
+<select id="growth-backup" name="backup">
+<option value="">À préciser</option>
+<option value="one-device">Sur un seul appareil</option>
+<option value="separate">Au moins une copie sur un support séparé</option>
+</select>
 <label for="growth-collaboration">Collaborations</label><input id="growth-collaboration" name="collaboration" maxlength="200" placeholder="Avec qui et pour quoi ?">
 </details>
 <button class="quiet" type="submit">Poser mon plan</button>
@@ -79,5 +107,5 @@
 <div id="effects" aria-hidden="true"></div>
 </section>
 </div>
-</main></div>
+</section></main></div>
 </body></html>

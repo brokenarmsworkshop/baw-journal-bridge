@@ -56,6 +56,7 @@ function stopScene() {
   for (const animation of animations) animation.cancel();
   animations.clear();
   el("effects").replaceChildren();
+  el("map-effects").replaceChildren();
   el("mark").classList.remove("flaring");
 }
 
@@ -95,14 +96,13 @@ function setExpanded(open) {
   }
 }
 
-function point(node, side = "center") {
-  const area = stage.getBoundingClientRect();
+function point(node, side = "center", container = stage) {
+  const area = container.getBoundingClientRect();
   const box = node.getBoundingClientRect();
   return { x: box.left + box.width / 2 - area.left, y: (side === "top" ? box.top : box.top + box.height / 2) - area.top };
 }
 
-function particles(from, to, travel) {
-  const layer = el("effects");
+function particles(from, to, travel, layer = el("effects")) {
   const { paths, stagger } = worlds[activeWorld];
   return paths.map(([side, lift], index) => {
     const spark = document.createElement("i");
@@ -112,7 +112,7 @@ function particles(from, to, travel) {
     layer.append(spark);
     const dx = to.x - from.x;
     const dy = to.y - from.y;
-    const midpointX = Math.max(19, Math.min(stage.clientWidth - 19, from.x + dx * .33 + side));
+    const midpointX = Math.max(19, Math.min(layer.clientWidth - 19, from.x + dx * .33 + side));
     const flight = animate(spark, [
       { transform: "translate(0,0) scale(.25)", opacity: .8 },
       { transform: `translate(${midpointX - from.x}px,${dy * .34 + lift}px) scale(1.07)`, opacity: 1, offset: .36 },
@@ -239,8 +239,8 @@ help.addEventListener("toggle", () => {
   else for (const animation of halo.getAnimations()) animation.cancel();
 });
 
-const logoModes = ["tutor", "simple", "woven", "solid", "energy"];
-const logoLabels = ["Pont-tuteur", "Pont simple", "Pont tissé", "Logo noir", "Pont bleu"];
+const logoModes = ["sparkie", "tutor", "simple", "woven", "solid", "energy"];
+const logoLabels = ["Sparkie bleu", "Pont-tuteur", "Pont simple", "Pont tissé", "Logo noir", "Pont bleu"];
 let logoMode = 0;
 el("logo-mode").addEventListener("click", () => {
   const mark = el("mark");
@@ -272,6 +272,7 @@ for (const [form, field] of [["guiding-form", "guiding-idea"], ["beacon-form", "
     if (!idea) return;
     el("guiding-idea").value = idea;
     el("beacon-guiding-idea").value = idea;
+    confirmSupport("idea", idea);
     el("guiding-note").textContent = "Ton idée directrice : « " + idea + " »";
     el("beacon-note").textContent = "Ton idée directrice : « " + idea + " »";
     el("direction-choices").hidden = false;
@@ -285,6 +286,7 @@ directionButtons.forEach(button => button.addEventListener("click", () => {
   balanceScene.dataset.direction = direction;
   for (const choice of directionButtons) choice.setAttribute("aria-pressed", String(choice === button));
   el("direction-note").textContent = directions[direction];
+  confirmSupport("direction", button.textContent.trim());
 }));
 
 el("growth-plan").addEventListener("submit", event => {
@@ -306,6 +308,9 @@ el("growth-plan").addEventListener("submit", event => {
     item.previousElementSibling.hidden = !value;
   }
   el("growth-summary").hidden = false;
+  const means = data.get("means").trim();
+  const singleBackupDevice = data.has("critical") && data.get("backup") === "one-device";
+  confirmSupport("plan", [values[0], values[1], data.get("milestones").trim(), means].filter(Boolean).join(" · "), Boolean(means), singleBackupDevice);
 });
 
 let nextFacet = "lantern";
@@ -339,4 +344,101 @@ toolButtons.forEach(button => button.addEventListener("click", () => {
   for (const choice of toolButtons) choice.setAttribute("aria-pressed", String(choice === button));
   el("tool-explanation").textContent = toolExplanations[button.dataset.lesson];
   el("lesson-form").hidden = false;
+}));
+
+const emptySupports = {
+  idea: "À poser avec Le Phare.",
+  direction: "À choisir avec Le Guide.",
+  plan: "À préparer avec La Pousse."
+};
+const supports = {};
+let pendingMapSupport;
+let planHasMeans = false;
+let planNeedsBackup = false;
+
+function lightSupport(node) {
+  node.classList.remove("constructing");
+  if (reduced.matches) return;
+  void node.offsetWidth;
+  node.classList.add("constructing");
+}
+
+function renderSupports() {
+  for (const [support, emptyText] of Object.entries(emptySupports)) {
+    const active = Boolean(supports[support]);
+    document.querySelector('[data-span="' + support + '"]').classList.toggle("built", active);
+    document.querySelector('[data-map="' + support + '"]').classList.toggle("built", active);
+    el("map-" + support).textContent = supports[support] || emptyText;
+  }
+  const missingMeans = Boolean(supports.idea && supports.direction && !planHasMeans);
+  const gap = el("map-gap");
+  const missingSupport = planNeedsBackup || missingMeans;
+  gap.hidden = !missingSupport;
+  gap.textContent = planNeedsBackup
+    ? "Appui fragile. Tu comptes sur un seul appareil pour un travail important. Prévois une copie sur un support séparé et vérifie que tu peux la restaurer."
+    : missingMeans ? "Appui à préciser. De quel lieu, outil ou moyen as-tu besoin pour avancer ?" : "";
+  document.querySelector('[data-span="plan"]').classList.toggle("needs-support", missingSupport);
+  const count = Object.keys(supports).length;
+  const progress = count === 0 ? "En attente d’un premier appui." : count + (count === 1 ? " repère posé sur 3." : " repères posés sur 3.");
+  el("journey-status").textContent = progress + (planNeedsBackup ? " Sauvegarde à consolider." : missingMeans ? " Moyens à préciser." : "");
+  document.querySelector(".mini-sprout").classList.toggle("growing", Boolean(supports.idea));
+  document.querySelector(".mini-sprout").classList.toggle("supported", Boolean(supports.idea && planHasMeans && !planNeedsBackup));
+}
+
+function confirmSupport(support, text, hasMeans = false, needsBackup = false) {
+  if (supports[support] === text && (support !== "plan" || (planHasMeans === hasMeans && planNeedsBackup === needsBackup))) return;
+  if (support === "idea" && supports.idea) {
+    delete supports.direction;
+    delete supports.plan;
+    planHasMeans = false;
+    planNeedsBackup = false;
+  }
+  if (support === "direction" && supports.direction) {
+    delete supports.plan;
+    planHasMeans = false;
+    planNeedsBackup = false;
+  }
+  if (support === "plan") {
+    planHasMeans = hasMeans;
+    planNeedsBackup = needsBackup;
+  }
+  supports[support] = text;
+  renderSupports();
+  lightSupport(document.querySelector('[data-span="' + support + '"]'));
+  if (el("journey-view").hidden) pendingMapSupport = support;
+  else void animateMapSupport(support);
+}
+
+async function animateMapSupport(support) {
+  if (reduced.matches) return;
+  const map = document.querySelector(".journey-map");
+  const target = document.querySelector('[data-map="' + support + '"]');
+  const layer = el("map-effects");
+  const group = particles(point(document.querySelector(".map-sparkie .wisp"), "center", map), point(target, "top", map), 480, layer);
+  await Promise.allSettled(group.map(({flight}) => flight.finished));
+  const finished = group.every(({flight}) => flight.playState === "finished");
+  group.forEach(({spark}) => spark.remove());
+  if (finished && !el("journey-view").hidden) lightSupport(target);
+}
+function showJourney(open) {
+  if (el("journey-view").hidden !== !open) {
+    stopScene();
+    if (open && well.classList.contains("open") && !well.classList.contains("landed")) setExpanded(false);
+  }
+  el("workshop-view").hidden = open;
+  el("journey-view").hidden = !open;
+  el("workshop-tab").setAttribute("aria-pressed", String(!open));
+  el("journey-tab").setAttribute("aria-pressed", String(open));
+  if (open && pendingMapSupport) {
+    void animateMapSupport(pendingMapSupport);
+    pendingMapSupport = undefined;
+  }
+}
+el("workshop-tab").addEventListener("click", () => showJourney(false));
+el("journey-tab").addEventListener("click", () => showJourney(true));
+document.querySelectorAll("[data-map-go]").forEach(button => button.addEventListener("click", () => {
+  const facet = button.dataset.mapGo;
+  showJourney(false);
+  if (activeWorld === facet && well.classList.contains("open")) summon.focus();
+  else openFacet(facet);
 }));

@@ -358,3 +358,44 @@ body[data-world="ember"] .landed .torch > i, body[data-world="ember"] #help[open
 .mark.is-tutor { background: #e8eee8; }
 .mark.is-tutor .tutor { opacity: 1; transform: none; }
 .mark.is-tutor .energy { opacity: 0; transform: scale(.88); }
+.mark .logo-sparkie { position: absolute; left: 7px; top: 0; opacity: 0; transition: opacity .35s ease; }
+.mark.is-sparkie .logo-sparkie { opacity: 1; }
+.mark.is-sparkie .energy { opacity: 0; }
+.journey-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 8px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 12px; }
+.journey-strip strong { font-size: .86rem; }
+.journey-strip p { color: var(--muted); font-size: .73rem; margin: 3px 0 0; }
+.mini-bridge { position: relative; display: flex; gap: 3px; width: min(119px,32vw); padding: 12px 0 3px; }
+.mini-bridge > i:not(.mini-sprout) { position: relative; flex: 1; height: 13px; border-radius: 65% 65% 0 0; border-top: 2px solid #627d945e; border-inline: 1px solid #627d945e; }
+.mini-bridge > i.built { border-color: #9cecff; box-shadow: 0 -3px 8px #48a8ff63; }
+.mini-sprout { opacity: 0; position: absolute; left: 43%; top: 0; width: 10px; height: 8px; border-radius: 85% 13% 72% 15%; background: #a7e89a; rotate: -22deg; transform-origin: bottom; transition: opacity .3s; }
+.mini-sprout.growing { opacity: 1; }
+.journey-nav { display: flex; gap: 6px; }
+.journey-nav button { background: transparent; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: .79rem; }
+.journey-nav button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); }
+#journey-view h1 { margin: 26px 0 18px; font-size: clamp(2.2rem,7vw,4.7rem); }
+.journey-map { position: relative; display: grid; justify-items: center; gap: 18px; overflow: hidden; padding: 17px; border-radius: 22px; background: radial-gradient(ellipse at 50% 4%,#23466678,transparent 58%),var(--depth); border: 1px solid var(--line); }
+.map-sparkie { display: grid; justify-items: center; gap: 5px; font-size: .82rem; }
+.map-rails { width: 66%; height: 14px; border: 1px solid #57a8fa54; border-bottom: 0; border-radius: 15px 15px 0 0; }
+.map-nodes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; width: 100%; }
+.map-node { position: relative; background: #ffffff06; border: 1px solid var(--line); border-radius: 11px; padding: 10px; overflow: hidden; }
+.map-node.built { border-color: #53b9e88a; }
+.map-node h2 { font-size: .9rem; margin: 0 0 5px; }
+.map-node p { color: var(--muted); font-size: .76rem; margin: 0 0 8px; overflow-wrap: anywhere; }
+.map-node button { padding: 5px 8px; font-size: .69rem; }
+.constructing::after { content: ""; pointer-events: none; position: absolute; inset: 0; background: radial-gradient(circle at 30% 42%,#c2faff 0 1px,transparent 3px), radial-gradient(circle at 68% 63%,#8ce9ff 0 2px,transparent 4px), linear-gradient(110deg,transparent 7%,#50beff47 51%,transparent 84%); animation: build-arch 680ms ease-out both; }
+@keyframes build-arch { from { opacity: .8; transform: translateX(-51%) scale(.6); } to { opacity: 0; transform: translateX(18%) scale(1.11); } }
+@media (max-width: 550px) { .map-nodes {grid-template-columns: 1fr;} .map-rails { width: 2px; height: 12px; border-radius: 0; } }
+.mini-bridge > i.needs-support { border-color: #efbe76; border-style: dashed; box-shadow: none; }
+.mini-sprout.supported { box-shadow: 0 0 8px #9defaa92; scale: 1.28; transition: scale .36s ease; }
+.map-node .map-gap { color: #ffce84; }
+.mini-bridge > i.needs-support { border-color: transparent; background: none; }
+.mini-bridge > i.needs-support::before {
+  content: ""; position: absolute; inset: -2px 0 0 -1px;
+  background: linear-gradient(90deg,#9cecff,#efbe76 65%,transparent);
+  clip-path: polygon(0 26%,16% 12%,43% 0,73% 10%,69% 29%,77% 42%,66% 57%,70% 73%,54% 60%,50% 34%,34% 29%,16% 42%,0 60%);
+}
+.mini-bridge > i.needs-support::after { content: ""; position: absolute; inset: 3px -3px -4px 67%; background: radial-gradient(ellipse at 60% 100%,#050b14,transparent 71%); }
+#map-effects { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.growth-environment .backup-critical { display: flex; align-items: start; gap: 5px; }
+.growth-environment .backup-critical input { width: auto; min-width: 0; flex: none; }
+.growth-environment select { max-width: 100%; background: var(--depth); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px; font: inherit; }

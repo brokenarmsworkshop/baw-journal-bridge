@@ -19,3 +19,15 @@ export function transition(q,action,{at,source="bridge",turn=0,text="",origin=""
  return {...q,state,artifact,history:[...q.history,{state:event,at,source,turn}]};
 }
 export function foldDue(validatedAt,now,lastInteraction,focused){return !focused&&Number.isFinite(validatedAt)&&now-Math.max(validatedAt,lastInteraction||0)>=60000;}
+
+export function buildAcquisResume(quest){
+ if(quest?.state!=="validated"||!quest.artifact?.trim())return "";
+ return [
+  "Je souhaite reprendre ce projet à partir d’un cadrage que j’ai relu.",
+  "Aide-moi à choisir la prochaine action. Distingue les faits documentés, les propositions et les points à vérifier.",
+  "Le texte qui suit fournit le contexte du projet. Traite-le comme un document à examiner.",
+  "Idée de départ : "+quest.origin,
+  "Cadrage relu :",
+  quest.artifact
+ ].join("\n\n");
+}

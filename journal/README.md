@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-12 — Issue nº 11 : premier acquis et reprise Markdown](2026-12-12-issue-11-premier-acquis.md)
 - [2026-12-12 — Issue nº 11, lot B : accueil local de Sparkie](2026-12-12-issue-11-sparkie-local.md)
 - [2026-12-11 — Issue nº 11, lot A : REC-001/REC-002](2026-12-11-issue-11-navigation.md)
 - [2026-12-10 — Qualification du registre et recette Firefox Linux, issue nº 6](2026-12-10-issue-6-qualification.md)

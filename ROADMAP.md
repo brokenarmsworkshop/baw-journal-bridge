@@ -128,3 +128,5 @@ Conflits de fiche, titres obsolètes, consentement rapproché et lecture des anc
 REC-001 et REC-002 : commandes communes alignées, retour depuis l’assistance et ordre idée → dialogues → suivi. L’accueil Sparkie sur événements locaux confirmés relève du lot B. [Recette et limites](journal/2026-12-11-issue-11-navigation.md)
 
 Issue nº 11, lot B : accueil local après préparation de l’idée et aide après connexion du chat principal. Préparation et report vérifiés hors ligne. Association fournisseur et continuité vers un acquis exporté à qualifier séparément. [Recette](journal/2026-12-12-issue-11-sparkie-local.md)
+
+Issue nº 11 : premier acquis sans compte et reprise par fichier Markdown, validés sur le parcours hors ligne. [Recette et format](journal/2026-12-12-issue-11-premier-acquis.md)

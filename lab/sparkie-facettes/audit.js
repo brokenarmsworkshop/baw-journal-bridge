@@ -81,19 +81,25 @@ function setMaster() {
   if (!output) return;
   const now = context.currentTime;
   output.gain.cancelScheduledValues(now);
-  output.gain.setTargetAtTime(muted || document.hidden ? 0 : .7, now, .035);
+  output.gain.setTargetAtTime(muted || document.hidden ? 0 : .85, now, .025);
 }
 
-async function setupAudio(light = false) {
-  context ??= new AudioContext();
+async function unlockAudio() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  context ??= new Audio();
   if (!output) {
     output = context.createGain();
     output.gain.value = 0;
     output.connect(context.destination);
   }
-  await context.resume();
+  if (context.state !== "running") await context.resume();
+  if (context.state !== "running") throw new Error("Audio context is not running");
   setMaster();
-  if (music?.timer !== null && music?.light === light) return;
+}
+
+async function setupAudio(light = false) {
+  await unlockAudio();
+  if (music && music.light === light) return;
   if (music) music.stop();
   music = new SparkieMusic(context, state => {
     if (steps[stepIndex]?.id !== "pace") return;
@@ -102,25 +108,56 @@ async function setupAudio(light = false) {
     byId("audit-observation").textContent = state;
   }, scene => {
     if (steps[stepIndex]?.id === "scenes") byId("audit-observation").textContent = scene;
-  }, { output, light, volume: light ? .19 : .38 });
+  }, { output, light, volume: light ? .34 : .48 });
 }
 
-function toggleMute() {
+async function toggleMute() {
   muted = !muted;
   if (muted && steps[stepIndex]?.id === "pace") observations.add("mute");
   setMaster();
   byId("audit-mute").setAttribute("aria-pressed", String(muted));
   byId("audit-mute").textContent = muted ? "Réactiver le son" : "Couper le son";
+  const status = byId("audit-sound-status");
+  status.textContent = muted ? "Son coupé." : "";
+  if (!muted && context) {
+    try {
+      await unlockAudio();
+      if (!muted) status.textContent = "Son réactivé.";
+    } catch {
+      if (!muted) status.textContent = "Le navigateur n’a pas réactivé le son. Essaie « Tester le son ».";
+    }
+  }
 }
 
-function playAlert() {
+async function checkSound() {
+  const button = byId("audit-sound-check");
+  const status = byId("audit-sound-status");
+  if (muted) {
+    status.textContent = "Réactive le son pour entendre les deux notes.";
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "Démarrage du test sonore…";
+  try {
+    await unlockAudio();
+    if (muted) return;
+    playAlert(.14);
+    status.textContent = "Deux notes jouées. Si tu ne les entends pas, vérifie le volume de l’appareil et le son de l’onglet.";
+  } catch {
+    status.textContent = "Le navigateur n’a pas démarré le son.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function playAlert(level = .075) {
   [369, 494].forEach((frequency, index) => {
     const tone = context.createOscillator();
     const volume = context.createGain();
-    const at = context.currentTime + index * .12;
+    const at = context.currentTime + .06 + index * .15;
     tone.frequency.value = frequency;
     volume.gain.setValueAtTime(.0001, at);
-    volume.gain.exponentialRampToValueAtTime(.043, at + .028);
+    volume.gain.exponentialRampToValueAtTime(level, at + .028);
     volume.gain.exponentialRampToValueAtTime(.0001, at + .24);
     tone.connect(volume).connect(output);
     tone.onended = () => { tone.disconnect(); volume.disconnect(); };
@@ -185,6 +222,10 @@ async function runAction(action, id) {
   runningAction = true;
   const note = byId("audit-observation");
   try {
+    if (muted && ["alert", "repeat", "listen", "question", "turn", "accelerate"].includes(action)) {
+      note.textContent = "Son coupé. Réactive-le pour faire cet essai.";
+      return;
+    }
     if (action === "visual") note.textContent = "Appui fragile. Une copie sur un support séparé mérite d’être envisagée.";
     if (action === "ordinary") note.textContent = "Volet ouvert. Aucun signal d’action courante.";
     if (action === "alert" || action === "repeat") {
@@ -240,7 +281,7 @@ async function runAction(action, id) {
       music?.calm();
       note.textContent = "Retour au calme demandé.";
     }
-    if (action === "mute" && !muted) toggleMute();
+    if (action === "mute" && !muted) await toggleMute();
     if (!["alert","repeat"].includes(action)) observations.add(action);
     renderRating();
   } catch {
@@ -339,6 +380,7 @@ function goBack() {
 }
 
 byId("audit-mute").addEventListener("click", toggleMute);
+byId("audit-sound-check").addEventListener("click", checkSound);
 byId("audit-back").addEventListener("click", goBack);
 byId("audit-revisit").addEventListener("click", goBack);
 byId("audit-skip").addEventListener("click", () => record("skipped"));

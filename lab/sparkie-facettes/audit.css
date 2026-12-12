@@ -25,5 +25,20 @@
 #audit-reading summary { cursor: pointer; color: #b7eeff; }
 .audit-frame .intro { flex-wrap: wrap; }
 .audit-frame .intro .audit-privacy { flex-basis: 100%; max-width: none; font-size: .73rem; }
-.audit-navigation { margin-top: 6px; justify-content: space-between; }
-.audit-navigation #audit-skip { margin-top: 0; }
+.audit-navigation { margin-top: 6px; }
+.audit-navigation #audit-skip { margin: 0 0 0 auto; }
+
+.audit-frame .mast { grid-template-columns: minmax(0,1fr) minmax(0,auto); align-items: start; gap: 12px; }
+.audit-sound { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; }
+.audit-sound .quiet { min-height: 40px; }
+#audit-sound-status { flex-basis: 100%; max-width: 290px; margin: 0; text-align: end; color: #b7eeff; font-size: .79rem; }
+#audit-sound-status:empty { display: none; }
+@media (max-width: 480px) {
+  .audit-frame .mast { grid-template-columns: minmax(0,1fr); }
+  .audit-sound { justify-content: start; }
+  #audit-sound-status { text-align: start; }
+}
+@media (max-width: 480px) {
+  .audit-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .audit-navigation #audit-skip { grid-column: 2; margin: 0; }
+}

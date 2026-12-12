@@ -34,3 +34,9 @@ Parcours autonome de cinq essais. Avis relevé en contexte, rapport généré au
 Scénario Chromium à 320 px : cinq essais, avis progressifs, reprise après rechargement, variations du thème, retour au calme, coupure, téléchargement et transfert d’un exemple synthétique vers un stockage isolé. Le brouillon d’exemple reste hors Git. L’écoute de dix minutes, les préférences et la qualité musicale relèvent de la recette utilisateur.
 
 Vérification complémentaire : coupure et reprise du volume général mesurées pendant une écoute, retour à un avis déjà consigné, retour au même essai après rechargement et brouillon révisé distinct du premier. Les fichiers d’essai synthétiques sont hors dépôt.
+
+### Reprise du son et de la navigation
+
+Ajout d’un test de deux notes dès l’en-tête, séparé du premier exercice silencieux. Le test et la réactivation partent d’un clic. Le gain du profil léger a été relevé, et l’atelier invite à réactiver le son lorsqu’une action en dépend. Les commandes de navigation restent sur la même ligne à 320 px après passage à une grille à deux colonnes.
+
+Chromium avec interaction requise pour le démarrage audio : signal mesuré à la sortie du mixage, coupure, reprise et retour à la question précédente. Le contrôle initial de disposition a échoué à 320 px. Après correction, les vérifications passent de 320 à 1120 px sur six largeurs. Le parcours complet et le transfert synthétique ont été vérifiés en stockage isolé. L’audibilité sur l’appareil de recette reste à confirmer.

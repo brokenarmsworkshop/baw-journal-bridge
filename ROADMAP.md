@@ -130,3 +130,5 @@ REC-001 et REC-002 : commandes communes alignées, retour depuis l’assistance 
 ## Laboratoire · Facettes de Sparkie
 
 Démo autonome conservée sur une branche dédiée. Comparaison du pont simple, du pont-tuteur et de l’aplat à la taille d’une icône de barre. Prototyper les transitions selon leur déclencheur avant d’envisager une intégration. [Journal et recette](journal/2026-12-12-sparkie-facettes.md)
+
+Atelier d’écoute : test sonore depuis l’en-tête, coupure et reprise vérifiées en Chromium, retour par question sur écran étroit. Audibilité et appréciation musicale à confirmer sur l’appareil de recette.

@@ -31,3 +31,8 @@ python3 lab/sparkie-facettes/audit_server.py --records /tmp/sparkie-audit
 Le serveur n’accepte que les étapes et réponses prédéfinies. Le dossier des brouillons est hors des pages servies. Le serveur ne se connecte pas à Git. Seul un brouillon issu de la recette utilisateur doit servir de base à un rapport versé.
 
 **Couper le son** s’applique à la musique et aux signaux. **Précédent** permet de revoir un avis sans rejouer les essais déjà faits. Modifier un rapport reçu crée un nouveau brouillon identifiable.
+
+## Scènes en pistes Ogg
+
+- [Dans le souffle du Bridge](recordings/README.md) contient la scène jouable, ses six pistes Ogg et leurs crédits. Servir ce répertoire de laboratoire par HTTP, par exemple avec `python3 -m http.server 3000 --directory lab/sparkie-facettes`, puis ouvrir `http://localhost:3000/recordings/`. Aucun compte ni service externe n’est requis pour l’écoute.
+- [La graine prend corps](stems/README.md) archive la première scène scénarisée, le lecteur avec solo et le script de rendu General MIDI. Les pistes de cette première scène sont à générer localement.

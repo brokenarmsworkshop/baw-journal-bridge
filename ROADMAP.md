@@ -142,3 +142,5 @@ Atelier d’écoute : les variations modifient désormais l’arrangement sur un
 Voix du projet en simulation : jalons, instrumentation des outils, chœur des collaborateurs et accent de sauvegarde Git, sur une pulsation qui suit les interactions. Valider à l’écoute la lisibilité de l’évolution du projet avant de relier ces voix à des états réels.
 
 [Deuxième recette de l’atelier d’écoute](journal/2026-12-12-recette-ecoute-sparkie-v2.md). Les cinq essais conviennent dans le parcours. Le rendu du violoncelle synthétique reste insatisfaisant. Prototype conservé en l’état et chantier sonore en pause. Pour la reprise, explorer les cordes tenues dans une composition plus travaillée.
+
+[Scènes en pistes Ogg](journal/2026-12-12-sparkie-pistes-ogg.md). La structure du mix à partir de prises enregistrées convient en recette. Garder la synchronisation avec la carte et retravailler les voix. Passage des événements simulés aux événements réels à évaluer séparément.

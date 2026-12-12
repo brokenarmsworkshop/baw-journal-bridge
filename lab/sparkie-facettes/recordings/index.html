@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dans le souffle du Bridge · Sparkie</title>
+<link rel="stylesheet" href="../stems/scene.css"><script defer src="player.js"></script></head>
+<body><main>
+<header><img src="../sparkie-blue.png" alt=""><span>Journal Bridge</span><a href="../stems/">Premier essai</a></header>
+<h1>Dans le <em>souffle du Bridge</em></h1>
+<p>Une boucle de 24 secondes tirée de prises enregistrées. Fais évoluer le projet et lance une tâche en fond sans interrompre la musique.</p>
+<div class="transport"><button type="button" id="play">Entrer dans l’écoute</button></div>
+<p id="status" role="status"></p>
+<section id="map" aria-label="Carte du projet">
+<ol><li data-built>La graine</li><li id="base">Appuis confirmés</li><li id="work">Agent au travail</li></ol>
+<div class="caption"><strong id="event">Projet naissant. Aucune tâche active.</strong>
+<p>Sauvegardes simulées <output id="saves">0</output></p></div>
+</section>
+<label class="progress">Dans la boucle <progress id="progress" max="24" value="0"></progress></label>
+<div class="transport" aria-label="Faire évoluer la scène">
+<button type="button" id="grow" aria-pressed="false">Confirmer les appuis</button>
+<button type="button" id="human" aria-pressed="true">Voix humaine</button>
+<button type="button" id="gesture" aria-pressed="false">Activité soutenue</button>
+<button type="button" id="agent" aria-pressed="false">Lancer une tâche</button>
+<button type="button" id="save">Simuler une sauvegarde</button>
+</div>
+<details><summary>Pistes Ogg et crédits</summary>
+<ul>
+<li><a href="air.ogg" download>Vent et feuilles</a> d’après Gravity Sound, montage en boucle. <a href="https://commons.wikimedia.org/wiki/File:Leaves_in_the_wind_(Gravity_Sound).wav">Source</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+<li><a href="human.ogg" download>Voix</a> d’après PSsoundproject, découpée et réaccordée. <a href="https://commons.wikimedia.org/wiki/File:Woman_humming_a_nondescript_tune.wav">Source, CC0</a></li>
+<li><a href="supports.ogg" download>Appuis</a>, <a href="agent.ogg" download>Agent</a>, <a href="gestures.ogg" download>Percussions</a> et <a href="ending.ogg" download>Résolution</a> joués à partir d’échantillons VSCO 2 CE. <a href="https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e">Source, CC0</a></li>
+</ul></details>
+</main></body></html>

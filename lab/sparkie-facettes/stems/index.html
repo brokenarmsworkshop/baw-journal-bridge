@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La graine prend corps · Sparkie</title>
+<link rel="stylesheet" href="scene.css"><script defer src="scene.js"></script></head>
+<body><main>
+<header><img src="../sparkie-blue.png" alt=""><span>Journal Bridge</span><a href="../audit.html">Atelier d’écoute</a></header>
+<h1>La graine <em>prend corps</em></h1>
+<p>Une scène de 42 secondes. Écoute le projet grandir, puis isole les pistes pour entendre ce que chacune raconte.</p>
+<div class="transport">
+<button id="play" type="button">Écouter la scène</button>
+<button id="stop" type="button" disabled>Recommencer</button>
+<button id="blind" type="button" aria-pressed="false">Masquer la carte</button>
+</div>
+<p id="status" role="status"></p>
+<section id="map" aria-label="Carte du projet">
+<ol>
+<li data-chapter="seed">La graine</li><li data-chapter="base">Les appuis</li>
+<li data-chapter="work">Le travail</li><li data-chapter="growth">La travée achevée</li>
+</ol>
+<div class="caption"><strong id="event">Le projet attend sa première note.</strong>
+<p>Enregistrements <output id="local">0</output> · Versements Git <output id="git">0</output> · Tâches en cours <output id="tasks">0</output></p></div>
+</section>
+<label class="progress">Position <progress id="progress" max="42" value="0"></progress><span id="time">0 / 42 s</span></label>
+<section aria-labelledby="stems-title"><h2 id="stems-title">Pistes séparées</h2>
+<p>Décoche une piste pour la retirer. « Solo » permet de l’entendre seule.</p>
+<div id="stems"></div></section>
+<footer>Composition originale de démonstration. Instruments échantillonnés via FluidSynth et TimGM6mb.</footer>
+</main></body></html>

@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-12 — Pistes Ogg et recette de la scène sonore Sparkie](2026-12-12-sparkie-pistes-ogg.md)
 - [2026-12-12 — Deuxième recette de l’atelier d’écoute et pause du chantier sonore](2026-12-12-recette-ecoute-sparkie-v2.md)
 - [2026-12-12 — Recette utilisateur de l’atelier d’écoute de Sparkie](2026-12-12-recette-ecoute-sparkie.md)
 - [2026-12-12 — Démo des facettes de Sparkie, icône, arrangements et voix du projet](2026-12-12-sparkie-facettes.md)

@@ -138,3 +138,5 @@ Atelier d’écoute : test sonore depuis l’en-tête, coupure et reprise vérif
 Nouvel essai sonore du laboratoire : corde pincée, violoncelle de synthèse lié au tempo et motifs distincts pour quatre actions. Évaluer la reconnaissance des motifs et la lisibilité de l’accélération à l’oreille.
 
 Atelier d’écoute : les variations modifient désormais l’arrangement sur une pulsation commune. Réécouter les changements de rythme, d’articulation et d’harmonie pour vérifier leur lisibilité.
+
+Voix du projet en simulation : jalons, instrumentation des outils, chœur des collaborateurs et accent de sauvegarde Git, sur une pulsation qui suit les interactions. Valider à l’écoute la lisibilité de l’évolution du projet avant de relier ces voix à des états réels.

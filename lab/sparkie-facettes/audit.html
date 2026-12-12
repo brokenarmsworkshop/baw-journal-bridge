@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier d’écoute · Journal Bridge</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="audit.css?v=2">
-<script defer src="music.js?v=4"></script><script defer src="audit.js?v=4"></script></head>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="audit.css?v=5">
+<script defer src="music.js?v=5"></script><script defer src="audit.js?v=5"></script></head>
 <body data-world="amethyst">
 <div class="frame audit-frame">
 <header class="mast"><a class="brand icon-back" href="./"><img src="sparkie-blue.png" alt=""><span>Journal Bridge</span></a><div class="audit-sound">
@@ -20,6 +20,21 @@
 <h2 id="audit-step-title" tabindex="-1"></h2>
 <p id="audit-prompt"></p>
 <div id="audit-actions" class="audit-actions"></div>
+<details id="audit-project" hidden>
+<summary>Écouter les voix du projet</summary>
+<p>Fais grandir ce projet fictif. La bande-son fait entendre ses outils, ses jalons et les personnes qui l’entourent.</p>
+<label>GitHub · corde pincée
+<select id="audit-github"><option value="0">Absent</option><option value="0.5">En appui</option><option value="1">Au premier plan</option></select>
+</label>
+<label>ChatGPT · flûte
+<select id="audit-chatgpt"><option value="0">Absent</option><option value="0.5">En appui</option><option value="1">Au premier plan</option></select>
+</label>
+<label>Collaborateurs · chœur de fond
+<select id="audit-choir"><option value="0">0 · en solo</option><option value="0.3">3 · petit groupe</option><option value="1">10 · chœur</option></select>
+</label>
+<div class="audit-actions"><button type="button" id="audit-save-git">Simuler une sauvegarde Git</button><button type="button" id="audit-milestone">Simuler un jalon atteint</button></div>
+<p id="audit-project-status" role="status">Projet naissant.</p>
+</details>
 <p id="audit-observation" role="status"></p><small id="audit-clock" hidden></small>
 <details id="audit-reading" hidden><summary>Lire pendant l’écoute</summary>
 <p>Le Bridge part de ce que tu veux accomplir. Le Phare garde cette idée visible pendant que tu compares deux façons de t’y prendre.</p>

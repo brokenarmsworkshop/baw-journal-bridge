@@ -31,6 +31,11 @@ class SparkieMusic {
     this.master.connect(output);
     this.bus = light ? this.master : this.createRoom();
     this.pulses = [];
+    this.projectVoices = { github: 0, chatgpt: 0, choir: 0 };
+    this.voiceMix = { github: 0, chatgpt: 0, choir: 0 };
+    this.projectStage = 1;
+    this.stageMix = 1;
+    this.gitBeats = 0;
     this.beat = 0;
     this.tempo = 68;
     this.nextBeat = 0;
@@ -64,6 +69,9 @@ class SparkieMusic {
     this.pulses = [];
     this.tempo = 68;
     this.beat = 0;
+    this.stageMix = this.projectStage;
+    this.gitBeats = 0;
+    this.voiceMix = { ...this.projectVoices };
     this.nextBeat = now + .06;
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setTargetAtTime(this.volume, now, .11);
@@ -135,6 +143,18 @@ class SparkieMusic {
     tone.stop(at + length + .01);
   }
 
+  setProjectVoices(voices) {
+    this.projectVoices = voices;
+  }
+
+  setProjectStage(stage) {
+    this.projectStage = stage;
+  }
+
+  markGitSave() {
+    this.gitBeats = 4;
+  }
+
   publishState(state) {
     if (this.state === state) return;
     this.state = state;
@@ -157,7 +177,12 @@ class SparkieMusic {
         const target = scene === this.scene ? 1 : 0;
         this.sceneMix[scene] += (target - this.sceneMix[scene]) * .38;
       }
+      for (const voice of Object.keys(this.voiceMix)) {
+        this.voiceMix[voice] += (this.projectVoices[voice] - this.voiceMix[voice]) * .36;
+      }
+      this.stageMix += (this.projectStage - this.stageMix) * .27;
       this.playBeat(this.beat, this.nextBeat, duration, intensity);
+      this.gitBeats = Math.max(0, this.gitBeats - 1);
       if (this.sceneBeats > 0) {
         this.sceneBeats -= 1;
         if (this.sceneBeats === 0) this.setScene("dream");
@@ -184,22 +209,23 @@ class SparkieMusic {
     }
     const count = position % 4;
     const { dream, question, turn, fragile } = this.sceneMix;
+    const density = Math.max(this.stageMix, question * .55, turn, fragile * .6, intensity * .8);
     if (count === 0) {
       this.note(chord[0], at, duration * (1.65 + fragile), .12, "sine");
-      this.note(chord[1], at + duration * .08, duration * 1.12, .057 * (1 - fragile * .6), "triangle");
-      this.note(chord[2], at + duration * .14, duration * 1.6, .039 * (1 - fragile * .65), "sine");
+      this.note(chord[1], at + duration * .08, duration * 1.12, .057 * density * (1 - fragile * .6), "triangle");
+      this.note(chord[2], at + duration * .14, duration * 1.6, .039 * density * (1 - fragile * .65), "sine");
     }
 
     if (count === 0 || (count === 2 && turn + intensity > .26)) {
       const bass = count === 0 ? chord[0] : chord[1];
       this.bowedBass(bass, at + duration * .05, duration * (1.72 + fragile * .85 - intensity * .44),
-        .105 + fragile * .06 + turn * .025, 510 + turn * 340 - fragile * 155);
+        .105 * (.15 + density * .85) + fragile * .06 + turn * .025, 510 + turn * 340 - fragile * 155);
     }
 
     const pitch = phrase[position];
-    if (pitch !== null) {
+    if (pitch !== null && (count === 0 || count === 2 || density > .2)) {
       const start = at + duration * question * (count % 2 === 0 ? .03 : .23);
-      this.note(pitch, start, duration * (.85 - question * .42 - turn * .25), .14, "sine");
+      this.note(pitch, start, duration * (.85 - question * .42 - turn * .25), .09 + density * .05, "sine");
       this.note(pitch + 12, start, duration * .25, .024 * (1 - fragile * .85), "sine");
     }
 
@@ -207,10 +233,28 @@ class SparkieMusic {
     const pluck = (pitch, offset, length, level) => {
       if (level > .008) this.pluck(pitch, at + duration * offset, duration * length, level);
     };
-    if (count === 0) pluck(chord[1] + 12, .18, .54, dream * .07);
+    if (count === 0) pluck(chord[1] + 12, .18, .54, dream * density * .07);
     if (count % 2 === 1) pluck(chord[2] + 12, .57, .34, question * .18);
     pluck(chord[count % chord.length] + 12, 0, .38, turn * .15);
     pluck(chord[(count + 1) % chord.length] + 12, .49, .28, turn * .13 + intensity * .15);
+    const { github, chatgpt, choir } = this.voiceMix;
+    const saved = this.gitBeats / 4;
+    if (saved > 0) pluck(chord[count % chord.length] + 12, 0, .54, saved * .16);
+    if (choir > .025 && count === 0) {
+      // Stagger the chord and let its quiet upper partials bloom behind the theme.
+      chord.forEach((pitch, index) => {
+        const entry = at + duration * (.08 + index * .12);
+        this.note(pitch + 12, entry, duration * 3.65, choir * .052, "triangle", undefined, .38);
+        this.note(pitch + 24, entry + .04, duration * 3.32, choir * .024, "sine", undefined, .47);
+      });
+    }
+    if (github > .025 && (count === 0 || count === 3)) {
+      pluck(chord[count === 0 ? 0 : 1] + 12, .53, .36, github * .13);
+    }
+    if (chatgpt > .025 && count === 1) {
+      this.note(chord[2] + 24, at + duration * .29, duration * 1.24, chatgpt * .084, "sine", undefined, .12);
+      this.note(chord[2] + 36, at + duration * .29, duration * .85, chatgpt * .014, "sine", undefined, .13);
+    }
     const wood = Math.max(turn * .072, intensity * .085) * (1 - fragile);
     if (wood > .012 && count % 2 === 1) {
       this.note(72, at + duration * .04, .075, wood, "triangle", 59, .004);

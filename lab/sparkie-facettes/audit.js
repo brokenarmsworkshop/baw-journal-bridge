@@ -57,6 +57,7 @@ let reportText;
 let transferPending = false;
 let reportReference = draft.reference || "";
 let runningAction = false;
+let projectStage = 0;
 
 function saveProgress() {
   try {
@@ -122,7 +123,10 @@ async function toggleMute() {
   if (!muted && context) {
     try {
       await unlockAudio();
-      if (!muted) status.textContent = "Son réactivé.";
+      if (!muted) {
+        status.textContent = "Son réactivé.";
+        if (steps[stepIndex]?.id === "scenes" && byId("audit-project").open) void updateProjectVoices();
+      }
     } catch {
       if (!muted) status.textContent = "Le navigateur n’a pas réactivé le son. Essaie « Tester le son ».";
     }
@@ -172,6 +176,8 @@ function stopExercise() {
   activityTimer = undefined;
   listenTimer = undefined;
   music?.stop();
+  music?.setProjectVoices({ github: 0, chatgpt: 0, choir: 0 });
+  music?.setProjectStage(1);
   if (output) {
     const now = context.currentTime;
     output.gain.cancelScheduledValues(now);
@@ -207,6 +213,13 @@ function renderStep() {
   renderRating();
   byId("audit-clock").hidden = true;
   byId("audit-reading").hidden = step.id !== "light";
+  byId("audit-project").hidden = step.id !== "scenes";
+  byId("audit-project").open = false;
+  byId("audit-github").value = "0";
+  byId("audit-chatgpt").value = "0";
+  byId("audit-choir").value = "0";
+  byId("audit-project-status").textContent = "Projet naissant.";
+  projectStage = 0;
   byId("audit-back").hidden = stepIndex === 0;
   byId("audit-actions").replaceChildren(...step.actions.map(([action, label]) => {
     const button = document.createElement("button");
@@ -215,6 +228,28 @@ function renderStep() {
     button.addEventListener("click", () => void runAction(action, step.id));
     return button;
   }));
+}
+
+async function updateProjectVoices({ gitSave = false } = {}) {
+  const note = byId("audit-observation");
+  if (muted) {
+    note.textContent = "Son coupé. Réactive-le pour entendre les voix du projet.";
+    return;
+  }
+  try {
+    await setupAudio();
+    if (steps[stepIndex]?.id !== "scenes") return;
+    music.setProjectStage(projectStage);
+    music.start();
+    music.setProjectVoices({
+      github: Number(byId("audit-github").value),
+      chatgpt: Number(byId("audit-chatgpt").value),
+      choir: Number(byId("audit-choir").value)
+    });
+    if (gitSave) music.markGitSave();
+  } catch {
+    note.textContent = "Le son n’a pas pu démarrer.";
+  }
 }
 
 async function runAction(action, id) {
@@ -382,6 +417,28 @@ function goBack() {
 
 byId("audit-mute").addEventListener("click", toggleMute);
 byId("audit-sound-check").addEventListener("click", checkSound);
+for (const voice of ["github", "chatgpt", "choir"]) {
+  byId("audit-" + voice).addEventListener("change", () => void updateProjectVoices());
+}
+byId("audit-project").querySelector("summary").addEventListener("click", () => {
+  if (!byId("audit-project").open) void updateProjectVoices();
+});
+byId("audit-save-git").addEventListener("click", () => {
+  byId("audit-project-status").textContent = "Sauvegarde Git simulée.";
+  void updateProjectVoices({ gitSave: true });
+});
+byId("audit-milestone").addEventListener("click", () => {
+  projectStage = Math.min(1, projectStage + .5);
+  byId("audit-project-status").textContent = projectStage < 1 ? "Premier jalon atteint." : "Projet établi.";
+  void updateProjectVoices();
+});
+document.addEventListener("click", event => {
+  if (!event.isTrusted || muted || !["scenes", "pace"].includes(steps[stepIndex]?.id)) return;
+  if (event.target.closest("#audit-actions button, #audit-project button, #audit-project summary")) music?.activity();
+});
+document.addEventListener("change", event => {
+  if (event.isTrusted && !muted && event.target.closest("#audit-project select")) music?.activity();
+});
 byId("audit-back").addEventListener("click", goBack);
 byId("audit-revisit").addEventListener("click", goBack);
 byId("audit-skip").addEventListener("click", () => record("skipped"));

@@ -58,3 +58,9 @@ Dans l’atelier, le thème conserve sa mélodie et sa position dans la mesure q
 Le thème complet se déploie sur seize mesures. La musique poursuit la phrase à faible densité sans interaction, y compris au retour d’une cadence soutenue. Des frappes de bois de synthèse prennent place sur la pulsation lorsque l’arrangement se densifie. La basse, les cordes pincées, la mélodie et les percussions suivent le même compteur.
 
 Vérifié en Chromium : les cinq essais, le contrôle du son et le transfert du rapport de test. Vérifié sur le moteur : conservation d’une variation pendant plus d’un cycle complet, fondu de sortie et continuité sur 71 temps. La reconnaissance des états et le caractère organique du rendu restent à évaluer à l’écoute.
+
+### La musique du projet
+
+Le volet de simulation s’ouvre sur un projet naissant avec de grands espaces dans le thème. Les jalons densifient l’arrangement. GitHub, ChatGPT et les collaborateurs ont chacun une voix dans la même mesure : corde pincée, flûte et chœur synthétique. Le chœur devient plus présent entre le petit groupe et dix collaborateurs. Une sauvegarde Git simulée fait ressortir les cordes pendant quatre temps. Les actions dans l’atelier nourrissent le tempo, puis le thème retrouve sa pulsation calme quand l’activité cesse.
+
+La simulation utilise uniquement les commandes de l’atelier. Vérifié en Chromium à 320 px : départ clairsemé, entrée des voix, montée et retour du tempo, accent Git temporaire, progression des jalons et continuité de la pulsation. Le parcours des cinq essais et le rapport de test passent. L’identité sonore des voix reste à valider à l’écoute.

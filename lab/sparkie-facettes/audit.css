@@ -21,8 +21,8 @@
 [hidden] { display: none !important; }
 @media (max-width: 650px) { .audit-layout { grid-template-columns: minmax(0,1fr); gap: 11px; } #audit-progress li:not([aria-current]) { display: none; } }
 #audit-clock { display: block; color: #b7eeff; margin: 0 0 8px; }
-#audit-reading { margin: 0 0 10px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font-size: .82rem; }
-#audit-reading summary { cursor: pointer; color: #b7eeff; }
+#audit-reading, #audit-project { margin: 0 0 10px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font-size: .82rem; }
+#audit-reading summary, #audit-project summary { cursor: pointer; color: #b7eeff; }
 .audit-frame .intro { flex-wrap: wrap; }
 .audit-frame .intro .audit-privacy { flex-basis: 100%; max-width: none; font-size: .73rem; }
 .audit-navigation { margin-top: 6px; }
@@ -42,3 +42,7 @@
   .audit-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .audit-navigation #audit-skip { grid-column: 2; margin: 0; }
 }
+
+#audit-project { margin-top: 12px; }
+#audit-project label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-block: 8px; }
+#audit-project select { color-scheme: dark; font: inherit; padding: 5px; }

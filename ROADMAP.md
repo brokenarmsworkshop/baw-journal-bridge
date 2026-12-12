@@ -132,3 +132,5 @@ Issue nº 11, lot B : accueil local après préparation de l’idée et aide apr
 Issue nº 11 : premier acquis sans compte et reprise par fichier Markdown, validés sur le parcours hors ligne. [Recette et format](journal/2026-12-12-issue-11-premier-acquis.md)
 
 [Continuité et pérennité des productions](docs/CONTINUITE-PRODUCTIONS.md) devient une exigence du Bridge. La consigne IA, les états visibles dans l’interface et la vérification technique des fichiers sont trois chantiers reliés. Le parcours portable hors ligne constitue le premier jalon.
+
+[Parcours sans compte et carte des choix](journal/2026-12-12-issue-11-parcours-invite.md) : étape suivante, distinction des alternatives et jalon de reprise par fichier. L’accès invité au fournisseur reste à qualifier.

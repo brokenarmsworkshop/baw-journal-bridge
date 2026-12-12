@@ -65,3 +65,9 @@ body:has(.discovery-rail.rail-folded:not([hidden])) main{padding-inline-start:45
 @media(prefers-reduced-motion:reduce){
  #bridge-about[open]>.bridge-brand::before,#bridge-about[open]>.bridge-intro{animation:none}
 }
+
+.guest-map,.guest-map ul{list-style:none;padding-inline-start:12px}
+.guest-map li{margin-block:8px;padding:5px 8px;border-inline-start:2px solid var(--line);overflow-wrap:anywhere}
+.guest-map li[aria-current=step]{border-inline-start-color:var(--gold);background:var(--card)}
+.guest-map p{margin-block:4px 0}
+.guest-indicator{display:inline-block;padding:1px 5px;border:1px solid var(--line);border-radius:8px;font-size:.85em}

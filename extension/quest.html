@@ -21,7 +21,7 @@
 <section class="panel" id="idea-panel"><details id="idea-fold"><summary class="idea-start"><span id="idea-heading">Commencer par mon idée</span><span id="idea-excerpt"></span></summary><div id="idea-content">
 <label for="idea">Qu’aimeriez-vous réaliser ?</label><textarea id="idea" rows="5" maxlength="4000" placeholder="J’aimerais…"></textarea>
 <button id="prepare" class="primary" disabled>Préparer mon idée</button>
-<details><summary>Fichier de parcours</summary>
+<details id="journey-file-fold"><summary>Fichier de parcours</summary>
 <p class="hint">Le fichier contient votre idée, votre cadrage et les notes de ce parcours en clair. Vous pouvez l’ouvrir dans un Bridge sans brouillon en cours.</p>
 <button id="journey-export" class="secondary" type="button" disabled>Exporter le parcours Markdown</button>
 <label for="journey-file">Rouvrir un parcours Markdown</label>
@@ -49,6 +49,39 @@
 </details>
 </section>
 
+<section class="panel" id="guest-journey" hidden aria-labelledby="guest-title">
+<details id="guest-fold"><summary id="guest-title">Avancer sans compte</summary>
+<p class="hint">L’accès invité dépend du service. Le Bridge ne connaît pas votre quota ni votre formule.</p>
+<button id="guest-copy" type="button" class="secondary">Copier une consigne courte</button>
+<button id="guest-open" type="button" class="quiet">Ouvrir ChatGPT sans injection</button>
+<label for="guest-access">Que voyez-vous dans le chat ?</label>
+<select id="guest-access">
+<option value="">Accès à vérifier</option>
+<option value="guest">Je peux écrire sans compte</option>
+<option value="login">Le site me demande de me connecter</option>
+<option value="limit">Une limite est affichée</option>
+<option value="unavailable">Le chat ne répond pas</option>
+</select>
+<p id="guest-limit" class="hint" role="status"></p>
+<p><strong id="guest-milestone"></strong><br><span id="guest-next"></span></p>
+<details id="guest-map"><summary>Carte du parcours</summary>
+<ol class="guest-map" aria-label="Chemins et conditions de reprise">
+<li id="guest-map-idea"><strong>Idée préparée</strong></li>
+<li id="guest-map-path">
+<ul aria-label="Deux façons de faire avancer l’idée">
+<li><strong>Chat invité</strong> <span class="guest-indicator">Alternative</span><p class="hint">Demander un regard extérieur si le site vous laisse écrire.</p></li>
+<li><strong>Cadrage local</strong> <span class="guest-indicator">Alternative</span><p class="hint">Écrire le premier essai, même lorsque le chat est indisponible.</p></li>
+</ul>
+</li>
+<li id="guest-map-review"><strong>Objectif, premier geste, signe de réussite</strong> <span class="guest-indicator">Très utile</span><p class="hint">Préciser ce que l’essai doit permettre d’observer.</p></li>
+<li id="guest-map-file"><strong>Exporter et garder le fichier</strong> <span class="guest-indicator">Indispensable pour reprendre par fichier</span><p class="hint">Cette étape compte si vous voulez rouvrir le parcours après la session Firefox.</p></li>
+<li id="guest-map-restore"><strong>Rouvrir le parcours</strong><p class="hint">Vérifier que le fichier restitue l’idée et l’acquis relu.</p></li>
+</ol>
+</details>
+<button id="guest-outline" class="secondary" type="button">Préparer un cadrage à compléter</button>
+<button id="guest-save" class="secondary" type="button">Voir le fichier de parcours</button>
+</details>
+</section>
 <section class="panel" id="sparkie-local" hidden aria-labelledby="sparkie-local-title">
 <strong id="sparkie-local-title">Sparkie</strong>
 <p class="hint" id="sparkie-local-message" role="status"></p>

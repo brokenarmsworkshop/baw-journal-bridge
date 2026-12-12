@@ -7,6 +7,12 @@ An independent Firefox extension by [Broken Arms Workshop](https://github.com/br
 
 [![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](ROADMAP.md) · [Français](docs/README.fr.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
+## Sparkie and the bridge that supports your idea
+
+The Bridge aims to make developing an idea playful and welcoming. As the project grows, its bridge takes shape around the idea. Each support represents something that helps the project move forward, such as a clarified decision, a first experiment, or a journal entry that makes the work easy to pick up.
+
+Sparkie welcomes you and offers guidance when invited. The goal is to introduce tools when they can help, and explain what each option offers, what access or data it needs, its limits, and other ways to proceed. You choose which tools to enable and when. Sparkie’s guided experience is experimental. [Sparkie lab](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/lab-sparkie-facettes/lab/sparkie-facettes)
+
 ## Why?
 
 When a project spans multiple AI conversations, decisions and handoffs can get lost. Keep a single source of truth in Git, associate each conversation with a role, and move between agents without losing context.

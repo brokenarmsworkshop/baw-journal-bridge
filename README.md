@@ -1,4 +1,4 @@
-# BAW Journal Bridge
+<h1><img src="docs/assets/sparkie-blue.png" width="48" height="48" alt=""> BAW Journal Bridge</h1>
 
 **One journal to coordinate them all.**  
 *Un journal pour les coordonner tous.*

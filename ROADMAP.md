@@ -79,3 +79,5 @@ Capitaliser les pratiques de cadrage, autorisations, continuité jusqu'au résul
 La fiche présente le pont qui se construit autour de l’idée, l’accompagnement facultatif de Sparkie et les informations qui doivent éclairer chaque choix d’outil. Le laboratoire reste le lieu d’expérimentation. [Journal](journal/2026-12-12-fiche-publique-sparkie.md)
 
 [État public au 12 décembre](journal/2026-12-12-etat-public-bridge.md) : archive de l’extension, correctifs en validation et prototypes de laboratoire, avec des preuves et limites distinctes.
+
+[Logo public Sparkie](journal/2026-12-12-logo-public-sparkie.md) : le feu follet bleu introduit les README français et anglais.

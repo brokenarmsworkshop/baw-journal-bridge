@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-12 — Logo Sparkie en tête de la fiche publique](2026-12-12-logo-public-sparkie.md)
 - [2026-12-12 — État d’avancement public du Bridge](2026-12-12-etat-public-bridge.md)
 - [2026-12-12 — Fiche publique et présentation de Sparkie](2026-12-12-fiche-publique-sparkie.md)
 - [2026-12-12 — Retour d'expérience collaboration IA](2026-12-12-rex-collaboration-ia.md)

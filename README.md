@@ -7,6 +7,12 @@ An independent Firefox extension by [Broken Arms Workshop](https://github.com/br
 
 [![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](ROADMAP.md) · [Français](docs/README.fr.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
+## Try the Bridge concept
+
+Start with a fictional idea, choose a first experiment, and prepare a handoff for a second conversation. The standalone demo runs in your browser and uses sample data. [Demo source and launch instructions](demo/README.md)
+
+The [Sparkie lab](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/lab-sparkie-facettes/lab/sparkie-facettes) explores a project map, optional guidance and sound built from separate audio tracks.
+
 ## Why?
 
 When a project spans multiple AI conversations, decisions and handoffs can get lost. Keep a single source of truth in Git, associate each conversation with a role, and move between agents without losing context.

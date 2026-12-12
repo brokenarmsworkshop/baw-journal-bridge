@@ -13,3 +13,5 @@ Vérifié en Chromium à 320 px : saisie et exemple, deux retours Sparkie, modif
 La visite de dix écrans présente le concept avant l’essai. La démo prolonge le parcours jusqu’au résultat observé et à une prochaine vérification. Pour le carnet fictif, Sparkie distingue un trajet qui s’affiche hors ligne des repères qui disparaissent après redémarrage. La reprise permet également de basculer du plein écran à un volet voisin d’un chat simulé. Le mobile présente les deux surfaces en pile.
 
 Vérifié en Chromium : dix écrans et navigation arrière, passage à l’essai, position du volet sur grand écran, contenu de la reprise, bilan fictif, observation libre et disposition à 320 px.
+
+Le carnet de balades fictif est maintenant manipulable dans l’essai. L’expérience reproduit un trajet disponible hors connexion et un repère éphémère. Le fait observé alimente le bilan et la prochaine vérification. Vérifié en Chromium : mode avion simulé, ouverture du trajet, ajout puis disparition du repère, reprise du constat, parcours avec une autre idée et disposition à 320 px.

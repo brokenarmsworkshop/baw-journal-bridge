@@ -43,3 +43,9 @@ textarea { display: block; width: 100%; margin: 8px 0 14px; padding: 10px; font:
   ol { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .with-sidebar { grid-template-columns: minmax(0,1fr); }
 }
+
+#notebook { background: #102430; border: 1px solid #548794; border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+#notebook h3 { margin: 0; }
+#route { margin-block: 12px; }
+#notebook button:disabled { opacity: .55; cursor: default; }
+#notebook-status:empty { display: none; }

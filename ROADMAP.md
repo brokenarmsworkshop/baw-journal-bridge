@@ -78,4 +78,4 @@ Capitaliser les pratiques de cadrage, autorisations, continuité jusqu'au résul
 
 Parcours autonome avec idée saisie, exemple facultatif et aide locale de Sparkie, de l’idée à une consigne de reprise entre deux conversations, via une entrée de journal fictive. La démonstration expose le geste de coordination. Les connexions réelles restent du ressort des recettes de l’extension. [Journal et vérifications](journal/2026-12-12-demo-publique-bridge.md)
 
-La démo fait découvrir le concept en dix écrans, montre la transition simulée vers le volet et continue jusqu’au résultat de l’essai et à la prochaine vérification expliquée par Sparkie.
+La démo fait découvrir le concept en dix écrans, montre la transition simulée vers le volet et continue jusqu’au résultat de l’essai et à la prochaine vérification expliquée par Sparkie. Le carnet de balades est manipulable en mode avion simulé.

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Du carnet au projet · BAW Journal Bridge</title>
-<link rel="stylesheet" href="style.css?v=4"><script defer src="demo.js?v=4"></script></head>
+<link rel="stylesheet" href="style.css?v=5"><script defer src="demo.js?v=5"></script></head>
 <body><main>
 <header><strong>Journal Bridge</strong><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge">Dépôt GitHub</a></header>
 <div id="intro">
@@ -50,11 +50,30 @@
 </dl>
 <label id="handoff" hidden>Consigne à reprendre dans la conversation de réalisation
 <textarea id="prompt" readonly rows="8"></textarea></label>
+<div id="notebook" hidden aria-labelledby="notebook-title">
+<p class="scope">Carnet simulé · trajet fictif</p>
+<h3 id="notebook-title">La boucle des chênes</h3>
+<p>Teste l’ouverture hors ligne, puis vérifie ce que le carnet conserve.</p>
+<div class="commands">
+<button id="airplane" type="button" aria-pressed="false">Activer le mode avion</button>
+<button id="open-route" type="button" disabled>Ouvrir le trajet</button>
+</div>
+<div id="route" hidden>
+<p>Départ → Le lavoir → Le vieux chêne → Retour</p>
+<p>Repère du lavoir : <span id="marker">absent</span></p>
+<div class="commands">
+<button id="add-marker" type="button">Ajouter le repère du lavoir</button>
+<button id="reopen-route" type="button">Fermer et rouvrir le carnet</button>
+</div>
+</div>
+<p id="notebook-status" role="status"></p>
+<button id="keep-observation" type="button" hidden>Reprendre cette observation</button>
+</div>
 <form id="result-form" hidden>
 <label for="result-input">Qu’as-tu observé pendant l’essai ?</label>
 <textarea id="result-input" rows="3" maxlength="400" required></textarea>
 <div class="commands"><button type="submit">Relire avec Sparkie</button>
-<button id="result-example" type="button" hidden>Charger un résultat fictif</button></div>
+<button id="result-example" type="button" hidden>Charger un exemple de retour</button></div>
 </form>
 <div id="follow-up" hidden>
 <h3>Ce que tu gardes dans le journal</h3>

@@ -9,3 +9,5 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory demo
 ```
 
 Ouvrir ensuite `http://localhost:3000/`. Le visiteur peut revenir au choix et sélectionner l’autre piste. La saisie reste en mémoire dans la page, jusqu’à son rechargement. L’extension Firefox, les fournisseurs de chat et le journal Git interviennent dans le produit, tandis que cet exemple illustre la préparation locale de la reprise.
+
+Pour manipuler le carnet simulé, charger l’exemple du carnet de balades et choisir **Faire un petit essai**. À l’étape **Le résultat**, activer le mode avion simulé, ouvrir **La boucle des chênes**, ajouter le repère du lavoir et rouvrir le carnet. **Reprendre cette observation** remplit le bilan à faire relire par Sparkie.

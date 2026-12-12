@@ -65,6 +65,9 @@ function showStep(value) {
   byId("sidebar").textContent = sidebar ? "Revenir en pleine page" : "Voir le Bridge à côté du chat";
   byId("report").hidden = step !== 3;
   byId("result-form").hidden = step !== 4;
+  const showNotebook = step === 4 && example && byId("decision").textContent === "Faire un petit essai";
+  byId("notebook").hidden = !showNotebook;
+  byId("result-example").hidden = step !== 4 || !example || showNotebook;
   byId("follow-up").hidden = step !== 5;
   byId("conversation").hidden = step !== 3 || !sidebar;
   byId("workspace").classList.toggle("with-sidebar", step === 3 && sidebar);
@@ -114,7 +117,7 @@ form.addEventListener("submit", event => {
   byId("result-input").setCustomValidity("");
   sidebar = false;
   example = idea === "Créer un carnet de balades accessible hors ligne.";
-  byId("result-example").hidden = !example;
+  resetNotebook();
   showStep(1);
 });
 byId("back").addEventListener("click", () => showStep(step - 1));
@@ -124,6 +127,7 @@ for (const choice of byId("choices").querySelectorAll("button")) {
     if (byId("action").textContent !== choice.dataset.choice) {
       byId("result-input").value = "";
       byId("result-input").setCustomValidity("");
+      resetNotebook();
     }
     byId("action").textContent = choice.dataset.choice;
     showStep(2);
@@ -157,13 +161,17 @@ byId("sidebar").addEventListener("click", () => {
 });
 byId("report").addEventListener("click", () => showStep(4));
 const result = byId("result-input");
-const sampleResult = "En mode avion, le trajet s’ouvre. Les repères enregistrés disparaissent après fermeture et réouverture.";
+const sampleResult = "En mode avion, le trajet s’ouvre. Le repère du lavoir disparaît après fermeture et réouverture.";
 const sampleNeed = "Deux personnes veulent retrouver leur trajet en mode avion. Elles n’ont pas besoin de partager leurs notes pendant la balade.";
 byId("result-example").addEventListener("click", () => {
-  result.value = byId("decision").textContent === "Préciser le besoin" ? sampleNeed : sampleResult;
+  fillResult(sampleNeed);
+});
+
+function fillResult(observation) {
+  result.value = observation;
   result.setCustomValidity("");
   result.focus();
-});
+}
 result.addEventListener("input", () => result.setCustomValidity(""));
 byId("result-form").addEventListener("submit", event => {
   event.preventDefault();
@@ -187,3 +195,62 @@ byId("result-form").addEventListener("submit", event => {
   }
   showStep(5);
 });
+
+let offlineMode = false;
+let markerAdded = false;
+const notebookStatus = byId("notebook-status");
+const marker = byId("marker");
+const openRoute = byId("open-route");
+const addMarker = byId("add-marker");
+const reopenRoute = byId("reopen-route");
+
+function resetNotebook() {
+  offlineMode = false;
+  markerAdded = false;
+  byId("airplane").textContent = "Activer le mode avion";
+  byId("airplane").setAttribute("aria-pressed", "false");
+  openRoute.disabled = true;
+  byId("route").hidden = true;
+  marker.textContent = "absent";
+  addMarker.disabled = false;
+  reopenRoute.disabled = true;
+  notebookStatus.textContent = "";
+  byId("keep-observation").hidden = true;
+}
+
+byId("airplane").addEventListener("click", () => {
+  offlineMode = !offlineMode;
+  noticeMode();
+});
+
+function noticeMode() {
+  byId("airplane").textContent = offlineMode ? "Désactiver le mode avion" : "Activer le mode avion";
+  byId("airplane").setAttribute("aria-pressed", String(offlineMode));
+  openRoute.disabled = !offlineMode;
+  reopenRoute.disabled = !offlineMode || !markerAdded;
+  notebookStatus.textContent = offlineMode ? "Mode avion simulé." : "Connexion simulée rétablie.";
+}
+
+openRoute.addEventListener("click", () => {
+  byId("route").hidden = false;
+  notebookStatus.textContent = "Le trajet est accessible en mode avion.";
+});
+
+addMarker.addEventListener("click", () => {
+  markerAdded = true;
+  marker.textContent = "enregistré";
+  addMarker.disabled = true;
+  reopenRoute.disabled = !offlineMode;
+  notebookStatus.textContent = "Repère ajouté. Rouvre le carnet pour vérifier qu’il reste.";
+});
+
+reopenRoute.addEventListener("click", () => {
+  markerAdded = false;
+  marker.textContent = "absent";
+  addMarker.disabled = false;
+  reopenRoute.disabled = true;
+  notebookStatus.textContent = sampleResult;
+  byId("keep-observation").hidden = false;
+  byId("keep-observation").focus();
+});
+byId("keep-observation").addEventListener("click", () => fillResult(sampleResult));

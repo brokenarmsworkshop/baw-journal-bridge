@@ -17,3 +17,17 @@ Le pont-tuteur représente l’infrastructure de l’idée dans la frise. Une ve
 L’onglet **Cheminement** montre les trois repères du projet. Dans **La Pousse**, déplier **Jalons et environnement de travail** pour essayer le cas de sauvegarde. Ces renseignements sont des déclarations de recette et restent dans la page.
 
 Le bouton **Visite guidée** présente Sparkie, la frise, la carte et un exemple de travée ébréchée. Les boutons d’information réouvrent chaque bulle indépendamment.
+
+## Atelier d’écoute guidé
+
+[Ouvrir l’atelier](audit.html). Les cinq essais couvrent le silence, les alertes importantes, le fond léger, les variations et le retour au calme. L’avis se consigne après chaque essai. La page conserve les étapes terminées lors d’un rechargement de la même session du navigateur. Le rapport distingue les observations techniques, l’avis et les essais passés. La durée d’écoute active exclut le temps avec le son coupé ou la page cachée.
+
+Sans serveur d’audit, le rapport reste téléchargeable. Pour collecter les brouillons, démarrer à la place du serveur statique :
+
+```sh
+python3 lab/sparkie-facettes/audit_server.py --records /tmp/sparkie-audit
+```
+
+Le serveur n’accepte que les étapes et réponses prédéfinies. Le dossier des brouillons est hors des pages servies. Le serveur ne se connecte pas à Git. Seul un brouillon issu de la recette utilisateur doit servir de base à un rapport versé.
+
+**Couper le son** s’applique à la musique et aux signaux. **Précédent** permet de revoir un avis sans rejouer les essais déjà faits. Modifier un rapport reçu crée un nouveau brouillon identifiable.

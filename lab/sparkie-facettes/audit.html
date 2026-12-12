@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier d’écoute · Journal Bridge</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="audit.css">
+<script defer src="music.js"></script><script defer src="audit.js"></script></head>
+<body data-world="amethyst">
+<div class="frame audit-frame">
+<header class="mast"><a class="brand icon-back" href="./"><img src="sparkie-blue.png" alt=""><span>Journal Bridge</span></a><button type="button" class="quiet" id="audit-mute" aria-pressed="false">Couper le son</button></header>
+<main>
+<div class="intro"><h1>Atelier <em>d’écoute</em></h1><p>Cinq essais pour trouver la place du son dans le Bridge. Ton avis se note après chaque essai. Le rapport se construit au fil du parcours.</p><p class="audit-privacy">À la fin, l’atelier reçoit un brouillon avec tes choix prédéfinis et les actions d’essai. Tu peux aussi le télécharger.</p></div>
+<div class="audit-layout">
+<aside aria-label="Progression de l’audit"><ol id="audit-progress"></ol><p id="audit-progress-status" role="status"></p></aside>
+<section class="audit-panel" aria-labelledby="audit-step-title">
+<div id="audit-step">
+<small id="audit-profile"></small>
+<h2 id="audit-step-title" tabindex="-1"></h2>
+<p id="audit-prompt"></p>
+<div id="audit-actions" class="audit-actions"></div>
+<p id="audit-observation" role="status"></p><small id="audit-clock" hidden></small>
+<details id="audit-reading" hidden><summary>Lire pendant l’écoute</summary>
+<p>Le Bridge part de ce que tu veux accomplir. Le Phare garde cette idée visible pendant que tu compares deux façons de t’y prendre.</p>
+<p>Le Guide aide à choisir une première approche. Tu peux examiner l’autre plus tard. La Pousse permet ensuite de préciser un premier geste, ce qu’il coûte et les moyens dont tu disposes.</p>
+<p>Si un appui manque, la frise l’indique à l’endroit où le pont reste en suspens. Tu peux revenir au plan et noter ce qui permettrait de continuer.</p>
+</details>
+<fieldset id="audit-rating" hidden><legend id="audit-question"></legend>
+<div class="audit-actions"><button type="button" data-rating="fit">Ça me convient</button><button type="button" data-rating="strong">Trop présent</button><button type="button" data-rating="weak">Trop discret</button></div>
+</fieldset>
+<div class="audit-actions audit-navigation"><button class="quiet" id="audit-back" type="button" hidden>Précédent</button><button class="quiet" id="audit-skip" type="button">Passer cet essai</button></div>
+</div>
+<section id="audit-result" hidden aria-labelledby="audit-result-title">
+<h2 id="audit-result-title" tabindex="-1">Ton rapport d’écoute</h2>
+<p>Voici les observations recueillies et tes choix, avec les essais passés indiqués.</p>
+<pre id="audit-report"></pre>
+<p id="audit-transfer" role="status"></p>
+<div class="audit-actions"><button id="audit-download" type="button">Télécharger le rapport</button><button id="audit-revisit" type="button">Revoir le dernier essai</button><button id="audit-retry" type="button" hidden>Renvoyer le brouillon</button></div>
+</section>
+</section>
+</div>
+</main></div>
+</body></html>

@@ -26,3 +26,11 @@ Vérifié en Chromium à 320 et 960 px : ouvrir la carte depuis la frise au clav
 Le Guide présente deux pistes au départ. Leur lecture et leur confirmation restent distinctes. Après confirmation d’une piste, le bouton « Explorer l’autre piste » ouvre ses détails sans modifier l’approche retenue. La combinaison devient visible après exploration du second chemin. L’icône Sparkie et la commande du son restent à des places fixes dans l’en-tête. Le déplacement signalé n’a pas été reproduit pendant la recette de cette version.
 
 Contrôles Chromium à 320 et 960 px : absence de combinaison initiale, exploration sans remplacement du choix, confirmation de la combinaison, stabilité de l’icône après quatre allers-retours entre les vues, conservation des quatre surbrillances et bulles sans recouvrement sur les vues testées.
+
+### Atelier d’écoute et rapport de recette
+
+Parcours autonome de cinq essais. Avis relevé en contexte, rapport généré automatiquement. Le profil Ambiance seule emploie la version clairsemée du motif. L’atelier partage une coupure générale pour la musique et les signaux. La cadence soutenue est simulée et ne repose sur aucune observation d’un chat.
+
+Scénario Chromium à 320 px : cinq essais, avis progressifs, reprise après rechargement, variations du thème, retour au calme, coupure, téléchargement et transfert d’un exemple synthétique vers un stockage isolé. Le brouillon d’exemple reste hors Git. L’écoute de dix minutes, les préférences et la qualité musicale relèvent de la recette utilisateur.
+
+Vérification complémentaire : coupure et reprise du volume général mesurées pendant une écoute, retour à un avis déjà consigné, retour au même essai après rechargement et brouillon révisé distinct du premier. Les fichiers d’essai synthétiques sont hors dépôt.

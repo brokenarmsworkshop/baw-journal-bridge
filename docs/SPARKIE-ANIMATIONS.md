@@ -51,3 +51,15 @@ La frise donne accès à l’examen du pont. Dans la visite, positionner la bull
 Si le pont devient long ou se ramifie, garder dans la frise le point courant, les appuis à examiner et une vue d’ensemble à l’échelle. Un onglet dépliant pourrait lister les branches, avec leur nom et leur état. Ouvrir la branche choisie garderait visible son point d’origine et donnerait un retour vers la vue générale. Ce format est à prototyper à partir de vrais parcours longs, après recette des trois repères actuels.
 
 Une carte de l’environnement numérique ou physique du projet reste une piste différée. Elle ne sert pas au cheminement actuel. Aucune localisation de clients ou de participants n’est demandée dans ce prototype.
+
+## Réactions ludiques facultatives — idée différée
+
+Survol prolongé : chaque facette pourrait réagir à sa façon. Une lueur repousse visuellement le curseur, une autre le cajole, une autre l’entraîne ou lui parle. Le pointeur système reste toujours sous le contrôle de l’utilisateur. Trois clics volontaires pourraient déclencher une petite réaction. Une série plus longue pourrait rendre le feu follet instable, puis le fragmenter et le faire réapparaître quelques secondes après. Le seuil et le rythme des clics sont à prototyper.
+
+Ces effets ne signalent aucune alerte et ne changent aucun état du travail. Ils restent facultatifs, désactivables et respectent le mouvement réduit. Ils ne font pas partie du parcours d’audit sonore.
+
+## Recette sonore guidée
+
+L’atelier distingue quatre profils d’écoute : Silence, Alertes importantes, Ambiance seule et Ambiance et signaux. Le profil Ambiance seule est plus bas et plus espacé, avec des mesures laissées libres. Le tempo renforcé est simulé par des actions discrètes dans l’atelier. L’écoute du chat n’intervient pas dans ce prototype.
+
+Le résultat se compose en cours de parcours. Le serveur de recette peut recueillir un brouillon normalisé. La recette utilisateur et le versement de ses résultats restent distincts des vérifications automatisées.

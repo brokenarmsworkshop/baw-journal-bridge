@@ -1,0 +1,29 @@
+.audit-frame { max-width: 1030px; }
+.audit-frame .intro { padding-bottom: 22px; }
+.audit-frame h1 { font-size: clamp(2.7rem,7vw,5.75rem); }
+.audit-layout { display: grid; grid-template-columns: minmax(160px, 218px) minmax(0,1fr); gap: 18px; align-items: start; }
+#audit-progress { margin: 0; padding: 0 0 0 24px; font-size: .82rem; color: var(--muted); line-height: 1.45; }
+#audit-progress li { padding: 4px; }
+#audit-progress li[aria-current="step"] { color: #b7eeff; font-weight: 720; }
+#audit-progress-status { font-size: .73rem; margin: 8px 7px 0; color: var(--muted); }
+.audit-panel { border: 1px solid #62a7e14d; border-radius: 22px; padding: clamp(15px,4vw,27px); background: linear-gradient(125deg,#20364b,#151e27 68%); }
+#audit-profile { color: #9dcdeb; font-size: .77rem; }
+.audit-panel h2 { font: 400 clamp(1.7rem,4vw,2.4rem)/1.1 Georgia,serif; margin: 7px 0; }
+.audit-panel p { color: #cfdae0; line-height: 1.55; }
+.audit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.audit-actions button { min-height: 40px; padding: 7px 11px; border: 1px solid #68b7dd70; background: #193752; border-radius: 8px; font: inherit; font-size: .83rem; }
+.audit-actions button:hover { border-color: #b7eeff; }
+#audit-observation { color: #b7eeff; min-height: 1.55em; font-size: .84rem; }
+#audit-rating { border: 1px solid #ffffff2c; padding: 9px; border-radius: 8px; margin: 0 0 12px; }
+#audit-question { font-size: .84rem; color: #d3edf9; }
+#audit-skip { margin-top: 6px; }
+#audit-report { white-space: pre-wrap; overflow-wrap: anywhere; background: #111d28; padding: 12px; border-radius: 8px; font: .81rem/1.53 system-ui,sans-serif; }
+[hidden] { display: none !important; }
+@media (max-width: 650px) { .audit-layout { grid-template-columns: minmax(0,1fr); gap: 11px; } #audit-progress li:not([aria-current]) { display: none; } }
+#audit-clock { display: block; color: #b7eeff; margin: 0 0 8px; }
+#audit-reading { margin: 0 0 10px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font-size: .82rem; }
+#audit-reading summary { cursor: pointer; color: #b7eeff; }
+.audit-frame .intro { flex-wrap: wrap; }
+.audit-frame .intro .audit-privacy { flex-basis: 100%; max-width: none; font-size: .73rem; }
+.audit-navigation { margin-top: 6px; justify-content: space-between; }
+.audit-navigation #audit-skip { margin-top: 0; }

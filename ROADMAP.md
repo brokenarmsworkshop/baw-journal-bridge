@@ -132,3 +132,5 @@ REC-001 et REC-002 : commandes communes alignées, retour depuis l’assistance 
 Démo autonome conservée sur une branche dédiée. Comparaison du pont simple, du pont-tuteur et de l’aplat à la taille d’une icône de barre. Prototyper les transitions selon leur déclencheur avant d’envisager une intégration. [Journal et recette](journal/2026-12-12-sparkie-facettes.md)
 
 Atelier d’écoute : test sonore depuis l’en-tête, coupure et reprise vérifiées en Chromium, retour par question sur écran étroit. Audibilité et appréciation musicale à confirmer sur l’appareil de recette.
+
+[Recette utilisateur de l’atelier d’écoute](journal/2026-12-12-recette-ecoute-sparkie.md). Quatre essais sur cinq conviennent lors de cette session. Rendre la montée en cadence plus perceptible puis réécouter la transition. L’ambiance légère reste à évaluer sur dix minutes.

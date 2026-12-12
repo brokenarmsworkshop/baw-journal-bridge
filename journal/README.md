@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-12 — État d’avancement public du Bridge](2026-12-12-etat-public-bridge.md)
 - [2026-12-12 — Fiche publique et présentation de Sparkie](2026-12-12-fiche-publique-sparkie.md)
 - [2026-12-12 — Retour d'expérience collaboration IA](2026-12-12-rex-collaboration-ia.md)
 - [2026-12-09 — BJB/2 : continuité minifiée et signature B!](2026-12-09-bjb2-continuity.md)

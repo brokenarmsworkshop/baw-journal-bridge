@@ -7,6 +7,14 @@ An independent Firefox extension by [Broken Arms Workshop](https://github.com/br
 
 [![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](ROADMAP.md) · [Français](docs/README.fr.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
+## Project status · December 12, 2026
+
+**Available to try.** The 0.6.23 laboratory archive runs as a temporary Firefox add-on. Start with an idea and prepare a prompt to review. Associate a conversation, return to its saved address, and choose separately whether to enable reading. You submit messages yourself. The repository’s default branch carries the older 0.6.11 manifest. [Laboratory archive and checksum](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/delivery/lab-0623-f5e1391/downloads)
+
+**In review.** REC-001 and REC-002 place the idea first, align the dialogue controls and verify reuse of saved addresses in offline Firefox. A follow-up adds Sparkie’s local welcome and help after association. The welcome has been tested offline. End-to-end testing against a live ChatGPT conversation is pending. [Navigation PR](https://github.com/brokenarmsworkshop/baw-journal-bridge/pull/12) · [Sparkie PR](https://github.com/brokenarmsworkshop/baw-journal-bridge/pull/14)
+
+**In the lab.** The project map, bridge frieze, Sparkie facets and interactive Ogg audio are standalone research prototypes. The next extension milestone is to help users record their first reusable result after exploring an idea. [Sparkie lab](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/lab-sparkie-facettes/lab/sparkie-facettes) · [Issue #11](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues/11)
+
 ## Sparkie and the bridge that supports your idea
 
 The Bridge aims to make developing an idea playful and welcoming. As the project grows, its bridge takes shape around the idea. Each support represents something that helps the project move forward, such as a clarified decision, a first experiment, or a journal entry that makes the work easy to pick up.
@@ -29,29 +37,13 @@ flowchart LR
 
 The Bridge prepares a journal-reading prompt for you to review and submit. It does not submit prompts or execute instructions automatically. The ChatGPT GitHub connector, if available and authorized, performs actual repository reads.
 
-## Experimental alpha 0.5.5
-
-- Native docked Firefox sidebar, responsive and theme-aware; click the toolbar icon to open or close it.
-- Configurable GitHub project profiles and local conversation-role associations.
-- Opt-in native Firefox listener; detects explicit handoff markers in the latest assistant message.
-- Click to locate or open the recipient conversation.
-- Listener status and manual diagnostic; local timestamped event codes, copy/clear on demand.
-- No account, external server or paid AI API required for local mode.
-
-**Not yet published on Firefox Add-ons.** The listener relies on ChatGPT's changing DOM; browser-level validation is pending. No synchronization or account management is implemented yet.
-
 ## Prepare your own repository
 
 Start with the [repository setup guide](docs/SETUP-REPOSITORY.md) and [copyable template](templates/repository/). This repository itself demonstrates the structure.
 
 ## Try locally
 
-1. Download this repository via **Code → Download ZIP** and extract it.
-2. Open Firefox 128+ and navigate to `about:debugging#/runtime/this-firefox`.
-3. Choose **Load Temporary Add-on**, then select `extension/manifest.json`.
-4. Open an existing ChatGPT conversation. Click the Bridge icon to open the Firefox sidebar. In the Bridge, add a project or select the example, enter an agent code (e.g. A01), and associate the conversation.
-5. Explicitly enable the listener if you want automatic monitoring of that conversation. Firefox asks for optional access to chatgpt.com. Temporary installations disappear on browser restart.
-6. Ask the assistant to use a standalone line such as **Transmission à A02** or **Handoff to A02** once the journal handoff has been prepared. The Bridge only recognizes a marker, not a verified Git write.
+Download and extract the [0.6.23 laboratory ZIP](https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/delivery/lab-0623-f5e1391/downloads/BAW-Journal-Bridge-0.6.23-laboratoire-f5e13910fa02.zip). In Firefox, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, select the extracted `manifest.json`, then open the Bridge sidebar from its toolbar icon. The temporary installation lasts until Firefox restarts.
 
 ## Privacy and trust
 
@@ -59,7 +51,7 @@ Local mode stores project profiles, conversation URLs, roles and opt-in flags on
 
 ## Open development
 
-Follow the [creation history](docs/DEVELOPMENT-HISTORY.md), [BJB/1 protocol draft](docs/PROTOCOL-BJB1.md), [versioning and naming convention](docs/VERSIONING.md), [test strategy](docs/TESTING.md), and [development process](docs/DEVELOPMENT-PROCESS.md). Failures and limitations are documented as openly as successes. The 0.5.5 listener remains unqualified on the real Firefox test environment.
+Follow the [creation history](docs/DEVELOPMENT-HISTORY.md), [BJB/1 protocol draft](docs/PROTOCOL-BJB1.md), [versioning and naming convention](docs/VERSIONING.md), [test strategy](docs/TESTING.md), and [development process](docs/DEVELOPMENT-PROCESS.md). Failures and limitations are documented as openly as successes. The 0.5.5 notes below document earlier alpha work.
 
 ## Community
 
@@ -67,7 +59,7 @@ This is an experimental independent project, not affiliated with OpenAI, GitHub 
 
 **Broken Arms Workshop — building tools for collaborative creation.**
 
-## BJB/1 · 0.5.5 alpha
+## Early BJB/1 notes · 0.5.5 alpha
 Create an issued marker, copy the test instruction, submit manually and explicitly scan the associated active chat. Results are unverified proposals, never automatic actions. Real Firefox acceptance pending.
 [Protocol / Protocole](docs/PROTOCOL-BJB1.md)
 

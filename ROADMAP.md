@@ -70,3 +70,6 @@ Retour REC-018-01 : repli de l'idée observé ; transition plus douce et résum�
 
 ## Décision — BJB/2, conteneurs minifiés et signature B!
 Unifier toutes les balises visibles et titres suggérés sous B!, sans changer silencieusement BJB/1 ou Q-000. Identité, progression minimale, sauvegarde de reprise volontaire ; aucune dépendance obligatoire à la mémoire fournisseur, Git ou un compte. [Contrat de conception BJB/2](docs/PROTOCOL-BJB2.md). P0 : recette navigation/associations et stabilité des balises existantes, puis rendu commun, grammaire stricte et tests, avant émission BJB/2. Lot documentaire uniquement ; aucune nouvelle version ni qualification.
+
+## Retour d'expérience — collaboration IA (12 décembre 2026)
+Capitaliser les pratiques de cadrage, autorisations, continuité jusqu'au résultat, dialogues par chantier, audit critique, ADR et versement Git effectivement vérifié. Fiches courtes et copiables, proposées en contexte par Sparkie et accessibles directement, sans imposer de quête ni d'outil. [Retour d'expérience](bible/retours-experience/2026-12-12-collaboration-ia.md). Lot documentaire uniquement ; intégration UI après stabilisation P0, aucune nouvelle version.

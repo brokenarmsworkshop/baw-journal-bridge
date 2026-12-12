@@ -1,6 +1,6 @@
 # Project journal
 - [2026-12-12 — Recette utilisateur de l’atelier d’écoute de Sparkie](2026-12-12-recette-ecoute-sparkie.md)
-- [2026-12-12 — Démo des facettes de Sparkie, icône et atelier d’écoute](2026-12-12-sparkie-facettes.md)
+- [2026-12-12 — Démo des facettes de Sparkie, icône, atelier d’écoute et repères sonores](2026-12-12-sparkie-facettes.md)
 - [2026-12-11 — Issue nº 11, lot A : REC-001/REC-002](2026-12-11-issue-11-navigation.md)
 - [2026-12-10 — Qualification du registre et recette Firefox Linux, issue nº 6](2026-12-10-issue-6-qualification.md)
 - [2026-12-10 — Correctif du registre des dialogues, issue nº 4](2026-12-10-issue-4-dialogues.md)

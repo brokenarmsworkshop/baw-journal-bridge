@@ -134,3 +134,5 @@ Démo autonome conservée sur une branche dédiée. Comparaison du pont simple, 
 Atelier d’écoute : test sonore depuis l’en-tête, coupure et reprise vérifiées en Chromium, retour par question sur écran étroit. Audibilité et appréciation musicale à confirmer sur l’appareil de recette.
 
 [Recette utilisateur de l’atelier d’écoute](journal/2026-12-12-recette-ecoute-sparkie.md). Quatre essais sur cinq conviennent lors de cette session. Rendre la montée en cadence plus perceptible puis réécouter la transition. L’ambiance légère reste à évaluer sur dix minutes.
+
+Nouvel essai sonore du laboratoire : corde pincée, violoncelle de synthèse lié au tempo et motifs distincts pour quatre actions. Évaluer la reconnaissance des motifs et la lisibilité de l’accélération à l’oreille.

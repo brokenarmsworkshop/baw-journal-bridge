@@ -103,12 +103,15 @@ async function setupAudio(light = false) {
   if (music) music.stop();
   music = new SparkieMusic(context, state => {
     if (steps[stepIndex]?.id !== "pace") return;
-    if (state === "Tempo soutenu") observations.add("high");
+    if (state === "Tempo soutenu") {
+      observations.add("high");
+      if (!muted) music.markAction("pace");
+    }
     if (state === "Ambiance calme" && observations.has("high")) observations.add("returned");
     byId("audit-observation").textContent = state;
   }, scene => {
     if (steps[stepIndex]?.id === "scenes") byId("audit-observation").textContent = scene;
-  }, { output, light, volume: light ? .34 : .48 });
+  }, { output, light, volume: light ? .34 : .60 });
 }
 
 async function toggleMute() {
@@ -239,9 +242,11 @@ async function runAction(action, id) {
         if (id === "scenes") {
           music.start();
           music.setScene("fragile", 12);
+          music.markAction("fragile");
           observations.add("fragile");
+        } else {
+          playAlert();
         }
-        playAlert();
         observations.add("alert");
         note.textContent = "Appui fragile signalé.";
       }
@@ -263,6 +268,7 @@ async function runAction(action, id) {
       if (steps[stepIndex]?.id !== id) return;
       music.start();
       music.setScene(action, 8);
+      music.markAction(action);
     }
     if (action === "accelerate") {
       await setupAudio();
@@ -279,6 +285,7 @@ async function runAction(action, id) {
     if (action === "calm") {
       clearInterval(activityTimer);
       music?.calm();
+      if (music?.timer != null && !muted) music.markAction("calm");
       note.textContent = "Retour au calme demandé.";
     }
     if (action === "mute" && !muted) await toggleMute();

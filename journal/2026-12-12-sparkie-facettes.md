@@ -40,3 +40,13 @@ Vérification complémentaire : coupure et reprise du volume général mesurées
 Ajout d’un test de deux notes dès l’en-tête, séparé du premier exercice silencieux. Le test et la réactivation partent d’un clic. Le gain du profil léger a été relevé, et l’atelier invite à réactiver le son lorsqu’une action en dépend. Les commandes de navigation restent sur la même ligne à 320 px après passage à une grille à deux colonnes.
 
 Chromium avec interaction requise pour le démarrage audio : signal mesuré à la sortie du mixage, coupure, reprise et retour à la question précédente. Le contrôle initial de disposition a échoué à 320 px. Après correction, les vérifications passent de 320 à 1120 px sur six largeurs. Le parcours complet et le transfert synthétique ont été vérifiés en stockage isolé. L’audibilité sur l’appareil de recette reste à confirmer.
+
+### Appuis instrumentaux et repères d’action
+
+Sur le thème complet, une corde pincée marque le début des mesures et renforce les contretemps lorsque le tempo monte. Une voix grave synthétisée évoque le violoncelle. Sa durée suit le tempo et une note supplémentaire peut ponctuer le milieu de la mesure. L’ambiance légère garde son orchestration clairsemée.
+
+L’atelier associe des motifs brefs à quatre gestes : deux notes montantes pour explorer, trois notes rapprochées pour un tournant, deux notes graves descendantes pour un appui fragile et trois notes descendantes espacées pour le retour au calme. Le profil Alertes importantes garde son signal dédupliqué. Leur reconnaissance à l’oreille reste à confirmer.
+
+Le mix du thème complet a été relevé. Quatre notes ascendantes et resserrées annoncent le passage au tempo soutenu. La commande de retour au calme a sa propre résolution. Les niveaux du profil léger restent ceux évalués lors de la première recette.
+
+Vérification : le parcours Chromium des cinq essais passe avec les nouveaux motifs. La coupure, la reprise et le signal audio restent mesurables. Un contrôle de la partition confirme que la voix grave raccourcit et se densifie au tempo soutenu. La validation de la lisibilité à l’oreille reste ouverte.

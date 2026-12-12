@@ -7,10 +7,18 @@ const musicScenes = {
   fragile: "Appui fragile"
 };
 
+const actionMotifs = {
+  question: [[76, 0, .22], [83, .25, .48]],
+  turn: [[72, 0, .22], [76, .11, .26], [84, .25, .55]],
+  fragile: [[65, 0, .44], [59, .25, .53]],
+  pace: [[60, 0, .16], [67, .13, .16], [72, .24, .18], [79, .33, .38]],
+  calm: [[79, 0, .27], [76, .16, .32], [72, .36, .62]]
+};
+
 // All arrangements use the same phrase and pulse. Scene changes only fade the ornaments.
 
 class SparkieMusic {
-  constructor(context, onState, onScene, { output = context.destination, volume = .42, light = false } = {}) {
+  constructor(context, onState, onScene, { output = context.destination, volume = .56, light = false } = {}) {
     this.context = context;
     this.volume = volume;
     this.light = light;
@@ -71,6 +79,36 @@ class SparkieMusic {
     this.onScene(musicScenes[scene]);
   }
 
+  markAction(action) {
+    const at = this.context.currentTime + .025;
+    for (const [pitch, delay, length] of actionMotifs[action]) {
+      this.pluck(pitch, at + delay, length, .22);
+    }
+  }
+
+  pluck(pitch, at, length, volume) {
+    this.note(pitch, at, length, volume, "triangle", undefined, .009);
+    this.note(pitch + 12, at, length * .35, volume * .33, "sine", undefined, .006);
+  }
+
+  bowedBass(pitch, at, length) {
+    const tone = this.context.createOscillator();
+    const filter = this.context.createBiquadFilter();
+    const envelope = this.context.createGain();
+    tone.type = "sawtooth";
+    tone.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+    filter.type = "lowpass";
+    filter.frequency.value = 490;
+    filter.Q.value = .6;
+    envelope.gain.setValueAtTime(.0001, at);
+    envelope.gain.linearRampToValueAtTime(.105, at + length * .24);
+    envelope.gain.linearRampToValueAtTime(.0001, at + length);
+    tone.connect(filter).connect(envelope).connect(this.master);
+    tone.onended = () => { tone.disconnect(); filter.disconnect(); envelope.disconnect(); };
+    tone.start(at);
+    tone.stop(at + length + .01);
+  }
+
   publishState(state) {
     if (this.state === state) return;
     this.state = state;
@@ -122,6 +160,10 @@ class SparkieMusic {
       this.note(chord[0], at, duration * 1.65, .12, "sine");
       this.note(chord[1], at + .07, duration * 1.12, .057, "triangle");
       this.note(chord[2], at + .12, duration * 1.6, .039, "sine");
+      this.pluck(chord[1] + 12, at + .16, duration * .54, .06);
+    }
+    if (position % 4 === 0 || (intensity > .35 && position % 4 === 2)) {
+      this.bowedBass(position % 4 === 0 ? chord[0] : chord[1], at + .06, duration * 1.78);
     }
     if (phrase[position] !== null) {
       this.note(phrase[position], at, duration * .83, .14, "sine");
@@ -140,14 +182,15 @@ class SparkieMusic {
       this.note(chord[0] - 12, at + duration * .12, duration * 1.16, fragile * .075, "sine");
       this.note(chord[1] + 18, at + duration * .44, duration * .55, fragile * .038, "triangle");
     }
-    if (intensity > .25) {
-      this.note(chord[(position + 1) % chord.length] + 12, at + duration * .54, duration * .32, intensity * .085, "triangle");
+    const pulse = Math.max(0, intensity - .12);
+    if (pulse > 0) {
+      this.pluck(chord[position % chord.length] + 12, at + duration * .49, duration * .36, pulse * .21);
       if (position % 2 === 0) this.note(33, at, .11, intensity * .11, "sine", 24);
       else this.note(88, at + .025, .055, intensity * .037, "triangle", 69);
     }
   }
 
-  note(midi, at, length, volume, type, descend) {
+  note(midi, at, length, volume, type, descend, attack = .035) {
     const tone = this.context.createOscillator();
     const envelope = this.context.createGain();
     const freq = pitch => 440 * 2 ** ((pitch - 69) / 12);
@@ -155,7 +198,7 @@ class SparkieMusic {
     tone.frequency.setValueAtTime(freq(midi), at);
     if (descend) tone.frequency.exponentialRampToValueAtTime(freq(descend), at + length * .76);
     envelope.gain.setValueAtTime(.0001, at);
-    envelope.gain.exponentialRampToValueAtTime(Math.max(.0002, volume), at + Math.min(.035, length * .32));
+    envelope.gain.exponentialRampToValueAtTime(Math.max(.0002, volume), at + Math.min(attack, length * .32));
     envelope.gain.exponentialRampToValueAtTime(.0001, at + length);
     tone.connect(envelope).connect(this.master);
     tone.onended = () => { tone.disconnect(); envelope.disconnect(); };

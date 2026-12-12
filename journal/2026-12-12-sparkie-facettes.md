@@ -20,3 +20,9 @@ La démo inclut une visite guidée de quatre bulles, chacune réouvrable à son 
 Le Guide donne accès aux deux approches dès l’ouverture. Une action affiche une explication, une seconde confirme l’approche et pose sa travée. Le pont miniature devient un bouton vers la carte. La visite éclaire l’élément qu’elle décrit et essaie de placer sa bulle à côté, puis au-dessus ou au-dessous selon l’espace disponible. Le sélecteur d’icônes a été retiré de la démo. Le candidat Firefox et la démo emploient Sparkie bleu. Les anciennes pistes restent visibles sur la planche comparative.
 
 Vérifié en Chromium à 320 et 960 px : ouvrir la carte depuis la frise au clavier, lire les deux approches avant confirmation, remettre le choix en attente après changement de l’idée, quatre surbrillances et bulles sans recouvrement sur les vues testées. 180 tests Node et 19 contrôles Firefox 140.0 Linux hors ligne réussis avec l’icône dans le candidat. Une carte géographique de l’environnement de projet est différée.
+
+### Guide réversible et en-tête stable
+
+Le Guide présente deux pistes au départ. Leur lecture et leur confirmation restent distinctes. Après confirmation d’une piste, le bouton « Explorer l’autre piste » ouvre ses détails sans modifier l’approche retenue. La combinaison devient visible après exploration du second chemin. L’icône Sparkie et la commande du son restent à des places fixes dans l’en-tête. Le déplacement signalé n’a pas été reproduit pendant la recette de cette version.
+
+Contrôles Chromium à 320 et 960 px : absence de combinaison initiale, exploration sans remplacement du choix, confirmation de la combinaison, stabilité de l’icône après quatre allers-retours entre les vues, conservation des quatre surbrillances et bulles sans recouvrement sur les vues testées.

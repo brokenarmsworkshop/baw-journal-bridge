@@ -249,10 +249,11 @@ el("lesson-form").addEventListener("submit", event => {
 });
 
 const directions = {
-  try: "Utile si l’idée est claire et que tu veux la confronter à la pratique. Prépare une maquette, essaie-la avec une personne et note ce qui bloque.",
-  refine: "Utile si plusieurs résultats sont encore possibles. Écris à qui l’idée s’adresse, quel problème elle doit résoudre et comment tu sauras si elle aide."
+  try: "Utile si l’idée est déjà assez claire pour la confronter à la pratique. Prépare une maquette, essaie-la avec une personne et note ce qui coince. Si l’essai soulève un doute de fond, reviens préciser l’objectif.",
+  refine: "Utile si plusieurs résultats sont encore possibles. Écris à qui l’idée s’adresse, quel problème elle doit résoudre et comment tu sauras si elle aide. Tu peux ensuite tester ce que tu as précisé.",
+  both: "Précise l’objectif en une phrase, fais un petit essai, puis ajuste l’objectif à partir de ce que tu apprends. Tu peux aussi commencer par l’essai s’il est facile à faire et à défaire."
 };
-const directionButtons = document.querySelectorAll("[data-direction]");
+const directionButtons = document.querySelectorAll("button[data-direction]");
 const balanceScene = document.querySelector(".balance-scene");
 for (const [form, field] of [["guiding-form", "guiding-idea"], ["beacon-form", "beacon-guiding-idea"]]) {
   el(form).addEventListener("submit", event => {
@@ -269,17 +270,29 @@ for (const [form, field] of [["guiding-form", "guiding-idea"], ["beacon-form", "
     el("direction-note").textContent = "";
     el("direction-confirmed").textContent = "";
     el("confirm-direction").hidden = true;
+    el("combine-directions").hidden = true;
+    el("other-direction").hidden = true;
     delete balanceScene.dataset.direction;
     for (const button of directionButtons) button.setAttribute("aria-pressed", "false");
   });
 }
-directionButtons.forEach(button => button.addEventListener("click", () => {
+function previewDirection(button) {
   const { direction } = button.dataset;
   balanceScene.dataset.direction = direction;
   for (const choice of directionButtons) choice.setAttribute("aria-pressed", String(choice === button));
   el("direction-note").textContent = directions[direction];
+  if (supports.direction && supports.direction !== button.textContent.trim()) el("combine-directions").hidden = false;
   el("confirm-direction").hidden = false;
-}));
+}
+
+directionButtons.forEach(button => button.addEventListener("click", () => previewDirection(button)));
+el("other-direction").addEventListener("click", () => {
+  const other = el("other-direction").dataset.target;
+  const button = Array.from(directionButtons).find(choice => choice.dataset.direction === other);
+  if (!button) return;
+  previewDirection(button);
+  button.focus();
+});
 
 el("growth-plan").addEventListener("submit", event => {
   event.preventDefault();
@@ -329,6 +342,9 @@ el("confirm-direction").addEventListener("click", () => {
   const approach = chosen.textContent.trim();
   confirmSupport("direction", approach);
   el("direction-confirmed").textContent = "Mon approche : " + approach + ".";
+  const other = el("other-direction");
+  other.hidden = chosen.dataset.direction === "both";
+  other.dataset.target = chosen.dataset.direction === "try" ? "refine" : "try";
   setSparkieNext("seed", "Préparer mon plan");
 });
 

@@ -422,3 +422,8 @@ body[data-world="ember"] .landed .torch > i, body[data-world="ember"] #help[open
 .tour-highlight { outline: 2px solid #8ce9ff; outline-offset: 3px; box-shadow: 0 0 0 5px #46baff29,0 0 18px #42c8ff6b; border-radius: 10px; }
 .map-sparkie.tour-highlight { padding-inline: 5px; }
 #confirm-direction { color: var(--ink); border-color: var(--accent); margin: 3px 0; }
+.mast { display: grid; grid-template-columns: minmax(0,1fr) max-content; }
+.mast .brand { min-width: 0; }
+#mark > img { display: block; position: static; width: 49px; height: 39px; object-fit: contain; }
+#direction-choices [hidden],#other-direction[hidden] { display: none; }
+.balance-scene[data-direction="both"] .balance-upper,.balance-scene[data-direction="both"] .balance-lower { opacity: 1; box-shadow: 0 0 8px #d5b9ffba; }

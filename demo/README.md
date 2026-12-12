@@ -1,6 +1,6 @@
 # Une idée, un fil commun
 
-La démo illustre le concept du Bridge en trois écrans. Une conversation pose l’idée d’un carnet de balades, le visiteur choisit un premier essai, puis le Bridge prépare une consigne de reprise pour une seconde conversation. Les deux choix produisent des consignes différentes.
+La démo illustre le concept du Bridge en quatre écrans. Une conversation pose l’idée d’un carnet de balades, le visiteur choisit un premier essai, puis le journal présente la décision et la prochaine action. Le Bridge prépare la consigne de reprise pour une seconde conversation à partir de cette entrée. Les deux choix produisent des consignes différentes.
 
 Ouvrir `demo/index.html` dans un navigateur. Pour utiliser le bouton de copie via un serveur local, lancer depuis la racine du dépôt :
 

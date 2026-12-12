@@ -50,3 +50,11 @@ L’atelier associe des motifs brefs à quatre gestes : deux notes montantes pou
 Le mix du thème complet a été relevé. Quatre notes ascendantes et resserrées annoncent le passage au tempo soutenu. La commande de retour au calme a sa propre résolution. Les niveaux du profil léger restent ceux évalués lors de la première recette.
 
 Vérification : le parcours Chromium des cinq essais passe avec les nouveaux motifs. La coupure, la reprise et le signal audio restent mesurables. Un contrôle de la partition confirme que la voix grave raccourcit et se densifie au tempo soutenu. La validation de la lisibilité à l’oreille reste ouverte.
+
+### Les interactions modifient l’arrangement
+
+Dans l’atelier, le thème conserve sa mélodie et sa position dans la mesure quand on change de variation. La piste interrogative décale les accents des cordes pincées. La péripétie densifie leur arpège. L’appui fragile prolonge le violoncelle et assombrit l’harmonie. Le retour au calme fait décroître ces changements sur plusieurs temps. La variation dure jusqu’au prochain choix ou à la sortie de l’essai. Le violoncelle reçoit un vibrato progressif et le thème complet partage une réverbération courte. Le profil Alertes importantes garde un signal autonome pour son exercice sans musique.
+
+Le thème complet se déploie sur seize mesures. La musique poursuit la phrase à faible densité sans interaction, y compris au retour d’une cadence soutenue. Des frappes de bois de synthèse prennent place sur la pulsation lorsque l’arrangement se densifie. La basse, les cordes pincées, la mélodie et les percussions suivent le même compteur.
+
+Vérifié en Chromium : les cinq essais, le contrôle du son et le transfert du rapport de test. Vérifié sur le moteur : conservation d’une variation pendant plus d’un cycle complet, fondu de sortie et continuité sur 71 temps. La reconnaissance des états et le caractère organique du rendu restent à évaluer à l’écoute.

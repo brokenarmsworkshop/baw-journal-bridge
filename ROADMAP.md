@@ -136,3 +136,5 @@ Atelier d’écoute : test sonore depuis l’en-tête, coupure et reprise vérif
 [Recette utilisateur de l’atelier d’écoute](journal/2026-12-12-recette-ecoute-sparkie.md). Quatre essais sur cinq conviennent lors de cette session. Rendre la montée en cadence plus perceptible puis réécouter la transition. L’ambiance légère reste à évaluer sur dix minutes.
 
 Nouvel essai sonore du laboratoire : corde pincée, violoncelle de synthèse lié au tempo et motifs distincts pour quatre actions. Évaluer la reconnaissance des motifs et la lisibilité de l’accélération à l’oreille.
+
+Atelier d’écoute : les variations modifient désormais l’arrangement sur une pulsation commune. Réécouter les changements de rythme, d’articulation et d’harmonie pour vérifier leur lisibilité.

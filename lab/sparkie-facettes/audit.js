@@ -5,7 +5,7 @@ const steps = [
   { id: "silence", title: "Commencer en silence", profile: "Silence", prompt: "Déclenche un appui fragile. L’état doit être lisible même avec le son coupé.", question: "Le texte suffit-il pour comprendre ce qui se passe ?", actions: [["visual","Afficher un appui fragile"]] },
   { id: "signals", title: "Entendre seulement l’important", profile: "Alertes importantes", prompt: "Essaie une action ordinaire, puis signale deux fois le même appui fragile. Écoute ce qui distingue les deux cas.", question: "Le signal attire-t-il ton attention au bon moment ?", actions: [["ordinary","Ouvrir un volet"],["alert","Signaler la sauvegarde fragile"],["repeat","Signaler la même fragilité"]] },
   { id: "light", title: "Travailler avec un fond léger", profile: "Ambiance seule", prompt: "Démarre la musique et lis ou écris à ton rythme. Tu peux continuer après un essai court ou rester dix minutes pour juger la répétition.", question: "Est-ce que l’ambiance te laisse assez de place pour lire ?", actions: [["listen","Écouter l’ambiance"],["ordinary","Ouvrir un volet"]] },
-  { id: "scenes", title: "Garder le fil entre les variations", profile: "Ambiance et signaux", prompt: "Fais jouer le même thème. Explore une piste, confirme un tournant et signale un appui fragile. Compare les transitions, puis reviens au calme.", question: "Les changements sont-ils lisibles et agréables à l’oreille ?", actions: [["listen","Démarrer le thème"],["question","Examiner une piste"],["turn","Confirmer un tournant"],["alert","Signaler un appui fragile"],["calm","Revenir au calme"]] },
+  { id: "scenes", title: "Garder le fil entre les variations", profile: "Ambiance et signaux", prompt: "Fais jouer le même thème. Explore une piste, confirme un tournant et signale un appui fragile. Chaque variation reste active jusqu’au prochain choix. Compare les transitions, puis reviens au calme.", question: "Les changements sont-ils lisibles et agréables à l’oreille ?", actions: [["listen","Démarrer le thème"],["question","Examiner une piste"],["turn","Confirmer un tournant"],["alert","Signaler un appui fragile"],["calm","Revenir au calme"]] },
   { id: "pace", title: "Monter en cadence puis redescendre", profile: "Ambiance et signaux", prompt: "Simule une série d’actions rapprochées. Observe le tempo et laisse la musique revenir seule, ou utilise la commande de retour au calme.", question: "La montée et le retour au calme te paraissent-ils naturels ?", actions: [["accelerate","Simuler une série d’actions"],["calm","Revenir au calme"],["mute","Couper tout le son"]] }
 ];
 const eventLabels = {
@@ -103,10 +103,7 @@ async function setupAudio(light = false) {
   if (music) music.stop();
   music = new SparkieMusic(context, state => {
     if (steps[stepIndex]?.id !== "pace") return;
-    if (state === "Tempo soutenu") {
-      observations.add("high");
-      if (!muted) music.markAction("pace");
-    }
+    if (state === "Tempo soutenu") observations.add("high");
     if (state === "Ambiance calme" && observations.has("high")) observations.add("returned");
     byId("audit-observation").textContent = state;
   }, scene => {
@@ -232,7 +229,7 @@ async function runAction(action, id) {
     if (action === "visual") note.textContent = "Appui fragile. Une copie sur un support séparé mérite d’être envisagée.";
     if (action === "ordinary") note.textContent = "Volet ouvert. Aucun signal d’action courante.";
     if (action === "alert" || action === "repeat") {
-      if (importantPlayed) {
+      if (importantPlayed && id === "signals") {
         observations.add("repeat");
         note.textContent = "Même appui fragile. Le repère reste visible, sans répéter le son.";
       } else {
@@ -241,13 +238,12 @@ async function runAction(action, id) {
         importantPlayed = true;
         if (id === "scenes") {
           music.start();
-          music.setScene("fragile", 12);
-          music.markAction("fragile");
+          music.setScene("fragile");
           observations.add("fragile");
         } else {
           playAlert();
         }
-        observations.add("alert");
+        if (id === "signals") observations.add("alert");
         note.textContent = "Appui fragile signalé.";
       }
     }
@@ -267,8 +263,7 @@ async function runAction(action, id) {
       await setupAudio();
       if (steps[stepIndex]?.id !== id) return;
       music.start();
-      music.setScene(action, 8);
-      music.markAction(action);
+      music.setScene(action);
     }
     if (action === "accelerate") {
       await setupAudio();
@@ -285,7 +280,6 @@ async function runAction(action, id) {
     if (action === "calm") {
       clearInterval(activityTimer);
       music?.calm();
-      if (music?.timer != null && !muted) music.markAction("calm");
       note.textContent = "Retour au calme demandé.";
     }
     if (action === "mute" && !muted) await toggleMute();

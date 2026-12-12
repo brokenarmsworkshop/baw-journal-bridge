@@ -140,3 +140,5 @@ Nouvel essai sonore du laboratoire : corde pincée, violoncelle de synthèse li�
 Atelier d’écoute : les variations modifient désormais l’arrangement sur une pulsation commune. Réécouter les changements de rythme, d’articulation et d’harmonie pour vérifier leur lisibilité.
 
 Voix du projet en simulation : jalons, instrumentation des outils, chœur des collaborateurs et accent de sauvegarde Git, sur une pulsation qui suit les interactions. Valider à l’écoute la lisibilité de l’évolution du projet avant de relier ces voix à des états réels.
+
+[Deuxième recette de l’atelier d’écoute](journal/2026-12-12-recette-ecoute-sparkie-v2.md). Les cinq essais conviennent dans le parcours. Le rendu du violoncelle synthétique reste insatisfaisant. Prototype conservé en l’état et chantier sonore en pause. Pour la reprise, explorer les cordes tenues dans une composition plus travaillée.

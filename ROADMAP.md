@@ -134,3 +134,5 @@ Issue nº 11 : premier acquis sans compte et reprise par fichier Markdown, valid
 [Continuité et pérennité des productions](docs/CONTINUITE-PRODUCTIONS.md) devient une exigence du Bridge. La consigne IA, les états visibles dans l’interface et la vérification technique des fichiers sont trois chantiers reliés. Le parcours portable hors ligne constitue le premier jalon.
 
 [Parcours sans compte et carte des choix](journal/2026-12-12-issue-11-parcours-invite.md) : étape suivante, distinction des alternatives et jalon de reprise par fichier. L’accès invité au fournisseur reste à qualifier.
+
+[#19 · Constellation locale](journal/2026-12-13-constellation.md) — prototype isolé, recette Firefox et validation A00 en attente.

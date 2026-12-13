@@ -1,0 +1,23 @@
+*{box-sizing:border-box}
+body{margin:0;background:#0b1224;color:#eff4ff;font:16px/1.5 system-ui}
+main{max-width:1020px;margin:auto;padding:clamp(12px,4vw,48px)}
+header,b{color:#ffd48b;font:bold 12px monospace;letter-spacing:1px}
+h1{font:normal clamp(30px,5vw,52px) Georgia;margin:20px 0 0}
+p{margin:6px 0 18px;color:#c0cfe7}
+section{display:grid;grid-template-columns:minmax(0,1fr) 320px;border:1px solid #37476a;border-radius:22px;overflow:hidden}
+.sky{position:relative;height:520px;background:radial-gradient(1px 1px at 12px 23px,#9fbad7,transparent) 0 0/61px 71px,radial-gradient(1px 1px,#6679ac,transparent) 0 0/37px 43px,radial-gradient(ellipse at 38% 38%,#203e56,transparent 58%),linear-gradient(145deg,#101d39,#201938)}
+#map,#stars{position:absolute;inset:0}
+#stars{pointer-events:none;overflow:hidden}
+i{position:absolute;color:#ffdd93;text-shadow:0 0 9px gold;font-style:normal}
+aside{padding:18px;background:#141f37}
+h2{font:24px Georgia;margin:0 0 14px}
+button{color:inherit;background:transparent;border:1px solid #495a79;border-radius:10px;font:inherit;cursor:pointer;padding:9px 12px;min-height:44px}
+nav button,#discover{width:100%;margin-bottom:6px;text-align:left}
+small{display:block;color:#b9c9e6}
+button:hover,[aria-pressed=true]{background:#243955;border-color:#96ebdc}
+:focus-visible{outline:3px solid #ffc96e;outline-offset:2px}
+article{margin:12px 0;font-size:15px}
+#discover{background:#ffda96;color:#252039;font-weight:bold;text-align:center}
+footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+input{accent-color:#ffd48b}
+@media(max-width:740px){section{display:block}.sky{height:340px}}

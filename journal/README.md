@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-13 — Audit Firefox et arbitrages P0](2026-12-13-audit-A.md)
 - [2026-12-13 — REC-P0-003 · échec de recette et correctif ciblé](2026-12-13-rec-p0-003.md)
 - [2026-12-13 — Consolidation P0 nº 20 · ZIP et recette](2026-12-13-p0.md)
 - [2026-12-12 — Issue nº 11 : parcours sans compte et carte des choix](2026-12-12-issue-11-parcours-invite.md)

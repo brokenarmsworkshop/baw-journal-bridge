@@ -18,6 +18,7 @@ parser.add_argument("--driver", default="http://127.0.0.1:4444")
 parser.add_argument("--firefox", help="Path to the Firefox binary")
 parser.add_argument("--archive", type=Path, help="Install the ZIP under test")
 parser.add_argument("--guest",action="store_true",help="Exercise the account-free file journey in isolation")
+parser.add_argument("--audit",type=Path,help="Append control states in a synthetic offline profile. Guest mode also probes two validations.")
 args = parser.parse_args()
 
 def call(path, data=None, method=None):
@@ -52,6 +53,30 @@ def registry_script(js):
       const done=arguments[0];
       (async()=>{"""+js+"""})().then(done,e=>done({error:String(e)}));
     """,async_=True)
+def snapshot(stage):
+    if not args.audit:
+        return
+    rows=script("""
+        function visible(e){
+          if(e.closest('[hidden]')||!e.getClientRects().length||getComputedStyle(e).visibility!=='visible')return false;
+          for(let p=e.parentElement;p;p=p.parentElement){
+            if(p.localName==='details'&&!p.open&&!p.querySelector(':scope > summary')?.contains(e))return false;
+          }
+          return true;
+        }
+        return [...document.querySelectorAll('button,a,input,select,textarea,summary')].map((e,i)=>({
+          dynamic:!!e.closest('#dialogue-list'),
+          label:e.id||e.dataset.tool||e.closest('details')?.id||e.localName,
+          key:e.id||e.dataset.tool||e.parentElement.id+'#'+i,
+          tag:e.localName,
+          shown:visible(e),
+          disabled:!!e.disabled,
+          action:e.closest('#dialogue-list') && e.localName==='button'?e.textContent:''
+        }));
+    """)
+    print(stage,len(rows),sum(r['shown'] for r in rows),flush=True)
+    with args.audit.open('a',encoding='utf-8') as out:
+        out.write(json.dumps([stage,rows],ensure_ascii=False)+'\n')
 try:
     print("Firefox",root["capabilities"]["browserVersion"],flush=True)
     with TemporaryDirectory() as work:
@@ -68,6 +93,7 @@ try:
     wait(lambda:script("return !document.getElementById('prepare').disabled && document.querySelectorAll('#dialogue-list button').length===3;"))
     assert script("return [typeof navigator.locks.request,typeof browser.storage.session.get];")==["function","function"]
     print("PASS fresh panel initialized with real extension APIs",flush=True)
+    snapshot("accueil")
     first_screen=script("""
         const hidden=id=>document.getElementById(id).hidden;
         return [document.getElementById('idea-heading').textContent,
@@ -142,6 +168,7 @@ try:
         } finally {editor.remove();}
     """) is True
     print("PASS Firefox contenteditable fixture retains Q-000 and protects an existing draft",flush=True)
+    snapshot("preparation")
     if args.guest:
         def click(control):
             script("document.getElementById(arguments[0]).click()",control)
@@ -185,6 +212,7 @@ try:
         fill("cadrage",decision)
         click("quest-validate")
         wait(lambda:script("return document.getElementById('library-text').textContent.includes(arguments[0])",decision))
+        snapshot("acquis")
         archive=download(1)
         assert decision in archive.read_text(encoding="utf-8")
         load_file(archive)
@@ -212,6 +240,22 @@ try:
         assert registry_script("return !(await browser.permissions.contains({origins:['https://chatgpt.com/*']})) && !(await browser.permissions.contains({permissions:['tabs']}));") is True
         assert script("return document.getElementById('stop').hidden && !document.getElementById('persist-idea').checked")
         print("PASS continued draft after reload, one intact reviewed copy, no optional grants or observation",flush=True)
+        if args.audit:
+            snapshot("reprise")
+            script("document.getElementById('archive-fold').open=true")
+            click("quest-reopen")
+            fill("cadrage","Acquis indépendant B")
+            click("quest-validate")
+            final=download(3).read_text(encoding="utf-8")
+            print("R13 first retained:",decision in final,"second retained:","Acquis indépendant B" in final,flush=True)
+            window=registry_script("return (await browser.windows.getCurrent()).id;")
+            for dest,stage in [("discovery.html?window="+str(window)+"#library","bibliotheque"),
+                               ("popup.html?view=git","git"),("popup.html?view=ia","ia")]:
+                call(sid+"/url",{"url":panel_url.replace("quest.html",dest)})
+                sleep(.5)
+                snapshot(stage)
+                if stage=="bibliotheque":
+                    print("Library header",script("return document.querySelector('header small').textContent"))
         raise SystemExit(0)
 
     assert registry_script("""
@@ -229,6 +273,7 @@ try:
         return data.entries.map(e=>[e.role,Boolean(e.fiche)]);
     """)
     assert migrated==[["support",False],["idea",True]], migrated
+    snapshot("migration")
     print("PASS legacy migration in real storage and visible associations",flush=True)
     script("document.getElementById('listener-shortcut').click();")
     assert script("""

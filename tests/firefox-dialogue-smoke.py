@@ -122,6 +122,26 @@ try:
     """) is True
     print("PASS preparing the idea exposes chat options without displaying optional steps",flush=True)
 
+    assert registry_script("""
+        const core=await import(browser.runtime.getURL("quest-core.mjs"));
+        const fill=new Function("location","return ("+core.fillComposer.toString()+")")(
+          {origin:"https://chatgpt.com",pathname:"/",search:"",hash:""});
+        const text=document.getElementById("preview").value;
+        const editor=document.createElement("div");
+        editor.id="prompt-textarea";
+        editor.contentEditable="true";
+        editor.style.minHeight="20px";
+        document.body.append(editor);
+        try {
+            const result=fill(text);
+            if(result.code!=="filled")return result.code;
+            await new Promise(resolve=>setTimeout(resolve,500));
+            if(fill(text,true).code!=="filled")return "lost";
+            editor.textContent="Brouillon";
+            return fill(text).code==="draft-exists" && editor.textContent==="Brouillon";
+        } finally {editor.remove();}
+    """) is True
+    print("PASS Firefox contenteditable fixture retains Q-000 and protects an existing draft",flush=True)
     if args.guest:
         def click(control):
             script("document.getElementById(arguments[0]).click()",control)

@@ -26,13 +26,13 @@ function fake({local={},session={},tabs=[],privateWindow=false,queryFailure=fals
  let currentTabs=clone(tabs),created=[],updated=[],scripts=[],listeners=shared?.listeners||[],localData=shared?.localData||clone(local),sessionData=shared?.sessionData||clone(session),failWrite=writeFailure,failQuery=queryFailure,allow=true;
  const event=()=>({handlers:[],addListener(fn){this.handlers.push(fn)},removeListener:noop,emit(...args){this.handlers.forEach(fn=>fn(...args))}});
  const storage=(getData,area)=>({async get(keys){const data=getData();if(keys===null||keys===undefined)return clone(data);if(typeof keys==="string")keys=[keys];return Object.fromEntries(keys.filter(k=>Object.hasOwn(data,k)).map(k=>[k,clone(data[k])]));},async set(obj){if(area==="local"&&failWrite)throw Error("storage");const data=getData(),changes={};for(const [k,v] of Object.entries(obj)){changes[k]={oldValue:data[k],newValue:clone(v)};data[k]=clone(v);}for(const fn of listeners)fn(changes,area);},async remove(keys){if(typeof keys==="string")keys=[keys];const data=getData(),changes={};for(const k of keys){if(Object.hasOwn(data,k)){changes[k]={oldValue:data[k]};delete data[k];}}for(const fn of listeners)fn(changes,area);}});
- const browser={storage:{local:storage(()=>localData,"local"),session:storage(()=>sessionData,"session"),onChanged:{addListener:fn=>listeners.push(fn)}},runtime:{id:"lab-journal-bridge",getManifest:()=>({version:"test"}),getPlatformInfo:async()=>({os:"linux"}),getURL:x=>"moz-extension://fake/"+x},windows:{getCurrent:async()=>({id:windowId,incognito:privateWindow}),get:async()=>({id:windowId,incognito:privateWindow}),getAll:async()=>[],update:async()=>{},onCreated:event(),onRemoved:event()},tabs:{async query(filter){if(failQuery)throw Error("tab query");return currentTabs.filter(t=>(!filter.windowId||t.windowId===filter.windowId)&&(!filter.active||t.active)).map(clone);},async get(id){const t=currentTabs.find(t=>t.id===id);if(!t)throw Error("tab missing");return clone(t);},async update(id,patch){updated.push({id,patch});const tab=currentTabs.find(t=>t.id===id);if(!tab)throw Error("tab missing");if(patch.active)currentTabs.forEach(t=>{if(t.windowId===tab.windowId)t.active=false;});Object.assign(tab,patch);return clone(tab);},async create(patch){created.push(clone(patch));const tab={id:100+created.length,windowId:patch.windowId||1,incognito:false,status:"complete",...patch};currentTabs.forEach(t=>t.active=false);currentTabs.push(tab);return clone(tab);},onActivated:event(),onCreated:event(),onRemoved:event(),onUpdated:event(),onAttached:event(),onDetached:event()},permissions:{request:async()=>allow,contains:async()=>allow,onRemoved:event()},scripting:{async executeScript({target,func,args}){scripts.push({id:target.tabId,name:func.name});const tab=currentTabs.find(t=>t.id===target.tabId);if(func.name==="inspectIdeaOpening")return [{result:tab?.kind==="idea"?{matched:true,title:"Idée test",...(args?.[1]?{initial:"Question initiale test"}:{})}:null}];if(func.name==="inspectChat")return [{result:chatResult}];if(func.name==="inspectSupportOpening")return [{result:tab?.kind==="support"}];return [{result:{code:"filled"}}];}}};
+ const browser={storage:{local:storage(()=>localData,"local"),session:storage(()=>sessionData,"session"),onChanged:{addListener:fn=>listeners.push(fn)}},runtime:{id:"lab-journal-bridge",getManifest:()=>({version:"test"}),getPlatformInfo:async()=>({os:"linux"}),getURL:x=>"moz-extension://fake/"+x},windows:{getCurrent:async()=>({id:windowId,incognito:privateWindow}),get:async()=>({id:windowId,incognito:privateWindow}),getAll:async()=>[],update:async()=>{},onCreated:event(),onRemoved:event()},tabs:{async query(filter){if(failQuery)throw Error("tab query");return currentTabs.filter(t=>(!filter.windowId||t.windowId===filter.windowId)&&(!filter.active||t.active)).map(clone);},async get(id){const t=currentTabs.find(t=>t.id===id);if(!t)throw Error("tab missing");return clone(t);},async update(id,patch){updated.push({id,patch});const tab=currentTabs.find(t=>t.id===id);if(!tab)throw Error("tab missing");if(patch.active)currentTabs.forEach(t=>{if(t.windowId===tab.windowId)t.active=false;});Object.assign(tab,patch);return clone(tab);},async create(patch){created.push(clone(patch));const tab={id:100+created.length,windowId:patch.windowId||1,incognito:false,status:"complete",...patch};currentTabs.forEach(t=>t.active=false);currentTabs.push(tab);return clone(tab);},onActivated:event(),onCreated:event(),onRemoved:event(),onUpdated:event(),onAttached:event(),onDetached:event()},permissions:{request:async()=>allow,contains:async()=>allow,onRemoved:event()},scripting:{async executeScript({target,func,args}){scripts.push({id:target.tabId,name:func.name,probe:func.name==="fillComposer"&&args?.[1]===true});const tab=currentTabs.find(t=>t.id===target.tabId);if(func.name==="inspectIdeaOpening")return [{result:tab?.kind==="idea"?{matched:true,title:"Idée test",...(args?.[1]?{initial:"Question initiale test"}:{})}:null}];if(func.name==="inspectChat")return [{result:chatResult}];if(func.name==="inspectSupportOpening")return [{result:tab?.kind==="support"}];return [{result:{code:"filled"}}];}}};
  // Serialize locks with the same name; separate lock names remain independent.
  const locks=shared?.locks||new Map(),nav={locks:{request(n,fn){const prior=locks.get(n)||Promise.resolve();const next=prior.catch(()=>{}).then(fn);locks.set(n,next);return next;}},clipboard:{writeText:async()=>{}}};
- const dependencies={...routes,...access,...registry,...state,...core,document:doc,window:win,browser,navigator:nav,URL,setInterval:noop,setTimeout:noop,createLivingEngine:()=>new Proxy({},{get:()=>noop}),opportunityNotice:()=>null};
+ const dependencies={...load("extension/guest-journey.mjs"),...routes,...access,...registry,...state,...core,document:doc,window:win,browser,navigator:nav,URL,setInterval:noop,setTimeout:(fn,ms)=>{if(ms===500)queueMicrotask(fn)},createLivingEngine:()=>new Proxy({},{get:()=>noop}),opportunityNotice:()=>null};
  const source=strip(read("extension/quest.mjs")).replace(/\bboot\(\);\s*$/,"");
  const api=new Function(...Object.keys(dependencies),source+"\nreturn {boot,associateMain,associateSupport,retrieveDialogue,prepareSupport,retrySupport,retrievePendingSupport,observe,forgetStoredMain,unlinkSupport,refreshDialogueNav,saveDraft,recoverInitial,getState:()=>({ready,registryReady,boundPath,storedRegistry,observing,supportSavedRoute,privateWindow}),setIdea:(x)=>{$(\"idea\").value=x;}};")(...Object.values(dependencies));
- return {shared:{localData,sessionData,listeners,locks},api,nodes,created,updated,scripts,localData,sessionData,browser,failWrite:v=>failWrite=v,failQuery:v=>failQuery=v,allow:v=>allow=v,activate:id=>currentTabs.forEach(t=>t.active=t.id===id),removeTab:id=>{currentTabs=currentTabs.filter(t=>t.id!==id);browser.tabs.onRemoved.emit(id)},changeTab:(id,patch)=>Object.assign(currentTabs.find(t=>t.id===id),patch)};
+ return {clipboard:nav.clipboard,shared:{localData,sessionData,listeners,locks},api,nodes,created,updated,scripts,localData,sessionData,browser,failWrite:v=>failWrite=v,failQuery:v=>failQuery=v,allow:v=>allow=v,activate:id=>currentTabs.forEach(t=>t.active=t.id===id),removeTab:id=>{currentTabs=currentTabs.filter(t=>t.id!==id);browser.tabs.onRemoved.emit(id)},changeTab:(id,patch)=>Object.assign(currentTabs.find(t=>t.id===id),patch)};
 }
 const I="https://chatgpt.com/c/idea-test",S="https://chatgpt.com/c/support-test",J="https://chatgpt.com/c/another-idea";
 const tabs=[{id:1,windowId:1,active:true,incognito:false,url:I,kind:"idea",title:"Idée test"},{id:2,windowId:1,active:false,incognito:false,url:S,kind:"support",title:"Assistance technique"}];
@@ -75,8 +75,8 @@ test("private window neither displays stored names nor navigates",async()=>{
  const e=fake({local:{[key]:legacy()},tabs,privateWindow:true});await e.api.boot();assert.equal(row(e),undefined);assert.equal(e.api.getState().registryReady,false);await e.api.retrieveDialogue("support",S);await e.api.associateMain();assert.equal(e.created.length,0);assert.equal(e.scripts.length,0);
 });
 test("creation is explicit; pending recovery does not prefill a sent thread",async()=>{
- const e=fake({tabs:[]});await e.api.boot();await e.api.prepareSupport();assert.equal(e.created.length,1);assert.equal(e.created[0].url,"https://chatgpt.com/");assert.equal(e.scripts.filter(x=>x.name==="fillComposer").length,1);assert.ok(control(tech(e),"Retrouver l’onglet en attente"));assert.equal(control(tech(e),"Créer une assistance"),undefined);await e.api.prepareSupport();assert.equal(e.created.length,1);
- e.changeTab(101,{url:S,kind:"support"});await e.api.retrievePendingSupport();await e.api.associateSupport();assert.equal(registry.lookup(e.localData[key],"support").route,S);await e.api.prepareSupport();assert.equal(e.created.length,1);assert.equal(e.scripts.filter(x=>x.name==="fillComposer").length,1);
+ const e=fake({tabs:[]});await e.api.boot();await e.api.prepareSupport();assert.equal(e.created.length,1);assert.equal(e.created[0].url,"https://chatgpt.com/");assert.equal(e.scripts.filter(x=>x.name==="fillComposer"&&!x.probe).length,1);assert.ok(control(tech(e),"Retrouver l’onglet en attente"));assert.equal(control(tech(e),"Créer une assistance"),undefined);await e.api.prepareSupport();assert.equal(e.created.length,1);
+ e.changeTab(101,{url:S,kind:"support"});await e.api.retrievePendingSupport();await e.api.associateSupport();assert.equal(registry.lookup(e.localData[key],"support").route,S);await e.api.prepareSupport();assert.equal(e.created.length,1);assert.equal(e.scripts.filter(x=>x.name==="fillComposer"&&!x.probe).length,1);
 });
 test("explicit recovery preserves original question and independent edited reformulation",async()=>{
  const e=fake({local:{[key]:legacy()},tabs});await e.api.boot();await e.api.recoverInitial(I);let saved=registry.lookup(e.localData[key],"idea",I);assert.equal(saved.fiche.initial,"Question initiale test");let details=row(e).children.find(x=>x.tagName==="DETAILS");const input=details.children.find(x=>x.tagName==="TEXTAREA");input.value="Reformulation test";await control(details,"Enregistrer la reformulation").emit("click");saved=registry.lookup(e.localData[key],"idea",I);assert.equal(saved.fiche.initial,"Question initiale test");assert.equal(saved.fiche.current,"Reformulation test");assert.equal(saved.stage,"progression");
@@ -659,4 +659,60 @@ test("disconnecting the active chat removes its link without closing or creating
  assert.equal(e.created.length,0);
  assert.equal(e.updated.length,0);
  assert.ok(control(rows(e)[0],"Connecter ce chat"));
+});
+
+test("REC-P0-003: actual connect button reactivates without another tab event",async()=>{
+ const e=fake();await e.api.boot();
+ e.api.setIdea("Semis");await e.nodes.prepare.emit("click");await drain();
+ await e.nodes.launch.emit("click");await drain();
+ const button=control(rows(e)[0],"Connecter ce chat");
+ assert.equal(button.disabled,false);
+ e.changeTab(101,{url:J,kind:"idea"});
+ await button.emit("click");await drain();
+ assert.equal(registry.lookup(e.localData[key],"idea",J)?.route,J);
+ assert.equal(e.api.getState().observing,false);
+});
+test("REC-P0-003: a completed about:blank before the root is transient",async()=>{
+ const e=fake();await e.api.boot();
+ e.api.setIdea("Semis");await e.nodes.prepare.emit("click");
+ const get=e.browser.tabs.get;let first=true;
+ e.browser.tabs.get=async id=>{const tab=await get(id);if(first){first=false;tab.url="about:blank"}return tab};
+ await e.nodes.launch.emit("click");
+ assert.match(e.nodes["launch-diagnostic"].textContent,/^Q0_FILLED/);
+});
+test("REC-P0-003: editor losing its content does not report success or write twice",async()=>{
+ const e=fake();await e.api.boot();
+ e.api.setIdea("Semis");await e.nodes.prepare.emit("click");
+ const probes=[];
+ e.browser.scripting.executeScript=async({args})=>{
+  probes.push(!!args[1]);return [{result:{code:args[1]?"ready":"filled"}}];
+ };
+ await e.nodes.launch.emit("click");
+ assert.deepEqual(probes,[false,true]);
+ assert.match(e.nodes["launch-diagnostic"].textContent,/Q0_NOT_RETAINED/);
+ assert.equal(e.nodes["prepare-options"].open,true);
+});
+test("REC-P0-003: copy exactly the preview before opening, never after permission denial",async()=>{
+ for(const allowed of [true,false]){
+  const e=fake();await e.api.boot();e.allow(allowed);
+  e.api.setIdea("Semis");await e.nodes.prepare.emit("click");
+  const copies=[];
+  e.clipboard.writeText=async text=>copies.push([text,e.created.length]);
+  await e.nodes.launch.emit("click");
+  assert.deepEqual(copies,allowed?[[e.nodes.preview.value,0]]:[]);
+  assert.equal(e.created.length,Number(allowed));
+  assert.equal(control(rows(e)[0],"Connecter ce chat").disabled,false);
+ }
+});
+test("REC-P0-003: pending address and failed probe give actionable feedback without a link",async()=>{
+ const e=fake({tabs:[{...tabs[0],url:"https://chatgpt.com/"}]});await e.api.boot();
+ e.api.setIdea("Semis");await e.nodes.prepare.emit("click");await drain();
+ const click=async()=>{await control(rows(e)[0],"Connecter ce chat").emit("click");await drain()};
+ await click();
+ assert.match(e.nodes["dialogue-action-status"].textContent,/adresse permanente/);
+ e.changeTab(1,{url:I});
+ e.browser.scripting.executeScript=async()=>[{error:"private context"}];
+ await click();
+ assert.match(e.nodes["dialogue-action-status"].textContent,/non confirmée \(repère\)/);
+ assert.equal(e.localData[key].entries.length,0);
 });

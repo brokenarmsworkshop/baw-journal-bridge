@@ -1,5 +1,7 @@
 # Recette P0 · nº 20
 
+**Recette Windows en échec (REC-P0-003). Ce premier ZIP est historique.** Voir [audit du parcours](AUDIT-REC-P0-003.md).
+
 **Firefox laboratoire 0.6.23** · Source unique `aec88842787db21e654bf6f9fb8c0a026be2bc0d`. [ZIP](../downloads/BAW-Journal-Bridge-0.6.23-laboratoire-aec88842787d.zip) · [SHA-256](../downloads/BAW-Journal-Bridge-0.6.23-laboratoire-aec88842787d.zip.sha256) · [Matrice et arbitrages](../journal/2026-12-13-p0.md).
 
 Empreinte `f315fde5136361b0d16fb52ba233b2cdecb7b9e1c6e314e0b8524791c9d313ba`. Plusieurs anciens ZIP portent le même numéro. Identifier celui-ci par son suffixe aec88842787d. Version 0.6.24 proposée à A00 après recette, manifeste inchangé par rapport à #18. Cette branche propose le manifeste laboratoire à la revue. Ne pas remplacer le canal public par une installation temporaire sans arbitrage.

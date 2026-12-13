@@ -35,11 +35,13 @@
 <section class="panel" id="preview-panel" hidden>
 <details id="preview-fold" open><summary id="dialogue-summary">Mon dialogue IA</summary>
 <p class="notice">ChatGPT reçoit le texte prérempli. Évitez les données sensibles et vérifiez ses <a href="https://help.openai.com/fr-fr/articles/7730893-data-controls-in-chatgpt" target="_blank" rel="noopener noreferrer">contrôles des données</a>. Vous décidez de l’envoyer.</p>
-<button id="launch" class="primary" title="Autorise Firefox à accéder à ChatGPT et préremplit un nouvel onglet.">Autoriser et préparer dans ChatGPT</button>
+<p class="hint">Après autorisation, le message remplace le contenu du presse-papiers. Vérifiez le champ avant d’envoyer.</p>
+<button id="launch" class="primary" title="Remplace le presse-papiers et tente de remplir un chat vide. Aucun envoi automatique.">Copier le message et préparer ChatGPT</button>
+<p id="transfer-status" role="status"></p>
 <button id="continue-local" class="secondary" type="button">Continuer sans chat</button>
 <button id="edit" class="quiet">Modifier mon idée</button>
 <details id="prepare-options"><summary>Autres façons de préparer le dialogue</summary>
-<details><summary>Voir le message préparé</summary><textarea id="preview" rows="8" readonly></textarea></details>
+<details id="message-view"><summary>Voir le message préparé</summary><textarea id="preview" rows="8" readonly></textarea></details>
 <button id="manual" class="secondary">Copier le message</button>
 <button id="open-manual" class="secondary">Ouvrir ChatGPT sans injection</button>
 <button id="retry-active" class="secondary" title="Utilise l’onglet ChatGPT sélectionné s’il est vide.">Réessayer dans l’onglet ChatGPT actif</button>
@@ -88,11 +90,11 @@
 <button id="sparkie-local-next" class="secondary" type="button"></button>
 <button id="sparkie-local-later" class="quiet" type="button">Plus tard</button>
 </section>
-<section class="panel dialogue-nav" id="dialogue-nav" hidden aria-label="Chats connectés"><strong>Chats connectés</strong><p id="dialogue-active" role="status">Recherche des associations…</p><div id="dialogue-list"><div class="dialogue-entry"><strong>B! — Dialogue principal</strong><small>Association à vérifier</small></div><div class="dialogue-entry"><strong>B! — Assistance technique</strong><small>Association à vérifier</small></div></div><details id="support-fold" hidden><summary>Assistance technique (facultatif)</summary>
+<section class="panel dialogue-nav" id="dialogue-nav" hidden aria-label="Chats connectés"><strong>Chats connectés</strong><p id="dialogue-active" role="status">Recherche des associations…</p><p id="dialogue-action-status" role="status"></p><div id="dialogue-list"><div class="dialogue-entry"><strong>B! — Dialogue principal</strong><small>Association à vérifier</small></div><div class="dialogue-entry"><strong>B! — Assistance technique</strong><small>Association à vérifier</small></div></div><details id="support-fold" hidden><summary>Assistance technique (facultatif)</summary>
 <p class="hint">La consigne technique est séparée de votre idée. Relisez-la avant de l’envoyer.</p>
 <button id="support-retry" class="secondary" hidden disabled>Réessayer le préremplissage</button>
 <button id="support-copy" class="secondary">Copier la consigne technique</button>
-</details><p id="dialogue-action-status" role="status" class="hint"></p><div class="reading-tab"><button id="listener-shortcut" class="quiet" type="button" aria-controls="listener-panel" aria-expanded="false" hidden>Lecture du chat <span aria-hidden="true">›</span></button></div></section>
+</details><div class="reading-tab"><button id="listener-shortcut" class="quiet" type="button" aria-controls="listener-panel" aria-expanded="false" hidden>Lecture du chat <span aria-hidden="true">›</span></button></div></section>
 <section class="panel" id="listener-panel" aria-labelledby="listener-title" hidden>
 <div class="reading-heading"><strong id="listener-title" tabindex="-1">Lecture du chat</strong><button id="listener-close" class="quiet" type="button">Fermer</button></div>
 <p id="listener-chat" class="hint"></p>

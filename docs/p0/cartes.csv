@@ -1,0 +1,23 @@
+﻿État,Ordre,Type,Commande,Affiché,Désactivé
+accueil,38,button,Connecter ce chat,False,False
+accueil,39,button,Connecter comme assistance,False,False
+accueil,40,button,Créer une assistance,False,False
+preparation,38,button,Connecter ce chat,True,False
+preparation,39,button,Connecter comme assistance,False,False
+preparation,40,button,Créer une assistance,False,False
+acquis,38,button,Connecter ce chat,True,False
+acquis,39,button,Connecter comme assistance,False,False
+acquis,40,button,Créer une assistance,False,False
+reprise,38,button,Connecter ce chat,True,False
+reprise,39,button,Connecter comme assistance,False,False
+reprise,40,button,Créer une assistance,False,False
+migration,38,button,Ouvrir ce chat,True,False
+migration,39,summary,summary,True,False
+migration,40,button,Déconnecter ce chat,False,False
+migration,41,button,Vérifier le repère de suivi,False,False
+migration,42,textarea,textarea,False,False
+migration,43,button,Enregistrer la reformulation,False,False
+migration,44,button,Retirer le contenu de la fiche,False,False
+migration,45,button,Ouvrir ce chat,True,False
+migration,46,summary,summary,True,False
+migration,47,button,Déconnecter ce chat,False,False

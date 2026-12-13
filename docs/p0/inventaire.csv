@@ -1,0 +1,240 @@
+﻿Page,Ligne HTML,Type,Identifiant ou repère,Référence JS candidate,Affiché et activé,Affiché désactivé,Domaine,Proposition
+quest,4,summary,bridge-about,HTML,accueil preparation acquis reprise migration,,Navigation native,Conserver
+quest,7,summary,bridge-about-more,HTML,,,Navigation native,Conserver
+quest,10,summary,bridge-about-sources,HTML,,,Navigation native,Conserver
+quest,12,a,https://github.com/brokenarmsworkshop/baw-journal-bridge#readme,HTML,,,Navigation native,Conserver
+quest,13,a,https://github.com/brokenarmsworkshop/baw-journal-bridge,HTML,,,Navigation native,Conserver
+quest,14,a,https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/main/PRIVACY.md,HTML,,,Navigation native,Conserver
+quest,16,input,spark-sound,"quest.mjs:122,123",,,Compagnon et navigation,Unifier
+quest,20,button,new-jump,"quest.mjs:222,518",,,Parcours local,Conserver sous test
+quest,21,summary,idea-fold,HTML,accueil preparation acquis reprise migration,,Navigation native,Conserver
+quest,22,textarea,idea,"quest.mjs:102,357,518,1095",,,Parcours local,Conserver sous test
+quest,23,button,prepare,quest.mjs:514,,,Parcours local,Conserver sous test
+quest,24,summary,journey-file-fold,HTML,,,Navigation native,Conserver
+quest,26,button,journey-export,quest.mjs:316,,,Continuité,Vérifier R14–16
+quest,28,input,journey-file,quest.mjs:329,,,Continuité,Vérifier R14–16
+quest,31,summary,summary,HTML,,,Navigation native,Conserver
+quest,32,input,dialogue-name,quest.mjs:358,,,Parcours local,Conserver sous test
+quest,36,summary,dialogue-summary,HTML,preparation acquis reprise,,Navigation native,Conserver
+quest,37,a,https://help.openai.com/fr-fr/articles/7730893-data-controls-in-chatgpt,HTML,preparation acquis reprise,,Navigation native,Conserver
+quest,39,button,launch,quest.mjs:601,preparation acquis reprise,,Transfert,Vérifier R05–06
+quest,41,button,continue-local,quest.mjs:628,preparation acquis reprise,,Parcours local,Conserver sous test
+quest,42,button,edit,quest.mjs:518,preparation acquis reprise,,Parcours local,Conserver sous test
+quest,43,summary,prepare-options,HTML,preparation acquis reprise,,Navigation native,Conserver
+quest,44,summary,message-view,HTML,,,Navigation native,Conserver
+quest,44,textarea,preview,"quest.mjs:518,611",,,Parcours local,Conserver sous test
+quest,45,button,manual,"quest.mjs:144,611",,,Transfert,Vérifier R05–06
+quest,46,button,open-manual,"quest.mjs:46,612",,,Transfert,Vérifier R05–06
+quest,47,button,retry-active,quest.mjs:602,,,Transfert,Vérifier R05–06
+quest,48,button,copy-idea-marker,quest.mjs:603,,,Transfert,Vérifier R05–06
+quest,50,button,manual-next,"quest.mjs:518,632",reprise,,Parcours local,Conserver sous test
+quest,55,summary,guest-title,HTML,preparation acquis reprise,,Navigation native,Conserver
+quest,57,button,guest-copy,quest.mjs:37,,,Parcours local,Conserver sous test
+quest,58,button,guest-open,quest.mjs:46,,,Parcours local,Conserver sous test
+quest,60,select,guest-access,"quest.mjs:36,518",,,Parcours local,Conserver sous test
+quest,69,summary,guest-map,HTML,,,Navigation native,Conserver
+quest,83,button,guest-outline,quest.mjs:47,,,Parcours local,Conserver sous test
+quest,84,button,guest-save,quest.mjs:56,,,Parcours local,Conserver sous test
+quest,90,button,sparkie-local-next,quest.mjs:80,preparation,,Compagnon et navigation,Unifier
+quest,91,button,sparkie-local-later,quest.mjs:75,preparation,,Compagnon et navigation,Unifier
+quest,93,summary,support-fold,HTML,migration,,Navigation native,Conserver
+quest,95,button,support-retry,quest.mjs:975,,,Permissions et dialogue,Vérifier R07–09 et R26
+quest,96,button,support-copy,quest.mjs:976,,,Permissions et dialogue,Vérifier R07–09 et R26
+quest,97,button,listener-shortcut,quest.mjs:658,migration,,Permissions et dialogue,Vérifier R07–09 et R26
+quest,99,button,listener-close,quest.mjs:663,,,Permissions et dialogue,Vérifier R07–09 et R26
+quest,104,button,resume-observe,"quest.mjs:503,518",,,Permissions et dialogue,Vérifier R07–09 et R26
+quest,105,button,stop,quest.mjs:636,,,Permissions et dialogue,Vérifier R07–09 et R26
+quest,106,summary,listener-fold,HTML,,,Navigation native,Conserver
+quest,108,input,chat-badges,quest.mjs:447,,,Permissions et dialogue,Vérifier R07–09 et R26
+quest,109,input,keywords,quest.mjs:227,,,Permissions et dialogue,Vérifier R07–09 et R26
+quest,110,input,metrics,"quest.mjs:518,519,1107",,,Permissions et dialogue,Vérifier R07–09 et R26
+quest,111,button,check-now,quest.mjs:513,,,Permissions et dialogue,Vérifier R07–09 et R26
+quest,112,summary,diagnostic-fold,HTML,,,Navigation native,Conserver
+quest,117,button,revoke,quest.mjs:637,,,Permissions et dialogue,Vérifier R07–09 et R26
+quest,120,button,sparkie-open,quest.mjs:174,acquis reprise migration,,Compagnon et navigation,Unifier
+quest,122,button,spark-knock,quest.mjs:183,,,Compagnon et navigation,Unifier
+quest,136,summary,spark-detail,HTML,,,Navigation native,Conserver
+quest,136,button,spark-open,living-engine.mjs:22–23,,,Compagnon et navigation,Unifier
+quest,136,button,spark-dismiss,living-engine.mjs:22–23,,,Compagnon et navigation,Unifier
+quest,136,button,spark-prefs,quest.mjs:123,,,Compagnon et navigation,Unifier
+quest,137,button,rail-fold,quest.mjs:172,acquis reprise,,Compagnon et navigation,Unifier
+quest,137,button,nav-project,quest.mjs:159,acquis reprise,,Compagnon et navigation,Unifier
+quest,137,button,nav-quests,quest.mjs:170,acquis reprise,,Compagnon et navigation,Unifier
+quest,137,button,nav-library,quest.mjs:171,acquis reprise,,Compagnon et navigation,Unifier
+quest,138,summary,quest-summary,HTML,,,Navigation native,Conserver
+quest,138,button,quest-accept,quest.mjs:145,,,Capitalisation,Corriger R13
+quest,138,button,quest-later,quest.mjs:146,,,Capitalisation,Corriger R13
+quest,138,button,quest-work,quest.mjs:148,,,Capitalisation,Corriger R13
+quest,138,button,quest-copy,quest.mjs:147,,,Capitalisation,Corriger R13
+quest,138,button,quest-validate,quest.mjs:149,,,Capitalisation,Corriger R13
+quest,139,summary,archive-fold,HTML,acquis reprise,,Navigation native,Conserver
+quest,139,button,quest-reopen,quest.mjs:157,,,Capitalisation,Corriger R13
+quest,140,summary,library-fold,HTML,,,Navigation native,Conserver
+quest,140,button,library-export,quest.mjs:173,,,Raccourci masqué,Retrait proposé
+quest,141,summary,environment-fold,HTML,preparation acquis reprise,,Navigation native,Conserver
+quest,145,button,env-refresh,quest.mjs:653,,,Parcours local,Conserver sous test
+quest,147,summary,progress-fold,HTML,acquis reprise,,Navigation native,Conserver
+quest,147,button,restore-topics,quest.mjs:223,,,Parcours local,Conserver sous test
+quest,147,button,journal-enable,"quest.mjs:224,1103",acquis reprise,,Capitalisation,Corriger R13
+quest,147,summary,other-paths,HTML,acquis reprise,,Navigation native,Conserver
+quest,147,summary,project-path,HTML,acquis,,Navigation native,Conserver
+quest,147,a,https://help.openai.com/fr-fr/articles/10169521-projects-in-chatgpt,HTML,,,Navigation native,Conserver
+quest,147,button,project-guide,quest.mjs:652,,,Parcours local,Conserver sous test
+quest,148,summary,export-path,HTML,acquis,,Navigation native,Conserver
+quest,148,button,capture,quest.mjs:638,,,Parcours local,Conserver sous test
+quest,148,textarea,cadrage,"quest.mjs:359,367,649",acquis,,Capitalisation,Corriger R13
+quest,148,button,export,"quest.mjs:649,1101",acquis,,Parcours local,Conserver sous test
+quest,149,summary,summary,HTML,acquis,,Navigation native,Conserver
+quest,149,button,quest-manual,quest.mjs:144,acquis reprise,,Capitalisation,Corriger R13
+quest,149,select,acceptance,"quest.mjs:518,520",acquis reprise,,Parcours local,Conserver sous test
+quest,151,summary,journal-fold,HTML,,,Navigation native,Conserver
+quest,151,textarea,note-text,quest.mjs:225,,,Capitalisation,Corriger R13
+quest,151,button,note-add,quest.mjs:225,,,Capitalisation,Corriger R13
+quest,151,button,journal-export,quest.mjs:226,,,Capitalisation,Corriger R13
+quest,152,summary,metrics-fold,HTML,,,Navigation native,Conserver
+quest,153,summary,preferences-fold,HTML,preparation acquis reprise migration,,Navigation native,Conserver
+quest,153,summary,summary,HTML,,,Navigation native,Conserver
+quest,153,a,popup.html,HTML,,,Navigation native,Conserver
+quest,153,select,sparkle-mode,quest.mjs:228,,,Compagnon et navigation,Unifier
+quest,153,summary,conservation-fold,HTML,,,Navigation native,Conserver
+quest,153,input,persist-idea,quest.mjs:368,,,Continuité,Vérifier R14–16
+quest,153,button,forget-idea,quest.mjs:404,,,Continuité,Vérifier R14–16
+quest,153,button,spark-test,quest.mjs:183,,,Compagnon et navigation,Unifier
+quest,153,input,motion,quest.mjs:667,,,Compagnon et navigation,Unifier
+quest,153,input,dev-mode,quest.mjs:889,,,Parcours local,Conserver sous test
+quest,153,button,dev-support,quest.mjs:890,,,Parcours local,Conserver sous test
+quest,153,button,dev-diagnostics,quest.mjs:891,,,Parcours local,Conserver sous test
+quest,153,button,dev-copy,quest.mjs:892,,,Parcours local,Conserver sous test
+quest,153,a,https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/main/bible/quetes/Q-000.md,HTML,,,Navigation native,Conserver
+quest,153,summary,tools-fold,HTML,preparation acquis reprise migration,,Navigation native,Conserver
+quest,153,button,dialogue,quest.mjs:1098,,,Parcours local,Conserver sous test
+quest,153,button,main-dialogue-return,quest.mjs:1095,,,Raccourci masqué,Retrait proposé
+quest,153,button,quests,"quest.mjs:170,1099",,,Parcours local,Conserver sous test
+quest,153,button,library,"quest.mjs:171,1100",,,Parcours local,Conserver sous test
+quest,153,button,export,"quest.mjs:649,1101",,,Parcours local,Conserver sous test
+quest,153,button,conservation,quest.mjs:1102,,,Parcours local,Conserver sous test
+quest,153,button,journal,quest.mjs:1103,,,Parcours local,Conserver sous test
+quest,153,button,project,quest.mjs:1104,,,Parcours local,Conserver sous test
+quest,153,button,git,quest.mjs:1105,,,Parcours local,Conserver sous test
+quest,153,button,ia,quest.mjs:1105,,,Parcours local,Conserver sous test
+quest,153,button,environment,quest.mjs:1106,,,Parcours local,Conserver sous test
+quest,153,button,audit,quest.mjs:1107,,,Parcours local,Conserver sous test
+quest,153,button,preferences,quest.mjs:1108,,,Parcours local,Conserver sous test
+quest,153,button,support,quest.mjs:1109,,,Parcours local,Conserver sous test
+popup,6,button,header-git,popup.mjs:494,git ia,,Configuration Git,Isoler
+popup,7,button,header-chat,popup.mjs:496,git ia,,Espace historique,Auditer avant migration
+popup,13,button,header-db,popup.mjs:497,git ia,,Espace historique,Auditer avant migration
+popup,15,button,setup-next,popup.mjs:846,git ia,,Espace historique,Auditer avant migration
+popup,16,a,quest.html?start=1,HTML,git ia,,Navigation native,Conserver
+popup,18,button,main-view,popup.mjs:176,git ia,,Espace historique,Auditer avant migration
+popup,19,button,manage-view,popup.mjs:177,,git ia,Espace historique,Auditer avant migration
+popup,20,button,transmissions-view,popup.mjs:178,,git ia,Espace historique,Auditer avant migration
+popup,22,button,settings-view,popup.mjs:179,git ia,,Espace historique,Auditer avant migration
+popup,24,textarea,idea,popup.mjs:15,,,Ancienne consigne,Unifier
+popup,24,button,prepare-idea,popup.mjs:15,,,Ancienne consigne,Unifier
+popup,24,button,open-first-chat,popup.mjs:16,,,Ancienne consigne,Unifier
+popup,24,button,start-ia,popup.mjs:17,,,Espace historique,Auditer avant migration
+popup,24,button,start-git,popup.mjs:495,,,Espace historique,Auditer avant migration
+popup,25,select,project,"popup.mjs:55,58,60,182,302",,,Espace historique,Auditer avant migration
+popup,26,button,journal,popup.mjs:60,,,Espace historique,Auditer avant migration
+popup,27,button,open-pilot,popup.mjs:302,,,Espace historique,Auditer avant migration
+popup,30,button,workspace-configure-agents,popup.mjs:820,,,Espace historique,Auditer avant migration
+popup,36,select,git-project,"popup.mjs:55,769,770,771",git,,Configuration Git,Isoler
+popup,36,a,https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/main/contexts/association/CASE-STUDY.md,HTML,git,,Navigation native,Conserver
+popup,37,button,open-local-demo,popup.mjs:37,git,,Démo,Archiver après arbitrage
+popup,37,button,git-open-project,popup.mjs:770,,git,Configuration Git,Isoler
+popup,38,button,git-edit-project,popup.mjs:771,,git,Configuration Git,Isoler
+popup,41,button,git-add-token,popup.mjs:630,git,,Configuration Git,Isoler
+popup,41,summary,git-connect-options,HTML,git,,Navigation native,Conserver
+popup,44,input,git-token-name,"popup.mjs:630,664",,,Configuration Git,Isoler
+popup,46,button,git-copy-name,popup.mjs:665–671,,,Configuration Git,Isoler
+popup,48,input,git-token-description,popup.mjs (champ indirect) 665–671,,,Configuration Git,Isoler
+popup,49,button,git-copy-description,popup.mjs:665–671,,,Configuration Git,Isoler
+popup,51,button,git-token-help,popup.mjs:672,,,Configuration Git,Isoler
+popup,52,button,git-copy-link,popup.mjs:678,,,Configuration Git,Isoler
+popup,57,input,git-token,popup.mjs:682,,,Configuration Git,Isoler
+popup,58,button,git-connect,popup.mjs:721,,,Configuration Git,Isoler
+popup,61,button,git-recheck,popup.mjs:722,,,Configuration Git,Isoler
+popup,62,button,git-manage-account,popup.mjs:685,git,,Configuration Git,Isoler
+popup,63,button,git-disconnect,popup.mjs:723,,,Configuration Git,Isoler
+popup,67,select,git-repos,popup.mjs:753,,git,Configuration Git,Isoler
+popup,69,button,git-choose-repo,"popup.mjs:753,755",,git,Configuration Git,Isoler
+popup,70,button,git-list,popup.mjs:752,,git,Configuration Git,Isoler
+popup,72,button,git-public,popup.mjs:768,git,,Configuration Git,Isoler
+popup,75,summary,project-config,HTML,git,,Navigation native,Conserver
+popup,77,input,new-name,"popup.mjs (champ indirect) 371,754",,,Configuration Git,Isoler
+popup,78,input,new-repo,"popup.mjs (champ indirect) 371,754",,,Configuration Git,Isoler
+popup,80,input,new-branch,"popup.mjs (champ indirect) 371,754",,,Configuration Git,Isoler
+popup,81,summary,summary,HTML,,,Navigation native,Conserver
+popup,83,input,new-journal,"popup.mjs (champ indirect) 371,754",,,Configuration Git,Isoler
+popup,84,input,new-pilot,"popup.mjs (champ indirect) 371,754",,,Configuration Git,Isoler
+popup,85,input,new-rules,"popup.mjs (champ indirect) 371,754",,,Configuration Git,Isoler
+popup,87,button,add-project,popup.mjs:392,,,Espace historique,Auditer avant migration
+popup,90,summary,summary,HTML,git,,Navigation native,Conserver
+popup,90,a,https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/main/contexts,HTML,,,Navigation native,Conserver
+popup,92,button,git-new-repo,popup.mjs:686,,,Configuration Git,Isoler
+popup,93,button,git-template,popup.mjs:687,,,Configuration Git,Isoler
+popup,95,button,git-verify,popup.mjs:795,git,,Configuration Git,Isoler
+popup,95,button,git-next,popup.mjs:816,,git,Configuration Git,Isoler
+popup,100,button,chat-login,popup.mjs:821,ia,,Espace historique,Auditer avant migration
+popup,102,input,chat-session-name,popup.mjs (champ indirect) 824,ia,,Espace historique,Auditer avant migration
+popup,104,button,chat-confirm,popup.mjs:822,ia,,Espace historique,Auditer avant migration
+popup,105,button,chat-clear,popup.mjs:835,,,Espace historique,Auditer avant migration
+popup,107,select,ia-plan,popup.mjs:19,ia,,Espace historique,Auditer avant migration
+popup,107,a,https://chatgpt.com/pricing/,HTML,ia,,Navigation native,Conserver
+popup,107,select,ia-privacy,popup.mjs:19,ia,,Espace historique,Auditer avant migration
+popup,107,a,https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt,HTML,ia,,Navigation native,Conserver
+popup,107,button,ia-save,popup.mjs:19,ia,,Espace historique,Auditer avant migration
+popup,107,button,ia-back,popup.mjs:18,ia,,Espace historique,Auditer avant migration
+popup,107,select,demo-context,"popup.mjs:38,39",,,Démo,Archiver après arbitrage
+popup,107,button,demo-step,popup.mjs:39,,,Démo,Archiver après arbitrage
+popup,107,button,demo-exit,popup.mjs:40,,,Démo,Archiver après arbitrage
+popup,107,button,scan,popup.mjs:135,,,Espace historique,Auditer avant migration
+popup,108,button,bjb-auto-state,popup.mjs:535,,,Espace historique,Auditer avant migration
+popup,108,button,bjb-auto-start,popup.mjs:536,,,Espace historique,Auditer avant migration
+popup,108,button,bjb-auto-stop,popup.mjs:542,,,Espace historique,Auditer avant migration
+popup,108,select,signal-type,popup.mjs (champ indirect) 436,,,Espace historique,Auditer avant migration
+popup,108,input,signal-target,popup.mjs (champ indirect) 435,,,Espace historique,Auditer avant migration
+popup,108,button,signal-create,popup.mjs:434,,,Espace historique,Auditer avant migration
+popup,108,textarea,signal-marker,"popup.mjs (champ indirect) 439,442",,,Espace historique,Auditer avant migration
+popup,108,button,signal-copy,popup.mjs:441,,,Espace historique,Auditer avant migration
+popup,108,button,signal-scan,popup.mjs:447,,,Espace historique,Auditer avant migration
+popup,108,button,signal-compact,popup.mjs:511,,,Espace historique,Auditer avant migration
+popup,108,button,signal-restore,popup.mjs:512,,,Espace historique,Auditer avant migration
+popup,108,select,mode,"popup.mjs:57,58",,,Espace historique,Auditer avant migration
+popup,108,button,generate,popup.mjs:58,,,Ancienne consigne,Unifier
+popup,109,textarea,prompt,"popup.mjs:58,59",,,Ancienne consigne,Unifier
+popup,109,button,copy,"popup.mjs:58,59",,,Ancienne consigne,Unifier
+popup,113,summary,appearance-group,HTML,,,Navigation native,Conserver
+popup,114,select,theme-choice,popup.mjs:28,,,Espace historique,Auditer avant migration
+popup,116,input,role,"popup.mjs:57,58,609",,,Espace historique,Auditer avant migration
+popup,117,button,grant-host,popup.mjs:318,,,Espace historique,Auditer avant migration
+popup,119,summary,surveillance-group,HTML,,,Navigation native,Conserver
+popup,120,button,listener-state,popup.mjs:346,,,Espace historique,Auditer avant migration
+popup,121,button,listen,popup.mjs:347,,,Espace historique,Auditer avant migration
+popup,121,button,stop-listen,popup.mjs:357,,,Espace historique,Auditer avant migration
+popup,123,summary,diagnostics-group,HTML,,,Navigation native,Conserver
+popup,123,button,probe-dom,popup.mjs:401,,,Espace historique,Auditer avant migration
+popup,123,button,probe-selection,popup.mjs:412,,,Espace historique,Auditer avant migration
+popup,123,textarea,diagnostic-log,"popup.mjs:65,66,497",,,Espace historique,Auditer avant migration
+popup,123,button,copy-log,popup.mjs:65,,,Espace historique,Auditer avant migration
+popup,123,button,clear-log,popup.mjs:66,,,Espace historique,Auditer avant migration
+popup,124,summary,license-panel,HTML,,,Navigation native,Conserver
+popup,124,a,https://github.com/lucide-icons/lucide/blob/0.456.0/icons/github.svg,HTML,,,Navigation native,Conserver
+popup,124,a,https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/main/LICENSE,HTML,,,Navigation native,Conserver
+popup,124,a,https://commons.wikimedia.org/wiki/File:Map_bridge_icon.png,HTML,,,Navigation native,Conserver
+popup,124,a,https://creativecommons.org/licenses/by-sa/4.0/,HTML,,,Navigation native,Conserver
+popup,124,a,https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/main/CREDITS.md,HTML,,,Navigation native,Conserver
+popup,128,select,manage-project,"popup.mjs:55,182",,,Espace historique,Auditer avant migration
+popup,129,button,activate-project,popup.mjs:225,,,Espace historique,Auditer avant migration
+popup,130,button,edit-agents,popup.mjs:219,,,Espace historique,Auditer avant migration
+popup,132,button,target,popup.mjs:134,,,Espace historique,Auditer avant migration
+popup,133,button,copy-opening,popup.mjs:265,,,Espace historique,Auditer avant migration
+popup,134,button,copy-title,popup.mjs:154,,,Espace historique,Auditer avant migration
+popup,135,select,manage-role,"popup.mjs (champ indirect) 70,199–201",,,Espace historique,Auditer avant migration
+popup,136,button,associate,popup.mjs:78,,,Espace historique,Auditer avant migration
+popup,137,button,forget,popup.mjs:110,,,Espace historique,Auditer avant migration
+discovery,1,a,#quests,HTML,bibliotheque,,Navigation native,Conserver
+discovery,1,a,#library,HTML,bibliotheque,,Navigation native,Conserver
+discovery,1,button,space-export,discovery.mjs:17,bibliotheque,,Bibliothèque,Unifier
+discovery,1,button,space-copy,discovery.mjs:18,bibliotheque,,Bibliothèque,Unifier

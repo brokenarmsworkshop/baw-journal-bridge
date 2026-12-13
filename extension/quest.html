@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BAW Journal Bridge</title><link rel="stylesheet" href="quest.css"></head>
+<body><header class="bridge-header">
+<details id="bridge-about"><summary class="bridge-brand"><img class="quest-brand-logo" src="icons/bridge-idea.webp" alt=""><span class="quest-brand-title"><strong>Journal Bridge</strong><small>Qu’est-ce que le Bridge ?</small></span></summary>
+<div class="bridge-intro">
+<p>Le Bridge vous aide à partir d’une idée, à retrouver le chat où vous l’explorez et à garder ce que vous souhaitez reprendre plus tard.</p>
+<details id="bridge-about-more"><summary>Comment ça marche ?</summary>
+<p>Écrivez votre idée, puis préparez un message si vous souhaitez en discuter dans ChatGPT. Le Bridge peut préremplir ce message. Vous choisissez de l’envoyer. Connecter un chat permet de le retrouver plus tard.</p>
+<p>La lecture des échanges, Sparkie et l’assistance technique sont facultatifs. Vous pouvez aussi conserver un résultat par export local, sans compte GitHub.</p>
+<details id="bridge-about-sources"><summary>Documentation et code source</summary>
+<ul>
+<li><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge#readme" target="_blank" rel="noopener noreferrer">Guide de démarrage et présentation</a></li>
+<li><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge" target="_blank" rel="noopener noreferrer">Dépôt Git et code source</a></li>
+<li><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Confidentialité et données locales</a></li>
+</ul>
+<label class="check"><input type="checkbox" id="spark-sound"> Signal sonore discret (facultatif ; préférence mémorisée, réactivation audio au clic si nécessaire)</label>
+<small id="edition">0.6.23 · alpha</small>
+</details></details>
+</div></details></header>
+<button id="new-jump" class="discovery-jump" hidden><span aria-hidden="true">✦</span> <span id="new-label">Nouvelle possibilité</span> <span aria-hidden="true">↓</span></button><main>
+<section class="panel" id="idea-panel"><details id="idea-fold"><summary class="idea-start"><span id="idea-heading">Commencer par mon idée</span><span id="idea-excerpt"></span></summary><div id="idea-content">
+<label for="idea">Qu’aimeriez-vous réaliser ?</label><textarea id="idea" rows="5" maxlength="4000" placeholder="J’aimerais…"></textarea>
+<button id="prepare" class="primary" disabled>Préparer mon idée</button>
+<details id="journey-file-fold"><summary>Fichier de parcours</summary>
+<p class="hint">Le fichier contient votre idée, votre cadrage et les notes de ce parcours en clair. Vous pouvez l’ouvrir dans un Bridge sans brouillon en cours.</p>
+<button id="journey-export" class="secondary" type="button" disabled>Exporter le parcours Markdown</button>
+<label for="journey-file">Rouvrir un parcours Markdown</label>
+<input id="journey-file" type="file" accept=".md,text/markdown">
+<p id="journey-status" role="status"></p>
+</details>
+<details><summary>Options du brouillon</summary>
+<div id="dialogue-name-panel" hidden><label for="dialogue-name">Nom du chat (facultatif)</label><input id="dialogue-name" type="text" maxlength="80" placeholder="Nom proposé à partir de votre idée"></div>
+<p class="hint">Le brouillon reste en mémoire pendant la session Firefox, sauf en fenêtre privée.</p></details></div></details>
+</section>
+<section class="panel" id="preview-panel" hidden>
+<details id="preview-fold" open><summary id="dialogue-summary">Mon dialogue IA</summary>
+<p class="notice">ChatGPT reçoit le texte prérempli. Évitez les données sensibles et vérifiez ses <a href="https://help.openai.com/fr-fr/articles/7730893-data-controls-in-chatgpt" target="_blank" rel="noopener noreferrer">contrôles des données</a>. Vous décidez de l’envoyer.</p>
+<p class="hint">Après autorisation, le message remplace le contenu du presse-papiers. Vérifiez le champ avant d’envoyer.</p>
+<button id="launch" class="primary" title="Remplace le presse-papiers et tente de remplir un chat vide. Aucun envoi automatique.">Copier le message et préparer ChatGPT</button>
+<p id="transfer-status" role="status"></p>
+<button id="continue-local" class="secondary" type="button">Continuer sans chat</button>
+<button id="edit" class="quiet">Modifier mon idée</button>
+<details id="prepare-options"><summary>Autres façons de préparer le dialogue</summary>
+<details id="message-view"><summary>Voir le message préparé</summary><textarea id="preview" rows="8" readonly></textarea></details>
+<button id="manual" class="secondary">Copier le message</button>
+<button id="open-manual" class="secondary">Ouvrir ChatGPT sans injection</button>
+<button id="retry-active" class="secondary" title="Utilise l’onglet ChatGPT sélectionné s’il est vide.">Réessayer dans l’onglet ChatGPT actif</button>
+<button id="copy-idea-marker" class="secondary">Copier le repère de suivi</button>
+</details>
+<button id="manual-next" class="quiet" hidden>J’ai obtenu une réponse · continuer manuellement</button>
+</details>
+</section>
+
+<section class="panel" id="guest-journey" hidden aria-labelledby="guest-title">
+<details id="guest-fold"><summary id="guest-title">Avancer sans compte</summary>
+<p class="hint">L’accès invité dépend du service. Le Bridge ne connaît pas votre quota ni votre formule.</p>
+<button id="guest-copy" type="button" class="secondary">Copier une consigne courte</button>
+<button id="guest-open" type="button" class="quiet">Ouvrir ChatGPT sans injection</button>
+<label for="guest-access">Que voyez-vous dans le chat ?</label>
+<select id="guest-access">
+<option value="">Accès à vérifier</option>
+<option value="guest">Je peux écrire sans compte</option>
+<option value="login">Le site me demande de me connecter</option>
+<option value="limit">Une limite est affichée</option>
+<option value="unavailable">Le chat ne répond pas</option>
+</select>
+<p id="guest-limit" class="hint" role="status"></p>
+<p><strong id="guest-milestone"></strong><br><span id="guest-next"></span></p>
+<details id="guest-map"><summary>Carte du parcours</summary>
+<ol class="guest-map" aria-label="Chemins et conditions de reprise">
+<li id="guest-map-idea"><strong>Idée préparée</strong></li>
+<li id="guest-map-path">
+<ul aria-label="Deux façons de faire avancer l’idée">
+<li><strong>Chat invité</strong> <span class="guest-indicator">Alternative</span><p class="hint">Demander un regard extérieur si le site vous laisse écrire.</p></li>
+<li><strong>Cadrage local</strong> <span class="guest-indicator">Alternative</span><p class="hint">Écrire le premier essai, même lorsque le chat est indisponible.</p></li>
+</ul>
+</li>
+<li id="guest-map-review"><strong>Objectif, premier geste, signe de réussite</strong> <span class="guest-indicator">Très utile</span><p class="hint">Préciser ce que l’essai doit permettre d’observer.</p></li>
+<li id="guest-map-file"><strong>Exporter et garder le fichier</strong> <span class="guest-indicator">Indispensable pour reprendre par fichier</span><p class="hint">Cette étape compte si vous voulez rouvrir le parcours après la session Firefox.</p></li>
+<li id="guest-map-restore"><strong>Rouvrir le parcours</strong><p class="hint">Vérifier que le fichier restitue l’idée et l’acquis relu.</p></li>
+</ol>
+</details>
+<button id="guest-outline" class="secondary" type="button">Préparer un cadrage à compléter</button>
+<button id="guest-save" class="secondary" type="button">Voir le fichier de parcours</button>
+</details>
+</section>
+<section class="panel" id="sparkie-local" hidden aria-labelledby="sparkie-local-title">
+<strong id="sparkie-local-title">Sparkie</strong>
+<p class="hint" id="sparkie-local-message" role="status"></p>
+<button id="sparkie-local-next" class="secondary" type="button"></button>
+<button id="sparkie-local-later" class="quiet" type="button">Plus tard</button>
+</section>
+<section class="panel dialogue-nav" id="dialogue-nav" hidden aria-label="Chats connectés"><strong>Chats connectés</strong><p id="dialogue-active" role="status">Recherche des associations…</p><p id="dialogue-action-status" role="status"></p><div id="dialogue-list"><div class="dialogue-entry"><strong>B! — Dialogue principal</strong><small>Association à vérifier</small></div><div class="dialogue-entry"><strong>B! — Assistance technique</strong><small>Association à vérifier</small></div></div><details id="support-fold" hidden><summary>Assistance technique (facultatif)</summary>
+<p class="hint">La consigne technique est séparée de votre idée. Relisez-la avant de l’envoyer.</p>
+<button id="support-retry" class="secondary" hidden disabled>Réessayer le préremplissage</button>
+<button id="support-copy" class="secondary">Copier la consigne technique</button>
+</details><div class="reading-tab"><button id="listener-shortcut" class="quiet" type="button" aria-controls="listener-panel" aria-expanded="false" hidden>Lecture du chat <span aria-hidden="true">›</span></button></div></section>
+<section class="panel" id="listener-panel" aria-labelledby="listener-title" hidden>
+<div class="reading-heading"><strong id="listener-title" tabindex="-1">Lecture du chat</strong><button id="listener-close" class="quiet" type="button">Fermer</button></div>
+<p id="listener-chat" class="hint"></p>
+<p id="listener-help" class="hint" hidden>Pour lire les échanges, préparez un message depuis votre idée, puis vérifiez son repère dans les options du chat connecté.</p>
+<span id="live-listener" hidden></span>
+<p id="listener-state" class="listener-state" role="status">Lecture désactivée.</p>
+<button id="resume-observe" class="secondary" hidden>Reprendre la lecture de ce chat</button>
+<button id="stop" class="quiet" hidden>Arrêter la lecture</button>
+<details id="listener-fold"><summary>Réglages et diagnostic</summary>
+<p class="hint">Avec votre accord, le Bridge lit uniquement le dialogue suivi tant que le panneau est ouvert.</p>
+<label class="check"><input type="checkbox" id="chat-badges" checked> Afficher les balises reconnues</label>
+<label class="check"><input type="checkbox" id="keywords"> Suggérer des pistes à partir de mots-clés (analyse locale)</label>
+<label class="check" id="reading-metrics" hidden><input type="checkbox" id="metrics"> Afficher la durée et les estimations de cette session</label>
+<button id="check-now" class="secondary" hidden disabled>Vérifier le dialogue maintenant</button>
+<details id="diagnostic-fold"><summary>Diagnostic du suivi</summary>
+<p id="listener-detail" class="hint">Aucun échange vérifié.</p>
+<div id="diagnostic-panel" hidden><p id="launch-diagnostic" role="status" aria-live="polite"></p></div>
+
+</details>
+<button id="revoke" class="quiet" hidden title="Retire aussi l’autorisation utilisée par les anciens listeners du Bridge">Retirer l’autorisation ChatGPT du Bridge</button>
+</details></section>
+
+<div class="reading-tab"><button id="sparkie-open" class="quiet" type="button" aria-controls="hero" aria-expanded="false" hidden>Parler à Sparkie</button></div>
+<section class="hero" id="hero" hidden data-stage="seed" data-event="idle">
+<button type="button" class="porthole" id="spark-knock" title="Toc toc ! Interagir avec Sparkie ou tester son animation" aria-label="Toc toc, interagir avec Sparkie"><svg class="living" viewBox="0 0 340 190" role="img" aria-labelledby="world-title">
+<title id="world-title">L'idée, la fondation du pont et Sparkie</title>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101c2c"/><stop offset="1" stop-color="#343951"/></linearGradient><radialGradient id="warm"><stop stop-color="#ffefb0" stop-opacity=".85"/><stop offset="1" stop-color="#ffc16b" stop-opacity="0"/></radialGradient><linearGradient id="seed" x2="1" y2="1"><stop stop-color="#b9f1d8"/><stop offset="1" stop-color="#9894dd"/></linearGradient></defs>
+<rect width="340" height="190" rx="14" fill="url(#sky)"/>
+<g fill="#e1e9ff" opacity=".65"><circle cx="30" cy="31" r="1.5"/><circle cx="65" cy="70" r="1"/><circle cx="154" cy="24" r="1.5"/><circle cx="299" cy="37" r="1.3"/><circle cx="308" cy="105" r="1"/><circle cx="45" cy="130" r="1.7"/><circle cx="205" cy="39" r="1"/><circle cx="99" cy="91" r="1.4"/></g>
+<path d="M0 159Q60 133 119 159T240 158T340 147V190H0Z" fill="#758ca2" opacity=".10"/><path d="M0 181Q70 155 140 178T270 174T340 164" fill="none" stroke="#90a5b9" opacity=".15" stroke-width="12"/>
+<g class="next-arch" fill="none" stroke="#b3d9d3" stroke-width="2.8" stroke-dasharray="4 5"><path d="M193 138Q252 57 310 138"/><circle cx="310" cy="138" r="4"/></g>
+<path d="M80 132 147 106 214 132 147 160Z" fill="#8195a3" stroke="#c1d3d9"/><path d="M80 132 147 160V178L80 150Z" fill="#405368"/><path d="M147 160 214 132V150L147 178Z" fill="#4d6075"/>
+<g class="idea-orb"><ellipse cx="147" cy="131" rx="40" ry="12" fill="#d2fff0" opacity=".18"/><path d="M121 126C98 111 115 88 130 90C137 66 166 75 174 94C198 101 190 125 172 135C156 144 135 137 121 126Z" fill="url(#seed)" stroke="#d7ffec" stroke-width="1.5"/><ellipse cx="137" cy="96" rx="7" ry="4" fill="#e1fff6" opacity=".65"/></g>
+<g class="companion"><circle cx="254" cy="67" r="39" fill="url(#warm)" class="companion-halo"/><path d="M244 77C235 65 250 55 253 43C258 59 271 65 264 78C258 91 248 88 244 77Z" fill="#ffe0a0"/><path d="M249 76Q244 69 254 59Q265 75 256 80Z" fill="#fffbed"/><circle cx="225" cy="89" r="2" fill="#ffdb8d"/><circle cx="279" cy="55" r="1.7" fill="#ffdb8d"/></g>
+<g class="world-fx" aria-hidden="true"><circle class="knock-ring" cx="254" cy="67" r="20" fill="none" stroke="#ffe0a0" stroke-width="2"/><path class="beam-fx" d="M151 115Q198 52 254 67" stroke="#b1ffed" stroke-width="3" stroke-linecap="round" fill="none"/><g class="success-fx" stroke="#ffe6aa" stroke-width="2"><path d="M112 70v14m-7-7h14M177 52v14m-7-7h14M203 105v12m-6-6h12"/></g></g>
+<rect x="1.5" y="1.5" width="337" height="187" rx="13" fill="none" stroke="#a9bace" stroke-opacity=".38" stroke-width="3"/><text x="170" y="184" fill="#d3e2ed" font-size="9" letter-spacing="2.5" text-anchor="middle" id="world-label">L’ORIGINE</text>
+</svg></button>
+<p class="eyebrow">LIVING BRIDGE · Q-000</p><h1>Tout commence par une idée.</h1><p class="spark-intro" id="spark-intro">Je suis Sparkie. Qu’aimeriez-vous réaliser ?</p>
+<div class="spark-notice" id="spark-notice" hidden><strong id="spark-title">Sparkie</strong><p id="spark-message" role="status" aria-live="polite"></p><details id="spark-detail"><summary>Pourquoi cette intervention ?</summary><p id="spark-reason" class="hint"></p></details><div class="spark-actions"><button id="spark-open" class="secondary">Comprendre cette proposition</button><button id="spark-dismiss" class="quiet">Masquer</button></div></div><button id="spark-prefs" class="quiet" title="Préférences de Sparkie">⚙ Préférences de Sparkie</button></section>
+<nav id="quest-nav" class="quest-nav discovery-rail" hidden aria-label="Espaces débloqués"><button id="rail-fold" aria-expanded="true" aria-label="Replier les accès" title="Replier les accès">‹</button><button id="nav-project" title="Retour au projet" aria-label="Projet">⌂</button><button id="nav-quests" title="Cet espace apparaît après votre première quête validée. Retrouvez l’idée, les étapes et leur historique." hidden aria-label="Journal des quêtes">✧</button><button id="nav-library" title="Cet espace apparaît après la première capitalisation. Les copies restent exportables." hidden aria-label="Bibliothèque">▤</button></nav>
+<section class="panel" id="active-quest" hidden><details id="active-fold" open><summary id="quest-summary">Quête · Capitaliser</summary><p id="quest-status" role="status"></p><p>Conserver un cadrage relu et portable, sans imposer Git ni compte supplémentaire.</p><button id="quest-accept" class="primary">Accepter la quête</button><button id="quest-later" class="quiet">Plus tard</button><button id="quest-work" class="secondary" hidden>Travailler sur mon cadrage</button><p id="quest-context" class="hint" hidden>Contexte : produire un document Markdown portable, distinguer acquis vérifiés et propositions. Le même dialogue peut continuer.</p><button id="quest-copy" class="secondary" hidden>Copier la consigne de quête</button><button id="quest-validate" class="primary" hidden>Valider mon cadrage relu dans la bibliothèque</button></details></section>
+<section class="panel" id="quest-archive" hidden><details id="archive-fold"><summary>Gestion de la validation · Capitaliser</summary><p id="quest-history" class="history"></p><button id="quest-reopen" class="secondary" hidden>Retirer la validation et reprendre</button></details></section>
+<section class="panel" id="library-panel" hidden><details id="library-fold"><summary>Ma bibliothèque · premier acquis</summary><p class="hint">Copie relue conservée dans cette session Firefox uniquement. Retrouvez-la dans votre nouvel espace ou exportez-la pour la garder au-delà.</p><p id="library-text" class="history"></p><button id="library-export" class="secondary">Exporter cet acquis Markdown</button></details></section>
+<section class="panel" id="env-panel" hidden><details id="environment-fold"><summary>Mon environnement</summary>
+<p class="hint">Informations de base accessibles dans Firefox. Elles ne constituent pas un diagnostic complet de votre ordinateur.</p>
+<p id="environment">Firefox · système à détecter</p><p id="chat-state">ChatGPT : accès non autorisé</p>
+<p class="hint">Les indices de connexion affichés ne prouvent ni un compte, ni une formule. Le Bridge n’accède pas aux cookies. Aucun inventaire matériel étendu n’est lancé.</p>
+<button id="env-refresh" class="secondary">Actualiser ces informations</button></details></section>
+<p id="feedback" role="status" aria-live="polite"></p>
+<section class="panel" id="progress-panel" hidden><details id="progress-fold"><summary>La suite de votre projet</summary><p id="turn-label" class="hint"></p><p id="opportunity">Conservez les acquis de votre première discussion.</p><div id="topics"></div><button id="restore-topics" class="quiet" hidden>Réafficher les pistes masquées</button><button id="journal-enable" class="secondary">Conserver une décision · découvrir le journal</button><details id="other-paths"><summary>Explorer d’autres chemins (facultatif)</summary><details id="project-path"><summary>Créer un projet avec un compte gratuit ?</summary><p>Un compte gratuit compatible permet de retrouver des conversations et de les organiser dans un projet ChatGPT, selon les fonctionnalités disponibles. Aucun abonnement payant n’est nécessaire pour commencer. Si vous ne souhaitez pas de compte, poursuivez avec un cadrage exportable.</p><p>Le service reste distant ; les réglages du compte et la conservation des données doivent être vérifiés. <a href="https://help.openai.com/fr-fr/articles/10169521-projects-in-chatgpt" target="_blank" rel="noopener noreferrer">Notice officielle sur les projets</a>.</p><button id="project-guide" class="secondary">Voir les étapes de création</button><p id="project-steps" hidden>Dans ChatGPT : créez un compte ou connectez-vous si vous le souhaitez. Dans la barre latérale, utilisez Nouveau projet si disponible, choisissez son nom et transférez votre cadrage après relecture. Le Bridge ne crée pas encore le projet à votre place.</p></details>
+<details id="export-path"><summary>Continuer sans compte : export local</summary><p>Une copie de votre cadrage permet de reprendre le travail ailleurs. Un fichier local reste à protéger et à sauvegarder.</p><button id="capture" class="secondary" hidden>Récupérer la dernière réponse pour relecture</button><label for="cadrage">Cadrage à conserver (30 000 caractères maximum)</label><textarea id="cadrage" maxlength="30000" rows="6" placeholder="Collez ou rédigez votre synthèse…"></textarea><button id="export" class="secondary">Exporter le cadrage Markdown</button></details>
+<details><summary>Autres voies : base documentaire ou IA locale</summary><p>Fichiers ou base locale : contexte indépendant du fournisseur, recherche, historique ; protection et sauvegarde nécessaires. Base distante : synchronisation possible, mais transfert de données et coûts à examiner. IA locale : matériel, énergie, qualité, maintenance à comparer. Ces intégrations ne sont pas encore disponibles ici.</p><p>Git est une option de versionnement, jamais un prérequis.</p></details></details><button id="quest-manual" class="secondary">Découvrir la quête Capitaliser manuellement</button><label for="acceptance">Cette première interaction vous a-t-elle aidé ?</label><select id="acceptance"><option value="">Non évalué</option><option value="yes">Oui</option><option value="no">Pas encore</option></select></details>
+</section>
+<section class="panel" id="journal-panel" hidden><details id="journal-fold"><summary>Mon journal de progression</summary><p class="hint">Optionnel · notes explicites conservées pendant la session Firefox ; export pour les garder au-delà. Retirer une validation ne supprime pas la note. Git facultatif.</p><label for="note-text">Décision ou acquis à valider</label><textarea id="note-text" maxlength="4000" rows="3"></textarea><button id="note-add" class="primary">Valider la note</button><div id="journal-entries"></div><button id="journal-export" class="secondary">Exporter le journal et son historique</button></details></section>
+<section class="panel" id="metrics-panel" hidden><details id="metrics-fold"><summary>Mon bilan</summary><dl><dt>Temps écoulé depuis votre accord</dt><dd id="elapsed">—</dd><dt>Consigne préparée, tokens estimés</dt><dd id="tokens-in">—</dd><dt>Réponse visible, tokens estimés</dt><dd id="tokens-out">—</dd><dt>Utilité déclarée</dt><dd id="utility">Non évaluée</dd><dt>Coût réel / énergie / tokens internes</dt><dd>Inconnus</dd></dl><p class="hint">Estimation approximative : un token pour quatre caractères Unicode. Ni mesure de facturation, ni consommation énergétique. Le contexte caché et les raisonnements internes ne sont pas observés. La réponse estimée correspond au dernier tour observé, pas au cumul.</p></details></section>
+</main><footer id="workspace-tools" hidden><details id="preferences-fold"><summary>Préférences et aide</summary><details><summary>Ancien espace de travail (compatibilité)</summary><a href="popup.html">Ouvrir les anciens outils de projet</a></details><label for="sparkle-mode">Présence de Sparkie</label><select id="sparkle-mode"><option value="off">Sans effets de compagnon</option><option value="discrete" selected>Discret</option><option value="rich">Ludique</option></select><details id="conservation-fold"><summary>Conservation de mon idée</summary><p id="draft-state" role="status">Conservation à vérifier.</p><label class="check"><input type="checkbox" id="persist-idea"> Conserver aussi l’idée sur cet appareil après fermeture de Firefox (un emplacement partagé par profil, stockage non chiffré par le Bridge).</label><button id="forget-idea" class="quiet">Oublier l’idée et le cadrage du Bridge</button><p class="hint">Le cadrage et la consigne restent uniquement dans la session, sauf export volontaire. Ne conservez pas de données sensibles ici.</p></details><button id="spark-test" class="secondary">Tester le toc toc</button><label class="check"><input type="checkbox" id="motion"> Réduire les animations</label><label class="check"><input type="checkbox" id="dev-mode" role="switch"> Mode développeur</label><div id="dev-tools" hidden><button id="dev-support" class="secondary">Dialogue technique dédié</button><button id="dev-diagnostics" class="secondary">Diagnostic du suivi</button><button id="dev-copy" class="secondary">Copier un état technique minimal</button><p id="dev-status" role="status"></p></div><a href="https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/main/bible/quetes/Q-000.md" target="_blank" rel="noopener noreferrer">Fiche d’apprentissage Q-000</a></details><details id="tools-fold"><summary>☰ Toutes les fonctionnalités</summary><p class="hint">Accès direct, sans quête obligatoire. Ouvrir un outil ne l’active pas.</p><div id="tool-list"><button data-tool="dialogue">Dialogue et suivi</button><button id="main-dialogue-return" hidden>Reprendre mon dialogue principal</button><button data-tool="quests">Journal des quêtes</button><button data-tool="library">Bibliothèque</button><button data-tool="export">Capitalisation · export Markdown</button><button data-tool="conservation">Conservation de mon idée</button><button data-tool="journal">Journal de décisions</button><button data-tool="project">Organisation · projet IA</button><button data-tool="git">Git et versionnement</button><button data-tool="ia">Configuration IA</button><button data-tool="environment">Environnement</button><button data-tool="audit">Audit et indicateurs</button><button data-tool="preferences">Préférences de Sparkie</button><button data-tool="support">Assistance</button></div><p class="hint">Base documentaire, IA locale et synchronisation : intégrations non disponibles dans cette alpha.</p></details></footer>
+<script type="module" src="quest.mjs"></script></body></html>

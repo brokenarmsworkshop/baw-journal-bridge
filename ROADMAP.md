@@ -1,5 +1,9 @@
 # Roadmap — arbitrage de référence du 13 décembre 2026
 
+[Audit A et arbitrages B](docs/p0/README.md) · R06 en attente et écart R13 reproduit.
+
+[Consolidation P0 nº 20](docs/RECETTE-P0.md) · [REC-P0-003](docs/AUDIT-REC-P0-003.md) · Échec bloquant sous Windows, nouvelle recette indispensable.
+
 La trajectoire actuelle est présentée dans le [livret de référence](docs/LIVRET-REFERENCE.md) : **P0 consolidation #20**, P1 qualification réelle, P2 accompagnement, P3 extensions conditionnelles, P4 communauté et transmission. Les décisions et versions historiques ci-dessous sont conservées comme traces ; elles ne constituent pas toutes des priorités actives. En particulier, Supabase/PostgreSQL, authentification, synchronisation et autres connecteurs restent des solutions candidates facultatives, non des prérequis P0. Aucune date promise ni promotion de version sans preuve.
 
 [Livret V0.5 en PDF et Markdown](docs/LIVRET-REFERENCE.md#fichiers-de-référence) · Document de travail du 13 décembre 2026.

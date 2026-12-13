@@ -1,5 +1,5 @@
 # Project journal
-- [2026-12-13 — #19 Constellation locale](2026-12-13-constellation.md)
+- [2026-12-13 — #19 Constellation locale et qualification Firefox 153](2026-12-13-constellation.md)
 - [2026-12-12 — Issue nº 11 : parcours sans compte et carte des choix](2026-12-12-issue-11-parcours-invite.md)
 - [2026-12-12 — Issue nº 11 : premier acquis, reprise Markdown et continuité](2026-12-12-issue-11-premier-acquis.md)
 - [2026-12-12 — Issue nº 11, lot B : accueil local de Sparkie](2026-12-12-issue-11-sparkie-local.md)

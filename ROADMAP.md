@@ -135,4 +135,4 @@ Issue nº 11 : premier acquis sans compte et reprise par fichier Markdown, valid
 
 [Parcours sans compte et carte des choix](journal/2026-12-12-issue-11-parcours-invite.md) : étape suivante, distinction des alternatives et jalon de reprise par fichier. L’accès invité au fournisseur reste à qualifier.
 
-[#19 · Constellation locale](journal/2026-12-13-constellation.md) — prototype isolé, recette Firefox et validation A00 en attente.
+[#19 · Constellation locale](journal/2026-12-13-constellation.md) — prototype isolé testé sous Firefox 153 et Chromium 156, validation A00 en attente.

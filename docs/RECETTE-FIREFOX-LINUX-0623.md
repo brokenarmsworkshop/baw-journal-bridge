@@ -1,0 +1,35 @@
+# Recette Firefox Linux · BAW Journal Bridge laboratoire 0.6.23
+
+Philippe, utilise un profil Firefox de test et des conversations fictives. Note pour chaque scénario le résultat attendu, le résultat observé et le statut OK, KO ou non testé. Relève aussi la version de Firefox, la distribution Linux et le SHA complet imprimé dans le journal du workflow. Retire des captures et des notes les URL privées, le texte des conversations, les identifiants de compte et les secrets.
+
+## 1. Télécharger, vérifier et charger
+
+1. Depuis la PR de l’issue nº 6, ouvre l’exécution **Bridge QA** déclenchée par le **push** du commit à tester. Avec une session GitHub ouverte, récupère l’artefact **BAW-Journal-Bridge-laboratoire** en bas de l’exécution. Il est conservé 30 jours. Décompresse l’enveloppe GitHub pour obtenir le ZIP laboratoire et son fichier `.zip.sha256`. Le préfixe de SHA dans le nom doit correspondre au commit indiqué dans le workflow.
+2. Place-toi dans ce dossier et lance `sha256sum -c BAW-Journal-Bridge-0.6.23-laboratoire-*.zip.sha256`. Attends le résultat `OK` avant d’ouvrir l’archive. Si le téléchargement a expiré, récupère le commit dans un clone du dépôt et lance la commande ci-dessous depuis le checkout de la PR. Remplace `SHA_COMPLET` par les 40 caractères du commit à emballer.
+
+   ```sh
+   python3 scripts/package-lab.py SHA_COMPLET /tmp/bjb-lab
+   cd /tmp/bjb-lab
+   sha256sum -c BAW-Journal-Bridge-0.6.23-laboratoire-*.zip.sha256
+   ```
+
+3. Dans `about:profiles`, crée un profil avec un nom explicite, par exemple **BAW-Lab-0623**, puis ouvre-le dans un nouveau navigateur. Garde ton profil habituel et l’édition publique en place. Dans le profil de test, ouvre `about:debugging#/runtime/this-firefox`, clique sur **Charger un module complémentaire temporaire** et sélectionne le ZIP laboratoire. Si le sélecteur ne propose pas les ZIP, extrais celui-ci dans un dossier de test et choisis son `manifest.json`. Vérifie **BAW Journal Bridge — Laboratoire**, la version **0.6.23**, et l’identifiant commençant par `lab-`. Ouvre le panneau via l’icône du Bridge. Garde les protections Firefox actives dans ce profil.
+4. Si nécessaire, connecte-toi à ChatGPT directement dans le profil de test. Utilise seulement des exemples fictifs, comme « Organiser un atelier de dessin ». Un compte GitHub ou un jeton Git n’est pas nécessaire dans le Bridge pour ces scénarios.
+
+## 2. Scénarios
+
+| Essai | Actions | Résultat attendu |
+| --- | --- | --- |
+| Permissions | Sur un dialogue fictif, lance une association et refuse l’autorisation. Réessaie depuis le panneau et accepte. Après un suivi volontaire, utilise le retrait d’autorisation. | Le refus ne crée aucune liaison. L’octroi seul ne déclenche aucun envoi. Le retrait met fin au suivi. |
+| Q-000 initial | Ouvre un nouveau dialogue fictif et envoie manuellement la consigne complète en premier message. Pour l’ancien format, utilise un Q-000 complet sans le paragraphe « Repère BJB » et place un court extrait de code ou une citation dans la partie « MON IDÉE ». Depuis un panneau sans consigne locale concurrente, clique sur « Associer le dialogue principal actif ». | La consigne initiale est reconnue. Du code dans l’idée ne bloque pas une ouverture valide. L’association se fait au clic et le champ ChatGPT reste intact. |
+| Dialogue existant | Prépare Q-000, puis copie son repère. Dans une conversation fictive où un premier message utilisateur est déjà rendu, essaie une mention au milieu d’une phrase, une citation et un repère repris par l’assistant. Dans un dialogue propre, envoie le repère seul comme nouveau message utilisateur puis clique sur « Associer ». Dans un autre dialogue fictif, envoie aussi un repère différent avant de confirmer. | Les mentions, citations, réponses assistant et repères contradictoires sont refusés. Le repère complet attendu, envoyé seul par l’utilisateur, permet le rattachement volontaire. Vérifie le panneau et le champ de saisie après chaque essai. |
+| Adresse | Essaie un dialogue ordinaire et, si ton compte le propose, un dialogue dans un projet. Relève seulement la forme `/c/…` ou `/g/…/c/…`. Ferme l’onglet puis clique sur « Retrouver ». | Firefox rouvre l’adresse confirmée. Un alias ne crée pas une deuxième liaison pour le même dialogue. Note « non testé » si ChatGPT ne propose pas la seconde forme. |
+| Conflit de fiche | Associe et conserve une idée fictive. Ouvre deux fenêtres dans le même profil et ouvre le panneau dans chacune avant la modification. Dans A, clique sur « Modifier mon idée », modifie le texte et le nom. Dans B, fais d’abord une sauvegarde ordinaire via un autre champ, puis modifie le texte de l’idée. Vérifie la fiche et recharge le panneau B sans quitter Firefox. | La fiche garde la question initiale et la reformulation de A. La sauvegarde ordinaire conserve le nouveau nom. B affiche « Conflit de sauvegarde » et garde sa saisie de session, même après rechargement du panneau. Pour repartir de la version durable, copie d’abord ton texte local si nécessaire, puis remets la valeur durable dans le champ ou ouvre une fenêtre neuve. |
+| Consentement et retrait | Dans A, décoche la conservation, puis recoche-la volontairement. Refais l’essai sur une idée encore sans liaison en cochant puis en décochant rapidement. Via « Fiche et association », retire le contenu, vérifie B, puis retire la liaison et associe de nouveau le dialogue. | Le dernier choix de conservation s’applique. Le retrait de fiche laisse « Retrouver » disponible et se propage à B. Le retrait de liaison enlève l’entrée. Une réassociation explicite ne reprend pas une écriture ancienne. |
+| Reprise de fiche | Avec une idée liée et conservée, ouvre une fenêtre neuve du même profil. Retire ensuite le contenu et rouvre un panneau. | La fiche volontairement conservée reste accessible. Après retrait, le contenu durable est absent. Le suivi et les injections attendent une action explicite. |
+
+## 3. Limites et clôture
+
+Le chargement temporaire disparaît à l’arrêt complet de Firefox. Un rechargement du panneau ou une nouvelle fenêtre vérifient la reprise pendant la même exécution. La qualification de la reprise à travers un arrêt complet demande un module laboratoire signé, installé durablement dans le même profil. Quand ce paquet est disponible, répète les essais après avoir complètement quitté puis relancé le navigateur, avec les protections standard. Vérifie la restauration de la fiche consentie, l’absence du contenu révoqué et l’arrêt du suivi au redémarrage.
+
+Le banc automatisé utilise Firefox Linux hors ligne, des données synthétiques, des événements scriptés et une installation temporaire. Il a vérifié le stockage, la navigation locale, la propagation entre fenêtres et la sonde sur un DOM construit dans Firefox. Le DOM réel de ChatGPT, l’interaction avec les demandes de permission, l’installation persistante signée, l’arrêt complet et Windows restent à qualifier. En fin de recette, retire le module temporaire via `about:debugging` et garde le profil de test séparé. Transmets les résultats expurgés à A00 pour arbitrage.

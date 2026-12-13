@@ -20,13 +20,15 @@ Le besoin précède la méthode et l'outil. Catalogue ouvert, solutions locales 
 
 [Consolidation #20](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues/20). [Doctrine de travail V0.21](https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/a803d9e09278e92eb39164967be8d1ff3243aa97/bible/DOCTRINE-BRIDGE.md).
 
-## Fichiers à publier
+## Fichiers de référence
 
-L'édition PDF A4 (36 pages) et sa source Markdown ont été produites hors dépôt. Leur versement exact reste à effectuer ; cette fiche ne remplace pas les fichiers et ne prétend pas les héberger.
+Les deux originaux transmis par le responsable du projet sont conservés sans modification. Les empreintes calculées correspondent aux valeurs annoncées avant le dépôt.
 
 | Fichier | SHA-256 |
 |---|---|
-| BAW_Bridge_Livret_V0.5_A4.pdf | `b70f2061589e19737730df635fb6a4fe72adb4d9f3318ace44486a46efd396f7` |
-| BAW_Bridge_Livret_V0.5_A4.md | `aed83e58cf81b6a8b6b04d0ac77acc982f980d8e616d12cbec4bf069f7ad87c1` |
+| [BAW_Bridge_Livret_V0.5_A4.pdf](BAW_Bridge_Livret_V0.5_A4.pdf) | `b70f2061589e19737730df635fb6a4fe72adb4d9f3318ace44486a46efd396f7` |
+| [BAW_Bridge_Livret_V0.5_A4.md](BAW_Bridge_Livret_V0.5_A4.md) | `aed83e58cf81b6a8b6b04d0ac77acc982f980d8e616d12cbec4bf069f7ad87c1` |
 
-Vérifier les fichiers, leurs crédits et leur empreinte avant publication. Les illustrations des douze facettes sont des propositions artistiques et non des preuves de fonctions implémentées. Le logo Sparkie historique demeure dans les README en attendant un versement validé des nouvelles ressources.
+## Illustrations et provenance
+
+Les pages 35 et 36 du PDF présentent les cinq facettes du cheminement et les sept facettes du discernement et de la confiance. Le livret les décrit comme des propositions artistiques inspirées du laboratoire. Leur présence dans le livret ne vaut pas validation fonctionnelle. Les fichiers graphiques séparés et leurs crédits détaillés restent à confirmer. Le logo historique des README est conservé.

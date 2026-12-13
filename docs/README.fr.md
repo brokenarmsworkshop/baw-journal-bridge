@@ -8,6 +8,8 @@ Un projet indépendant de [Broken Arms Workshop](https://github.com/brokenarmswo
 
 [English](../README.md) · [Vision et livret](LIVRET-REFERENCE.md) · [Roadmap](../ROADMAP.md) · [Contribuer](../CONTRIBUTING.md)
 
+Livret de référence V0.5 · Document de travail · [PDF A4](BAW_Bridge_Livret_V0.5_A4.pdf) · [Markdown](BAW_Bridge_Livret_V0.5_A4.md)
+
 ## Notre vision
 
 Le Bridge veut aider à clarifier une idée, choisir des méthodes et des outils adaptés, expérimenter, décider et conserver les acquis. La coordination des conversations IA et le journal Git constituent ses premières capacités techniques, et non sa finalité exclusive.

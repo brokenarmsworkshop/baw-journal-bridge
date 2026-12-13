@@ -8,6 +8,8 @@ An independent [Broken Arms Workshop](https://github.com/brokenarmsworkshop) pro
 
 [Français](docs/README.fr.md) · [Vision and reference booklet](docs/LIVRET-REFERENCE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
+French reference booklet V0.5 · Working draft · [PDF A4](docs/BAW_Bridge_Livret_V0.5_A4.pdf) · [Markdown](docs/BAW_Bridge_Livret_V0.5_A4.md)
+
 ## Our vision
 
 The Bridge aims to help people clarify ideas, choose suitable methods and tools, experiment, decide and retain reusable knowledge. Coordinating AI conversations and keeping a Git journal are its initial technical capabilities, not its entire purpose.

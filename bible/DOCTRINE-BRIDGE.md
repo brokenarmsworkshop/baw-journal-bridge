@@ -1,5 +1,5 @@
 # BAW Journal Bridge — Doctrine fondatrice et stratégie d'accompagnement
-Version de travail 0.5 — A00 — 13 décembre 2026. Proposition à relire et valider ; ne décrit pas des capacités toutes opérationnelles. Références : issues #8, #9, #10, #11, #19, #20 ; docs/SPARKIE-PRINCIPLES.md, docs/EXPERIENCE-MODEL.md, docs/LIVING-BRIDGE.md, docs/QUEST-LIFECYCLE.md, docs/AI-GUIDE.md. Ne remplace pas ces documents avant revue de cohérence.
+Version de travail 0.6 — A00 — 13 décembre 2026. Proposition à relire et valider ; ne décrit pas des capacités toutes opérationnelles. Références : issues #8, #9, #10, #11, #19, #20 ; docs/SPARKIE-PRINCIPLES.md, docs/EXPERIENCE-MODEL.md, docs/LIVING-BRIDGE.md, docs/QUEST-LIFECYCLE.md, docs/AI-GUIDE.md. Ne remplace pas ces documents avant revue de cohérence.
 
 ## 1. Raison d'être
 Le Bridge est un assistant qui aide à passer d'une idée à un projet, puis à le faire grandir sur des bases adaptées et solides. Il accompagne la maturation, la réalisation, l'apprentissage et la capitalisation. Les outils numériques et l'IA sont des moyens, jamais la finalité. Un projet simple, sans compte, sans Git ou sans IA peut être une réussite complète. L'utilisateur garde la maîtrise de ses objectifs, données, décisions et engagements. L'extension Firefox est un premier support, pas la définition du produit.
@@ -113,3 +113,23 @@ Chaque pacte doit rester directement consultable, exportable selon le pacte de c
 
 ### Qualification et stratégie
 Besoin de versionnement -> comparaison contextualisée, pas activation Git ; pacte local exclusif -> voies distantes identifiées comme incompatibles ; refus de signature -> continuation possible ; acceptation -> seul périmètre choisi ; révocation -> arrêt vérifié ; modification -> relecture des changements et historique ; mouvement réduit -> même accès sans animation. Tester le consentement et l'absence de manipulation avant les effets décoratifs. Cette doctrine ne constitue pas un ordre de développement supplémentaire pour le candidat #20.
+
+
+## 15. Pactes de compromis éclairé et alimentation des Bibles
+Décisions A00 du 13 décembre 2026 : les pactes alimentent la Bible du projet et/ou le référentiel personnel selon leur portée explicitement choisie. Certains matérialisent un arbitrage : l'utilisateur accepte une concession pour obtenir un avantage, une simplification ou un accès à des capacités. Ne pas présenter ces choix comme parfaitement vertueux ni les moraliser. La souveraineté inclut la possibilité de déléguer consciemment une partie de la maîtrise et de réexaminer cette décision.
+
+### Bilan des engagements et concessions
+Documenter besoin exprimé, alternatives compatibles, bénéfices attendus et obtenus, contreparties, risques résiduels, incertitudes, limites impératives, protections, modalités de sortie et réexamen. Examiner selon pertinence :
+- Finances : acquisition, abonnement, facturation à l'usage, renouvellement, dépassements, coûts cumulés, migration et résiliation.
+- Ressources propriétaires : licences, formats, disponibilité du code, dépendance technique, interopérabilité, restrictions d'usage et portabilité.
+- Compte : nécessité réelle, informations d'inscription obligatoires et facultatives, identité, coordonnées, vérification, paiement éventuel, gestion et suppression du compte.
+- Données : distinguer inscription, données de projet, métadonnées, télémétrie, conservation, destinataires, sous-traitants, traitement et éventuelle réutilisation ; ne pas supposer que toutes ces collectes existent pour chaque fournisseur. Vérifier conditions et sources officielles datées avant décision.
+- Contrat et propriété intellectuelle : conditions d'utilisation, droits sur les entrées/sorties, licences, restrictions, modifications des conditions ; distinguer transfert de traitement et transfert de propriété.
+- Autonomie, temps, matériel, maintenance et environnement : dépendance réseau/fournisseur, apprentissage, ressources mobilisées, effets mesurables ou inconnus.
+Distinguer coût ponctuel, récurrent, conditionnel, estimé et inconnu. Ne pas inventer de prix, de garanties, de score de vertu ou de bilan chiffré. Une concession acceptée ne lève pas les obligations applicables ni les contraintes impératives du projet. Une voie distante reste incompatible avec un pacte local exclusif tant que celui-ci s'applique.
+
+### Portée personnelle et projet
+Référencer un pacte dans la Bible personnelle, la Bible projet ou les deux avec accord explicite, identifiant stable et version ; éviter copies concurrentes et transfert implicite entre projets. Héritage volontaire des préférences, jamais héritage automatique d'une autorisation de collecte, de paiement, de partage ou de traitement distant. Distinguer décision historique, règle active et autorisation technique effective. Une concession pour un service ne vaut pas accord pour un autre. Le pacte reste consultable, modifiable, suspendable si applicable et révocable. Expliquer limites de l'effacement des copies externes, frais déjà engagés et autres effets irréversibles.
+
+### Comparaison et cérémonie
+Présenter avant signature les bénéfices et concessions avec la même visibilité, les solutions alternatives et le maintien de la situation actuelle. La signature symbolique marque une décision éclairée, pas une perfection morale. Pas de compte créé, achat, transfert, renouvellement ou autorisation implicite par la signature. Changement substantiel des conditions ou du périmètre : réexamen et nouvel accord si nécessaire, sans surveillance non autorisée. Première fiche de compromis à éprouver sur un besoin réel après consolidation #20 ; aucune fonctionnalité supplémentaire imposée par cette doctrine.

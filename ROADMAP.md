@@ -1,4 +1,11 @@
-# Roadmap
+# Roadmap — arbitrage de référence du 13 décembre 2026
+
+La trajectoire actuelle est présentée dans le [livret de référence](docs/LIVRET-REFERENCE.md) : **P0 consolidation #20**, P1 qualification réelle, P2 accompagnement, P3 extensions conditionnelles, P4 communauté et transmission. Les décisions et versions historiques ci-dessous sont conservées comme traces ; elles ne constituent pas toutes des priorités actives. En particulier, Supabase/PostgreSQL, authentification, synchronisation et autres connecteurs restent des solutions candidates facultatives, non des prérequis P0. Aucune date promise ni promotion de version sans preuve.
+
+---
+
+## Historique des jalons et arbitrages
+
 | Milestone | Status | Exit criteria |
 |---|---|---|
 | 0.4.7 | Alpha, native sidebar; listener real test not qualified | Real Firefox Windows and Linux test, opt-in and revocation |

@@ -15,3 +15,11 @@ Dossier de conception, 14 décembre 2026. Complète le livret V0.5 et le dossier
 - [Contrat de comportement et recette](11-technique.md)
 
 [Maquette SVG : consentement, invocation, maîtrise, registre](modeles.svg) · [Storyboard et états](storyboard.md)
+
+## Complément — rituel d'invocation
+
+- [12 — Rituel d'invocation](12-rituel-invocation.md)
+- [13 — Bibliothèques d'effets et architecture](13-effets-et-architecture.md)
+- [14 — Intégration Codex](14-integration-codex.md)
+- [Esquisse SVG en six scènes](invocation-storyboard.svg)
+- [Prototype HTML autonome](invocation-demo.html) — télécharger et ouvrir localement ; non qualifié en navigateur à ce stade.

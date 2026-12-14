@@ -39,13 +39,13 @@ body[data-mode="1"]{background:#051329;color:#eefaff;--panel:#0b2142;--line:#285
 [data-mode="1"] #keep{background:linear-gradient(100deg,#59caff,#b1fff9,#59caff)}
 [data-mode="1"] details{text-align:left}
 body[data-mode="2"]{background:#16191f;color:#f0f3f6;--panel:#20252d;--line:#424956;--active:#87ecc5;--ink:#14221e;--muted:#bfcbdb;--radius:3px}
-[data-mode="2"] article{padding-top:20px}
-[data-mode="2"] #choices{gap:0}
-[data-mode="2"] #choices button{padding:9px}
-[data-mode="2"] #choices [aria-pressed=true]{border-left:6px solid var(--active)}
+[data-mode="2"] #choices [aria-pressed=true]{box-shadow:inset 5px 0 var(--active),inset 0 0 0 1px var(--active)}
 [data-mode="2"] small,[data-mode="2"] details{font-family:monospace}
-[data-mode="2"] details{background:var(--panel);padding:14px}
-[data-mode="2"] h1{font-size:23px}
+[data-mode="2"] details{background:var(--panel);padding-inline:14px}
+[data-mode="2"] h1{font-size:clamp(20px,6.1vw,30px);line-height:clamp(28.75px,8.05vw,39.1px)}
+@media(max-width:380px){
+ [data-mode="2"] #choices small{font-size:12px;line-height:19.5px}
+}
 @media(max-width:350px){header,article{padding-inline:13px}#choices button{padding:11px;gap:8px}}
 .zone{margin:14px 0}
 .zone button{width:100%;justify-content:space-between;text-align:left;background:transparent;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:7px 0;min-height:48px;color:var(--active)}
@@ -58,7 +58,7 @@ body[data-mode="2"]{background:#16191f;color:#f0f3f6;--panel:#20252d;--line:#424
 [data-mode="1"] .zone button{justify-content:center;border-color:#37638c}
 [data-mode="1"] .zone p{text-align:center;color:#fff0c8}
 [data-mode="1"] #legend{display:block;font-size:12px}
-[data-mode="2"] .zone button{font:14px monospace}
+[data-mode="2"] .zone button{font:clamp(13px,3.8vw,14px)/16px monospace}
 #tip{position:fixed;z-index:5;max-width:min(270px,calc(100vw - 16px));pointer-events:none;background:#132c3e;color:white;font-size:13px;border:1px solid #7bb9c8;border-radius:8px;box-shadow:0 6px 16px #0003;padding:8px 12px}
 ol{max-height:140px;overflow:auto;padding-left:28px}
 @media(pointer:coarse){

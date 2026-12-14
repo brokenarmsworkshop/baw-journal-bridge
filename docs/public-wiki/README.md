@@ -1,0 +1,18 @@
+# Encyclopédie du Bridge
+
+Édition publique — 14 décembre 2026. Documentation de conception vivante : les ambitions ne sont pas des fonctionnalités livrées.
+
+Le Bridge relie une idée à des méthodes, des outils, des décisions et des acquis réutilisables. Il cherche à rendre les systèmes numériques intelligibles, sans rendre leur utilisateur dépendant d'un fournisseur ou d'un personnage.
+
+## Explorer
+- [Vision, parcours et trois univers](univers.md)
+- [Sparkie : personnage, gestes et inspirations](sparkie.md)
+- [Le Grimoire : langage arcanique et grammaire](grimoire.md)
+- [Lexique, nombres et exemples](lexique.md)
+- [L'Aqueduc, transparence et architecture](aqueduc.md)
+- [Sources, inspirations et contribution](sources.md)
+- [Première démonstration publique](demonstration.md)
+
+[Retour à la présentation française](../README.fr.md) · [English overview](../../README.md)
+
+Les documents techniques de recherche restent accessibles dans les branches de conception ; cette encyclopédie en constitue une synthèse publique, non un remplacement de la doctrine ou des spécifications.

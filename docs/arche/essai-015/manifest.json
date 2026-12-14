@@ -1,0 +1,50 @@
+{
+  "browser_specific_settings": {
+    "gecko": {
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "manifest_version": 2,
+  "name": "BAW Bridge · Bleu magique",
+  "version": "0.1.5",
+  "icons": {
+    "16": "16.png",
+    "24": "24.png",
+    "32": "32.png",
+    "48": "48.png",
+    "96": "96.png"
+  },
+  "browser_action": {
+    "default_area": "navbar",
+    "default_title": "Bridge · Rencontrer Sparkie",
+    "default_icon": {
+      "16": "16.png",
+      "24": "24.png",
+      "32": "32.png",
+      "48": "48.png",
+      "96": "96.png"
+    }
+  },
+  "sidebar_action": {
+    "default_title": "BAW Journal Bridge",
+    "default_panel": "sparkie.html",
+    "default_icon": {
+      "16": "16.png",
+      "24": "24.png",
+      "32": "32.png",
+      "48": "48.png",
+      "96": "96.png"
+    },
+    "open_at_install": false
+  },
+  "background": {
+    "scripts": [
+      "bridge.js"
+    ]
+  }
+}

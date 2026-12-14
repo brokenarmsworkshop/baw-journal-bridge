@@ -90,6 +90,12 @@ for (const id of Object.keys(texts)) {
     if (set.has(id)) set.delete(id);
     else set.add(id);
     drawZone(id);
+    if (mode === 1 && set.has(id)) {
+      const sky = byId('sky');
+      sky.classList.remove('invoking');
+      void sky.offsetWidth;
+      sky.classList.add('invoking');
+    }
     log((mode === 1 ? 'Traduction' : 'Détail')+(set.has(id) ? ' · affiché' : ' · replié'));
   };
   help(button,() => mode === 1 ? (expanded[mode].has(id) ? 'Masquer cette traduction' : 'Traduire cette inscription') :
@@ -104,6 +110,7 @@ help(document.querySelector('summary'),() => 'Voir les dix dernières actions de
 buttons.forEach((b,i) => help(b,() => ['Lire les explications en français clair','Explorer les inscriptions et leurs traductions','Consulter les états et les commandes locales'][i]));
 function render() {
   document.body.dataset.mode = mode;
+  syncScenery();
   byId('cycle').setAttribute('aria-label','Passer à l’univers '+names[(mode+1)%3]);
   byId('cycle').querySelector('img').src = icons[mode];
   byId('mode').textContent = names[mode]+' · Local';
@@ -134,4 +141,58 @@ byId('keep').onclick = () => {
   }
   render();
 };
+// Le décor ne se joue que dans le panneau Aventurier visible.
+let inView = false;
+function syncScenery() {
+  const sky = byId('sky');
+  const awake = mode === 1 && inView && !document.hidden;
+  sky.classList.toggle('awake',awake);
+  if (!awake) { sky.classList.remove('invoking','fishing'); byId('jump').classList.remove('leaping'); }
+}
+new IntersectionObserver(([entry]) => {
+  inView = entry.isIntersecting;
+  syncScenery();
+}, {threshold:0}).observe(byId('sky'));
+document.addEventListener('visibilitychange',syncScenery);
 select(mode);
+
+// Une seule loterie par sortie, jamais par mouvement.
+const water = byId('water');
+const jump = byId('jump');
+const scene = byId('sky');
+let lastX = 200;
+function followWater(event) {
+  if (!scene.classList.contains('awake')) return;
+  const point = new DOMPoint(event.clientX,event.clientY)
+    .matrixTransform(water.getScreenCTM().inverse());
+  lastX = Math.min(350,Math.max(50,point.x));
+  byId('shoal').setAttribute('transform', 'translate('+point.x+' '+Math.max(142,point.y)+')');
+  scene.classList.add('fishing');
+  jump.classList.remove('leaping');
+}
+water.onpointerenter = water.onpointermove = followWater;
+water.onpointercancel = () => scene.classList.remove('fishing');
+water.onpointerleave = () => {
+  if (!scene.classList.contains('fishing')) return;
+  scene.classList.remove('fishing');
+  if (Math.random() < 1/6 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    jump.setAttribute('transform','translate('+(lastX-200)+' 0)');
+    jump.classList.add('leaping');
+  }
+};
+jump.addEventListener('animationend',event => {
+  if (event.target === jump.lastElementChild.lastElementChild) jump.classList.remove('leaping');
+});
+
+for (const hideout of scene.querySelectorAll('[data-hideout]')) {
+  hideout.onpointerenter = () => {
+    if (!scene.classList.contains('awake') || Math.random() >= 1/6) return;
+    const visitor = byId(hideout.dataset.hideout);
+    for (const effect of visitor.getAnimations({subtree:true})) {
+      const start = effect.effect.getTiming().delay;
+      if (effect.currentTime >= start && effect.currentTime < start + 5000 && effect.playState === 'running') continue;
+      effect.currentTime = start;
+      effect.play();
+    }
+  };
+}

@@ -10,29 +10,52 @@ Un projet indépendant de [Broken Arms Workshop](https://github.com/brokenarmswo
 
 Livret de référence V0.5 · Document de travail · [PDF A4](BAW_Bridge_Livret_V0.5_A4.pdf) · [Markdown](BAW_Bridge_Livret_V0.5_A4.md)
 
+## Une première démonstration se prépare
+
+**Trois univers. Un seul Bridge.** Nous préparons une nouvelle démonstration Firefox, que nous souhaitons partager dès que possible après vérification. Elle présentera l'introduction animée de Sparkie et trois façons de découvrir, comprendre et piloter le même projet.
+
+| Courant | Aventurier | Technique |
+|---|---|---|
+| Didactique, clair, sans personnage permanent | Magie visuelle, compagnon animé, langage arcanique | Pilotage, commandes et états observables |
+
+Le logo interne permet de passer d'un univers à l'autre sans perdre le contexte. Les trois présentations sont en réalisation, non disponibles comme nouvelle version à ce jour.
+
+[Annonce de la démonstration](public-wiki/demonstration.md) · [Suivre le chantier #24](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues/24)
+
+## Explorer l'encyclopédie du Bridge
+
+| Dossier | Découvrir |
+|---|---|
+| [Les trois univers](public-wiki/univers.md) | Liberté de choix et parcours pédagogique |
+| [Sparkie](public-wiki/sparkie.md) | Personnage, acrobaties, magie, tissage des liens |
+| [Le Grimoire](public-wiki/grimoire.md) | Construction d'une langue graphique vivante |
+| [Le lexique](public-wiki/lexique.md) | 36 racines, logique, nombres, temps, exemples |
+| [L'Aqueduc](public-wiki/aqueduc.md) | Ressources, relations, flux et transparence |
+| [Sources et inspirations](public-wiki/sources.md) | Runes, ogham, animation, crédits, contributions |
+
+[Sommaire complet de l'encyclopédie](public-wiki/README.md)
+
 ## Notre vision
 
 Le Bridge veut aider à clarifier une idée, choisir des méthodes et des outils adaptés, expérimenter, décider et conserver les acquis. La coordination des conversations IA et le journal Git constituent ses premières capacités techniques, et non sa finalité exclusive.
 
 Sparkie, le compagnon lumineux du Bridge, accompagne la découverte et la réflexion. Ses facettes peuvent éclairer différentes situations : accueil, orientation, choix, passage à l’action, apprentissage. Les postures critiques et de confiance sont des pistes d’évolution, non des fonctions déjà livrées.
 
-L’expérience s’inspire du jeu de rôle et du jeu sérieux, sans imposer de quêtes ni de vocabulaire ludique. L’accès direct aux fonctions est un engagement de conception ; un habillage professionnel neutre (« Serious Update ») est envisagé ultérieurement.
+L’expérience s’inspire du jeu de rôle et du jeu sérieux, sans imposer de quêtes ni de vocabulaire ludique. L’accès direct aux fonctions est un engagement de conception ; les trois univers sont désormais conçus ensemble dès le premier jalon de la refonte.
 
-## Où en sommes-nous ? — 13 décembre 2026
+## Où en sommes-nous ? — 14 décembre 2026
 
 | État | Périmètre |
 |---|---|
-| Branche main | Manifeste 0.6.11 ; version ancienne, expérimentale |
-| À essayer | ZIP laboratoire 0.6.23 pour Firefox, installation temporaire |
-| En revue | Navigation, accueil Sparkie, premier acquis et reprise Markdown, parcours invité |
-| À qualifier | Parcours réel avec ChatGPT, accès invité, permissions, persistance et régressions |
-| Vision future | Catalogue transversal, pactes, mémoire contrôlable, autres IA, intégrations, facettes et Serious Update |
+| Branche main | Code historique expérimental ; la documentation publique évolue séparément |
+| Laboratoire antérieur | 0.6.23, installation temporaire Firefox, référence historique non qualifiée globalement |
+| Nouvelle priorité | Refonte sur branche isolée : prologue jouable et trois univers (#24) |
+| À livrer et qualifier | Nouveau ZIP, captures, bascule, accessibilité et essais Firefox |
+| Recherche | Grimoire, Aqueduc, gestes de Sparkie, intégrations et parcours complet |
 
-La [PR #18](https://github.com/brokenarmsworkshop/baw-journal-bridge/pull/18) rapporte 185 tests Node et une recette Firefox 140 hors ligne jusqu’à l’export/réimport. L’accès invité réel reste à vérifier. Il ne s’agit pas d’une validation de stabilité globale.
+La [PR #18](https://github.com/brokenarmsworkshop/baw-journal-bridge/pull/18) rapporte des essais antérieurs ; ils ne qualifient pas la nouvelle refonte. Le nouveau parcours ne sera poursuivi qu'après validation de l'introduction. Aucun calendrier ferme n'est annoncé.
 
-**Priorité immédiate :** [consolidation d’une référence unique (#20)](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues/20), puis qualification du parcours en conditions réelles. Aucun élargissement technique systématique avant ces étapes.
-
-## Essayer le laboratoire
+## Essayer l'ancien laboratoire (archive expérimentale)
 
 Télécharger et extraire le [ZIP 0.6.23 et consulter sa somme de contrôle](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/delivery/lab-0623-f5e1391/downloads). Dans Firefox, ouvrir `about:debugging#/runtime/this-firefox`, choisir **Charger un module complémentaire temporaire**, puis sélectionner le manifeste extrait. L’installation temporaire dure jusqu’au redémarrage.
 

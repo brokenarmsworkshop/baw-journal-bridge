@@ -10,29 +10,54 @@ An independent [Broken Arms Workshop](https://github.com/brokenarmsworkshop) pro
 
 French reference booklet V0.5 · Working draft · [PDF A4](docs/BAW_Bridge_Livret_V0.5_A4.pdf) · [Markdown](docs/BAW_Bridge_Livret_V0.5_A4.md)
 
+## A first demonstration is in preparation
+
+**Three worlds. One Bridge.** We are preparing a new Firefox demonstration to share as soon as possible after verification. It will introduce Sparkie and three ways to understand and manage the same project.
+
+| Everyday (Courant) | Adventurer (Aventurier) | Technical (Technique) |
+|---|---|---|
+| Clear, instructional, no persistent character | Visual magic, animated companion, arcane language | Project control, commands and observable states |
+
+The internal Bridge logo cycles between worlds without losing context. These presentations are under development, not a released new build.
+
+[Demonstration announcement (FR)](docs/public-wiki/demonstration.md) · [Development issue #24](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues/24)
+
+## Explore the Bridge encyclopedia
+
+The public encyclopedia is initially in French. It documents the vision and current design research, not a list of shipped features.
+
+| Chapter | Explore |
+|---|---|
+| [Three worlds](docs/public-wiki/univers.md) | Freedom of choice and learning |
+| [Sparkie](docs/public-wiki/sparkie.md) | Character, acrobatics, visual magic and weaving |
+| [Grimoire](docs/public-wiki/grimoire.md) | A living constructed semantic language |
+| [Lexicon](docs/public-wiki/lexique.md) | Roots, logic, numbers, time and examples |
+| [Aqueduct](docs/public-wiki/aqueduc.md) | Resources, dependencies and transparency |
+| [Sources and inspirations](docs/public-wiki/sources.md) | Runes, ogham, animation, credits and contribution |
+
+[Full encyclopedia (FR)](docs/public-wiki/README.md)
+
 ## Our vision
 
 The Bridge aims to help people clarify ideas, choose suitable methods and tools, experiment, decide and retain reusable knowledge. Coordinating AI conversations and keeping a Git journal are its initial technical capabilities, not its entire purpose.
 
 Sparkie, the luminous project companion, helps people discover and reflect. Its facets can support welcoming, direction, choice, action and technical learning. Further critical and trust-related facets are proposed, not delivered features.
 
-Inspired by role-playing and serious games, the experience is optional and should never lock essential functionality behind quests. Direct access is a design commitment. A neutral professional presentation (“Serious Update”) is a deferred possibility.
+Inspired by role-playing and serious games, the experience is optional and should never lock essential functionality behind quests. Direct access is a design commitment. All three presentations are now planned together from the first rebuild milestone.
 
-## Project status — December 13, 2026
+## Project status — December 14, 2026
 
 | Status | Scope |
 |---|---|
-| Main branch | Experimental older 0.6.11 manifest |
-| Available to try | 0.6.23 Firefox laboratory ZIP, temporary installation |
-| In review | Navigation, Sparkie welcome, first reusable result, Markdown recovery, guest path |
-| Pending qualification | Live ChatGPT and guest journeys, permissions, persistence and regressions |
-| Future vision | Open tool catalogue, pacts, user-controlled memory, other AI systems, integrations, additional facets and Serious Update |
+| Main branch | Historical experimental code; public documentation evolves separately |
+| Earlier laboratory | 0.6.23 temporary Firefox installation, historical reference, not globally qualified |
+| New priority | Isolated rebuild: playable prologue and three worlds (#24) |
+| Pending delivery and qualification | New ZIP, screenshots, switching, accessibility and Firefox testing |
+| Research | Grimoire, Aqueduct, Sparkie gestures, integrations and full journey |
 
-[PR #18](https://github.com/brokenarmsworkshop/baw-journal-bridge/pull/18) reports 185 Node tests and offline Firefox 140 testing through export/reimport. Real guest access remains unverified. These results do not establish overall stability.
+[PR #18](https://github.com/brokenarmsworkshop/baw-journal-bridge/pull/18) reports earlier tests, not qualification of the rebuild. Further journey development follows validation of the introduction. No fixed release date is announced.
 
-**Immediate priority:** [consolidate one reference candidate (#20)](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues/20), then qualify the real user journey. No broad technical expansion before these gates.
-
-## Try the laboratory
+## Try the earlier laboratory (experimental archive)
 
 Download and extract the [0.6.23 laboratory ZIP and check its checksum](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/delivery/lab-0623-f5e1391/downloads). Open `about:debugging#/runtime/this-firefox` in Firefox, choose **Load Temporary Add-on**, and select the extracted manifest. The temporary installation lasts until Firefox restarts.
 

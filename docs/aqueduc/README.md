@@ -2,7 +2,7 @@
 
 14 décembre 2026 · Étude graphique pour A00 · Aucune fonction ajoutée à l’extension.
 
-[Lire les six fiches en PDF](Aqueduc.pdf) · [Identité de l’arche](../arche/README.md) · [Comportement et transparence, état consulté](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/383e5cfbb8dc6111a12b457a42d3a051333bd6a4/docs/ux/sparkie)
+[Lire les huit fiches en PDF](Aqueduc.pdf) · [Identité de l’arche](../arche/README.md) · [Comportement et transparence, état consulté](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/383e5cfbb8dc6111a12b457a42d3a051333bd6a4/docs/ux/sparkie)
 
 ## Lecture des fiches
 
@@ -14,6 +14,8 @@
 | [04 • Choix](04.png) | Sparkie se diffuse dans les branches. Le focus révèle une possibilité et ses implications. La décision appartient à la personne. |
 | [05 • Dépendances](05.png) | Partir du résultat, rejoindre le service, explorer ses prérequis, expliquer les limites de visibilité. |
 | [06 • Impact](06.png) | Inverser le parcours pour identifier les projets potentiellement touchés. Une simulation reste sans effet sur les ressources. |
+| [07 • Satellites](07.png) | Le noyau conserve son identité et chaque famille indique son effectif visible. |
+| [08 • Éventail](08.png) | Sparkie révèle les quatre agents sans masquer les autres familles. |
 
 Les SVG numérotés sont éditables. Les schémas sont originaux. Le feu follet est un repère schématique. L’arche V0.1.5 reste l’icône du produit.
 
@@ -43,3 +45,9 @@ Les couleurs des branches sont locales au choix et doublées de lettres. Elles n
 5. Sans historique autorisé et disponible, proposer la structure connue ou une démo fictive. Ne pas rejouer une activité inventée. Ne pas enregistrer les habitudes par défaut.
 
 **Arbitrage A00** — valider les matières et les codes graphiques, les seuils de détail et le moment de présentation des choix de confidentialité par rapport à S01. Les fiches 08 à 11 du chantier comportement prévoient des réglages indépendants, des choix explicites et une animation annulable. Ce document laisse leur mise en œuvre à ce chantier.
+
+## Regroupement orbital
+
+Placer les acteurs au lieu de leur intervention. Distinguer une proximité à l’écran, réversible au zoom, d’un collectif fonctionnel durable. Compter une fois chaque identifiant visible par famille. Ne pas additionner acteurs, équipements et branches en un effectif humain. Le nombre de membres ne signale aucune activité en cours.
+
+Repères fixes au repos. Survol ou focus pour éclairer, clic ou Entrée pour ouvrir, Échap pour revenir. Prévoir une liste équivalente sans animation. Les quatre métiers illustrés sont fictifs. L’éventail reprend le principe de spiderfy de [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster), sans adoption de bibliothèque à ce stade.

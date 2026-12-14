@@ -58,3 +58,5 @@ Contrôles déjà réalisés en atelier : web-ext lint sur trois paquets, simula
 2. Vérifier la réouverture et l’isolation des brouillons dans deux fenêtres. Distinguer chargement, clic et reprise.
 3. Avec le chantier comportement, fixer le signal de disponibilité de chaque volet, l’annulation du geste et la restitution du focus. Tester une cible retirée pendant l’invocation.
 4. Soumettre à A00 les états lumineux et la correspondance des formats avant intégration. Aucune fusion automatique.
+
+[Étude complémentaire — aqueduc, flux et parcours des dépendances](../aqueduc/README.md)

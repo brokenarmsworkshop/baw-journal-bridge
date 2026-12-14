@@ -1,6 +1,6 @@
 # Roadmap — arbitrage de référence du 13 décembre 2026
 
-[#24 · Choisir son univers et déplier les textes](docs/24/README.md) — alignement Technique, recette Aventurier et scènes de Sparkie, sans fusion.
+[#24 · Choisir son univers et déplier les textes](docs/24/README.md) — alignement Technique, recette Aventurier avec trois animaux, sans fusion.
 La trajectoire actuelle est présentée dans le [livret de référence](docs/LIVRET-REFERENCE.md) : **P0 consolidation #20**, P1 qualification réelle, P2 accompagnement, P3 extensions conditionnelles, P4 communauté et transmission. Les décisions et versions historiques ci-dessous sont conservées comme traces ; elles ne constituent pas toutes des priorités actives. En particulier, Supabase/PostgreSQL, authentification, synchronisation et autres connecteurs restent des solutions candidates facultatives, non des prérequis P0. Aucune date promise ni promotion de version sans preuve.
 
 [Livret V0.5 en PDF et Markdown](docs/LIVRET-REFERENCE.md#fichiers-de-référence) · Document de travail du 13 décembre 2026.

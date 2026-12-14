@@ -90,12 +90,6 @@ for (const id of Object.keys(texts)) {
     if (set.has(id)) set.delete(id);
     else set.add(id);
     drawZone(id);
-    if (mode === 1 && set.has(id)) {
-      const sky = byId('sky');
-      sky.classList.remove('invoking');
-      void sky.offsetWidth;
-      sky.classList.add('invoking');
-    }
     log((mode === 1 ? 'Traduction' : 'Détail')+(set.has(id) ? ' · affiché' : ' · replié'));
   };
   help(button,() => mode === 1 ? (expanded[mode].has(id) ? 'Masquer cette traduction' : 'Traduire cette inscription') :
@@ -147,7 +141,7 @@ function syncScenery() {
   const sky = byId('sky');
   const awake = mode === 1 && inView && !document.hidden;
   sky.classList.toggle('awake',awake);
-  if (!awake) { sky.classList.remove('invoking','fishing'); byId('jump').classList.remove('leaping'); }
+  if (!awake) { sky.classList.remove('fishing'); byId('jump').classList.remove('leaping'); }
 }
 new IntersectionObserver(([entry]) => {
   inView = entry.isIntersecting;
@@ -176,7 +170,9 @@ water.onpointerleave = () => {
   if (!scene.classList.contains('fishing')) return;
   scene.classList.remove('fishing');
   if (Math.random() < 1/6 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    jump.setAttribute('transform','translate('+(lastX-200)+' 0)');
+    // Le poisson repart vers le centre depuis le dernier halo.
+    const direction = lastX > 200 ? -1 : 1;
+    jump.setAttribute('transform','translate('+lastX+' 0) scale('+direction+' 1) translate(-173 0)');
     jump.classList.add('leaping');
   }
 };

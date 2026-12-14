@@ -17,11 +17,16 @@ with sync_playwright() as pw:
   return p.locator(selector).evaluate('e=>Number(getComputedStyle(e).opacity)>.1')
  p.evaluate("""window.effects=document.querySelector('#sky').getAnimations({subtree:true});
  effects.forEach(a=>a.pause())""")
- for animal,start in [('rabbit',13000),('owl',45000),('squirrel',95000)]:
+ for animal,start in [('rabbit',13000)]:
   for t,gaze,shape in [(0,False,False),(600,True,False),(2500,True,True),(4300,True,False),(5100,False,False)]:
    seek(start+t)
    assert visible('#'+animal+' .gaze')==gaze and visible('#'+animal+' .shape')==shape
    if shape:capture(animal)
+ seek(46000)
+ assert visible('#leavesEyes')
+ capture('feuillage')
+ seek(48000)
+ assert not visible('#leavesEyes')
  for ms,selector in [(183300,'#reflection'),(301200,'#butterfly')]:
   seek(ms)
   assert visible(selector)
@@ -34,7 +39,7 @@ with sync_playwright() as pw:
  assert p.evaluate('calls')==0,p.evaluate('calls')
  p.mouse.move(200,20)
  assert not p.locator('.leaping,.fishing').count() and p.evaluate('calls')==1
- for name in ['rabbit','owl','squirrel']:
+ for name in ['rabbit']:
   zone=p.locator(f'[data-hideout="{name}"]')
   p.evaluate('luck=.5')
   zone.hover()
@@ -54,10 +59,8 @@ with sync_playwright() as pw:
   seek(ms)
   capture(60000+ms)
  p.click('#lead')
- p.evaluate("window.effects=document.querySelector('#sparkie').getAnimations({subtree:true});effects.forEach(a=>a.pause())")
- seek(1400)
- assert visible('#sparkie')
- capture('sparkie')
+ assert not p.locator('#sparkie,#owl,#squirrel').count()
+ assert p.is_visible('#lead-more')
  p.click('#cycle')
  p.emulate_media(reduced_motion='reduce')
  p.locator('#choices button').nth(1).click()

@@ -44,13 +44,13 @@ body[data-mode="1"]{background:#051329;color:#eefaff;--panel:#0b2142;--line:#285
 [data-mode="1"] #keep{background:linear-gradient(100deg,#59caff,#b1fff9,#59caff)}
 [data-mode="1"] details{text-align:left}
 body[data-mode="2"]{background:#16191f;color:#f0f3f6;--panel:#20252d;--line:#424956;--active:#87ecc5;--ink:#14221e;--muted:#bfcbdb;--radius:3px}
-[data-mode="2"] article{padding-top:20px}
-[data-mode="2"] #choices{gap:0}
-[data-mode="2"] #choices button{padding:9px}
-[data-mode="2"] #choices [aria-pressed=true]{border-left:6px solid var(--active)}
+[data-mode="2"] #choices [aria-pressed=true]{box-shadow:inset 5px 0 var(--active),inset 0 0 0 1px var(--active)}
 [data-mode="2"] small,[data-mode="2"] details{font-family:monospace}
-[data-mode="2"] details{background:var(--panel);padding:14px}
-[data-mode="2"] h1{font-size:23px}
+[data-mode="2"] details{background:var(--panel);padding-inline:14px}
+[data-mode="2"] h1{font-size:clamp(20px,6.1vw,30px);line-height:clamp(28.75px,8.05vw,39.1px)}
+@media(max-width:380px){
+ [data-mode="2"] #choices small{font-size:12px;line-height:19.5px}
+}
 @media(max-width:350px){header,article{padding-inline:13px}#choices button{padding:11px;gap:8px}}
 .zone{margin:14px 0}
 .zone button{width:100%;justify-content:space-between;text-align:left;background:transparent;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:7px 0;min-height:48px;color:var(--active)}
@@ -63,7 +63,7 @@ body[data-mode="2"]{background:#16191f;color:#f0f3f6;--panel:#20252d;--line:#424
 [data-mode="1"] .zone button{justify-content:center;border-color:#37638c}
 [data-mode="1"] .zone p{text-align:center;color:#fff0c8}
 [data-mode="1"] #legend{display:block;font-size:12px}
-[data-mode="2"] .zone button{font:14px monospace}
+[data-mode="2"] .zone button{font:clamp(13px,3.8vw,14px)/16px monospace}
 #tip{position:fixed;z-index:5;max-width:min(270px,calc(100vw - 16px));pointer-events:none;background:#132c3e;color:white;font-size:13px;border:1px solid #7bb9c8;border-radius:8px;box-shadow:0 6px 16px #0003;padding:8px 12px}
 ol{max-height:140px;overflow:auto;padding-left:28px}
 @media(pointer:coarse){
@@ -74,25 +74,17 @@ ol{max-height:140px;overflow:auto;padding-left:28px}
 }
 @media(max-height:500px){#sky > svg{height:110px}}
 .dust{filter:drop-shadow(0 0 4px #45faff)}
-#spirit,.shape,.gaze,#sparkie{opacity:0}
+#spirit,.shape,.gaze{opacity:0}
 #spirit{transform-origin:0 0}
 .gaze{fill:white;filter:drop-shadow(0 0 2px gold);transform-box:fill-box;transform-origin:center}
 #rabbit{--arrival:13s}
-#owl{--arrival:45s}
-#squirrel{--arrival:95s}
 @media(prefers-reduced-motion:no-preference){
  #sky.awake .dust{animation:drift 4s ease-in-out}
  #sky.awake .gaze{animation:peek 5s var(--arrival) forwards}
  #sky.awake .shape{animation:reveal 5s var(--arrival) forwards}
  #sky.awake #rabbit{animation:rise 5s var(--arrival) forwards}
  #sky.awake .leaping #spirit{animation:leap .68s 0s linear}
- #sky.awake.invoking #sparkie{animation:reveal 3s}
- .invoking .aura{animation:pulse 3s}
- .invoking .hands{animation:reveal 2.2s .4s both}
- .invoking .sparks,.invoking .fire{animation:drift 1s .8s 2}
 }
-.aura{opacity:.2;filter:blur(4px)}
-@keyframes pulse{50%{opacity:.9}}
 @keyframes drift{50%{transform:translateY(-5px);opacity:.5}}
 @keyframes rise{0%,100%{transform:translateY(10px)} 18%,82%{transform:translateY(0)}}
 @keyframes reveal{0%,18%,82%,100%{opacity:0} 35%,65%{opacity:1}}
@@ -151,18 +143,9 @@ ol{max-height:140px;overflow:auto;padding-left:28px}
 }
 #sky [data-hideout]{pointer-events:all}
 
+#leavesEyes{opacity:0;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 1px #ffe393)}
 @media(prefers-reduced-motion:no-preference){
- #sky.awake #squirrel{animation:hideTree 5s var(--arrival) forwards}
- #sky.awake #squirrel .shape{animation-name:stay}
-}
-@keyframes stay{0%,18%,86%,100%{opacity:0}35%,82%{opacity:1}}
-@keyframes hideTree{
- 0%,56%{transform:translate(0,0)}
- 61%{transform:translate(-12px,-12px)}
- 66%{transform:translate(-25px,-6px)}
- 71%{transform:translate(-39px,-23px)}
- 76%{transform:translate(-51px,-19px)}
- 82%,100%{transform:translate(-82px,-34px)}
+ #sky.awake #leavesEyes{animation:peek 2.4s 45s forwards}
 }
 </style>
 <style>
@@ -172,20 +155,6 @@ nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px}
 nav button{background:#0b2940;color:#c5f6ff;border:1px solid #34708a;border-radius:22px;padding:10px 16px}
 nav button:hover,nav button:focus{background:#164569}
 p{padding:0 12px;color:#99bccc}
-
-@media(prefers-reduced-motion:no-preference){
- #sky.awake #squirrel{animation:hideTree 5s var(--arrival) forwards}
- #sky.awake #squirrel .shape{animation-name:stay}
-}
-@keyframes stay{0%,18%,86%,100%{opacity:0}35%,82%{opacity:1}}
-@keyframes hideTree{
- 0%,56%{transform:translate(0,0)}
- 61%{transform:translate(-12px,-12px)}
- 66%{transform:translate(-25px,-6px)}
- 71%{transform:translate(-39px,-23px)}
- 76%{transform:translate(-51px,-19px)}
- 82%,100%{transform:translate(-82px,-34px)}
-}
 </style><body data-mode="1"><main><h1>Les esprits du pont</h1><div id="sky" aria-hidden="true">
 <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -201,29 +170,7 @@ p{padding:0 12px;color:#99bccc}
   <g id="eyes" class="gaze"><ellipse cx="364.6" cy="93.5" rx="1.2" ry="1.8"/><ellipse cx="368.7" cy="92.9" rx="1.2" ry="1.8"/></g>
  </g>
 </g>
-<g id="owl" class="visitor">
- <svg class="shape" x="19" y="34" width="31.5" height="45" viewBox="1340 90 350 500"><use href="#sheet"/></svg>
- <g class="gaze"><ellipse cx="31.8" cy="53.1" rx="1.4" ry="2.1"/><ellipse cx="38.6" cy="53.1" rx="1.4" ry="2.1"/></g>
-</g>
-<clipPath id="treeEdge"><path d="M37 0H120V120H65Q64 83 21 73Q6 60 22 42Z"/></clipPath>
-<g clip-path="url(#treeEdge)"><g id="squirrel" class="visitor"><g transform="translate(155 0) scale(-1 1)">
- <svg class="shape" x="60" y="64" width="35" height="38.5" viewBox="835 60 500 550"><use href="#sheet"/></svg>
- <g class="gaze"><ellipse cx="87.5" cy="83.5" rx="1" ry="1.5"/><ellipse cx="90.7" cy="82.8" rx=".8" ry="1.4"/></g>
-</g>
-</g></g>
-<g id="sparkie">
- <circle class="aura" cx="200" cy="98" r="15" fill="#47dbff"/>
- <svg x="183" y="79" width="34" height="39" viewBox="55 95 340 390">
-  <clipPath id="bodyClip"><path d="M55 95H395V340L332 427 336 485H155L157 460 55 385Z"/></clipPath>
-  <use href="#sheet" clip-path="url(#bodyClip)"/>
- </svg>
- <g class="hands">
-  <svg x="177.5" y="108" width="16" height="12" viewBox="0 385 160 120"><use href="#sheet" clip-path="polygon(0px 385px,55px 385px,157px 460px,160px 505px,0px 505px)"/></svg>
-  <svg x="210.5" y="103" width="11" height="15" viewBox="330 335 110 150"><use href="#sheet" clip-path="polygon(395px 340px,440px 335px,440px 485px,336px 485px,332px 427px)"/></svg>
- </g>
- <path class="fire" fill="#70faff" d="M200 94Q205 88 199 78Q211 88 207 97Z"/>
- <g class="sparks" fill="white"><circle cx="182" cy="104" r=".9"/><circle cx="218" cy="99" r=".8"/><circle cx="214" cy="92" r=".6"/></g>
-</g>
+<g id="leavesEyes" fill="#ffe8a6"><ellipse cx="22" cy="93" rx=".95" ry="1.45"/><ellipse cx="27" cy="93" rx=".95" ry="1.45"/></g>
 <g id="reflection" fill="none" stroke="#78eaff" stroke-linecap="round">
 <path d="M-15 0q8 -1 15 0t14 0M-8 3h12M-4 6h4"/>
 </g>
@@ -241,7 +188,7 @@ p{padding:0 12px;color:#99bccc}
 </g>
 </g>
 <path id="water" fill="transparent" d="M0 132L140 128H255L400 141V180H0Z"/>
-<g fill="transparent"><ellipse data-hideout="rabbit" cx="365" cy="93" rx="33" ry="26"/><ellipse data-hideout="owl" cx="34" cy="52" rx="31" ry="30"/><ellipse data-hideout="squirrel" cx="80" cy="95" rx="30" ry="23"/></g>
+<g fill="transparent"><ellipse data-hideout="rabbit" cx="365" cy="93" rx="33" ry="26"/></g>
 <g id="butterfly">
 <g class="wings" fill="url(#sun)" stroke="#fff9ab" stroke-width=".6">
 <path d="M0 1C-14 -18 -14 -1 -6 1C-12 9 -3 10 0 1M0 1C14 -18 14 -1 6 1C12 9 3 10 0 1"/>
@@ -250,21 +197,27 @@ p{padding:0 12px;color:#99bccc}
 </g>
 </svg></div>
 
-<nav><button data-id="rabbit">Lapin</button><button data-id="owl">Chouette</button><button data-id="squirrel">Écureuil</button><button data-id="jump">Poisson</button><button data-id="sparkie">Sparkie</button><button data-id="butterfly">Papillon</button></nav>
+<nav><button data-id="rabbit">Lapin</button><button data-id="jump">Poisson</button><button data-id="butterfly">Papillon</button></nav>
 <p>Choisis un esprit pour le faire apparaître. Dans le Bridge, les rencontres restent rares.</p>
 </main><script>
 const sky=document.querySelector('#sky');
+let reverseJump=false;
+function positionFish(){
+ document.getElementById('jump').setAttribute('transform',reverseJump?'translate(433 4) scale(-1 1)':'translate(-33 0)');
+ reverseJump=!reverseJump;
+}
 let timer;
 function show(id){
  clearTimeout(timer);
+ if(id==='jump')positionFish();
  sky.className='';
  document.querySelector('#jump').classList.remove('leaping');
  void sky.offsetWidth;
- sky.className='awake invoking';
+ sky.className='awake';
  document.querySelector('#jump').classList.add('leaping');
  for(const a of sky.getAnimations({subtree:true})){
   const el=a.effect.target;
-  if(el.closest('#'+id)) a.currentTime=id==='jump'||id==='sparkie'?0:a.effect.getTiming().delay;
+  if(el.closest('#'+id)) a.currentTime=id==='jump'?0:a.effect.getTiming().delay;
   else a.cancel();
  }
 }

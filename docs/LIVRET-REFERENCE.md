@@ -32,3 +32,8 @@ Les deux originaux transmis par le responsable du projet sont conservés sans mo
 ## Illustrations et provenance
 
 Les pages 35 et 36 du PDF présentent les cinq facettes du cheminement et les sept facettes du discernement et de la confiance. Le livret les décrit comme des propositions artistiques inspirées du laboratoire. Leur présence dans le livret ne vaut pas validation fonctionnelle. Les fichiers graphiques séparés et leurs crédits détaillés restent à confirmer. Le logo historique des README est conservé.
+
+## Édition graphique du 14 décembre 2026
+
+[Planche des trois arches](arche/Arches.png) · [Bleu magique](arche/Livret-bleu.pdf) · [Blanc sur noir](arche/Livret-blanc.pdf) · [Noir sur blanc](arche/Livret-noir.pdf).
+Les originaux ci-dessus restent archivés. Voir les [crédits des arches](arche/Arches/CREDITS.txt).

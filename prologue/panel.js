@@ -4,15 +4,15 @@ const names = ['Courant', 'Aventurier', 'Technique'];
 const icons = ['noir.svg', 'bleu.svg', 'blanc.svg'];
 const descriptions = ['Des explications pas à pas', 'Un paysage de lumière', 'Des commandes et un journal'];
 const titles = ['Choisissez votre univers', 'Au seuil du passage', 'Pilotage de l’interface'];
-const controls = ['world', 'language', 'level'].map(byId);
 let saved = null;
 let failure = false;
 try {
-  const values = JSON.parse(localStorage.getItem('bridge.preferences'));
-  if (Array.isArray(values) && values.length === 3 &&
-      values.every((v,i) => Number.isInteger(v) && v >= 0 && v < controls[i].length)) saved = values;
+  const raw = JSON.parse(localStorage.getItem('bridge.preferences'));
+  // Les anciens réglages globaux de langage et de détail ne pilotent plus la vue.
+  const value = Array.isArray(raw) ? raw[0] : raw?.mode;
+  if (Number.isInteger(value) && names[value]) saved = value;
 } catch { failure = true; }
-let [mode, language, level] = saved || [0,0,0];
+let mode = saved ?? 0;
 const buttons = names.map((name,i) => {
   const button = document.createElement('button');
   const img = document.createElement("img");
@@ -33,64 +33,101 @@ function log(message) {
   list.prepend(item);
   if (list.children.length > 10) list.lastChild.remove();
 }
+const texts = {
+  lead: [
+    ['Essayez les trois univers.', 'Choisissez une carte pour voir la différence. Vous pouvez revenir à tout moment. Vos outils et vos droits restent les mêmes.'],
+    ['Trois chemins, un même voyage.', 'Changer de chemin préserve vos outils et vos droits.'],
+    ['Vue locale · Droits inchangés', 'Les trois vues utilisent les mêmes commandes. Le changement de vue ne demande aucune permission et ne contacte aucun service.']
+  ],
+  hint: [
+    ['Comment garder mon choix ?', 'Appuyez sur « Garder cet univers ». Votre choix sera repris à la prochaine ouverture sur cet appareil. Sans confirmation, vous restez en aperçu.'],
+    ['L’arche ouvre le prochain passage.', 'Touchez l’arche en haut pour changer de monde. Courant vous donne les explications détaillées.'],
+    ['Stockage local · Écriture manuelle', 'Seul l’univers confirmé est écrit dans bridge.preferences. Le journal garde au maximum dix événements en mémoire pendant l’ouverture du panneau.']
+  ]
+};
+const expanded = names.map(() => new Set());
+const tip = byId('tip');
+let timer;
+function hideTip() {
+  clearTimeout(timer);
+  tip.hidden = true;
+}
+function help(el, message) {
+  function show() {
+    hideTip();
+    timer = setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      tip.textContent = message();
+      tip.hidden = false;
+      tip.style.left = Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left))+'px';
+      tip.style.top = (r.top > tip.offsetHeight+12 ? r.top-tip.offsetHeight-6 : r.bottom+6)+'px';
+    },350);
+  }
+  el.onpointerenter = e => { if (e.pointerType === 'mouse') show(); };
+  el.onfocus = () => { if (el.matches(':focus-visible')) show(); };
+  el.onpointerleave = el.onblur = hideTip;
+}
+document.addEventListener('click',hideTip,true);
+document.addEventListener('keydown',e => { if (e.key === 'Escape') hideTip(); });
+window.addEventListener('scroll',hideTip,true);
+window.addEventListener('resize',hideTip);
+function drawZone(id) {
+  const button = byId(id);
+  const [short,detail] = texts[id][mode];
+  const open = expanded[mode].has(id);
+  button.querySelector('span').textContent = short;
+  button.setAttribute('aria-expanded',open);
+  const action = mode === 1 ? (open ? 'Masquer la traduction' : 'Traduire les runes') : (open ? 'Replier' : 'En savoir plus');
+  button.setAttribute('aria-label',short+' · '+action);
+  const more = byId(id+'-more');
+  more.textContent = mode === 1 ? short+' '+detail : detail;
+  more.hidden = !open;
+}
+for (const id of Object.keys(texts)) {
+  const button = byId(id);
+  button.onclick = () => {
+    const set = expanded[mode];
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    drawZone(id);
+    log((mode === 1 ? 'Traduction' : 'Détail')+(set.has(id) ? ' · affiché' : ' · replié'));
+  };
+  help(button,() => mode === 1 ? (expanded[mode].has(id) ? 'Masquer cette traduction' : 'Traduire cette inscription') :
+    expanded[mode].has(id) ? 'Replier cette explication' : id === 'lead' ? 'Afficher ce qui change avec l’univers' : 'Afficher les règles de sauvegarde');
+}
+help(byId('cycle'),() => byId('cycle').getAttribute('aria-label'));
+help(byId('heading'),() => 'L’arche en haut permet aussi de changer d’univers.');
+help(byId('mode'),() => 'Le panneau fonctionne sur cet appareil, sans connexion externe.');
+help(byId('keep'),() => 'Mémoriser ce choix sur cet appareil.');
+help(byId('status'),() => failure ? 'Le navigateur refuse le stockage local.' : saved === mode ? 'Ce choix sera repris à la réouverture.' : 'Confirmez votre choix pour le retrouver.');
+help(document.querySelector('summary'),() => 'Voir les dix dernières actions de ce panneau.');
+buttons.forEach((b,i) => help(b,() => ['Lire les explications en français clair','Explorer les inscriptions et leurs traductions','Consulter les états et les commandes locales'][i]));
 function render() {
-  const values = [mode, language, level];
-  controls.forEach((select,i) => select.selectedIndex = values[i]);
   document.body.dataset.mode = mode;
-  const next = 'Passer à l’univers '+names[(mode+1)%3];
-  byId('cycle').title = next;
-  byId('cycle').setAttribute('aria-label', next);
+  byId('cycle').setAttribute('aria-label','Passer à l’univers '+names[(mode+1)%3]);
   byId('cycle').querySelector('img').src = icons[mode];
   byId('mode').textContent = names[mode]+' · Local';
   byId('tag').textContent = ['Bienvenue','✧   Les trois chemins   ✧','Configuration / locale'][mode];
   byId('heading').textContent = titles[mode];
-  byId('lead').textContent = language === 2 ?
-    'Vue : '+names[mode]+' · Données locales · Aucun accès distant.' :
-    'Essayez les trois présentations. Vos outils et vos droits restent les mêmes.';
-  byId('langInfo').textContent = controls[1].value;
-  byId('levelInfo').textContent = controls[2].value;
-  byId('warning').hidden = language !== 1;
-  byId('extra').hidden = !level;
-  buttons.forEach((button,i) => button.setAttribute('aria-pressed', mode === i));
-  byId('keep').textContent = language === 2 ? 'Enregistrer la configuration' : 'Garder cet univers';
-  const confirmed = saved && saved.every((v,i) => values[i] === v);
+  Object.keys(texts).forEach(drawZone);
+  buttons.forEach((button,i) => button.setAttribute('aria-pressed',mode === i));
+  byId('keep').textContent = mode === 2 ? 'Enregistrer la vue' : 'Garder cet univers';
   byId('status').textContent = failure ? 'Stockage indisponible. Choix temporaire.' :
-    confirmed ? 'Préférences enregistrées sur cet appareil.' : names[mode]+' · Aperçu temporaire';
+    saved === mode ? 'Univers enregistré sur cet appareil.' : names[mode]+' · Aperçu temporaire';
 }
 function select(index) {
   mode = index;
   log('Univers affiché · '+names[index]);
-  const details = document.querySelector('details');
-  if (!details.contains(document.activeElement)) details.open = mode === 2;
+  document.querySelector('details').open = false;
   render();
 }
 byId('cycle').onclick = () => select((mode+1)%3);
-byId('world').onchange = e => select(e.target.selectedIndex);
-byId('prefs').onclick = () => {
-  const options = byId('options');
-  options.hidden = !options.hidden;
-  byId('prefs').setAttribute('aria-expanded', !options.hidden);
-  log(options.hidden ? 'Préférences fermées' : 'Préférences ouvertes');
-};
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !byId('options').hidden) {
-    byId('prefs').click();
-    byId('prefs').focus();
-  }
-});
-for (const el of controls.slice(1)) el.onchange = () => {
-  language = controls[1].selectedIndex;
-  level = controls[2].selectedIndex;
-  log('Affichage · '+controls[1].value+' / '+controls[2].value);
-  render();
-};
 byId('keep').onclick = () => {
-  const values = [mode,language,level];
   try {
-    localStorage.setItem('bridge.preferences', JSON.stringify(values));
-    saved = values;
+    localStorage.setItem('bridge.preferences', JSON.stringify({mode}));
+    saved = mode;
     failure = false;
-    log('Préférences enregistrées');
+    log('Univers enregistré');
   } catch {
     failure = true;
     log('Échec du stockage');

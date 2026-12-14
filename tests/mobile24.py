@@ -10,11 +10,12 @@ with sync_playwright() as pw:
   p.goto("https://bridge.test/")
   for i in [1,2,0]:
    p.tap('#cycle')
+   assert p.locator('select').count()==0
    assert p.locator('body').get_attribute('data-mode')==str(i)
-   p.tap('#prefs')
+   p.tap('#lead')
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    assert p.evaluate('Array.from(document.querySelectorAll("button,select,summary")).every(e=>e.offsetHeight>=48)')
-   p.tap('#prefs')
+   p.tap('#lead')
    p.locator('#choices button').nth(i).tap()
    p.tap('#keep')
    p.reload()

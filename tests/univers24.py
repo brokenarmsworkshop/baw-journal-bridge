@@ -17,20 +17,21 @@ with sync_playwright() as pw:
     p.reload()
     p.locator("#choices button").nth(i).click()
     p.screenshot(path=str(root/f'docs/24/{i}.png'),full_page=True)
-   p.click('#prefs')
-   for lang in range(3):
-    for level in range(2):
-     p.select_option('#world',index=i)
-     p.select_option('#language',index=lang)
-     p.select_option('#level',index=level)
-     assert p.is_visible('#extra')==bool(level)
-     assert p.is_visible('#warning')==(lang==1)
-     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-     assert p.locator('[aria-pressed=true]').count()==1
+   assert p.locator('select').count()==0
+   assert p.is_visible('#lead svg') == (i==1)
+   p.hover('#lead')
+   p.wait_for_selector('#tip',timeout=2000)
    p.keyboard.press('Escape')
-   assert p.evaluate('document.activeElement.id')=='prefs'
-   p.select_option('#language',index=0,force=True)
-   p.select_option('#level',index=0,force=True)
+   assert not p.is_visible('#tip')
+   p.focus('#lead')
+   p.keyboard.press('Enter')
+   assert p.is_visible('#lead-more') and not p.is_visible('#hint-more')
+   p.click('#hint')
+   assert p.is_visible('#hint-more') and p.is_visible('#lead-more')
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   p.click('#lead')
+   assert not p.is_visible('#lead-more') and p.is_visible('#hint-more')
+   p.click('#hint')
    p.focus('#cycle')
    p.keyboard.press('Enter')
    assert p.evaluate('document.activeElement.id')=='cycle'

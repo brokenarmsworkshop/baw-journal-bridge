@@ -1,0 +1,67 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui;background:#f6f7f3;color:#192f36;--muted:#4e646b;--active:#096752;--line:#cbd6d1;--panel:white;--radius:15px;--ink:white}
+main{max-width:620px;margin:auto}
+header,button,label{display:flex;align-items:center;gap:12px}
+header{padding:16px 6%;border-bottom:1px solid var(--line)}
+header strong{font-size:17px}
+small{display:block;color:var(--active);font-size:12px;font-weight:650}
+button,select{cursor:pointer;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px}
+button:hover,select:hover{border-color:var(--active)}
+:focus-visible{outline:3px solid var(--active);outline-offset:3px}
+#cycle{padding:0;overflow:hidden;border-radius:11px}
+#prefs{margin-left:auto}
+section{padding:12px 6%;background:var(--panel);border-bottom:1px solid var(--line)}
+label{justify-content:space-between;margin:6px 0}
+select{width:55%;font-size:14px}
+article{padding:30px 6%}
+#tag{letter-spacing:1.6px;text-transform:uppercase}
+h1{font-size:clamp(25px,7vw,34px);line-height:1.15;letter-spacing:-.7px;margin:10px 0}
+p,li{color:var(--muted);margin:10px 0 20px}
+#choices{display:grid;gap:10px}
+#choices button{text-align:left;padding:15px;width:100%}
+#choices span{flex:1}
+#choices small{color:var(--muted);font-weight:400;font-size:13px}
+#choices img{border-radius:9px}
+[aria-pressed=true]{border-color:var(--active);box-shadow:inset 0 0 0 1px var(--active)}
+#choices button:after{content:'';border:1px solid var(--muted);border-radius:50%;width:14px;height:14px}
+#choices [aria-pressed=true]:after{background:var(--active);border-color:var(--active);box-shadow:inset 0 0 0 3px var(--panel)}
+#hint,#status,details,#extra,#warning{font-size:13px}
+#keep{justify-content:center;background:var(--active);color:var(--ink);font-weight:700;width:100%;border:0;min-height:48px}
+#status{color:var(--active)}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+li{margin:4px}
+#sky{display:none}
+body[data-mode="1"]{background:#051329;color:#eefaff;--panel:#0b2142;--line:#285079;--active:#80edff;--muted:#b3cae4;--ink:#03152d;--radius:8px}
+[data-mode="1"] #sky{display:block;background:radial-gradient(ellipse,#0c699c,transparent 70%);mask-image:linear-gradient(black 74%,transparent)}
+#sky svg{display:block;width:100%}
+.light{filter:drop-shadow(0 0 5px cyan)}
+[data-mode="1"] article{text-align:center;padding-top:0}
+[data-mode="1"] h1{font:normal clamp(27px,8vw,40px) Georgia,serif;color:#fff0c8}
+[data-mode="1"] #tag{color:#ffdc94}
+[data-mode="1"] [aria-pressed=true]{box-shadow:inset 0 0 21px #008edf66,0 0 15px #00bbff30}
+[data-mode="1"] #keep{background:linear-gradient(100deg,#59caff,#b1fff9,#59caff)}
+[data-mode="1"] details{text-align:left}
+body[data-mode="2"]{background:#16191f;color:#f0f3f6;--panel:#20252d;--line:#424956;--active:#87ecc5;--ink:#14221e;--muted:#bfcbdb;--radius:3px}
+[data-mode="2"] article{padding-top:20px}
+[data-mode="2"] #choices{gap:0}
+[data-mode="2"] #choices button{padding:9px}
+[data-mode="2"] #choices [aria-pressed=true]{border-left:6px solid var(--active)}
+[data-mode="2"] small,[data-mode="2"] details{font-family:monospace}
+[data-mode="2"] details{background:var(--panel);padding:14px}
+[data-mode="2"] h1{font-size:23px}
+@media(max-width:350px){header,article{padding-inline:13px}#choices button{padding:11px;gap:8px}}
+#metrics{display:none}
+[data-mode="2"] #metrics{display:grid;grid-template-columns:1.15fr 1fr 1fr;background:var(--line);gap:1px;font-size:13px;border:1px solid var(--line)}
+#metrics div{background:var(--panel);padding:9px 5px;text-align:center}
+dt{color:var(--muted)}
+dd{margin:0;font-weight:600;color:var(--active)}
+ol{max-height:140px;overflow:auto;padding-left:28px}
+@media(pointer:coarse){
+ button,select,summary{min-height:48px;min-width:48px}
+ button{justify-content:center}
+ select{font-size:16px}
+ summary{padding-block:12px}
+ article{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media(max-height:500px){#sky svg{height:110px}}

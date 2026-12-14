@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal Bridge · Univers</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header><button id="cycle"><img width="42" height="42" alt=""></button>
+<div><strong>Journal Bridge</strong><small id="mode"></small></div>
+<button id="prefs" aria-label="Préférences" aria-expanded="false" aria-controls="options"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg></button></header>
+<section id="options" hidden>
+<label>Univers<select id="world"><option>Courant</option><option>Aventurier</option><option>Technique</option></select></label>
+<label>Langage<select id="language"><option>Courant</option><option>Arcanique</option><option>Technique</option></select></label>
+<label>Détail<select id="level"><option>Court</option><option>Complet</option></select></label>
+</section>
+<div id="sky" aria-hidden="true">
+<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="depth" x2="0" y2="1"><stop stop-color="#128abb"/><stop offset="1" stop-color="#041126"/></linearGradient>
+<radialGradient id="moon"><stop stop-color="#fff"/><stop offset="1" stop-color="#70eaff"/></radialGradient>
+<pattern id="stars" width="57" height="37" patternUnits="userSpaceOnUse"><circle cx="6" cy="12" r="1" fill="#befaff"/><circle cx="31" cy="27" r=".7" fill="#59a9fc"/></pattern>
+</defs>
+<rect width="400" height="135" fill="url(#stars)"/>
+<g fill="none" stroke="#57c9ff" opacity=".55"><circle cx="200" cy="86" r="74"/><ellipse cx="200" cy="86" rx="125" ry="47" transform="rotate(-18 200 86)"/><ellipse cx="200" cy="86" rx="125" ry="47" transform="rotate(18 200 86)"/></g>
+<circle cx="200" cy="71" r="32" fill="url(#moon)"/>
+<path fill="url(#depth)" d="M0 65L40 102 73 66 92 88 122 48 176 109 217 98 264 64 279 81 325 40 400 121V180H0Z"/>
+<path fill="#06162d" d="M0 78L79 112 102 99 128 118 140 180H0ZM400 72L301 112 270 109 259 180H400Z"/>
+<path d="M0 106Q70 126 134 99Q200 67 266 99Q330 126 400 106V124L270 120Q200 58 130 120L0 124Z" fill="#155089"/>
+<path class="light" d="M0 106Q70 126 134 99Q200 67 266 99Q330 126 400 106M130 120Q200 58 270 120" stroke="#8bffff" stroke-width="2" fill="none"/>
+<path d="M183 131h34m-49 10h65m-47 10h25m-11 9h6" stroke="#75faff" stroke-linecap="round"/>
+</svg></div>
+<article>
+<small id="tag"></small><h1 id="heading"></h1>
+<p id="lead"></p>
+<dl id="metrics"><div><dt>Langage</dt><dd id="langInfo"></dd></div><div><dt>Détail</dt><dd id="levelInfo"></dd></div><div><dt>Réseau</dt><dd>Aucun</dd></div></dl>
+<div id="choices" role="group" aria-label="Choisir un univers"></div>
+<p id="hint">Cliquez sur l’arche pour passer à l’univers suivant.</p>
+<p id="extra" hidden>Les trois univers gardent les mêmes outils et droits. Les préférences sont locales. Aucun compte ni service externe requis.</p>
+<p id="warning" hidden>Arcanique en préparation. Les textes restent en langage courant.</p>
+<button id="keep"></button>
+<p id="status" role="status"></p>
+<details><summary>Activité locale</summary><p>Actions du panneau depuis son ouverture. Aucun contenu saisi.</p><ol></ol></details>
+</article></main>
+<script src="panel.js"></script>
+</html>

@@ -23,3 +23,8 @@ Dossier de conception, 14 décembre 2026. Complète le livret V0.5 et le dossier
 - [14 — Intégration Codex](14-integration-codex.md)
 - [Esquisse SVG en six scènes](invocation-storyboard.svg)
 - [Prototype HTML autonome](invocation-demo.html) — télécharger et ouvrir localement ; non qualifié en navigateur à ce stade.
+
+## Orientation A00
+
+- [Feuille de route priorisée pour Codex](PRIORITES-CODEX.md)
+- [Magie et technologie — Grimoire, recherche et pédagogie](grimoire/README.md)

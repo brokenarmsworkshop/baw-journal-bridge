@@ -1,5 +1,7 @@
 # Roadmap — arbitrage de référence du 13 décembre 2026
 
+**Chantier graphique en pause** · [Point d’arrêt et arbitrages A00](journal/2026-12-14-point-arret-A00.md)
+
 [Identité du Bridge et coordination Sparkie](docs/arche/README.md) — déclinaisons graphiques prêtes pour la recette Firefox.
 [Aqueduc et dépendances](docs/aqueduc/README.md) — huit fiches à arbitrer par A00.
 

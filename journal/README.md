@@ -1,4 +1,5 @@
 # Project journal
+- [14 décembre 2026 — Point d’arrêt pour le chef d’orchestre A00](2026-12-14-point-arret-A00.md)
 - [2026-12-14 — Arche du Bridge et coordination Sparkie et aqueduc orbital](2026-12-14-arche.md)
 - [2026-12-13 — Livret V0.5](2026-12-13-livret.md)
 - [2026-12-12 — Logo Sparkie en tête de la fiche publique](2026-12-12-logo-public-sparkie.md)

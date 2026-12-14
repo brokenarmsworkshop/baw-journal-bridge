@@ -23,5 +23,17 @@ with sync_playwright() as pw:
  p.wait_for_function("!jump.classList.contains('leaping')",timeout=3500)
  assert p.evaluate("ends")==['leap','ripple','ripple']
  water.hover()
+ assert not p.locator('#sky.fishing').count()
+ p.mouse.move(200,20)
+ p.wait_for_function("busy===null")
+ t=p.evaluate('performance.now()')
+ p.wait_for_selector('#rabbit.playing',state='attached',timeout=20000)
+ assert p.evaluate('performance.now()')-t>14500
+ water.hover()
+ assert not p.locator('#sky.fishing').count()
+ p.mouse.move(200,20)
+ p.wait_for_function('busy===null')
+ p.wait_for_function('freeScene()',timeout=17000)
+ water.hover()
  assert p.locator('#sky.fishing').count()
  print('PASS retour sur eau')

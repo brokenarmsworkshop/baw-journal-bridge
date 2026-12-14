@@ -15,23 +15,27 @@ with sync_playwright() as pw:
   p.evaluate('ms=>effects.forEach(a=>a.currentTime=ms)',ms)
  def visible(selector):
   return p.locator(selector).evaluate('e=>Number(getComputedStyle(e).opacity)>.1')
- p.evaluate("""window.effects=document.querySelector('#sky').getAnimations({subtree:true});
- effects.forEach(a=>a.pause())""")
- for animal,start in [('rabbit',13000)]:
-  for t,gaze,shape in [(0,False,False),(600,True,False),(2500,True,True),(4300,True,False),(5100,False,False)]:
-   seek(start+t)
-   assert visible('#'+animal+' .gaze')==gaze and visible('#'+animal+' .shape')==shape
-   if shape:capture(animal)
- seek(46000)
- assert visible('#leavesEyes')
- capture('feuillage')
- seek(48000)
- assert not visible('#leavesEyes')
- for ms,selector in [(183300,'#reflection'),(301200,'#butterfly')]:
+ def inspect(id,ms):
+  p.evaluate("""id=>{
+    const el=document.getElementById(id);
+    el.classList.add('playing');
+    window.effects=el.getAnimations({subtree:true});
+    effects.forEach(a=>a.pause());
+  }""",id)
   seek(ms)
-  assert visible(selector)
-  capture(ms)
- seek(310000)
+ def clear(id):
+  p.evaluate("id=>document.getElementById(id).classList.remove('playing')",id)
+ inspect('rabbit',0)
+ for t,gaze,shape in [(0,False,False),(600,True,False),(2500,True,True),(4300,True,False),(5100,False,False)]:
+  seek(t)
+  assert visible('#rabbit .gaze')==gaze and visible('#rabbit .shape')==shape
+  if shape:capture('rabbit')
+ clear('rabbit')
+ for name,ms,file in [('leavesEyes',1000,'feuillage'),('reflection',3300,183300),('butterfly',1200,301200)]:
+  inspect(name,ms)
+  assert visible('#'+name)
+  capture(file)
+  clear(name)
  p.evaluate('window.luck=.5; window.calls=0; Math.random=()=>{calls++;return luck}')
  p.locator('#water').hover()
  p.evaluate('calls=0')
@@ -48,7 +52,9 @@ with sync_playwright() as pw:
   p.evaluate('luck=.1')
   zone.hover()
   assert p.locator('#'+name).evaluate("e=>e.getAnimations({subtree:true}).some(a=>a.playState==='running')")
-  seek(310000)
+  p.evaluate('busy.getAnimations({subtree:true}).forEach(a=>a.finish())')
+  p.wait_for_function('busy===null')
+  p.evaluate('availableAt=0')
  p.hover('#water')
  p.wait_for_timeout(300)
  capture('halo')
@@ -64,6 +70,7 @@ with sync_playwright() as pw:
  p.click('#cycle')
  p.emulate_media(reduced_motion='reduce')
  p.locator('#choices button').nth(1).click()
+ sky=p.locator('#sky')
  sky.wait_for()
  assert not sky.evaluate("e=>e.getAnimations({subtree:true}).length")
  print('PASS scène')

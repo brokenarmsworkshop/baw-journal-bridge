@@ -137,11 +137,53 @@ byId('keep').onclick = () => {
 };
 // Le décor ne se joue que dans le panneau Aventurier visible.
 let inView = false;
+const quietTime = 15000;
+const schedule = new Map([['rabbit',13000],['leavesEyes',45000],['reflection',180000],['butterfly',300000]]);
+const pending = new Map();
+let busy = null;
+let generation = 0;
+let availableAt = 0;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+function freeScene() {
+  return !busy && performance.now() >= availableAt && !motion.matches;
+}
+function playScene(id) {
+  const target = byId(id);
+  const token = ++generation;
+  busy = target;
+  clearTimeout(pending.get(id));
+  pending.delete(id);
+  byId('sky').classList.remove('fishing');
+  target.classList.add(id === 'jump' ? 'leaping' : 'playing');
+  const effects = target.getAnimations({subtree:true});
+  Promise.allSettled(effects.map(a=>a.finished)).then(()=>{
+    if (generation !== token || busy !== target) return;
+    target.classList.remove('playing','leaping');
+    busy = null;
+    availableAt = performance.now() + quietTime;
+  });
+}
+function plan(id,delay) {
+  pending.set(id,setTimeout(()=>{
+    if (freeScene()) playScene(id);
+    else plan(id,busy ? 500 : Math.max(1,availableAt-performance.now()));
+  },delay));
+}
+motion.addEventListener('change',syncScenery);
 function syncScenery() {
   const sky = byId('sky');
   const awake = mode === 1 && inView && !document.hidden;
-  sky.classList.toggle('awake',awake);
-  if (!awake) { sky.classList.remove('fishing'); byId('jump').classList.remove('leaping'); }
+  if (awake && !motion.matches) {
+    if (sky.classList.contains('awake')) return;
+    sky.classList.add('awake');
+    for (const [id,delay] of schedule) plan(id,delay);
+  } else {
+    for (const timer of pending.values()) clearTimeout(timer);
+    pending.clear();
+    if (busy) busy.classList.remove('playing','leaping');
+    busy = null;
+    sky.classList.remove('awake','fishing');
+  }
 }
 new IntersectionObserver(([entry]) => {
   inView = entry.isIntersecting;
@@ -157,7 +199,7 @@ const scene = byId('sky');
 let lastX = 200;
 function followWater(event) {
   // Garder le saut et les deux rides intacts jusqu’à la dernière animation.
-  if (!scene.classList.contains('awake') || jump.classList.contains('leaping')) return;
+  if (!scene.classList.contains('awake') || !freeScene()) return;
   const point = new DOMPoint(event.clientX,event.clientY)
     .matrixTransform(water.getScreenCTM().inverse());
   lastX = Math.min(350,Math.max(50,point.x));
@@ -173,22 +215,12 @@ water.onpointerleave = () => {
     // Le poisson repart vers le centre depuis le dernier halo.
     const direction = lastX > 200 ? -1 : 1;
     jump.setAttribute('transform','translate('+lastX+' 0) scale('+direction+' 1) translate(-173 0)');
-    jump.classList.add('leaping');
+    playScene('jump');
   }
 };
-for (const type of ['animationend','animationcancel']) jump.addEventListener(type,event => {
-  if (event.target === jump.lastElementChild.lastElementChild) jump.classList.remove('leaping');
-});
-
 for (const hideout of scene.querySelectorAll('[data-hideout]')) {
   hideout.onpointerenter = () => {
-    if (!scene.classList.contains('awake') || Math.random() >= 1/6) return;
-    const visitor = byId(hideout.dataset.hideout);
-    for (const effect of visitor.getAnimations({subtree:true})) {
-      const start = effect.effect.getTiming().delay;
-      if (effect.currentTime >= start && effect.currentTime < start + 5000 && effect.playState === 'running') continue;
-      effect.currentTime = start;
-      effect.play();
-    }
+    if (scene.classList.contains('awake') && freeScene() && Math.random() < 1/6)
+      playScene(hideout.dataset.hideout);
   };
 }

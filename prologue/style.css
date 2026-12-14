@@ -72,12 +72,11 @@ ol{max-height:140px;overflow:auto;padding-left:28px}
 #spirit,.shape,.gaze{opacity:0}
 #spirit{transform-origin:0 0}
 .gaze{fill:white;filter:drop-shadow(0 0 2px gold);transform-box:fill-box;transform-origin:center}
-#rabbit{--arrival:13s}
 @media(prefers-reduced-motion:no-preference){
  #sky.awake .dust{animation:drift 4s ease-in-out}
- #sky.awake .gaze{animation:peek 5s var(--arrival) forwards}
- #sky.awake .shape{animation:reveal 5s var(--arrival) forwards}
- #sky.awake #rabbit{animation:rise 5s var(--arrival) forwards}
+ #sky.awake .playing .gaze{animation:peek 5s forwards}
+ #sky.awake .playing .shape{animation:reveal 5s forwards}
+ #sky.awake #rabbit.playing{animation:rise 5s forwards}
  #sky.awake .leaping #spirit{animation:leap .68s 0s linear}
 }
 @keyframes drift{50%{transform:translateY(-5px);opacity:.5}}
@@ -110,9 +109,9 @@ ol{max-height:140px;overflow:auto;padding-left:28px}
 }
 #reflection,#butterfly{opacity:0;filter:drop-shadow(0 0 4px #5feaff)}
 @media(prefers-reduced-motion:no-preference){
- #sky.awake #reflection{animation:shimmer 4.8s 180s ease-in-out}
- #sky.awake #butterfly{animation:visit 4.5s 300s linear}
- #sky.awake .wings{animation:flutter .3s 300s ease-in-out 15}
+ #sky.awake #reflection.playing{animation:shimmer 4.8s ease-in-out}
+ #sky.awake #butterfly.playing{animation:visit 4.5s linear}
+ #sky.awake .playing .wings{animation:flutter .3s ease-in-out 15}
 }
 @keyframes shimmer{
  0%{opacity:0;transform:translate(168px,126px)}
@@ -140,5 +139,5 @@ ol{max-height:140px;overflow:auto;padding-left:28px}
 
 #leavesEyes{opacity:0;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 1px #ffe393)}
 @media(prefers-reduced-motion:no-preference){
- #sky.awake #leavesEyes{animation:peek 2.4s 45s forwards}
+ #sky.awake #leavesEyes.playing{animation:peek 2.4s forwards}
 }

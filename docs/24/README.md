@@ -15,3 +15,5 @@ Pour la version 0.2.2, survoler une zone ou lui donner le focus pour obtenir une
 [Télécharger la démo des esprits](Esprits.html) et l’ouvrir dans un navigateur. Les six boutons rejouent les apparitions hors de l’extension. Les animations respectent la réduction des mouvements du système.
 
 Dans Aventurier, observer le rocher droit à 13 s, l’arbre à 45 s, les racines à 95 s, le reflet à 3 min et le papillon à 5 min. Une entrée dans une cachette peut aussi déclencher une apparition (1/6). Survoler l’eau puis sortir pour voir le halo se dissiper, avec un saut possible (1/6). Ouvrir une traduction pour voir Sparkie. Le test python tests/scene24.py contrôle ces états avec une horloge simulée.
+
+[Simulation intégrée](Simulation.html) avec neuf boutons de recette en Aventurier. Télécharger puis ouvrir le fichier dans le navigateur.

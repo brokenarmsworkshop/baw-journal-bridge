@@ -6,18 +6,15 @@
 <style>*{box-sizing:border-box}
 body{margin:0;font:15px/1.5 system-ui;background:#f6f7f3;color:#192f36;--muted:#4e646b;--active:#096752;--line:#cbd6d1;--panel:white;--radius:15px;--ink:white}
 main{max-width:620px;margin:auto}
-header,button,label{display:flex;align-items:center;gap:12px}
+header,button{display:flex;align-items:center;gap:12px}
 header{padding:16px 6%;border-bottom:1px solid var(--line)}
 header strong{font-size:17px}
 small{display:block;color:var(--active);font-size:12px;font-weight:650}
-button,select{cursor:pointer;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px}
-button:hover,select:hover{border-color:var(--active)}
+button{cursor:pointer;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px}
+button:hover{border-color:var(--active)}
 :focus-visible{outline:3px solid var(--active);outline-offset:3px}
 #cycle{padding:0;overflow:hidden;border-radius:11px}
-#prefs{margin-left:auto}
-section{padding:12px 6%;background:var(--panel);border-bottom:1px solid var(--line)}
-label{justify-content:space-between;margin:6px 0}
-select{width:55%;font-size:14px}
+
 article{padding:30px 6%}
 #tag{letter-spacing:1.6px;text-transform:uppercase}
 h1{font-size:clamp(25px,7vw,34px);line-height:1.15;letter-spacing:-.7px;margin:10px 0}
@@ -30,7 +27,7 @@ p,li{color:var(--muted);margin:10px 0 20px}
 [aria-pressed=true]{border-color:var(--active);box-shadow:inset 0 0 0 1px var(--active)}
 #choices button:after{content:'';border:1px solid var(--muted);border-radius:50%;width:14px;height:14px}
 #choices [aria-pressed=true]:after{background:var(--active);border-color:var(--active);box-shadow:inset 0 0 0 3px var(--panel)}
-#hint,#status,details,#extra,#warning{font-size:13px}
+
 #keep{justify-content:center;background:var(--active);color:var(--ink);font-weight:700;width:100%;border:0;min-height:48px}
 #status{color:var(--active)}
 details{border-top:1px solid var(--line);padding-top:12px}
@@ -56,16 +53,23 @@ body[data-mode="2"]{background:#16191f;color:#f0f3f6;--panel:#20252d;--line:#424
 [data-mode="2"] details{background:var(--panel);padding:14px}
 [data-mode="2"] h1{font-size:23px}
 @media(max-width:350px){header,article{padding-inline:13px}#choices button{padding:11px;gap:8px}}
-#metrics{display:none}
-[data-mode="2"] #metrics{display:grid;grid-template-columns:1.15fr 1fr 1fr;background:var(--line);gap:1px;font-size:13px;border:1px solid var(--line)}
-#metrics div{background:var(--panel);padding:9px 5px;text-align:center}
-dt{color:var(--muted)}
-dd{margin:0;font-weight:600;color:var(--active)}
+.zone{margin:14px 0}
+.zone button{width:100%;justify-content:space-between;text-align:left;background:transparent;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:7px 0;min-height:48px;color:var(--active)}
+.zone button:after{content:'+';font-size:21px}
+.zone button[aria-expanded=true]:after{content:'−'}
+.zone button:hover{text-decoration:underline}
+.zone p{font-size:14px;text-align:left}
+.zone svg,#legend,[data-mode="1"] .zone span{display:none}
+[data-mode="1"] .zone svg{display:block;filter:drop-shadow(0 0 4px #23bdff)}
+[data-mode="1"] .zone button{justify-content:center;border-color:#37638c}
+[data-mode="1"] .zone p{text-align:center;color:#fff0c8}
+[data-mode="1"] #legend{display:block;font-size:12px}
+[data-mode="2"] .zone button{font:14px monospace}
+#tip{position:fixed;z-index:5;max-width:min(270px,calc(100vw - 16px));pointer-events:none;background:#132c3e;color:white;font-size:13px;border:1px solid #7bb9c8;border-radius:8px;box-shadow:0 6px 16px #0003;padding:8px 12px}
 ol{max-height:140px;overflow:auto;padding-left:28px}
 @media(pointer:coarse){
- button,select,summary{min-height:48px;min-width:48px}
- button{justify-content:center}
- select{font-size:16px}
+ button,summary{min-height:48px;min-width:48px}
+ #cycle{justify-content:center}
  summary{padding-block:12px}
  article{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
@@ -74,12 +78,7 @@ ol{max-height:140px;overflow:auto;padding-left:28px}
 <main>
 <header><button id="cycle"><img width="42" height="42" alt=""></button>
 <div><strong>Journal Bridge</strong><small id="mode"></small></div>
-<button id="prefs" aria-label="Préférences" aria-expanded="false" aria-controls="options"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg></button></header>
-<section id="options" hidden>
-<label>Univers<select id="world"><option>Courant</option><option>Aventurier</option><option>Technique</option></select></label>
-<label>Langage<select id="language"><option>Courant</option><option>Arcanique</option><option>Technique</option></select></label>
-<label>Détail<select id="level"><option>Court</option><option>Complet</option></select></label>
-</section>
+</header>
 <div id="sky" aria-hidden="true">
 <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -98,31 +97,35 @@ ol{max-height:140px;overflow:auto;padding-left:28px}
 </svg></div>
 <article>
 <small id="tag"></small><h1 id="heading"></h1>
-<p id="lead"></p>
-<dl id="metrics"><div><dt>Langage</dt><dd id="langInfo"></dd></div><div><dt>Détail</dt><dd id="levelInfo"></dd></div><div><dt>Réseau</dt><dd>Aucun</dd></div></dl>
+<div class="zone">
+<button id="lead" aria-controls="lead-more" aria-expanded="false">
+<svg aria-hidden="true" viewBox="0 0 168 36" width="168" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H39M24 5L39 18 24 31M16 7L5 18 16 29 M62 18L84 3 106 18 84 33Z M84 3V33 M126 18H162M144 3V33M132 9L144 18 156 9"/></svg>
+<span></span></button><p hidden id="lead-more"></p></div>
 <div id="choices" role="group" aria-label="Choisir un univers"></div>
-<p id="hint">Cliquez sur l’arche pour passer à l’univers suivant.</p>
-<p id="extra" hidden>Les trois univers gardent les mêmes outils et droits. Les préférences sont locales. Aucun compte ni service externe requis.</p>
-<p id="warning" hidden>Arcanique en préparation. Les textes restent en langage courant.</p>
+<div class="zone">
+<button id="hint" aria-controls="hint-more" aria-expanded="false">
+<svg aria-hidden="true" viewBox="0 0 168 36" width="168" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 23Q23 -7 42 23M23 10V32 M68 9H100L90 2M100 27H68L78 34 M130 5L145 18 160 5M145 18V32M130 32L145 18 160 32"/></svg>
+<span></span></button><p hidden id="hint-more"></p></div>
+<p id="legend">Touchez les runes pour les traduire · Écriture expérimentale</p>
 <button id="keep"></button>
 <p id="status" role="status"></p>
 <details><summary>Activité locale</summary><p>Actions du panneau depuis son ouverture. Aucun contenu saisi.</p><ol></ol></details>
-</article></main>
+</article></main><div role="tooltip" id="tip" hidden></div>
 <script>'use strict';
 const byId = id => document.getElementById(id);
 const names = ['Courant', 'Aventurier', 'Technique'];
 const icons = ['data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgOTYgOTYiPgo8ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJza3kiPjxzdG9wIHN0b3AtY29sb3I9IiMwNjQ3ODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMzEzMmIiLz48L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImFyYyI+PHN0b3Agc3RvcC1jb2xvcj0iIzE2OWNmZiIvPjxzdG9wIG9mZnNldD0iLjI1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2VkZmZmZiIvPjxzdG9wIG9mZnNldD0iLjc1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTY5Y2ZmIi8+PC9saW5lYXJHcmFkaWVudD4KPGZpbHRlciBpZD0ibGlnaHQiIHg9Ii00MCUiIHk9Ii0xMDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIzMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzLjIiLz48L2ZpbHRlcj4KPHBhdGggaWQ9ImJyaWRnZSIgZD0iTTkgNDkgUTI1IDMyIDQ4IDMyIFE3MSAzMiA4NyA0OSBRNzggNTQgNzQgNjMgTDcxIDYyIEM2OCAzMyAyOCAzMyAyNSA2MiBMMjIgNjMgUTE4IDU0IDkgNDlaIi8+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByeD0iMTQiIGZpbGw9IiNmZmYiLz4KPHVzZSBocmVmPSIjYnJpZGdlIiBmaWxsPSIjMDAwIi8+Cjwvc3ZnPgo=', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgOTYgOTYiPgo8ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJza3kiPjxzdG9wIHN0b3AtY29sb3I9IiMwNjQ3ODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMzEzMmIiLz48L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImFyYyI+PHN0b3Agc3RvcC1jb2xvcj0iIzE2OWNmZiIvPjxzdG9wIG9mZnNldD0iLjI1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2VkZmZmZiIvPjxzdG9wIG9mZnNldD0iLjc1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTY5Y2ZmIi8+PC9saW5lYXJHcmFkaWVudD4KPGZpbHRlciBpZD0ibGlnaHQiIHg9Ii00MCUiIHk9Ii0xMDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIzMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzLjIiLz48L2ZpbHRlcj4KPHBhdGggaWQ9ImJyaWRnZSIgZD0iTTkgNDkgUTI1IDMyIDQ4IDMyIFE3MSAzMiA4NyA0OSBRNzggNTQgNzQgNjMgTDcxIDYyIEM2OCAzMyAyOCAzMyAyNSA2MiBMMjIgNjMgUTE4IDU0IDkgNDlaIi8+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByeD0iMTQiIGZpbGw9InVybCgjc2t5KSIvPgo8dXNlIGhyZWY9IiNicmlkZ2UiIGZpbGw9IiMwMGRmZmYiIGZpbHRlcj0idXJsKCNsaWdodCkiLz48dXNlIGhyZWY9IiNicmlkZ2UiIGZpbGw9InVybCgjYXJjKSIvPgo8L3N2Zz4K', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgOTYgOTYiPgo8ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJza3kiPjxzdG9wIHN0b3AtY29sb3I9IiMwNjQ3ODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMzEzMmIiLz48L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImFyYyI+PHN0b3Agc3RvcC1jb2xvcj0iIzE2OWNmZiIvPjxzdG9wIG9mZnNldD0iLjI1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2VkZmZmZiIvPjxzdG9wIG9mZnNldD0iLjc1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTY5Y2ZmIi8+PC9saW5lYXJHcmFkaWVudD4KPGZpbHRlciBpZD0ibGlnaHQiIHg9Ii00MCUiIHk9Ii0xMDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIzMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzLjIiLz48L2ZpbHRlcj4KPHBhdGggaWQ9ImJyaWRnZSIgZD0iTTkgNDkgUTI1IDMyIDQ4IDMyIFE3MSAzMiA4NyA0OSBRNzggNTQgNzQgNjMgTDcxIDYyIEM2OCAzMyAyOCAzMyAyNSA2MiBMMjIgNjMgUTE4IDU0IDkgNDlaIi8+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByeD0iMTQiIGZpbGw9IiMwMDAiLz4KPHVzZSBocmVmPSIjYnJpZGdlIiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo='];
 const descriptions = ['Des explications pas à pas', 'Un paysage de lumière', 'Des commandes et un journal'];
 const titles = ['Choisissez votre univers', 'Au seuil du passage', 'Pilotage de l’interface'];
-const controls = ['world', 'language', 'level'].map(byId);
 let saved = null;
 let failure = false;
 try {
-  const values = JSON.parse(localStorage.getItem('bridge.preferences'));
-  if (Array.isArray(values) && values.length === 3 &&
-      values.every((v,i) => Number.isInteger(v) && v >= 0 && v < controls[i].length)) saved = values;
+  const raw = JSON.parse(localStorage.getItem('bridge.preferences'));
+  // Les anciens réglages globaux de langage et de détail ne pilotent plus la vue.
+  const value = Array.isArray(raw) ? raw[0] : raw?.mode;
+  if (Number.isInteger(value) && names[value]) saved = value;
 } catch { failure = true; }
-let [mode, language, level] = saved || [0,0,0];
+let mode = saved ?? 0;
 const buttons = names.map((name,i) => {
   const button = document.createElement('button');
   const img = document.createElement("img");
@@ -143,64 +146,101 @@ function log(message) {
   list.prepend(item);
   if (list.children.length > 10) list.lastChild.remove();
 }
+const texts = {
+  lead: [
+    ['Essayez les trois univers.', 'Choisissez une carte pour voir la différence. Vous pouvez revenir à tout moment. Vos outils et vos droits restent les mêmes.'],
+    ['Trois chemins, un même voyage.', 'Changer de chemin préserve vos outils et vos droits.'],
+    ['Vue locale · Droits inchangés', 'Les trois vues utilisent les mêmes commandes. Le changement de vue ne demande aucune permission et ne contacte aucun service.']
+  ],
+  hint: [
+    ['Comment garder mon choix ?', 'Appuyez sur « Garder cet univers ». Votre choix sera repris à la prochaine ouverture sur cet appareil. Sans confirmation, vous restez en aperçu.'],
+    ['L’arche ouvre le prochain passage.', 'Touchez l’arche en haut pour changer de monde. Courant vous donne les explications détaillées.'],
+    ['Stockage local · Écriture manuelle', 'Seul l’univers confirmé est écrit dans bridge.preferences. Le journal garde au maximum dix événements en mémoire pendant l’ouverture du panneau.']
+  ]
+};
+const expanded = names.map(() => new Set());
+const tip = byId('tip');
+let timer;
+function hideTip() {
+  clearTimeout(timer);
+  tip.hidden = true;
+}
+function help(el, message) {
+  function show() {
+    hideTip();
+    timer = setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      tip.textContent = message();
+      tip.hidden = false;
+      tip.style.left = Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left))+'px';
+      tip.style.top = (r.top > tip.offsetHeight+12 ? r.top-tip.offsetHeight-6 : r.bottom+6)+'px';
+    },350);
+  }
+  el.onpointerenter = e => { if (e.pointerType === 'mouse') show(); };
+  el.onfocus = () => { if (el.matches(':focus-visible')) show(); };
+  el.onpointerleave = el.onblur = hideTip;
+}
+document.addEventListener('click',hideTip,true);
+document.addEventListener('keydown',e => { if (e.key === 'Escape') hideTip(); });
+window.addEventListener('scroll',hideTip,true);
+window.addEventListener('resize',hideTip);
+function drawZone(id) {
+  const button = byId(id);
+  const [short,detail] = texts[id][mode];
+  const open = expanded[mode].has(id);
+  button.querySelector('span').textContent = short;
+  button.setAttribute('aria-expanded',open);
+  const action = mode === 1 ? (open ? 'Masquer la traduction' : 'Traduire les runes') : (open ? 'Replier' : 'En savoir plus');
+  button.setAttribute('aria-label',short+' · '+action);
+  const more = byId(id+'-more');
+  more.textContent = mode === 1 ? short+' '+detail : detail;
+  more.hidden = !open;
+}
+for (const id of Object.keys(texts)) {
+  const button = byId(id);
+  button.onclick = () => {
+    const set = expanded[mode];
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    drawZone(id);
+    log((mode === 1 ? 'Traduction' : 'Détail')+(set.has(id) ? ' · affiché' : ' · replié'));
+  };
+  help(button,() => mode === 1 ? (expanded[mode].has(id) ? 'Masquer cette traduction' : 'Traduire cette inscription') :
+    expanded[mode].has(id) ? 'Replier cette explication' : id === 'lead' ? 'Afficher ce qui change avec l’univers' : 'Afficher les règles de sauvegarde');
+}
+help(byId('cycle'),() => byId('cycle').getAttribute('aria-label'));
+help(byId('heading'),() => 'L’arche en haut permet aussi de changer d’univers.');
+help(byId('mode'),() => 'Le panneau fonctionne sur cet appareil, sans connexion externe.');
+help(byId('keep'),() => 'Mémoriser ce choix sur cet appareil.');
+help(byId('status'),() => failure ? 'Le navigateur refuse le stockage local.' : saved === mode ? 'Ce choix sera repris à la réouverture.' : 'Confirmez votre choix pour le retrouver.');
+help(document.querySelector('summary'),() => 'Voir les dix dernières actions de ce panneau.');
+buttons.forEach((b,i) => help(b,() => ['Lire les explications en français clair','Explorer les inscriptions et leurs traductions','Consulter les états et les commandes locales'][i]));
 function render() {
-  const values = [mode, language, level];
-  controls.forEach((select,i) => select.selectedIndex = values[i]);
   document.body.dataset.mode = mode;
-  const next = 'Passer à l’univers '+names[(mode+1)%3];
-  byId('cycle').title = next;
-  byId('cycle').setAttribute('aria-label', next);
+  byId('cycle').setAttribute('aria-label','Passer à l’univers '+names[(mode+1)%3]);
   byId('cycle').querySelector('img').src = icons[mode];
   byId('mode').textContent = names[mode]+' · Local';
   byId('tag').textContent = ['Bienvenue','✧   Les trois chemins   ✧','Configuration / locale'][mode];
   byId('heading').textContent = titles[mode];
-  byId('lead').textContent = language === 2 ?
-    'Vue : '+names[mode]+' · Données locales · Aucun accès distant.' :
-    'Essayez les trois présentations. Vos outils et vos droits restent les mêmes.';
-  byId('langInfo').textContent = controls[1].value;
-  byId('levelInfo').textContent = controls[2].value;
-  byId('warning').hidden = language !== 1;
-  byId('extra').hidden = !level;
-  buttons.forEach((button,i) => button.setAttribute('aria-pressed', mode === i));
-  byId('keep').textContent = language === 2 ? 'Enregistrer la configuration' : 'Garder cet univers';
-  const confirmed = saved && saved.every((v,i) => values[i] === v);
+  Object.keys(texts).forEach(drawZone);
+  buttons.forEach((button,i) => button.setAttribute('aria-pressed',mode === i));
+  byId('keep').textContent = mode === 2 ? 'Enregistrer la vue' : 'Garder cet univers';
   byId('status').textContent = failure ? 'Stockage indisponible. Choix temporaire.' :
-    confirmed ? 'Préférences enregistrées sur cet appareil.' : names[mode]+' · Aperçu temporaire';
+    saved === mode ? 'Univers enregistré sur cet appareil.' : names[mode]+' · Aperçu temporaire';
 }
 function select(index) {
   mode = index;
   log('Univers affiché · '+names[index]);
-  const details = document.querySelector('details');
-  if (!details.contains(document.activeElement)) details.open = mode === 2;
+  document.querySelector('details').open = false;
   render();
 }
 byId('cycle').onclick = () => select((mode+1)%3);
-byId('world').onchange = e => select(e.target.selectedIndex);
-byId('prefs').onclick = () => {
-  const options = byId('options');
-  options.hidden = !options.hidden;
-  byId('prefs').setAttribute('aria-expanded', !options.hidden);
-  log(options.hidden ? 'Préférences fermées' : 'Préférences ouvertes');
-};
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !byId('options').hidden) {
-    byId('prefs').click();
-    byId('prefs').focus();
-  }
-});
-for (const el of controls.slice(1)) el.onchange = () => {
-  language = controls[1].selectedIndex;
-  level = controls[2].selectedIndex;
-  log('Affichage · '+controls[1].value+' / '+controls[2].value);
-  render();
-};
 byId('keep').onclick = () => {
-  const values = [mode,language,level];
   try {
-    localStorage.setItem('bridge.preferences', JSON.stringify(values));
-    saved = values;
+    localStorage.setItem('bridge.preferences', JSON.stringify({mode}));
+    saved = mode;
     failure = false;
-    log('Préférences enregistrées');
+    log('Univers enregistré');
   } catch {
     failure = true;
     log('Échec du stockage');

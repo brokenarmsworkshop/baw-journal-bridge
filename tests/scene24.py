@@ -31,7 +31,7 @@ with sync_playwright() as pw:
   assert visible('#rabbit .gaze')==gaze and visible('#rabbit .shape')==shape
   if shape:capture('rabbit')
  clear('rabbit')
- for name,ms,file in [('leavesEyes',1000,'feuillage'),('reflection',3300,183300),('butterfly',1200,301200)]:
+ for name,ms,file in [('leavesEyes',1000,'feuillage'),('canopyEyes',1000,'hauteur'),('reflection',3300,183300),('butterfly',1200,301200)]:
   inspect(name,ms)
   assert visible('#'+name)
   capture(file)

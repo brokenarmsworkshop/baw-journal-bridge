@@ -137,7 +137,7 @@ ol{max-height:140px;overflow:auto;padding-left:28px}
 }
 #sky [data-hideout]{pointer-events:all}
 
-#leavesEyes{opacity:0;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 1px #ffe393)}
+#canopyEyes,#leavesEyes{opacity:0;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 1px #ffe393)}
 @media(prefers-reduced-motion:no-preference){
- #sky.awake #leavesEyes.playing{animation:peek 2.4s forwards}
+ #sky.awake #canopyEyes.playing,#sky.awake #leavesEyes.playing{animation:peek 2.4s forwards}
 }

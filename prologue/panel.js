@@ -138,7 +138,7 @@ byId('keep').onclick = () => {
 // Le décor ne se joue que dans le panneau Aventurier visible.
 let inView = false;
 const quietTime = 15000;
-const schedule = new Map([['rabbit',13000],['leavesEyes',45000],['reflection',180000],['butterfly',300000]]);
+const schedule = new Map([['rabbit',13000],['leavesEyes',45000],['canopyEyes',90000],['reflection',180000],['butterfly',300000]]);
 const pending = new Map();
 let busy = null;
 let generation = 0;

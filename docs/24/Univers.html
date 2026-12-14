@@ -367,13 +367,13 @@ const jump = byId('jump');
 const scene = byId('sky');
 let lastX = 200;
 function followWater(event) {
-  if (!scene.classList.contains('awake')) return;
+  // Garder le saut et les deux rides intacts jusqu’à la dernière animation.
+  if (!scene.classList.contains('awake') || jump.classList.contains('leaping')) return;
   const point = new DOMPoint(event.clientX,event.clientY)
     .matrixTransform(water.getScreenCTM().inverse());
   lastX = Math.min(350,Math.max(50,point.x));
   byId('shoal').setAttribute('transform', 'translate('+point.x+' '+Math.max(142,point.y)+')');
   scene.classList.add('fishing');
-  jump.classList.remove('leaping');
 }
 water.onpointerenter = water.onpointermove = followWater;
 water.onpointercancel = () => scene.classList.remove('fishing');
@@ -387,7 +387,7 @@ water.onpointerleave = () => {
     jump.classList.add('leaping');
   }
 };
-jump.addEventListener('animationend',event => {
+for (const type of ['animationend','animationcancel']) jump.addEventListener(type,event => {
   if (event.target === jump.lastElementChild.lastElementChild) jump.classList.remove('leaping');
 });
 

@@ -143,11 +143,6 @@ ol{max-height:140px;overflow:auto;padding-left:28px}
 }
 #sky [data-hideout]{pointer-events:all}
 
-nav{display:none}
-[data-mode="1"] nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 12px 18px}
-nav button{justify-content:center;padding:5px;min-height:44px;font-size:14px;color:#b9edff}
-nav button:hover,nav button:focus{background:#164569}
-
 #leavesEyes{opacity:0;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 1px #ffe393)}
 @media(prefers-reduced-motion:no-preference){
  #sky.awake #leavesEyes{animation:peek 2.4s 45s forwards}
@@ -198,7 +193,7 @@ nav button:hover,nav button:focus{background:#164569}
 <path d="M0 4V-2L3 -5M0 -2L-3 -5" fill="none" stroke="#fff"/>
 </g>
 </svg></div>
-<nav><button data-id="rabbit">Lapin</button><button data-id="jump">Poisson</button><button data-id="butterfly">Papillon</button></nav><article>
+<article>
 <small id="tag"></small><h1 id="heading"></h1>
 <div class="zone">
 <button id="lead" aria-controls="lead-more" aria-expanded="false">
@@ -372,13 +367,13 @@ const jump = byId('jump');
 const scene = byId('sky');
 let lastX = 200;
 function followWater(event) {
-  if (!scene.classList.contains('awake')) return;
+  // Garder le saut et les deux rides intacts jusqu’à la dernière animation.
+  if (!scene.classList.contains('awake') || jump.classList.contains('leaping')) return;
   const point = new DOMPoint(event.clientX,event.clientY)
     .matrixTransform(water.getScreenCTM().inverse());
   lastX = Math.min(350,Math.max(50,point.x));
   byId('shoal').setAttribute('transform', 'translate('+point.x+' '+Math.max(142,point.y)+')');
   scene.classList.add('fishing');
-  jump.classList.remove('leaping');
 }
 water.onpointerenter = water.onpointermove = followWater;
 water.onpointercancel = () => scene.classList.remove('fishing');
@@ -392,7 +387,7 @@ water.onpointerleave = () => {
     jump.classList.add('leaping');
   }
 };
-jump.addEventListener('animationend',event => {
+for (const type of ['animationend','animationcancel']) jump.addEventListener(type,event => {
   if (event.target === jump.lastElementChild.lastElementChild) jump.classList.remove('leaping');
 });
 
@@ -415,35 +410,3 @@ https://commons.wikimedia.org/wiki/File:Map_bridge_icon.png
 Tracé vectoriel, couleurs, halo et fonds adaptés. Arches sous CC BY-SA 4.0.
 https://creativecommons.org/licenses/by-sa/4.0/
 -->
-<script>
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let reverseJump=false;
-function positionFish(){
- document.getElementById('jump').setAttribute('transform',reverseJump?'translate(433 4) scale(-1 1)':'translate(-33 0)');
- reverseJump=!reverseJump;
-}
-let stop;
-document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>{
- const id=button.dataset.id;
- clearTimeout(stop);
- jump.classList.remove('leaping');
- if(id==='jump')positionFish();
- scene.querySelectorAll('[style]').forEach(el=>el.removeAttribute('style'));
- if(reduced.matches){
-  const el=byId(id);
-  const target=el.querySelector('.shape')||el;
-  target.style.opacity=1;
-  if(id==='jump'){byId('spirit').style.opacity=1;byId('spirit').style.transform='translate(200px,118px) scale(.6)'}
-  if(id==='butterfly')target.style.transform='translate(272px,50px)';
-  stop=setTimeout(()=>scene.querySelectorAll('[style]').forEach(el=>el.removeAttribute('style')),3000);
-  return;
- }
- scene.classList.remove('awake');
- void scene.offsetWidth;
- scene.classList.add('awake');
- if(id==='jump')jump.classList.add('leaping');
- for(const a of scene.getAnimations({subtree:true})){
-  if(a.effect.target.closest('#'+id)&&id!=='jump'&&id!=='sparkie')a.currentTime=a.effect.getTiming().delay;
- }
-});
-</script>

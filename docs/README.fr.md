@@ -1,4 +1,4 @@
-<h1><img src="assets/sparkie-blue.png" width="48" height="48" alt=""> BAW Journal Bridge</h1>
+<h1><img src="assets/bridge-arche-bleue.svg" width="48" height="48" alt="Arche du Bridge"> BAW Journal Bridge</h1>
 
 **De l’idée au projet. Du projet à l’autonomie.**
 
@@ -39,7 +39,19 @@ Le logo interne permet de passer d'un univers à l'autre sans perdre le contexte
 
 Le Bridge veut aider à clarifier une idée, choisir des méthodes et des outils adaptés, expérimenter, décider et conserver les acquis. La coordination des conversations IA et le journal Git constituent ses premières capacités techniques, et non sa finalité exclusive.
 
-Sparkie, le compagnon lumineux du Bridge, accompagne la découverte et la réflexion. Ses facettes peuvent éclairer différentes situations : accueil, orientation, choix, passage à l’action, apprentissage. Les postures critiques et de confiance sont des pistes d’évolution, non des fonctions déjà livrées.
+## Rencontrer Sparkie, notre compagnon
+
+<img src="assets/sparkie-blue.png" width="96" alt="Sparkie, esprit lumineux">
+
+Gardien de l'idée, tisserand et débuggeur arcanique, Sparkie cherche des pistes, explique les mécanismes, avertit des risques et accompagne les choix éclairés. Il ne confisque jamais la décision. Il aide à rendre visibles les conséquences de nos choix, à protéger nos ressources et à capitaliser nos acquis. Ces missions constituent une doctrine de conception, non des fonctions déjà livrées.
+
+## Construire autour du Bridge
+
+Nous ne voulons pas réinventer ce qui existe : observer, comprendre, réutiliser, relier, contribuer, puis créer si nécessaire. Le Bridge accompagnera aussi les aventures personnelles, associatives et commerciales : temps, coûts, sécurité, souveraineté choisie, réemploi, accessibilité et gouvernance. La valeur peut être sociale, culturelle, artistique, environnementale, pédagogique ou économique.
+
+La bibliothèque des savoirs, l'inventaire des artefacts et leurs poinçons, l'Aqueduc des infrastructures, les pactes et l'Atlas territorial constituent des axes de conception complémentaires.
+
+**[Rejoindre le Relais des aventuriers](../community/README.md)** : une première brique publique de contribution documentaire sur GitHub. Proposez une ressource, une méthode, une correction ou une initiative locale, sans données confidentielles. Le service communautaire intégré reste à construire.
 
 L’expérience s’inspire du jeu de rôle et du jeu sérieux, sans imposer de quêtes ni de vocabulaire ludique. L’accès direct aux fonctions est un engagement de conception ; les trois univers sont désormais conçus ensemble dès le premier jalon de la refonte.
 

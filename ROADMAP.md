@@ -1,3 +1,9 @@
+# Roadmap — arbitrage A00 du 15 décembre 2026
+
+**Référence active : [cycles, capitalisation, pactes et ouverture](docs/ROADMAP-BOUCLES-CAPITALISATION.md).** J0 introduction et trois univers (#24), puis validation utilisateur, J1 première boucle, J2 reprise et capitalisation visuelle/informationnelle, J3 audit comparatif et bifurcations, J4 communauté et communication externe différées. Les mesures facultatives nécessitent un consentement éclairé. Ne pas élargir le chantier d'introduction en cours. Les arbitrages historiques ci-dessous sont conservés, mais ne priment plus sur cette feuille de route.
+
+---
+
 # Roadmap — arbitrage de référence du 13 décembre 2026
 
 La trajectoire actuelle est présentée dans le [livret de référence](docs/LIVRET-REFERENCE.md) : **P0 consolidation #20**, P1 qualification réelle, P2 accompagnement, P3 extensions conditionnelles, P4 communauté et transmission. Les décisions et versions historiques ci-dessous sont conservées comme traces ; elles ne constituent pas toutes des priorités actives. En particulier, Supabase/PostgreSQL, authentification, synchronisation et autres connecteurs restent des solutions candidates facultatives, non des prérequis P0. Aucune date promise ni promotion de version sans preuve.

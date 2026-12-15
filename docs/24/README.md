@@ -19,3 +19,13 @@ Dans Aventurier, observer le rocher droit à 13 s, deux yeux dans les feuilles �
 Les horaires sont indicatifs. Une apparition automatique attend que la précédente soit terminée depuis au moins 15 secondes. Les survols intermédiaires sont ignorés.
 La [première rencontre](Rencontre.html) est un essai à part. Choisir Rejouer si une préférence existe déjà.
 La simulation Rencontre.html comporte désormais une sortie du logo. Pour la revoir immédiatement, fermer la présentation puis choisir Rejouer. [Trois poses](gestes.png).
+
+### Les trois sorties de Sparkie
+
+Dans [Rencontre](Rencontre.html), laisser Sparkie terminer son entrée. La première main s’agrippe à l’arche. La seconde cherche le bord du logo. Après le bond, cliquer sur « Comment tu parles sans bouche ? ». Pour essayer la sortie suivante, utiliser Fermer puis Rejouer. Les trois prises se succèdent dans la même page, sans stockage du compteur.
+
+1. Sparkie se tasse, vérifie si on le regarde et se redresse.
+2. Il s’époussette et cache ses étoiles sous le coin gauche de la carte.
+3. Il sort d’un seul élan.
+
+La réduction des mouvements laisse la confidence accessible en texte. Les bruitages sont écrits et silencieux.

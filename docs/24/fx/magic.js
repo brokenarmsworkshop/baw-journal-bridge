@@ -59,7 +59,19 @@ function frame(t){
   return {x:m.e-base.left,y:m.f-base.top};
  }
  const f=at('flame'),hand=at('point');
- if(!returning&&t<550){
+ if(phase==='charge'){
+  const u=t/clock.duration;
+  for(let i=0;i<2;i++){
+   const a=u*Math.PI*4.5+i*Math.PI;
+   const amp=21/Math.pow(Math.cos(a)**6+Math.sin(a)**6,1/6);
+   const x=22+amp*Math.cos(a),y=39+amp*Math.sin(a);
+   glow(x,y,9,i,.92,true);
+   if(u>.12&&Math.random()<dt*28)emit(x,y,1,22);
+  }
+  if(u>.43 && u<.82)glow(hand.x,hand.y,9,0,.62);
+  if(u>.82 && !beat){emit(44,34,12,43,true);beat=1}
+  glow(22,42,32,1,.19+.28*u);
+ }else if(!returning&&t<550){
   const u=t/550;
   for(let i=0;i<24;i++){
    const a=i*2.4+u*3,r=(1-u)*(19+i*1.6)+2;
@@ -67,20 +79,21 @@ function frame(t){
   }
   glow(22,45,24,0,.7*u);
  }
- const from=returning?190:460,to=returning?910:1510;
- if(t>from&&t<to){
+ const from=returning?190:90,to=returning?910:1050;
+ if(phase==='out'&&t<760)glow(41,36,55,1,.9*Math.sin(t/760*Math.PI));
+ if(phase!=='charge'&&t>from&&t<to){
   if(!beat){emit(f.x,f.y,36,102,true);beat=1}
   emit(f.x,f.y,Math.max(1,Math.round(dt*70)),28);
   trail.push({...f,t});
   glow(f.x,f.y,31,1,.28);
  }
- if(!returning&&t>1100&&t<2870){
+ if(phase==='out'&&t>860&&t<2440){
   if(beat===1){emit(43,37,14,66,true);beat=2}
-  const u=(t-1100)/1770;
+  const u=(t-860)/1580;
   if(Math.random()<dt*32)emit(hand.x,hand.y,1,29);
   glow(hand.x,hand.y,10,0,.65*Math.sin(u*Math.PI),true);
-  if(t>2160&&t<2740){
-   const u=(t-2160)/580;
+  if(t>1530&&t<2110){
+   const u=(t-1530)/580;
    glow(22,45,22,0,.45*Math.sin(u*Math.PI));
    for(let j=0;j<12;j++){
     const q=(u+j/12)%1;
@@ -107,11 +120,11 @@ function frame(t){
   glow(p.x,p.y,p.r*(.6+k),p.color,k*(.8+.2*Math.cos(p.age*25)),p.star);
  }
 }
-function play(kind){
+function play(kind,chargeTime){
  clear();
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  phase=kind;last=beat=0;
- const time={ms:0},duration=kind==='home'?1150:3650;
+ const time={ms:0},duration=chargeTime || (kind==='home'?1150:3650);
  clock=anime({targets:time,ms:duration,duration,easing:'linear',update(){frame(time.ms)},complete:clear});
 }
 if(ctx)window.sparkFX={clear,play};

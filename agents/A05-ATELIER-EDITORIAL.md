@@ -39,3 +39,6 @@ Préparer F01 et F02 du catalogue ci-dessous, distinguer RGPD et recommandation,
 | F20 | Ressources territoriales et critères d'accès | P1 |
 
 Sources candidates à vérifier à chaque fiche : Légifrance, EUR-Lex, CNIL, CEPD, ANSSI, publications scientifiques et documentation originale. Aucune recherche documentaire qualifiée n'est revendiquée par ce mandat.
+
+## Relecteurs experts volontaires
+Le porteur recherche des personnes compétentes disposées à relire les contenus. A05 prépare un dossier comprenant version, affirmations, sources, incertitudes et questions précises. Enregistrer domaine et périmètre de relecture, date, corrections et limites ; nom public ou pseudonyme uniquement avec accord. Une modification substantielle invalide la relecture concernée jusqu'à nouvel examen. Distinguer relecture, approbation éditoriale A00 et certification éventuelle ; aucune affiliation supposée. Aucune personne encore confirmée.

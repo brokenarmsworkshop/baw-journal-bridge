@@ -35,3 +35,5 @@ BAW Journal Bridge est porté depuis la Lozère, en Occitanie. Notre exploration
 Ces horizons distinguent documentation, réalisation et ambition ; aucun calendrier ferme ni qualification implicite.
 
 [Une pause à la Taverne des Grandes Certitudes](taverne.md) — satire facultative du bavardage algorithmique.
+
+[Le Bridge en quatre diagrammes](cartographie-projet.md) — acquis, prochains jalons, architecture, ouverture.

@@ -82,3 +82,7 @@ The Bridge is independent, not affiliated with OpenAI, GitHub or Mozilla. Feedba
 [Expertise Locale](https://github.com/brokenarmsworkshop/expertise-locale-public) is a separate R&D project whose generic lessons can inform the Bridge.
 
 **Broken Arms Workshop — building tools for collaborative creation.**
+
+## Rooted in Lozère, open to the world
+
+BAW Journal Bridge is based in Lozère, Occitanie, France. Our exploration of local needs, resources and networks will gradually expand from Lozère to Occitanie, France, Europe and the wider world. Contributions are welcome from anywhere. We aim to learn from existing initiatives, cooperate and share what we learn. No formal partnerships or comprehensive territorial coverage are claimed at this stage.

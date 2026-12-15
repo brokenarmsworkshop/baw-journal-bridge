@@ -25,3 +25,13 @@ Un changement d'univers ne doit pas relancer une opération, perdre une saisie o
 
 ## Quatre intentions
 Comprendre, utiliser, pratiquer et apprendre peuvent guider l'accompagnement, sans présumer du niveau de la personne ni imposer un parcours linéaire.
+
+## Où en sommes-nous ? — 15 décembre 2026
+
+| Ce qui est posé | Prochaines étapes | Horizons futurs |
+|---|---|---|
+| Trois univers définis et maquette exploratoire. | Qualifier bascule, clavier, mouvement réduit et premier parcours. | Reprise, bifurcations et capitalisation. |
+
+Ces horizons distinguent documentation, réalisation et ambition ; aucun calendrier ferme ni qualification implicite.
+
+[Une pause à la Taverne des Grandes Certitudes](taverne.md) — satire facultative du bavardage algorithmique.

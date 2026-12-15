@@ -24,3 +24,13 @@ Ce premier jalon ne promet ni une intégration complète aux fournisseurs IA, ni
 [Chantier de réalisation #24](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues/24) · [Maquette HTML de conception](https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/c384753885b362705a338363db0eaf2d4b09d7e1/docs/ux/sparkie/trois-univers-demo.html) (ancienne esquisse locale, pas une livraison de l'extension).
 
 Le laboratoire 0.6.23 demeure une référence historique expérimentale, distincte de la nouvelle démonstration. Ne pas l'utiliser avec des conversations confidentielles.
+
+## Où en sommes-nous ? — 15 décembre 2026
+
+| Ce qui est posé | Prochaines étapes | Horizons futurs |
+|---|---|---|
+| Annonce, critères de recette et maquette historique. | Livraison J0 à qualifier, puis J1 sur validation. | Parcours complet et extensions graduelles. |
+
+Ces horizons distinguent documentation, réalisation et ambition ; aucun calendrier ferme ni qualification implicite.
+
+[Une pause à la Taverne des Grandes Certitudes](taverne.md) — satire facultative du bavardage algorithmique.

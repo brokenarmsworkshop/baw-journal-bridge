@@ -30,6 +30,22 @@ p,li{color:var(--muted);margin:10px 0 20px}
 
 #keep{justify-content:center;background:var(--active);color:var(--ink);font-weight:700;width:100%;border:0;min-height:48px}
 #status{color:var(--active)}
+.writing article>:is(#heading,#tag,.zone,#choices,#legend,#keep,details){display:none}
+#handoff{position:relative;text-align:left}
+.writing #handoff{padding:18px;border:1px solid var(--active);border-radius:var(--radius);background:var(--panel);margin:22px 0}
+.writing #status{color:inherit;margin:0 0 16px}
+.writing #status strong{display:block;color:var(--active);font-size:18px;padding-right:48px;margin-bottom:8px}
+#handoff>#actor{left:auto;right:0;top:-30px}
+#directIdea{margin:8px auto;border:0;color:var(--active)}
+.writing #directIdea{display:none}
+#begin,#storeIdea,#explore{justify-content:center;width:100%;background:var(--active);color:var(--ink);font-weight:bold;min-height:44px}
+#ideaPanel{text-align:left;border-left:3px solid var(--active);padding-left:12px}
+#ideaPanel label{display:block;font-weight:bold;margin:12px 0 6px}
+#ideaPanel textarea,#ideaPanel input{display:block;box-sizing:border-box;width:100%;font:inherit;font-size:16px;background:var(--panel);color:inherit;border:1px solid var(--muted);border-radius:var(--radius);padding:12px;resize:vertical}
+#ideaPanel textarea{min-height:130px}
+#ideaPanel [hidden],#begin[hidden],#ideaPanel[hidden]{display:none}
+#ideaNote,#draftState{font-size:14px}
+#ideaPanel button{margin-top:10px}
 details{border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer}
 li{margin:4px}
@@ -343,7 +359,29 @@ header{gap:8px}
 <span></span></button><p hidden id="hint-more"></p></div>
 <p id="legend">Touchez les runes pour les traduire · Écriture expérimentale</p>
 <button id="keep"></button>
-<p id="status" role="status"></p>
+<button id="directIdea">Passer à mon idée</button>
+<div id="handoff"><p id="status" role="status"></p>
+<button id="begin" hidden aria-controls="ideaPanel" aria-expanded="false">Commencer par mon idée</button></div>
+<section id="ideaPanel" hidden aria-label="Mon idée">
+<label for="ideaText">Ton idée, avec tes mots</label>
+<textarea id="ideaText" rows="6" aria-describedby="ideaNote" placeholder="Une intuition, une question, quelques mots…"></textarea>
+<small id="count"></small>
+<label for="ideaTitle">Titre proposé · modifiable</label>
+<input id="ideaTitle" type="text" autocomplete="off">
+<p id="ideaNote">Le brouillon reste dans ce panneau. Pour le retrouver après fermeture, enregistre-le dans ce navigateur.</p>
+<button id="explore" aria-expanded="false" aria-controls="ideaReflection">Explorer mon idée ici</button>
+<section id="ideaReflection" hidden>
+<p><strong>Sparkie · </strong>Quel petit essai te permettrait de vérifier ton idée ?</p>
+<label for="attempt">Mon premier essai</label>
+<textarea id="attempt" rows="3" placeholder="Ce que je peux essayer avec les moyens du bord…"></textarea>
+<button id="takeaway" aria-controls="finding" aria-expanded="false">Noter ce que j’en retiens</button>
+<div id="finding" hidden>
+<label for="lesson">Mon premier acquis</label>
+<textarea rows="3" id="lesson" placeholder="Ce que j’ai observé, compris ou décidé…"></textarea>
+</div></section>
+<button id="storeIdea">Enregistrer sur cet appareil</button>
+<p id="draftState" role="status"></p>
+</section>
 <details><summary>Activité locale</summary><p>Actions du panneau depuis son ouverture. Aucun contenu saisi.</p><ol></ol></details>
 </article></main><div role="tooltip" id="tip" hidden></div>
 <script>'use strict';
@@ -466,6 +504,7 @@ function render() {
     saved === mode ? 'Univers enregistré sur cet appareil.' : names[mode]+' · Aperçu temporaire';
 }
 function select(index) {
+  if(document.body.classList.contains('writing'))leaveIdea();
   mode = index;
   log('Univers affiché · '+names[index]);
   document.querySelector('details').open = false;
@@ -640,6 +679,7 @@ function resetActor(){
  cancelReturn();
  landing?.cancel();
  actor.style.translate='';
+ actor.style.transformOrigin='';
  clearPassage();
  stopSecret();question.hidden=!motion.matches;
  clearFold();
@@ -1009,6 +1049,7 @@ function dive(){
  back.finished.then(()=>{if(ticket===serial)resetActor()},()=>{});
 }
 function toggleGuide(open,focus,intro=false){
+ if(open && document.body.classList.contains('writing'))leaveIdea();
  welcome.hidden=!open;
  review.textContent=open?'Fermer':'Aide';
  review.setAttribute('aria-expanded',open);
@@ -1066,6 +1107,7 @@ document.addEventListener('visibilitychange',()=>stopPress());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')stopPress()});
 
 byId('settings').onclick=()=>{
+ leaveIdea();
  toggleGuide(false,false);
  buttons[mode].focus({preventScroll:true});
  byId('choices').scrollIntoView({block:'center'});
@@ -1099,12 +1141,108 @@ for(const el of [byId('cycle'),...buttons])el.addEventListener('click',()=>{
  if(returning&&actor.classList.contains('out'))dive();
  explain();
 });
+const handoff=byId('handoff'),begin=byId('begin'),panel=byId('ideaPanel');
+const ideaText=byId('ideaText'),ideaTitle=byId('ideaTitle'),draftState=byId('draftState');
+const attempt=byId('attempt'),lesson=byId('lesson'),ideaReflection=byId('ideaReflection'),finding=byId('finding');
+function reveal(control,section,open){
+ section.hidden=!open;
+ byId(control).setAttribute('aria-expanded',open);
+ byId(control).textContent=control==='explore'?(open?'Replier mon exploration':'Explorer mon idée ici'):(open?'Replier mon acquis':'Noter ce que j’en retiens');
+}
+byId('explore').onclick=()=>{
+ reveal('explore',ideaReflection,ideaReflection.hidden);
+ if(!ideaReflection.hidden)attempt.focus();
+};
+byId('takeaway').onclick=()=>{
+ reveal('takeaway',finding,finding.hidden);
+ if(!finding.hidden)lesson.focus();
+};
+attempt.oninput=lesson.oninput=()=>{dirty=true;refreshDraft()};
+const draftKey='bridge.simulation.idea.v1';
+let draftId='',customTitle=false,dirty=false;
+function refreshDraft(){
+ const size=ideaText.value.length;
+ byId('count').textContent=size.toLocaleString('fr-FR')+' / 30 000 caractères';
+ if(!customTitle)ideaTitle.value=Array.from(ideaText.value.trim().split('\n')[0]).slice(0,64).join('');
+ byId('storeIdea').disabled=!ideaText.value.trim()||size>30000;
+ byId('explore').disabled=!ideaText.value.trim()&&ideaReflection.hidden;
+ byId('storeIdea').textContent=lesson.value.trim()?'Enregistrer mon idée et mon acquis':'Enregistrer sur cet appareil';
+ draftState.textContent=size>30000?'Limite dépassée. Le texte reste intact dans le panneau.':dirty?'Modifications non enregistrées.':draftId?(lesson.value.trim()?'Sparkie · Premier acquis conservé avec ton idée. Tu pourras les retrouver ici.':'Idée enregistrée dans ce navigateur.'):'';
+}
+ideaText.oninput=()=>{dirty=true;refreshDraft()};
+ideaTitle.oninput=()=>{customTitle=true;dirty=true;refreshDraft()};
+byId('storeIdea').onclick=()=>{
+ try{
+  const id=draftId||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));
+  localStorage.setItem(draftKey,JSON.stringify({id,text:ideaText.value,title:ideaTitle.value,attempt:attempt.value,lesson:lesson.value}));
+  draftId=id;dirty=false;refreshDraft();draftState.scrollIntoView({block:"nearest"});
+ }catch{draftState.textContent='Enregistrement impossible. Garde ce panneau ouvert pour conserver ton texte.'}
+};
+function leaveIdea(){
+ if(!document.body.classList.contains('writing'))return;
+ resetActor();
+ document.body.classList.remove('writing');
+ panel.hidden=begin.hidden=true;
+ begin.setAttribute('aria-expanded','false');
+ render();
+}
+function offerIdea(source){
+ document.body.classList.add('writing');
+ const status=byId('status'),title=document.createElement('strong');
+ title.textContent='Sparkie · '+(source?'Bien noté !':'Bon retour !');
+ status.replaceChildren(title,names[mode]+' est enregistré sur cet appareil. Tu peux changer d’univers à tout moment dans les paramètres. Pour me rappeler, maintiens l’icône du Bridge enfoncée pendant 3 secondes.');
+ begin.hidden=false;
+ begin.textContent=draftId||dirty?'Reprendre mon idée':'Commencer par mon idée';
+ if(!source)return;
+ handoff.scrollIntoView({block:'nearest'});
+ begin.focus({preventScroll:true});
+ if(motion.matches)return;
+ dock(handoff);
+ const box=actor.getBoundingClientRect();
+ const x=source.left+source.width/2-box.left-98,y=source.top+source.height/2-box.top-39;
+ actor.style.transformOrigin='98px 39px';
+ actor.animate([{transform:'translate('+x+'px,'+y+'px) scale(.15)',opacity:0},
+  {transform:'translate('+x*.65+'px,'+(y*.7-38)+'px) scale(1)',opacity:1,offset:.37},
+  {transform:'translateY(-6px) scale(1.09)',offset:.8},{transform:'none'}],{duration:720,easing:'ease-out'});
+ for(const [id,values] of [['indexPose',[1,0,0,1]],['palmPose',[0,1,1,0]]])
+  byId(id).animate({opacity:values,offset:[0,.16,.85,1]},{delay:630,duration:860});
+ motionFrames('point',[[0,118,39,-76],[.46,118,39,-76],[.58,118,21,65],[.67,119,23,119],[.77,118,21,65],[.86,119,23,119],[1,115,53,-59]],1560);
+}
+begin.onclick=()=>{
+ resetActor();
+ panel.hidden=!panel.hidden;
+ begin.setAttribute('aria-expanded',!panel.hidden);
+ begin.textContent=panel.hidden?'Reprendre mon idée':'Replier mon idée';
+ byId('status').textContent=panel.hidden?'Sparkie · Ton idée reste ici.':'Sparkie · Je t’écoute. Ton idée peut encore être floue.';
+ if(panel.hidden)return;
+ refreshDraft();
+ if(!motion.matches)panel.animate({opacity:[.35,1],transform:['translateY(-10px)','none']},360);
+ ideaText.focus({preventScroll:true});
+ ideaText.scrollIntoView({block:'center'});
+};
+byId('directIdea').onclick=()=>{
+ toggleGuide(false,false);
+ document.body.classList.add('writing');
+ begin.hidden=false;
+ begin.click();
+};
 byId('keep').addEventListener('click',()=>{
  if(failure)return;
+ const source=buttons[mode].querySelector('img').getBoundingClientRect();
  toggleGuide(false,false);
- byId('status').textContent='Sparkie · Bien noté ! '+names[mode]+' est enregistré sur cet appareil. Tu peux changer d’univers à tout moment dans les paramètres. Pour me rappeler, maintiens l’icône du Bridge enfoncée pendant 3 secondes.';
- byId('status').scrollIntoView({block:'nearest'});
+ offerIdea(source);
 });
+try{
+ const draft=JSON.parse(localStorage.getItem(draftKey));
+ if(draft&&typeof draft.id==='string'&&typeof draft.text==='string'&&typeof draft.title==='string'){
+  draftId=draft.id;ideaText.value=draft.text;ideaTitle.value=draft.title;customTitle=true;
+  attempt.value=typeof draft.attempt==='string'?draft.attempt:'';
+  lesson.value=typeof draft.lesson==='string'?draft.lesson:'';
+  if(attempt.value||lesson.value)reveal('explore',ideaReflection,true);
+  if(lesson.value)reveal('takeaway',finding,true);
+  byId('directIdea').textContent='Reprendre mon idée';
+ }
+}catch{}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleGuide(false,true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetActor()});
 motion.addEventListener('change',resetActor);
@@ -1157,6 +1295,8 @@ const viewObserver=new IntersectionObserver(checkView);
 viewObserver.observe(byId('flame'));
 for(const event of ['scroll','resize'])window.addEventListener(event,checkView,{passive:true});
 toggleGuide(false,false);
+if(saved!==null&&!location.hash&&!witness)offerIdea(null);
+else if(draftId&&!location.hash&&!witness)byId('directIdea').click();
 if(witness){
  // Pilotage limité à la planche de comparaison.
  const style=document.createElement('style');
@@ -1201,7 +1341,7 @@ if(witness){
 }else if(['#balayage','#rencontre','#elan'].includes(location.hash)){
  successes=['#rencontre','#balayage','#elan'].indexOf(location.hash);
  window.addEventListener('load',()=>toggleGuide(true,false,true),{once:true});
-}else if(saved===null){
+}else if(saved===null&&!draftId){
  visited=true;welcome.hidden=false; review.textContent='Fermer';review.setAttribute('aria-expanded','true');explain();
  pendingIntro=setTimeout(emerge,10000);
 }

@@ -1,0 +1,37 @@
+name: "Proposer une ressource / Suggest a resource"
+description: "Artefact, méthode, réseau, atelier ou source documentaire"
+title: "[Ressource] "
+body:
+  - type: markdown
+    attributes:
+      value: "Ce formulaire est public. Ne publiez aucun secret, dossier privé, adresse personnelle ou donnée de tiers."
+  - type: input
+    id: nom
+    attributes:
+      label: "Nom de la ressource / Resource name"
+    validations:
+      required: true
+  - type: textarea
+    id: besoin
+    attributes:
+      label: "Besoin et intérêt / Need and usefulness"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: "Source officielle / Official source URL"
+    validations:
+      required: true
+  - type: textarea
+    id: droits
+    attributes:
+      label: "Auteur, licence, coût, limites et périmètre connus"
+      description: "Indiquez les inconnues plutôt que de deviner."
+  - type: checkboxes
+    id: publication
+    attributes:
+      label: "Publication"
+      options:
+        - label: "Je comprends que cette contribution est publique et ne contient pas de données confidentielles."
+          required: true

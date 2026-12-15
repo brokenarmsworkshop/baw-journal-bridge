@@ -33,3 +33,5 @@ La réduction des mouvements laisse la confidence accessible en texte. Les bruit
 [Lot 01 · Répertoire et recette](LOT-01.md) · [Planche des douze gestes](Gestes.html) · [Rencontre](Rencontre.html)
 
 Dans [Rencontre](Rencontre.html), cliquer sur l’arche pour changer d’univers ou maintenir trois secondes pour rappeler Sparkie. Relâcher pendant la progression annule le rappel. Rejouer reste disponible au clavier. [Essai SVG seul](Rencontre.html#natif) pour comparer les effets sans Canvas.
+
+[Stratégie de rendu adaptatif](RENDU-ADAPTATIF.md) · Proposition à qualifier sur la sortie de l’arche.

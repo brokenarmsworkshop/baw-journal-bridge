@@ -637,6 +637,9 @@ function clearPassage(){
  passage=null;
 }
 function resetActor(){
+ cancelReturn();
+ landing?.cancel();
+ actor.style.translate='';
  clearPassage();
  stopSecret();question.hidden=!motion.matches;
  clearFold();
@@ -708,6 +711,7 @@ function dock(host){
  if(motion.matches||document.hidden)return;
  host.append(actor);
  actor.classList.add('out');
+ requestAnimationFrame(checkView);
  const header=host===anchor, x=header?72:98;
  if(header)anchor.classList.add('lit');
  const y=host===welcome?35:39;
@@ -926,6 +930,7 @@ function emerge(){
  const slow=variant!==2;
  const duration=[4100,2680,1280][variant];
  actor.classList.add('out');
+ requestAnimationFrame(checkView);
  anchor.classList.add('lit');
  const icon=byId('cycle').querySelector('img');
  icon.animate({transform:['none','scale(1.05) rotate(-4deg)','rotate(5deg)','rotate(-3deg)','none'],
@@ -977,6 +982,8 @@ function launch(){
  });
 }
 function dive(){
+ cancelReturn();
+ if(actor.style.translate){resetActor();return}
  restoreIndex();
  stopSecret();question.hidden=!motion.matches;
  if(pulling){resetActor();return}
@@ -1101,6 +1108,54 @@ byId('keep').addEventListener('click',()=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleGuide(false,true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetActor()});
 motion.addEventListener('change',resetActor);
+// Cinq secondes continues hors champ. Aucun suivi permanent par trame.
+let awayTimer,landing;
+function cancelReturn(){
+ clearTimeout(awayTimer);
+ awayTimer=null;
+}
+function outside(){
+ if(document.hidden||motion.matches||welcome.hidden||witness||stage>=5||!actor.classList.contains('out'))return false;
+ const r=byId('flame').getBoundingClientRect();
+ return r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth;
+}
+function checkView(){
+ if(!outside()){cancelReturn();return}
+ if(awayTimer)return;
+ awayTimer=setTimeout(()=>{
+  awayTimer=null;
+  if(!outside())return;
+  const r=byId('flame').getBoundingClientRect();
+  const fromTop=r.bottom<=0;
+  // Chercher une bordure libre, en priorité près de la zone présentée.
+  const places=[target,welcome,byId('choices'),...buttons,byId('hint'),byId('keep'),document.querySelector('header')];
+  let x=innerWidth-58,y=fromTop?50:innerHeight-50;
+  for(const node of places){
+   if(!node)continue;
+   const box=node.getBoundingClientRect();
+   if(box.width<120||box.top<42||box.top>innerHeight-45)continue;
+   x=Math.min(innerWidth-58,box.right-32);
+   y=box.top;
+   break;
+  }
+  // Conserver le parent et son encombrement pour ne pas déplacer la page.
+  actor.style.translate='';
+  const base=byId('flame').getBoundingClientRect();
+  const dx=x-base.left-base.width/2,dy=y-base.top-base.height/2;
+  actor.style.translate=dx+'px '+dy+'px';
+  const offset=fromTop?-36:36;
+  landing=actor.animate([
+   {transform:'translateY('+offset+'px)',filter:'blur(8px) brightness(3)',opacity:0},
+   {transform:'translateY('+(-offset*.2)+'px)',filter:'drop-shadow(0 0 10px #52faff)',opacity:1,offset:.7},
+   {transform:'none',filter:'drop-shadow(0 0 4px #28cafa88)',opacity:1}
+  ],{duration:880,easing:'ease-out'});
+  motionFrames('look',[[0,0,0],[.4,-3,1],[.8,2,1],[1,0,0]],950);
+  curious();
+ },5000);
+}
+const viewObserver=new IntersectionObserver(checkView);
+viewObserver.observe(byId('flame'));
+for(const event of ['scroll','resize'])window.addEventListener(event,checkView,{passive:true});
 toggleGuide(false,false);
 if(witness){
  // Pilotage limité à la planche de comparaison.

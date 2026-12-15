@@ -62,3 +62,7 @@ Aux étapes 3 à 5, Sparkie se pose sur le cadre du dialogue, pointe la roue den
 La flamme se disperse en 420 ms. Les 32 points de lumière suivent un trajet courbe. Sparkie se reforme entre 1 s et 1,48 s. Vers les choix, la lumière contourne le dialogue par la droite. Un changement d’étape interrompt le passage précédent. Le saut dure 1,04 s.
 
 « Bien noté » confirme l’aperçu courant. La roue dentée permet de changer d’univers et un appui de trois secondes rappelle Sparkie. La confirmation d’enregistrement apparaît seulement après une écriture locale réussie. En mouvement réduit, les messages restent disponibles sans trajet animé.
+
+### Retour dans la fenêtre
+
+Faire défiler le panneau jusqu’à masquer entièrement la flamme. Après cinq secondes continues hors champ, Sparkie rejoint une bordure visible sans modifier la position de lecture. Le ramener à l’écran avant la fin annule le délai. Le retour reste désactivé après le plongeon, à la fermeture du guide, en mouvement réduit et dans le comparateur.

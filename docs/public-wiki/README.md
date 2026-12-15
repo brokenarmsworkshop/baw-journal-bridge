@@ -16,3 +16,7 @@ Le Bridge relie une idée à des méthodes, des outils, des décisions et des ac
 [Retour à la présentation française](../README.fr.md) · [English overview](../../README.md)
 
 Les documents techniques de recherche restent accessibles dans les branches de conception ; cette encyclopédie en constitue une synthèse publique, non un remplacement de la doctrine ou des spécifications.
+
+## Des racines locales, une ambition collective
+
+BAW Journal Bridge est porté depuis la Lozère, en Occitanie. Notre exploration des besoins, ressources et réseaux se développera progressivement : Lozère, Occitanie, France, Europe, puis monde. Cette progression n'est pas une restriction géographique : toute personne, communauté ou organisation souhaitant contribuer est bienvenue, où qu'elle se trouve. Nous souhaitons apprendre des initiatives existantes, coopérer et partager nos acquis. Aucun partenariat ni couverture territoriale exhaustive n'est revendiqué à ce stade.

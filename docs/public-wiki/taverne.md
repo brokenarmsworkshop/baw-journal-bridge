@@ -171,3 +171,9 @@ Cette scène est volontairement longue et absurde. Nous ferons tout ce qui est r
 | Posé | Prochainement | Horizon |
 |---|---|---|
 | Satire publique volontaire | Recueillir des exemples anonymisés de réponses creuses | Outils de lecture critique, sans score opaque ni promesse de détecter toute erreur |
+
+## Après l'addition : le discernement
+
+La complaisance n'est pas le seul écueil : une contradiction artificielle peut aussi tourner à vide. Coopération, critique croisée entre modèles, avocat du diable et contre-expertise peuvent être utiles ponctuellement. Les différences de comportement peuvent provenir de l'entraînement, des instructions, du contexte ou de la formulation ; ne pas supposer une intention de programmation sans preuve. Ni consensus ni désaccord ne prouvent une affirmation. Fixer un objectif, une limite de temps ou de tours, rechercher des objections concrètes et vérifier les résultats. L'utilisateur garde l'arbitrage. L'absurdité assumée conserve sa place.
+
+Clin d'œil culturel : le monologue d'Otis dans *Astérix et Obélix : Mission Cléopâtre* (Alain Chabat, 2002), sans reproduction du monologue.

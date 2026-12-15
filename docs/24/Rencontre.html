@@ -186,9 +186,36 @@ header{gap:8px}
 #skip{border:0;color:var(--muted)}
 #welcome:not([hidden])~#heading,#welcome:not([hidden])~#tag,#welcome:not([hidden])+.zone,article:has(#welcome:not([hidden])) #heading+.zone{display:none}
 @media(max-width:360px){header strong{font-size:14px}#review{font-size:12px}}
+
+#anchor{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center}
+#actor{position:absolute;top:-17px;left:0;pointer-events:none;overflow:visible;visibility:hidden;z-index:2;filter:drop-shadow(0 0 4px #28cafa88)}
+#actor.out{visibility:visible}
+#glimmer{opacity:0}
+#look ellipse{transform-box:fill-box;transform-origin:center}
+#anchor.lit+div{padding-left:70px}
+@media(max-width:410px){#anchor.lit+div{visibility:hidden;width:0;padding:0;white-space:nowrap;overflow:hidden}}
+#anchor #cycle{min-width:44px;min-height:44px}
 </style>
 <main>
-<header><button id="cycle"><img width="42" height="42" alt=""></button>
+<header><div id="anchor">
+<button id="cycle"><img width="42" height="42" alt=""></button>
+<svg id="actor" width="130" height="78" viewBox="0 0 130 78" aria-hidden="true">
+<defs>
+ <radialGradient id="sparkTone" cx=".62" cy=".32" r=".75"><stop stop-color="#b6ffff"/><stop offset=".46" stop-color="#22caff"/><stop offset="1" stop-color="#124de6"/></radialGradient>
+ <linearGradient id="gloves" x2=".3" y2="1"><stop stop-color="white"/><stop offset=".52" stop-color="#a1faff"/><stop offset="1" stop-color="#35abff"/></linearGradient>
+ <radialGradient id="pulse"><stop stop-color="#fff"/><stop offset=".4" stop-color="#4eeeff" stop-opacity=".85"/><stop offset="1" stop-color="#248cff" stop-opacity="0"/></radialGradient>
+</defs>
+<g id="glimmer"><circle cx="22" cy="45" r="20" fill="url(#pulse)"/><path fill="white" d="M22 30l1 13 10 2-10 1-1 10-1-10-10-1 10-2Z"/></g>
+<g id="flame">
+ <path d="M-14 8Q-21 -4 -7 -15Q-10 -4 -2 -9Q8 -15 5 -25Q23 -5 14 9C10 17 -8 19 -14 8Z" fill="url(#sparkTone)" stroke="#97faff" stroke-width=".8"/>
+ <path d="M-13 3Q-16 -2 -10 -9Q-12 -3 -9 -2Z" fill="#edffff" opacity=".7"/>
+ <g id="look" fill="white"><ellipse cx="-5" cy="2" rx="2.45" ry="4"/><ellipse cx="4" cy="2" rx="2.45" ry="4"/></g>
+</g>
+<g fill="url(#gloves)" stroke="#167cbd" stroke-width=".65">
+ <g id="grip"><path d="M-6 2Q-8 -3 -5 -5Q-4 -6 -2 -5Q0 -7 2 -5Q6 -6 6 -1L7 3Q4 8 -2 6Z"/><path d="M-5 -4Q-9 -4 -7 1Q-6 4 -4 2Q-2 6 0 3Q3 5 3 0L3 -3M-4 2L-5 -2M0 3L-1 -3" stroke-linecap="round"/></g>
+ <g id="point"><path d="M6 -3Q9 0 6 4Q4 7 -2 6Q-5 5 -4 1L-12 1C-16 1 -16 -3 -12 -3H-4Q-7 -7 -4 -8L1 -5Z"/><path fill="none" d="M-4 1Q-2 -1 1 1M-4 4Q-2 2 0 4"/></g>
+</g></svg></div>
+
 <div><strong>Journal Bridge</strong><small id="mode"></small></div>
 <button id="review" aria-expanded="false" aria-controls="welcome">Rencontre</button></header>
 <div id="sky" aria-hidden="true">
@@ -255,10 +282,7 @@ header{gap:8px}
 <article>
 <section hidden id="welcome" aria-label="Première rencontre">
 <div class="hello">
-<svg width="48" height="58" viewBox="0 0 76 88" aria-hidden="true">
-<defs><linearGradient id="sparkTone" x2="0" y2="1"><stop stop-color="#bffaff"/><stop offset=".5" stop-color="#23cfff"/><stop offset="1" stop-color="#1569ee"/></linearGradient></defs>
-<path d="M22 56Q9 37 31 25Q25 39 40 30Q51 19 44 8Q72 37 58 57Q42 77 22 56Z" fill="url(#sparkTone)"/>
-<g fill="white"><ellipse cx="32" cy="47" rx="3" ry="5"/><ellipse cx="45" cy="47" rx="3" ry="5"/></g></svg>
+
 <div><small id="who"></small><strong id="intro"></strong></div></div>
 <p id="speech" aria-live="polite"></p>
 <div class="actions"><button id="skip">Passer</button><button id="next"></button></div>
@@ -527,21 +551,110 @@ function explain(){
  byId('next').textContent=label;
  byId('skip').hidden=stage===2;
 }
+function expression(frames,ms){
+ const eyes=byId('look').children;
+ for(let i=0;i<2;i++){
+  const eye=eyes[i];
+  const initial=getComputedStyle(eye).transform;
+  eye.getAnimations().forEach(a=>a.cancel());
+  eye.animate(frames.map(([t,l,r,slant=0],n)=>({
+   offset:t,transform:n===0?initial:'rotate('+(i?-slant:slant)+'deg) scale('+(1+(1-(i?r:l))*.12)+','+(i?r:l)+')'
+  })),{duration:ms,fill:'forwards'});
+ }
+}
+function curious(){
+ expression([[0,1,1],[.12,.98,1.08],[.26,.55,1.18,13],[.52,.62,1.13,10],[.69,1,1],[.74,.05,.05],[.79,1,1],[1,.98,1.03]],1750);
+}
+const actor=byId('actor'), anchor=byId('anchor');
+let pendingIntro,serial=0;
+function resetActor(){
+ clearTimeout(pendingIntro);
+ serial++;
+ actor.getAnimations({subtree:true}).forEach(a=>a.cancel());
+ actor.classList.remove('out');
+ anchor.classList.remove('lit');
+}
+function motionFrames(id,poses,ms){
+ return byId(id).animate(poses.map(([t,x,y,r=0,s=1,h=s])=>({
+  offset:t,transform:'translate('+x+'px,'+y+'px) rotate('+r+'deg) scale('+s+','+h+')'
+ })),{duration:ms,fill:'both'});
+}
+function light(ms,delay=0){
+ byId('glimmer').animate({opacity:[0,1,.4,0]}, {duration:ms,delay,fill:'both'});
+}
+function pointBack(){
+ if(!actor.classList.contains('out'))return;
+ curious();
+ motionFrames('look',[[0,0,0],[.16,-3,1],[.68,-3,1],[.84,-1,-1],[1,0,0]],1550);
+ motionFrames('point',[[0,99,47,-44],[.19,104,50,-60],[.52,80,61,4],[.8,56,60,28],[1,60,59,25]],760);
+}
+function emerge(){
+ resetActor();
+ if(motion.matches || document.hidden || welcome.hidden)return;
+ actor.classList.add('out');
+ anchor.classList.add('lit');
+ light(850);
+ const ms=1550;
+ motionFrames('flame',[[0,22,45,0,0],[.19,22,45,0,.09],[.31,23,44,-12,.34,.24],[.39,25,40,9,.29,.45],[.52,45,24,33,.76,1.08],[.63,70,26,17,1],[.75,82,45,-8,1.08,.87],[.85,72,48,-17,.94,1.04],[1,72,39,-6]],ms);
+ motionFrames('grip',[[0,23,45,0,0],[.21,25,45,0,.1],[.34,41,37,8,.95],[.42,43,37,3,1],[.72,44,38,10],[1,43,37,0]],ms);
+ motionFrames('point',[[0,22,45,0,0],[.33,26,44,0,.1],[.47,44,43,-55,.6],[.64,93,26,-100,1],[.78,106,47,-80],[1,99,47,-44]],ms);
+ motionFrames('look',[[0,0,0],[.34,2,-1],[.52,2,-2],[.62,-3,1],[.86,-3,1],[1,0,0]],ms);
+ expression([[0,1,1],[.34,.62,.62,10],[.51,1.2,1.12],[.7,1,1],[.745,.04,.04],[.8,1.13,1.15],[1,1,1]],ms);
+ pendingIntro=setTimeout(()=>{
+   pendingIntro=null;
+   pointBack();
+   pendingIntro=setTimeout(()=>{
+     pendingIntro=null;
+     expression([[0,1,1],[.3,.04,.04],[.65,1,1],[1,1,1]],240);
+   },3800);
+ },1750);
+}
+function dive(){
+ clearTimeout(pendingIntro);
+ if(!actor.classList.contains('out')||motion.matches){resetActor();return}
+ const ticket=++serial;
+ expression([[0,1,1],[.24,.58,.67,18],[.36,.06,.06],[.44,1.14,1.14],[.61,1,1],[.73,.1,.1],[1,.1,.1]],1150);
+ motionFrames('look',[[0,0,0],[.15,-3,0],[.51,-3,-1],[.76,0,0],[1,0,0]],1150);
+ function home(id,poses){
+  const node=byId(id);
+  const start=getComputedStyle(node).transform;
+  const a=motionFrames(id,[[0,0,0],...poses],1150);
+  const keys=a.effect.getKeyframes().map(k=>({offset:k.offset,transform:k.transform}));
+  keys[0].transform=start;
+  a.effect.setKeyframes(keys);
+  return a;
+ }
+ home('grip',[[.12,44,37],[.32,68,55,35],[.54,44,25,25,.75],[.69,22,44,0,0],[1,22,44,0,0]]);
+ home('point',[[.26,108,52,-50],[.46,92,25,-25],[.73,28,40,0,.4],[.79,22,45,0,0],[1,22,45,0,0]]);
+ const back=home('flame',[[.15,78,43,9,1.06,.92],[.29,84,47,19,1.16,.75],[.43,70,24,-22,.94,1.02],[.53,54,20,-42,.88,1.08],[.67,32,31,-106,.53,.83],[.78,22,45,-160,.25],[.83,22,45,0,0],[1,22,45,0,0]]);
+ light(420,730);
+ back.finished.then(()=>{if(ticket===serial)resetActor()},()=>{});
+}
 function toggleGuide(open,focus){
  welcome.hidden=!open;
  review.textContent=open?'Fermer':'Rejouer';
  review.setAttribute('aria-expanded',open);
  stage=0;
- if(open)explain();
- if(focus)(open?byId('next'):buttons[mode]).focus();
+ if(open){explain();emerge()}else resetActor();
+ if(focus)(open?byId('next'):buttons[mode]).focus({preventScroll:true});
 }
 review.onclick=()=>toggleGuide(welcome.hidden,true);
 byId('skip').onclick=()=>toggleGuide(false,true);
-byId('next').onclick=()=>{if(stage===2)toggleGuide(false,true);else{stage++;explain()}};
+byId('next').onclick=()=>{
+ if(stage===2){dive();welcome.hidden=true;review.textContent='Rejouer';review.setAttribute('aria-expanded','false');buttons[mode].focus({preventScroll:true});}
+ else{stage++;explain();if(!actor.classList.contains('out'))emerge();else if(stage===1 && !pendingIntro)pointBack();else if(stage===2)curious()}
+};
 for(const el of [byId('cycle'),...buttons])el.addEventListener('click',()=>{
- if(!welcome.hidden){stage=2;explain()}
+ clearTimeout(pendingIntro);
+ if(!welcome.hidden){stage=2;explain();if(actor.classList.contains("out"))dive()}
 });
 byId('keep').addEventListener('click',()=>{if(!failure)toggleGuide(false,false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!welcome.hidden)toggleGuide(false,true)});
-toggleGuide(saved===null,false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleGuide(false,true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetActor()});
+motion.addEventListener('change',resetActor);
+toggleGuide(false,false);
+if(saved===null){
+ welcome.hidden=false; review.textContent='Fermer';review.setAttribute('aria-expanded','true');explain();
+ pendingIntro=setTimeout(emerge,10000);
+}
 </script>

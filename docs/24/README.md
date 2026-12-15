@@ -18,3 +18,4 @@ Dans Aventurier, observer le rocher droit à 13 s, deux yeux dans les feuilles �
 [Simulation intégrée](Simulation.html) sans boutons de test. Repasser sur l’eau pendant un saut et vérifier que les deux ondulations se terminent avant une pause commune de 15 secondes. Contrôle automatisé depuis la racine avec python tests/retour24.py.
 Les horaires sont indicatifs. Une apparition automatique attend que la précédente soit terminée depuis au moins 15 secondes. Les survols intermédiaires sont ignorés.
 La [première rencontre](Rencontre.html) est un essai à part. Choisir Rejouer si une préférence existe déjà.
+La simulation Rencontre.html comporte désormais une sortie du logo. Pour la revoir immédiatement, fermer la présentation puis choisir Rejouer. [Trois poses](gestes.png).

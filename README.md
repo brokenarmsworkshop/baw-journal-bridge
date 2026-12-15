@@ -96,3 +96,5 @@ The Bridge is independent, not affiliated with OpenAI, GitHub or Mozilla. Feedba
 ## Rooted in Lozère, open to the world
 
 BAW Journal Bridge is based in Lozère, Occitanie, France. Our exploration of local needs, resources and networks will gradually expand from Lozère to Occitanie, France, Europe and the wider world. Contributions are welcome from anywhere. We aim to learn from existing initiatives, cooperate and share what we learn. No formal partnerships or comprehensive territorial coverage are claimed at this stage.
+
+[Project overview in four diagrams (FR)](docs/public-wiki/cartographie-projet.md)

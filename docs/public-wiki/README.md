@@ -12,6 +12,7 @@ Le Bridge relie une idée à des méthodes, des outils, des décisions et des ac
 - [L'Aqueduc, transparence et architecture](aqueduc.md)
 - [Sources, inspirations et contribution](sources.md)
 - [Première démonstration publique](demonstration.md)
+- [La Taverne des Grandes Certitudes — intermède absurde](taverne.md)
 
 [Retour à la présentation française](../README.fr.md) · [English overview](../../README.md)
 

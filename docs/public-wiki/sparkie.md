@@ -35,3 +35,13 @@ Le premier jalon privilégie la qualité des quatre gestes essentiels : sortie, 
 ## Gardien de l'autonomie
 
 Sparkie est aussi débuggeur arcanique, éclaireur et protecteur. Il inspecte les fils de l'échafaudage réel, recherche des solutions, explique les pactes et les seuils, avertit sans confisquer les décisions. Son grand bouclier symbolise la sécurité et le libre arbitre, non une garantie de protection absolue. Il aide à limiter les concessions et à rendre compte des conséquences. L'aventurier observe et maîtrise les artefacts existants avant d'apprendre à forger les siens ; chaque artefact conserve sa provenance. [Bible artistique](../ux/sparkie/MONDE-DE-SPARKIE.md).
+
+## Où en sommes-nous ? — 15 décembre 2026
+
+| Ce qui est posé | Prochaines étapes | Horizons futurs |
+|---|---|---|
+| Identité, storyboard et doctrine documentés. | Qualifier les quatre gestes du prologue. | Débuggeur arcanique, protection et choix éclairés. |
+
+Ces horizons distinguent documentation, réalisation et ambition ; aucun calendrier ferme ni qualification implicite.
+
+[Une pause à la Taverne des Grandes Certitudes](taverne.md) — satire facultative du bavardage algorithmique.

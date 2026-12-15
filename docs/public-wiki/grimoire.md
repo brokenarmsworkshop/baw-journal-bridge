@@ -30,3 +30,13 @@ Conserver expansion, sens, version, provenance, justification, auteur, date et s
 Le dictionnaire de recherche v0.1.0 répertorie 36 racines, 71 opérateurs candidats et 12 extensions. La plupart des graphies ne sont pas attribuées. Le banc de recherche rapporte des contrôles structurels, pas une validation complète du langage ni une intégration dans Firefox.
 
 [Dictionnaire machine](https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/docs/sparkie-transparence-storyboard/docs/ux/sparkie/grimoire/dictionnaire.json) · [Grammaire de recherche](https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/docs/sparkie-transparence-storyboard/docs/ux/sparkie/grimoire/grammaire.md).
+
+## Où en sommes-nous ? — 15 décembre 2026
+
+| Ce qui est posé | Prochaines étapes | Horizons futurs |
+|---|---|---|
+| Dictionnaire expérimental et grammaire de recherche. | Qualifier sources et expressions prioritaires. | Langue évolutive, compositions et poinçons. |
+
+Ces horizons distinguent documentation, réalisation et ambition ; aucun calendrier ferme ni qualification implicite.
+
+[Une pause à la Taverne des Grandes Certitudes](taverne.md) — satire facultative du bavardage algorithmique.

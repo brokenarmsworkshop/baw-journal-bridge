@@ -37,4 +37,4 @@ Tester « Pousser » et « Tirer » à 0, 50 et 100 %. L’opacité du corps pas
 
 ## Technique
 
-Gestes.html utilise SVG et requestAnimationFrame, avec arrêt en fin de geste ou au masquage. Rencontre.html utilise SVG, Web Animations API et Canvas 2D, Anime.js 3.2.2 et simplex-noise 4.0.3 intégrés avec notices MIT. Les deux scènes utilisent les dessins de la rencontre. Les chronologies de la planche sont simplifiées. Ne pas confondre leur validation avec celle d’une extension installée. Les attributions de l’arche figurent dans Rencontre.html.
+Gestes.html utilise SVG et requestAnimationFrame, avec arrêt en fin de geste ou au masquage. Rencontre.html utilise SVG, Web Animations API et Canvas 2D, avec simplex-noise 4.0.3 intégré sous licence MIT. Les deux scènes utilisent les dessins de la rencontre. Les chronologies de la planche sont simplifiées. Ne pas confondre leur validation avec celle d’une extension installée. Les attributions de l’arche figurent dans Rencontre.html.

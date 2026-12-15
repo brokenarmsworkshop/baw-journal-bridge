@@ -1,4 +1,3 @@
-import anime from 'animejs/lib/anime.es.js';
 import {createNoise2D} from 'simplex-noise';
 
 // Les gestes et les ondes SVG fonctionnent sans cette couche décorative.
@@ -7,15 +6,15 @@ if(location.hash==='#natif')return;
 const noise=createNoise2D();
 const canvas=document.createElement('canvas');
 canvas.setAttribute('aria-hidden','true');
-canvas.style.cssText='position:absolute;left:-32px;top:-17px;width:210px;height:112px;pointer-events:none;z-index:1';
+canvas.style.cssText='position:absolute;left:-32px;top:-41px;width:210px;height:136px;pointer-events:none;z-index:1';
 function context(surface){
  try{return surface.getContext('2d')}catch{return null}
 }
 const ctx=context(canvas);
 if(!ctx)return;
 const dpr=Math.min(devicePixelRatio,2);
-canvas.width=210*dpr; canvas.height=112*dpr;
-ctx?.setTransform(dpr,0,0,dpr,32*dpr,0);
+canvas.width=210*dpr; canvas.height=136*dpr;
+ctx?.setTransform(dpr,0,0,dpr,32*dpr,24*dpr);
 const colors=['#48faff','#518aff','#b095ff','#fff1ac'];
 const sprites=colors.map(color=>{
  const tile=document.createElement('canvas');
@@ -34,7 +33,7 @@ let disposed=false,slow=0,samples=0;
 function dispose(){
  if(disposed)return;
  disposed=true;
- clock?.pause();
+ cancelAnimationFrame(request);
  dots.length=trail.length=0;
  canvas.remove();
  canvas.width=canvas.height=0;
@@ -55,12 +54,12 @@ function render(ms){
   samples=slow=0;
  }
 }
-let clock,last,phase,beat;
+let request,last,phase,beat,duration;
 function clear(){
  if(disposed)return;
- clock?.pause();
+ cancelAnimationFrame(request);
  dots.length=trail.length=0;
- ctx.clearRect(-32,0,210,112);
+ ctx.clearRect(-32,-24,210,136);
 }
 function glow(x,y,r,color,alpha,star=false){
  ctx.globalAlpha=Math.min(1,Math.max(0,alpha));
@@ -85,7 +84,7 @@ function emit(x,y,n,power,burst=false){
 function frame(t){
  const dt=Math.min(.05,(t-last)/1000);
  last=t;
- ctx.clearRect(-32,0,210,112);
+ ctx.clearRect(-32,-24,210,136);
  ctx.globalCompositeOperation='lighter';
  const returning=phase==='home';
  const base=document.getElementById('actor').getBoundingClientRect();
@@ -95,7 +94,7 @@ function frame(t){
  }
  const f=at('flame'),hand=at('point');
  if(phase==='charge'){
-  const u=t/clock.duration;
+  const u=t/duration;
   for(let i=0;i<2;i++){
    const a=u*Math.PI*4.5+i*Math.PI;
    const amp=21/Math.pow(Math.cos(a)**6+Math.sin(a)**6,1/6);
@@ -114,7 +113,7 @@ function frame(t){
   }
   glow(22,45,24,0,.7*u);
  }
- const from=returning?190:90,to=returning?910:1050;
+ const from=returning?190:90,to=returning?910:duration;
  if(phase==='out'&&t<760)glow(41,36,55,1,.9*Math.sin(t/760*Math.PI));
  if(phase!=='charge'&&t>from&&t<to){
   if(!beat){emit(f.x,f.y,36,102,true);beat=1}
@@ -155,13 +154,23 @@ function frame(t){
   glow(p.x,p.y,p.r*(.6+k),p.color,k*(.8+.2*Math.cos(p.age*25)),p.star);
  }
 }
-function play(kind,chargeTime){
+function play(kind,animation,manual=false){
  clear();
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  phase=kind;last=beat=0;
- const time={ms:0},duration=chargeTime || (kind==='home'?1150:3650);
- clock=anime({targets:time,ms:duration,duration,easing:'linear',update(){render(time.ms)},complete:clear});
+ duration=animation.effect.getTiming().duration;
+ const end=duration+(kind==='out'?2600:0);
+ function tick(){
+  if(disposed||animation.playState==='idle')return;
+  // Après le vol, laisser mourir la traînée sur la même ligne de temps.
+  const t=animation.playState==='finished' && animation.startTime!=null
+   ? document.timeline.currentTime-animation.startTime : animation.currentTime;
+  if(t>=end){clear();return}
+  render(t||0);
+  if(!disposed)request=requestAnimationFrame(tick);
+ }
+ if(!manual)request=requestAnimationFrame(tick);
 }
-window.sparkFX={clear,play};
+window.sparkFX={clear,play,render};
 }
 install();

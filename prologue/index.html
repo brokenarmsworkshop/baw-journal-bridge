@@ -16,14 +16,33 @@
 <linearGradient id="sun"><stop stop-color="#fffba4"/><stop offset="1" stop-color="#ffae00"/></linearGradient>
 </defs>
 <image href="pont.png" width="400" height="180"/>
-<g class="dust" fill="#abfff9"><circle cx="126" cy="56" r=".7"/><circle cx="246" cy="39" r=".6"/><circle cx="98" cy="89" r=".6"/></g>
+<defs>
+<clipPath id="distance"><path d="M92 0H310V105L289 90Q199 9 109 90L92 103Z M139 126C159 50 238 50 259 126Z"/></clipPath>
+<filter id="haze" x="-35%" y="-30%" width="170%" height="160%"><feGaussianBlur stdDeviation="1.25"/></filter>
+<linearGradient id="veil" x2="0" y2="1"><stop stop-color="white"/><stop offset=".65" stop-color="white" stop-opacity=".85"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<mask id="mist" maskUnits="userSpaceOnUse" x="90" y="0" width="220" height="128"><rect x="90" width="220" height="125" fill="url(#veil)"/></mask>
+</defs>
+<g clip-path="url(#distance)" mask="url(#mist)">
+<g id="giant" filter="url(#haze)" fill="#001526">
+ <g stroke="#001526" stroke-linecap="round" fill="none">
+  <path class="step" stroke-width="8" d="M-5 86L-6 103L-8 122h5"/>
+  <path class="step other" stroke-width="8" d="M4 86L6 102L5 122h5"/>
+ </g>
+ <g class="shoulders">
+  <path class="reach" d="M-8 50Q-22 60 -21 74L-25 94Q-24 101 -20 98L-15 77 -4 57Z"/>
+  <path class="reach other" d="M8 50Q21 60 20 73L24 94Q23 100 19 96L14 75 4 57Z"/>
+  <path d="M-6 34Q-3 45 -10 54Q-7 70 -13 87Q-2 95 11 89Q6 77 10 54Q5 48 7 34Z"/>
+  <path fill="#30788a" d="M-34 40C-27 36 -24 22 -6 19C13 14 18 29 32 34Q35 38 25 39Q-3 45 -31 43Z"/>
+  <path fill="#124b60" d="M-29 41Q1 35 29 36Q21 42 -6 43Z"/>
+ </g>
+</g></g><g class="dust" fill="#abfff9"><circle cx="126" cy="56" r=".7"/><circle cx="246" cy="39" r=".6"/><circle cx="98" cy="89" r=".6"/></g>
 <g clip-path="url(#rock)">
  <g id="rabbit" class="visitor">
   <svg class="shape" x="347" y="65" width="32" height="48" viewBox="440 0 400 600"><use href="#sheet"/></svg>
   <g id="eyes" class="gaze"><ellipse cx="364.6" cy="93.5" rx="1.2" ry="1.8"/><ellipse cx="368.7" cy="92.9" rx="1.2" ry="1.8"/></g>
  </g>
 </g>
-<g id="canopyEyes" fill="#ffe8a6"><ellipse cx="35" cy="12" rx=".95" ry="1.45"/><ellipse cx="40" cy="12" rx=".95" ry="1.45"/></g>
+<g id="canopyEyes" fill="#ffe8a6"><ellipse cx="56" cy="11" rx=".95" ry="1.45"/><ellipse cx="61" cy="11" rx=".95" ry="1.45"/></g>
 <g id="leavesEyes" fill="#ffe8a6"><ellipse cx="22" cy="93" rx=".95" ry="1.45"/><ellipse cx="27" cy="93" rx=".95" ry="1.45"/></g>
 <g id="reflection" fill="none" stroke="#78eaff" stroke-linecap="round">
 <path d="M-15 0q8 -1 15 0t14 0M-8 3h12M-4 6h4"/>

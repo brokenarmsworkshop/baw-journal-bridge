@@ -141,3 +141,30 @@ ol{max-height:140px;overflow:auto;padding-left:28px}
 @media(prefers-reduced-motion:no-preference){
  #sky.awake #canopyEyes.playing,#sky.awake #leavesEyes.playing{animation:peek 2.4s forwards}
 }
+
+#giant{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+#giant.playing{animation:crossing 24s linear}
+#giant.playing .shoulders{animation:sway 2s ease-in-out 12}
+#giant.playing .step,#giant.playing .reach{transform-origin:0 86px;animation:stride 4s linear 6}
+#giant.playing .reach{transform-origin:0 54px;animation-direction:reverse;animation-timing-function:ease-in-out}
+#giant.playing .other{animation-delay:-2s;animation-iteration-count:6.5}
+}
+@keyframes crossing{
+0%{transform:translateX(84px);opacity:0}
+25%{opacity:.27}48%{opacity:.33}70%{opacity:.3}
+100%{transform:translateX(316px);opacity:0}}
+@keyframes sway{0%,100%{transform:translateY(1px)}50%{transform:translateY(-.8px)}}
+@keyframes stride{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}75%{transform:translateY(-3px) rotate(0)}}
+
+#sky{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+ #sky:has(#giant.playing)>svg{animation:footfall 2s 2s linear 11}
+}
+@keyframes footfall{
+ 0%,13%,100%{transform:none}
+ 2%{transform:translate(.18px,.85px)}
+ 5%{transform:translate(-.12px,-.42px)}
+ 8%{transform:translateY(.22px)}
+ 10%{transform:translateY(-.1px)}
+}

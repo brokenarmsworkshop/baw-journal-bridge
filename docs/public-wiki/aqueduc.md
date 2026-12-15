@@ -17,3 +17,13 @@ Les journaux techniques envisagés sont locaux, bornés et inspectables ; ils do
 La représentation arcanique n'est pas du chiffrement ; la présence d'un sceau n'est pas une certification. Un mode local ne rend pas les services distants locaux.
 
 Les graphes avancés, simulations d'impact et ramifications restent des chantiers de conception, distincts de la première démonstration. [Documents Aqueduc](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/14e1a6c8a24e4511c7ad41e7133519b4094919f7/docs/aqueduc).
+
+## Où en sommes-nous ? — 15 décembre 2026
+
+| Ce qui est posé | Prochaines étapes | Horizons futurs |
+|---|---|---|
+| Modèle conceptuel et règles de transparence. | Socle d'états observables puis reprise. | Graphes, monolithes, seuils et flux vérifiables. |
+
+Ces horizons distinguent documentation, réalisation et ambition ; aucun calendrier ferme ni qualification implicite.
+
+[Une pause à la Taverne des Grandes Certitudes](taverne.md) — satire facultative du bavardage algorithmique.

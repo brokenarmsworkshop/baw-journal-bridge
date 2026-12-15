@@ -1,4 +1,16 @@
 # A00 — Roadmap des cycles, capitalisation et ouverture
+
+## Arbitrage actif — 15 décembre 2026 : trois chantiers parallèles
+
+J0 introduction terminée selon retour utilisateur/Codex ; recette complète non vérifiée ici. J1 en cours. Cet arbitrage prime sur les anciens paragraphes J0/J1.
+
+- P0 J1 : caractérisation locale déterministe avant prompt, identité projet et attentes/compétences déclarées, dictionnaires versionnés, contexte (local territorial/informatique/documentaire), négations, ambiguïtés et inconnus. Détection préventive des risques, données sensibles et publics vulnérables ; garde-fous, minimisation et aperçu validé avant transmission. Orientation vers fiches préconstruites, documentation, humain ou outil adapté, sans LLM obligatoire. Mini-LLM local facultatif ultérieur, jamais filtre infaillible. Préserver association volontaire, export/reprise et tests existants.
+- P0 Atelier éditorial A05 : charte, fiches universelles N0–N3, alertes visibles, encyclopédie puis sources originales, qualification distincte de la profondeur et de l'univers ; catalogue F01–F20. A04 conserve documentation et communauté, A02 sécurité, A00 arbitrage. Recherche et préparation assistées, relecture humaine compétente, validation avant publication. Le porteur cherche des experts volontaires ; aucun expert ni partenariat acquis. Relecture liée à version, date, domaine, limites et accord de citation. Les avis ne constituent pas une certification générale.
+- C0/C1 Relais : ouverture documentaire, ressources et échanges thématiques sur GitHub, modération à structurer ; distinguer sources officielles, synthèses, commentaires et expériences. Discussions intégrées et mutualisation restent futures.
+- Auto-recette : le Bridge est sa propre aventure ; éprouver les outils éditoriaux sur nos publications. Diagrammes publics en conception, validation préalable requise. Une esquisse publiée prématurément ne vaut pas validation.
+
+Mandat et catalogue : [A05](../agents/A05-ATELIER-EDITORIAL.md).
+
 15 décembre 2026. Mandat de conception et réalisation, non état de livraison.
 
 ## J0 — priorité immédiate

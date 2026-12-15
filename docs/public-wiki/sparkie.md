@@ -31,3 +31,7 @@ Une explication peut révéler une liaison existante sans la créer. Une attente
 
 ## Direction artistique
 Le premier jalon privilégie la qualité des quatre gestes essentiels : sortie, accrochage, présentation, retour. Silhouette expressive, mains flottantes, anticipation, élan et lumière contrôlée. Pas de simple mascotte statique sur un thème sombre. Les scènes plus riches restent une réserve d'évolution. [Storyboard de recherche](https://github.com/brokenarmsworkshop/baw-journal-bridge/tree/docs/sparkie-transparence-storyboard/docs/ux/sparkie).
+
+## Gardien de l'autonomie
+
+Sparkie est aussi débuggeur arcanique, éclaireur et protecteur. Il inspecte les fils de l'échafaudage réel, recherche des solutions, explique les pactes et les seuils, avertit sans confisquer les décisions. Son grand bouclier symbolise la sécurité et le libre arbitre, non une garantie de protection absolue. Il aide à limiter les concessions et à rendre compte des conséquences. L'aventurier observe et maîtrise les artefacts existants avant d'apprendre à forger les siens ; chaque artefact conserve sa provenance. [Bible artistique](../ux/sparkie/MONDE-DE-SPARKIE.md).

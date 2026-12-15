@@ -1,5 +1,10 @@
 # Roadmap — arbitrage A00 du 15 décembre 2026
 
+## Priorités actives — complément du 15 décembre 2026
+
+Introduction terminée selon le porteur ; qualification complète non vérifiée. J1 en cours avec sas local préalable, Atelier éditorial A05 prioritaire en parallèle et Relais documentaire. Voir [arbitrage détaillé](docs/ROADMAP-BOUCLES-CAPITALISATION.md) et [mandat A05](agents/A05-ATELIER-EDITORIAL.md). Les anciennes priorités contradictoires sont historiques. Diagrammes non validés.
+
+
 **Référence active : [cycles, capitalisation, pactes et ouverture](docs/ROADMAP-BOUCLES-CAPITALISATION.md).** J0 introduction et trois univers (#24), puis validation utilisateur, J1 première boucle, J2 reprise et capitalisation visuelle/informationnelle, J3 audit comparatif et bifurcations, J4 communauté et communication externe différées. Les mesures facultatives nécessitent un consentement éclairé. Ne pas élargir le chantier d'introduction en cours. Les arbitrages historiques ci-dessous sont conservés, mais ne priment plus sur cette feuille de route.
 
 ---

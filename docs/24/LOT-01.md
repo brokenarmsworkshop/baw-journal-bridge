@@ -41,7 +41,7 @@ Gestes.html utilise SVG et requestAnimationFrame, avec arrêt en fin de geste ou
 
 ## Bienvenue et rappel
 
-Ouvrir Rencontre.html#rencontre pour lancer explicitement la visite. Tester les six étapes, puis fermer. Un clic sur l’arche change d’univers. Un maintien de trois secondes ou le bouton Aide rappelle Sparkie. La visite interrompue peut être rejouée tant que la visite reste inachevée dans le panneau et qu’aucun univers n’est enregistré. Seul le choix d’univers persiste après rechargement.
+Ouvrir Rencontre.html#rencontre pour lancer explicitement la visite. Tester les sept étapes, puis fermer. Un clic sur l’arche change d’univers. Un maintien de trois secondes ou le bouton Aide rappelle Sparkie. La visite interrompue peut être rejouée tant que la visite reste inachevée dans le panneau et qu’aucun univers n’est enregistré. Seul le choix d’univers persiste après rechargement.
 
 Au rappel, vérifier la traduction en Aventurier, les détails en Courant et Technique, puis l’accès au bouton de sauvegarde si l’aperçu diffère du choix enregistré. Cette dernière action ne confirme rien automatiquement.
 
@@ -52,3 +52,7 @@ La roue dentée donne accès au sélecteur d’univers existant. Vérifier le ge
 « Bridge » ouvrirait le panneau et « Sparkie » rappellerait le guide dans le contexte courant. Conserver les commandes tactiles et clavier. Avant toute expérimentation, qualifier les limites de Firefox sur l’ouverture du panneau par la voix, le consentement, le traitement local, l’indication d’écoute et l’arrêt immédiat. Cette simulation ne demande aucun accès au micro.
 
 Mise à jour à privilégier avec la version mobile. Prévoir une synthèse vocale expressive des dialogues de Sparkie, synchronisée avec les gestes et fondée sur le même texte que la bulle. Laisser le texte visible et permettre de couper ou répéter la réplique. La lecture doit fonctionner indépendamment de l’autorisation du micro et des mots d’appel.
+
+## Repères de la visite animée
+
+Aux étapes 3 à 5, Sparkie se pose sur le cadre du dialogue, pointe la roue dentée depuis l’arche puis rejoint les trois choix. Le contour pulse deux fois. Sélectionner une carte ou continuer avec l’aperçu courant (Aventurier par défaut). Sparkie plonge dans l’icône, puis laisse la place aux explications. Le saut ne sauvegarde rien. Le mouvement réduit conserve les repères fixes et les commandes.

@@ -14,7 +14,7 @@ with sync_playwright() as pw:
   p.click('#review')
   assert p.is_visible('#replay') and 'traduction' in p.inner_text('#next')
   p.click('#replay')
-  for target in ['cycle','choices','settings','hint','keep']:
+  for target in ['cycle','welcome','settings','choices','hint','keep']:
    p.click('#next')
    assert p.locator('.tourTarget').get_attribute('id')==target
    assert p.evaluate('document.documentElement.scrollWidth<=320')

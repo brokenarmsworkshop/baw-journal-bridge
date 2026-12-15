@@ -187,10 +187,15 @@ header{gap:8px}
 #welcome{border-color:var(--active);box-shadow:0 0 16px color-mix(in srgb,var(--active) 17%,transparent)}
 #speech{border-inline-start:3px solid var(--active);padding:9px 12px;background:color-mix(in srgb,var(--active) 8%,transparent);margin:10px 0}
 #reminder{font-size:14px;margin:10px 0}
+#welcome,#choices{position:relative}
+#welcome:has(>#actor) .hello{padding-right:65px}
+#choices:has(>#actor){margin-top:62px}
+#welcome>#actor,#choices>#actor{left:auto;right:0;top:-35px;transform-origin:98px 39px}
+#choices>#actor{top:-58px}
 .tourTarget{outline:2px solid var(--active);outline-offset:3px;border-radius:var(--radius)}
 @media(prefers-reduced-motion:no-preference){
- .tourTarget{animation:invite 1.2s ease-out}
- @keyframes invite{40%{box-shadow:0 0 20px color-mix(in srgb,var(--active) 50%,transparent)}}
+ .tourTarget{animation:invite 1.4s ease-in-out 2}
+ @keyframes invite{48%{outline-color:#65e8ff;box-shadow:0 0 24px color-mix(in srgb,var(--active) 50%,transparent)}}
 }
 .actions button{font-size:14px;min-height:44px}
 #next{color:var(--ink);background:var(--active);font-weight:bold}
@@ -588,8 +593,9 @@ function explain(){
  const cards=[
   ['Bienvenue dans le Bridge !','Moi, c’est Sparkie. Je te fais visiter ? Tu peux aussi choisir un univers directement.','Faire le tour',null],
   ['L’icône du Bridge','Tu vois l’arche en haut ? Un clic bref change d’univers. Essaie, je reste avec toi.','La zone principale','cycle'],
-  ['La zone principale','Ici, tu choisis comment lire le Bridge. Courant va à l’essentiel, Aventurier parle en runes et Technique précise les commandes. Tu peux changer sans perdre tes outils.','Les paramètres','choices'],
-  ['La roue dentée','Tu peux changer d’univers à tout moment. Ouvre les paramètres avec la roue dentée en haut du Bridge, puis choisis ton univers.','Voir les détails','settings'],
+  ['La zone principale','Ici, tu choisis comment lire le Bridge. Courant va à l’essentiel, Aventurier parle en runes et Technique précise les commandes. Tu peux changer sans perdre tes outils.','Les paramètres','welcome'],
+  ['La roue dentée','Tu peux changer d’univers à tout moment. Ouvre les paramètres avec la roue dentée en haut du Bridge, puis choisis ton univers.','Les trois univers','settings'],
+  ['Où est-ce que je saute ?', 'Choisis un univers ci-dessous et je plonge dans son icône. Tu peux aussi continuer avec '+names[mode]+'.','Continuer avec '+names[mode],'choices'],
   ['Un peu plus de sens ?',mode===1?'Touche les runes sous les trois univers pour révéler leur traduction. Touche-les à nouveau pour la masquer.':'Touche le texte sous les trois univers pour déplier son explication. Un second geste la replie.','Mon choix','hint'],
   ['Ton univers',saved===mode?names[mode]+' est déjà enregistré sur cet appareil. Tu peux changer d’avis à tout moment.':'Tu essaies l’univers '+names[mode]+'. Le bouton en bas du panneau garde ce choix sur cet appareil.','Terminer','keep']
  ];
@@ -635,7 +641,58 @@ function resetActor(){
  serial++;
  actor.getAnimations({subtree:true}).forEach(a=>a.cancel());
  actor.classList.remove('out');
+ if(actor.parentNode!==anchor)anchor.append(actor);
+ pendingIntro=null;
  anchor.classList.remove('lit');
+}
+// Même acteur SVG, ancré au cadre pour suivre le défilement sans boucle.
+function dock(host){
+ resetActor();
+ if(motion.matches||document.hidden)return;
+ host.append(actor);
+ actor.classList.add('out');
+ const header=host===anchor, x=header?72:98;
+ if(header)anchor.classList.add('lit');
+ const y=host===welcome?35:39;
+ const edge=host===byId('choices')?55:y;
+ motionFrames('grip',[[0,0,0,0,0],[1,0,0,0,0]],1);
+ motionFrames('flame',[[0,x,y+12,18,0],[.5,x,y-6,-10,1.15],[.78,x,y+2,5,.95],[1,x,y,0]],440);
+ motionFrames('clasp',[[0,x-10,y,0,0],[.55,x-23,edge-5,-15,1],[1,x-22,edge,0]],400);
+ motionFrames('point',[[0,x,y,0,0],[.6,x+20,y,-65,1],[1,x+20,edge,-76]],420);
+ motionFrames('look',[[0,0,0],[1,header?3:-2,header?0:2]],440);
+ curious();
+ if(header)pointBack();
+}
+function jumpToUniverse(){
+ const choices=byId('choices'), icon=buttons[mode].querySelector('img');
+ if(actor.parentNode!==choices)dock(choices);
+ if(motion.matches||document.hidden)return;
+ const ticket=serial;
+ const base=actor.getBoundingClientRect(), box=icon.getBoundingClientRect();
+ const x=box.left+box.width/2-base.left,y=box.top+box.height/2-base.top;
+ const from=98,mid=(from+x)/2,ms=780;
+ const flight=motionFrames('flame',[[0,from,39],[.14,from,46,8,1.18,.7],[.37,from-24,8,-20,.9,1.12],[.6,mid,22,-42],[.86,x+22,y*.63,-80,.8],[1,x,y,-132,0]],ms);
+ for(const [id,side] of [['point',1],['clasp',-1]]){
+  motionFrames(id,[[0,from+side*21,55,-75],[.17,from+side*21,55,-75],[.38,from-24+side*29,23,-60],[.65,mid+side*22,48,-90],[1,x,y,0,0]],ms);
+ }
+ motionFrames('look',[[0,-2,2],[1,-3,3]],ms);
+ icon.animate({boxShadow:['0 0 0 transparent','0 0 22px 6px #49dfff','0 0 0 transparent'],transform:['scale(1)','scale(1.14)','scale(1)']},{delay:ms-100,duration:540});
+ flight.finished.then(()=>{if(ticket===serial)resetActor()},()=>{});
+}
+function tourStep(n){
+ stage=n;
+ explain();
+ if(stage===2)dock(welcome);
+ else if(stage===3)dock(anchor);
+ else if(stage===4)dock(byId('choices'));
+ else if(stage===5)jumpToUniverse();
+ else if(stage===6)resetActor();
+ else if(!actor.classList.contains('out'))emerge();
+ else if(!pendingIntro)pointBack();
+ if(stage===1||stage===3)document.querySelector('header').scrollIntoView();
+ else target.scrollIntoView({block:'nearest'});
+ if(stage!==5)byId('next').scrollIntoView({block:'nearest'});
+ else buttons[mode].scrollIntoView({block:'nearest'});
 }
 function motionFrames(id,poses,ms){
  return byId(id).animate(poses.map(([t,x,y,r=0,s=1,h=s])=>({
@@ -953,26 +1010,20 @@ byId('next').onclick=()=>{
   destination.scrollIntoView({block:'center'});
   return;
  }
- if(stage===5){
+ if(stage===6){
   finished=true;
-  dive();highlight(null);welcome.hidden=true;review.textContent='Aide';review.setAttribute('aria-expanded','false');
+  toggleGuide(false,false);
   byId('keep').focus();
- }else{
-  stage++;explain();
-  if(stage===1||stage===3)document.querySelector("header").scrollIntoView();
-  else target.scrollIntoView({block:"nearest"});
-  byId("next").scrollIntoView({block:"nearest"});
-  if(!actor.classList.contains('out'))emerge();
-  else if([1,3,4].includes(stage)&&!pendingIntro)pointBack();
-  else if(stage===2&&!pulling)curious();
- }
+ }else tourStep(stage+1);
 };
 for(const el of [byId('cycle'),...buttons])el.addEventListener('click',()=>{
- if(!welcome.hidden){
-  if(!returning&&stage===0)stage=2;
-  if(returning&&actor.classList.contains('out'))dive();
-  explain();
+ if(welcome.hidden)return;
+ if(!returning&&stage<5&&el!==byId('cycle')){
+  tourStep(5);
+  return;
  }
+ if(returning&&actor.classList.contains('out'))dive();
+ explain();
 });
 byId('keep').addEventListener('click',()=>{if(!failure)toggleGuide(false,false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleGuide(false,true)});

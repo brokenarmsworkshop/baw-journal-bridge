@@ -96,3 +96,5 @@ Le Bridge est indépendant, sans affiliation à OpenAI, GitHub ni Mozilla. Les r
 ## Un projet ancré en Lozère, ouvert sur le monde
 
 Porté depuis la Lozère (Occitanie), le Bridge explore progressivement les écosystèmes locaux, régionaux, français, européens puis mondiaux. Toute bonne volonté est bienvenue, sans restriction géographique. Nous souhaitons coopérer avec les initiatives existantes et partager nos acquis. Cette démarche est en construction ; aucun partenariat n'est présumé.
+
+[Le Bridge en quatre diagrammes](public-wiki/cartographie-projet.md)

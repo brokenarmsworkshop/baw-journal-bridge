@@ -56,3 +56,9 @@ Mise à jour à privilégier avec la version mobile. Prévoir une synthèse voca
 ## Repères de la visite animée
 
 Aux étapes 3 à 5, Sparkie se pose sur le cadre du dialogue, pointe la roue dentée depuis l’arche puis rejoint les trois choix. Le contour pulse deux fois. Sélectionner une carte ou continuer avec l’aperçu courant (Aventurier par défaut). Sparkie plonge dans l’icône, puis laisse la place aux explications. Le saut ne sauvegarde rien. Le mouvement réduit conserve les repères fixes et les commandes.
+
+### Passage entre cadres et confirmation
+
+La flamme se disperse en 420 ms. Les 32 points de lumière suivent un trajet courbe. Sparkie se reforme entre 1 s et 1,48 s. Vers les choix, la lumière contourne le dialogue par la droite. Un changement d’étape interrompt le passage précédent. Le saut dure 1,04 s.
+
+« Bien noté » confirme l’aperçu courant. La roue dentée permet de changer d’univers et un appui de trois secondes rappelle Sparkie. La confirmation d’enregistrement apparaît seulement après une écriture locale réussie. En mouvement réduit, les messages restent disponibles sans trajet animé.

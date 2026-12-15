@@ -25,6 +25,7 @@ with sync_playwright() as pw:
   p.click('#next')
   assert p.is_visible('#lead-more')
   p.click('#keep')
+  assert all(t in p.inner_text('#status') for t in ['Technique','enregistré','paramètres','3 secondes'])
   p.reload()
   p.click('#review')
   assert not p.is_visible('#replay') and 'configuration' in p.inner_text('#speech')

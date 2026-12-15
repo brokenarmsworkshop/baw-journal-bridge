@@ -596,7 +596,7 @@ function explain(){
   ['La zone principale','Ici, tu choisis comment lire le Bridge. Courant va à l’essentiel, Aventurier parle en runes et Technique précise les commandes. Tu peux changer sans perdre tes outils.','Les paramètres','welcome'],
   ['La roue dentée','Tu peux changer d’univers à tout moment. Ouvre les paramètres avec la roue dentée en haut du Bridge, puis choisis ton univers.','Les trois univers','settings'],
   ['Où est-ce que je saute ?', 'Choisis un univers ci-dessous et je plonge dans son icône. Tu peux aussi continuer avec '+names[mode]+'.','Continuer avec '+names[mode],'choices'],
-  ['Un peu plus de sens ?',mode===1?'Touche les runes sous les trois univers pour révéler leur traduction. Touche-les à nouveau pour la masquer.':'Touche le texte sous les trois univers pour déplier son explication. Un second geste la replie.','Mon choix','hint'],
+  ['Bien noté, '+names[mode]+' !','Tu peux changer d’univers à tout moment avec la roue dentée. '+(mode===1?'Touche les runes sous les trois univers pour les traduire.':'Touche le texte sous les trois univers pour déplier son explication.'),'Mon choix','hint'],
   ['Ton univers',saved===mode?names[mode]+' est déjà enregistré sur cet appareil. Tu peux changer d’avis à tout moment.':'Tu essaies l’univers '+names[mode]+'. Le bouton en bas du panneau garde ce choix sur cet appareil.','Terminer','keep']
  ];
  const helpCard=failure
@@ -631,7 +631,13 @@ function curious(){
 }
 const actor=byId('actor'), anchor=byId('anchor');
 let pendingIntro,serial=0;
+let passage;
+function clearPassage(){
+ passage?.remove();
+ passage=null;
+}
 function resetActor(){
+ clearPassage();
  stopSecret();question.hidden=!motion.matches;
  clearFold();
  pulling=false;
@@ -645,6 +651,57 @@ function resetActor(){
  pendingIntro=null;
  anchor.classList.remove('lit');
 }
+// Le décor de transition ne reçoit ni clics ni focus.
+function dissolve(start){
+ if(!start||motion.matches||document.hidden||!actor.classList.contains('out'))return;
+ const header=actor.parentNode===anchor;
+ const bounds=actor.getBoundingClientRect();
+ const x=bounds.left+(header?72:98), y=bounds.top+(actor.parentNode===welcome?35:39);
+ const dx=x-start.x,dy=y-start.y;
+ const skirt=actor.parentNode===byId('choices');
+ const side=Math.min(innerWidth-10,welcome.getBoundingClientRect().right+9);
+ const layer=document.createElement('div');
+ layer.id='sparkPassage';
+ layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20';
+ document.body.append(layer);
+ passage=layer;
+ layer.dataset.origin=scrollY;
+ // La flamme se disperse au point de départ.
+ const echo=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ echo.setAttribute('viewBox','-30 -30 60 60');
+ echo.style.cssText='position:absolute;width:60px;height:60px;filter:drop-shadow(0 0 6px #46eaff);left:'+(start.x-30)+'px;top:'+(start.y-30)+'px';
+ const shape=byId('flame').cloneNode(true);
+ shape.removeAttribute('id');
+ shape.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+ echo.append(shape);
+ layer.append(echo);
+ echo.animate([{opacity:1,transform:'scale(1)'},{opacity:.84,transform:'scale(1.16) rotate(-12deg)'},{opacity:0,transform:'scale(.1) rotate(48deg)'}],{duration:420,fill:'forwards'});
+ for(let i=0;i<32;i++){
+  const dot=document.createElement('i');
+  const r=i===0?5:i%4===0?2.5:1.5;
+  dot.style.cssText='position:absolute;border-radius:50%;background:'+(i%3?'#acffff':'white')+';box-shadow:0 0 5px #00dfff,0 0 12px 3px #348eff;width:'+2*r+'px;height:'+2*r+'px;left:'+(start.x-r)+'px;top:'+(start.y-r)+'px';
+  layer.append(dot);
+  const frames=Array.from({length:25},(_,j)=>{
+   const u=j/24, spread=Math.sin(Math.PI*u);
+   const arc=spread*(dx>0?-1:1)*Math.min(62,Math.abs(dx)*.24);
+   const radius=i?spread*(6+i%8*2):0;
+   const a=i*2.4+u*7;
+   // Passer au-dessus du dialogue puis longer son bord droit.
+   const px=(skirt?(side-start.x)*(1-(1-u)**10)+(x-side)*u**10:dx*u+arc)+radius*Math.cos(a);
+   const py=(skirt?dy*u**1.65:dy*u-36*spread)+radius*Math.sin(a);
+   return {transform:'translate('+px+'px,'+py+'px)',opacity:Math.min(1,spread*4)*(i?.8:1)};
+  });
+  dot.animate(frames,{duration:890,delay:125+i*10,easing:'ease-in-out'});
+ }
+ for(const a of actor.getAnimations({subtree:true}))a.effect.updateTiming({delay:1000});
+ const arrival=actor.animate([{opacity:0,filter:'blur(8px) brightness(3)'},{opacity:1,filter:'blur(0) drop-shadow(0 0 5px #50eeff)'}],{delay:1000,duration:480,fill:'backwards'});
+ arrival.finished.then(()=>{if(passage===layer)clearPassage()},()=>{});
+}
+window.addEventListener('resize',clearPassage);
+window.addEventListener('scroll',()=>{
+ if(passage)passage.style.transform='translateY('+(Number(passage.dataset.origin)-scrollY)+'px)';
+},{passive:true});
 // Même acteur SVG, ancré au cadre pour suivre le défilement sans boucle.
 function dock(host){
  resetActor();
@@ -665,21 +722,29 @@ function dock(host){
 }
 function jumpToUniverse(){
  const choices=byId('choices'), icon=buttons[mode].querySelector('img');
- if(actor.parentNode!==choices)dock(choices);
+ dock(choices);
  if(motion.matches||document.hidden)return;
  const ticket=serial;
  const base=actor.getBoundingClientRect(), box=icon.getBoundingClientRect();
  const x=box.left+box.width/2-base.left,y=box.top+box.height/2-base.top;
- const from=98,mid=(from+x)/2,ms=780;
+ const from=98,mid=(from+x)/2,ms=1040;
  const flight=motionFrames('flame',[[0,from,39],[.14,from,46,8,1.18,.7],[.37,from-24,8,-20,.9,1.12],[.6,mid,22,-42],[.86,x+22,y*.63,-80,.8],[1,x,y,-132,0]],ms);
  for(const [id,side] of [['point',1],['clasp',-1]]){
   motionFrames(id,[[0,from+side*21,55,-75],[.17,from+side*21,55,-75],[.38,from-24+side*29,23,-60],[.65,mid+side*22,48,-90],[1,x,y,0,0]],ms);
  }
  motionFrames('look',[[0,-2,2],[1,-3,3]],ms);
  icon.animate({boxShadow:['0 0 0 transparent','0 0 22px 6px #49dfff','0 0 0 transparent'],transform:['scale(1)','scale(1.14)','scale(1)']},{delay:ms-100,duration:540});
- flight.finished.then(()=>{if(ticket===serial)resetActor()},()=>{});
+ flight.finished.then(()=>{
+  if(ticket!==serial)return;
+  resetActor();
+  welcome.scrollIntoView({block:'nearest'});
+  byId('speech').animate({opacity:[.55,1]},450);
+ },()=>{});
 }
 function tourStep(n){
+ const old=byId('flame').getBoundingClientRect();
+ const icon=anchor.getBoundingClientRect();
+ const start=old.width>6?{x:old.left+old.width/2,y:old.top+old.height/2}:{x:icon.left+22,y:icon.top+22};
  stage=n;
  explain();
  if(stage===2)dock(welcome);
@@ -693,6 +758,8 @@ function tourStep(n){
  else target.scrollIntoView({block:'nearest'});
  if(stage!==5)byId('next').scrollIntoView({block:'nearest'});
  else buttons[mode].scrollIntoView({block:'nearest'});
+ if(stage>=2&&stage<=4)dissolve(start);
+ if(stage===5&&motion.matches)welcome.scrollIntoView({block:'nearest'});
 }
 function motionFrames(id,poses,ms){
  return byId(id).animate(poses.map(([t,x,y,r=0,s=1,h=s])=>({
@@ -1025,7 +1092,12 @@ for(const el of [byId('cycle'),...buttons])el.addEventListener('click',()=>{
  if(returning&&actor.classList.contains('out'))dive();
  explain();
 });
-byId('keep').addEventListener('click',()=>{if(!failure)toggleGuide(false,false)});
+byId('keep').addEventListener('click',()=>{
+ if(failure)return;
+ toggleGuide(false,false);
+ byId('status').textContent='Sparkie · Bien noté ! '+names[mode]+' est enregistré sur cet appareil. Tu peux changer d’univers à tout moment dans les paramètres. Pour me rappeler, maintiens l’icône du Bridge enfoncée pendant 3 secondes.';
+ byId('status').scrollIntoView({block:'nearest'});
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleGuide(false,true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetActor()});
 motion.addEventListener('change',resetActor);

@@ -75,3 +75,11 @@ Premier passage de 3 sur 20. Après correction du pluriel « soignants » et de 
 ## Reproduction
 
 Dans docs/24/filters, lancer node coverage.cjs puis node coverage.cjs --inedits. Les formulations sont dans cas.json et inedits.json. Modifier catalogue.json et filters.js puis exécuter python build.py pour réintégrer la version autonome dans Rencontre.html. Depuis la racine, exécuter python tests/recueil24.py et python tests/idee24.py avec Playwright.
+
+## Fin de séance
+
+En bas du panneau, Sparkie propose « Voir mon bilan de séance ». La durée écoulée commence à l’ouverture du panneau ou à la dernière remise à zéro. Le temps visible exclut la page masquée et le bilan ouvert. Il inclut les pauses, sans prétendre mesurer l’attention. Le parcours indique le premier passage par type d’action.
+
+Les livrables comptent les fiches distinctes enregistrées pendant la séance et leurs composants dans leur dernière version sauvegardée. Les consultations ne valent pas validation. Les avis copiés et les textes des idées sont exclus du bilan téléchargeable. Aucun historique de bilans n’est enregistré automatiquement. Télécharger le fichier texte avant de fermer ou de terminer si on souhaite le conserver.
+
+Terminer relance les compteurs sans effacer le recueil ni enregistrer les brouillons. Un brouillon reste ouvert et sera perdu à la fermeture de la page si on ne le sauvegarde pas. Test automatisé via python tests/seance24.py.

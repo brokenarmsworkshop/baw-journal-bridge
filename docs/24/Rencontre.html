@@ -79,6 +79,22 @@ p,li{color:var(--muted);margin:10px 0 20px}
 #ideaPanel textarea,#ideaPanel input{display:block;box-sizing:border-box;width:100%;font:inherit;font-size:16px;background:var(--panel);color:inherit;border:1px solid var(--muted);border-radius:var(--radius);padding:12px;resize:vertical}
 #ideaPanel textarea{min-height:130px}
 #ideaPanel [hidden],#begin[hidden],#ideaPanel[hidden]{display:none}
+#sessionOffer{margin:22px 0 0;padding:16px 0;border-top:1px solid var(--line);text-align:left}
+#sessionOffer p{margin:3px 0 10px}
+#sessionOffer button,#report button{justify-content:center;min-height:44px;width:100%;margin-top:8px;white-space:normal}
+#report{background:var(--panel);color:inherit;border:1px solid var(--active);border-radius:var(--radius);width:min(92vw,510px);max-height:88dvh;box-sizing:border-box;padding:clamp(14px,4vw,25px);overflow:auto;text-align:left}
+#report::backdrop{background:#031227ba}
+#report h2{margin:5px 0 12px}
+#report h3{font-size:16px;margin:18px 0 4px;color:var(--active)}
+#report p{margin:6px 0}
+#report ul{padding-left:20px;margin:4px 0}
+#report li{margin:5px 0}
+#report .clock{display:flex;gap:12px;flex-wrap:wrap}
+#report .clock div{flex:1;min-width:100px;border:1px solid var(--line);border-radius:var(--radius);padding:10px}
+#report .clock strong{display:block;font-size:21px;color:var(--active)}
+#report .note{font-size:13px;color:var(--muted)}
+#report #pending{border-left:3px solid var(--active);padding-left:10px;font-weight:bold}
+#report #resumeSession{background:var(--active);color:var(--ink);font-weight:bold}
 #ideaNote,#draftState{font-size:14px}
 #ideaPanel button{margin-top:10px}
 details{border-top:1px solid var(--line);padding-top:12px}
@@ -485,9 +501,40 @@ header{gap:8px}
 <p id="draftState" role="status"></p>
 </section>
 <details><summary>Activité locale</summary><p>Actions du panneau depuis son ouverture. Aucun contenu saisi.</p><ol></ol></details>
+<section id="sessionOffer">
+<small>SPARKIE　·　FIN DE SÉANCE</small>
+<p>On s’arrête ici ? Je peux te montrer le chemin parcouru et ce que tu as gardé.</p>
+<button id="showReport" aria-haspopup="dialog">Voir mon bilan de séance</button>
+</section>
+<dialog id="report" aria-labelledby="reportTitle">
+<div id="reportBody"></div>
+<button id="resumeSession">Continuer ma séance</button>
+<button id="exportSession">Télécharger le bilan (.txt)</button>
+<button id="finishSession">Terminer la séance</button>
+</dialog>
 </article></main><div role="tooltip" id="tip" hidden></div>
 <script>'use strict';
 const byId = id => document.getElementById(id);
+const report=byId('report');
+const sessionClock=()=>performance.now();
+function freshSession(){
+ const now=sessionClock();
+ return {start:now,date:new Date(),visible:0,since:document.hidden?null:now,events:new Map(),saved:new Map(),topics:new Set(),words:new Set()};
+}
+let session=freshSession();
+function markStep(label){
+ if(!session.events.has(label))session.events.set(label,sessionClock()-session.start);
+}
+function pauseTime(){
+ if(session.since!==null)session.visible+=sessionClock()-session.since;
+ session.since=null;
+}
+function resumeTime(){
+ if(!document.hidden&&!report.open&&session.since===null)session.since=sessionClock();
+}
+document.addEventListener('visibilitychange',()=>document.hidden?pauseTime():resumeTime());
+window.addEventListener('pagehide',pauseTime);
+window.addEventListener('pageshow',resumeTime);
 const names = ['Courant', 'Aventurier', 'Technique'];
 const icons = ['data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgOTYgOTYiPgo8ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJza3kiPjxzdG9wIHN0b3AtY29sb3I9IiMwNjQ3ODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMzEzMmIiLz48L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImFyYyI+PHN0b3Agc3RvcC1jb2xvcj0iIzE2OWNmZiIvPjxzdG9wIG9mZnNldD0iLjI1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2VkZmZmZiIvPjxzdG9wIG9mZnNldD0iLjc1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTY5Y2ZmIi8+PC9saW5lYXJHcmFkaWVudD4KPGZpbHRlciBpZD0ibGlnaHQiIHg9Ii00MCUiIHk9Ii0xMDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIzMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzLjIiLz48L2ZpbHRlcj4KPHBhdGggaWQ9ImJyaWRnZSIgZD0iTTkgNDkgUTI1IDMyIDQ4IDMyIFE3MSAzMiA4NyA0OSBRNzggNTQgNzQgNjMgTDcxIDYyIEM2OCAzMyAyOCAzMyAyNSA2MiBMMjIgNjMgUTE4IDU0IDkgNDlaIi8+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByeD0iMTQiIGZpbGw9IiNmZmYiLz4KPHVzZSBocmVmPSIjYnJpZGdlIiBmaWxsPSIjMDAwIi8+Cjwvc3ZnPgo=', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgOTYgOTYiPgo8ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJza3kiPjxzdG9wIHN0b3AtY29sb3I9IiMwNjQ3ODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMzEzMmIiLz48L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImFyYyI+PHN0b3Agc3RvcC1jb2xvcj0iIzE2OWNmZiIvPjxzdG9wIG9mZnNldD0iLjI1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2VkZmZmZiIvPjxzdG9wIG9mZnNldD0iLjc1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTY5Y2ZmIi8+PC9saW5lYXJHcmFkaWVudD4KPGZpbHRlciBpZD0ibGlnaHQiIHg9Ii00MCUiIHk9Ii0xMDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIzMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzLjIiLz48L2ZpbHRlcj4KPHBhdGggaWQ9ImJyaWRnZSIgZD0iTTkgNDkgUTI1IDMyIDQ4IDMyIFE3MSAzMiA4NyA0OSBRNzggNTQgNzQgNjMgTDcxIDYyIEM2OCAzMyAyOCAzMyAyNSA2MiBMMjIgNjMgUTE4IDU0IDkgNDlaIi8+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByeD0iMTQiIGZpbGw9InVybCgjc2t5KSIvPgo8dXNlIGhyZWY9IiNicmlkZ2UiIGZpbGw9IiMwMGRmZmYiIGZpbHRlcj0idXJsKCNsaWdodCkiLz48dXNlIGhyZWY9IiNicmlkZ2UiIGZpbGw9InVybCgjYXJjKSIvPgo8L3N2Zz4K', 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiB2aWV3Qm94PSIwIDAgOTYgOTYiPgo8ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJza3kiPjxzdG9wIHN0b3AtY29sb3I9IiMwNjQ3ODUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMzEzMmIiLz48L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImFyYyI+PHN0b3Agc3RvcC1jb2xvcj0iIzE2OWNmZiIvPjxzdG9wIG9mZnNldD0iLjI1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2VkZmZmZiIvPjxzdG9wIG9mZnNldD0iLjc1IiBzdG9wLWNvbG9yPSIjNTRlZmZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTY5Y2ZmIi8+PC9saW5lYXJHcmFkaWVudD4KPGZpbHRlciBpZD0ibGlnaHQiIHg9Ii00MCUiIHk9Ii0xMDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIzMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzLjIiLz48L2ZpbHRlcj4KPHBhdGggaWQ9ImJyaWRnZSIgZD0iTTkgNDkgUTI1IDMyIDQ4IDMyIFE3MSAzMiA4NyA0OSBRNzggNTQgNzQgNjMgTDcxIDYyIEM2OCAzMyAyOCAzMyAyNSA2MiBMMjIgNjMgUTE4IDU0IDkgNDlaIi8+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByeD0iMTQiIGZpbGw9IiMwMDAiLz4KPHVzZSBocmVmPSIjYnJpZGdlIiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo='];
 const descriptions = ['Des explications pas à pas', 'Un paysage de lumière', 'Des commandes et un journal'];
@@ -616,7 +663,7 @@ byId('cycle').onclick = () => select((mode+1)%3);
 byId('keep').onclick = () => {
   try {
     localStorage.setItem('bridge.preferences', JSON.stringify({mode}));
-    saved = mode;
+    saved = mode;markStep('Univers enregistré');
     failure = false;
     log('Univers enregistré');
   } catch {
@@ -1339,7 +1386,7 @@ function choose(label,relation='yes'){
   item={label,id:row?.[0]||'custom'+label,axis:row?.[2]||'Mes mots',relation};
   picks.push(item);
  }else item.relation=relation;
- selected=label;manual=dirty=true;drawScope();refreshDraft();
+ selected=label;markStep('Mots du projet classés');manual=dirty=true;drawScope();refreshDraft();
 }
 function edit(label){
  selected=label;drawScope();
@@ -1371,6 +1418,7 @@ function renderTopics(){
  }
 }
 function recordTopic(name,level){
+ session.topics.add(name);markStep('Ressource consultée');
  readTopics[name]=Math.max(readTopics[name]||0,level);renderTopics();
  try{localStorage.setItem(readKey,JSON.stringify(readTopics))}catch{byId('progressTopics').textContent+=' · session uniquement'}
 }
@@ -1431,6 +1479,7 @@ byId('blind').onclick=()=>{
  const options=sources.filter(n=>byId('answer'+n).value.trim());
  if(options.length<2){byId('compareState').textContent='Ajoute au moins deux réponses.';return}
  byId('compareState').textContent='Quel avis respecte le mieux tes priorités et tes exclusions ? Vérifie les faits avant de choisir.';
+ markStep('Avis comparés');
  inputs.hidden=true;byId('blind').textContent='Modifier les réponses';
  for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}
  options.forEach((name,i)=>{
@@ -1452,6 +1501,7 @@ byId('continueAdvice').onclick=()=>{
  byId('beforeShare').hidden=true;
  byId('reviewed').checked=false;byId('copyAdvice').disabled=true;
  input.value=lines.join('\n');input.defaultValue=input.value;
+ markStep('Question préparée pour un avis');
  byId('advicePreview').hidden=false;byId('copyState').textContent='';input.focus();
 };
 byId('copyAdvice').onclick=async()=>{
@@ -1511,10 +1561,10 @@ function drawScope(){
    const j=yes.indexOf(selected)+delta;
    const b=chip(moves,delta<0?'↑ Monter':'↓ Descendre',()=>{
     const k=picks.indexOf(item),l=picks.findIndex(t=>t.label===yes[j]);
-    [picks[k],picks[l]]=[picks[l],picks[k]];manual=dirty=true;drawScope();refreshDraft();
+    [picks[k],picks[l]]=[picks[l],picks[k]];markStep('Mots du projet classés');manual=dirty=true;drawScope();refreshDraft();
    });b.disabled=j<0||j>=yes.length;
   }
-  chip(moves,'Retirer',()=>{picks=picks.filter(w=>w!==item);selected='';manual=dirty=true;drawScope();refreshDraft()});
+  chip(moves,'Retirer',()=>{picks=picks.filter(w=>w!==item);selected='';markStep('Mots du projet classés');manual=dirty=true;drawScope();refreshDraft()});
  }
  const portrait=byId('portrait');portrait.replaceChildren();
  for(const [name,list] of [['Cœur du projet',yes.slice(0,3)],['Autres critères',yes.slice(3)],['Conditions',picks.filter(w=>w.relation==='but').map(w=>w.label)],['Alternatives ou hypothèses',maybe],['Hors périmètre',no]]){
@@ -1544,6 +1594,7 @@ byId('learn').onclick=()=>{
  try{
   const next=[...new Set([...customWords,w])];
   localStorage.setItem(personalKey,JSON.stringify(next));customWords=next;
+  session.words.add(w);markStep('Dictionnaire personnel enrichi');
   family.value='Mes mots';drawScope();byId('wordMessage').textContent='« '+w+' » ajouté à Mes mots.';
  }catch{byId('wordMessage').textContent='Stockage indisponible.'}
 };
@@ -1553,6 +1604,7 @@ for(const box of document.querySelectorAll('[data-zone]')){
 }
 byId('summaryButton').onclick=()=>{
  const box=byId('portrait');box.hidden=!box.hidden;
+ if(!box.hidden&&picks.length)markStep('Portrait relu');
  byId('summaryButton').setAttribute('aria-expanded',!box.hidden);
 };
 
@@ -1577,8 +1629,11 @@ byId('storeIdea').onclick=()=>{
   const next=[record,...(Array.isArray(disk)?disk:records).filter(r=>r.id!==id)];
   localStorage.setItem(bookKey,JSON.stringify(next));
   records=next;
+  session.saved.set(id,{attempt:!!record.attempt.trim(),lesson:!!record.lesson.trim(),portrait:!!record.picks.length});
+  markStep('Fiche enregistrée dans le recueil');
   // La v1 reste lisible pour la migration. Ne jamais écraser une ancienne idée.
   draftId=id;listIdeas();
+  byId('sessionOffer').querySelector('p').textContent='Ton idée est enregistrée. On fait le point sur ta séance ?';
   dirty=false;refreshDraft();draftState.scrollIntoView({block:"nearest"});
  }catch{draftState.textContent='Enregistrement impossible. Garde ce panneau ouvert pour conserver ton texte.'}
 };
@@ -1669,9 +1724,69 @@ try{
 }catch{}
 loadIdea(records[0]);
 if(draftId)byId('directIdea').textContent='Reprendre mon idée';
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleGuide(false,true)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!report.open)toggleGuide(false,true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetActor()});
 motion.addEventListener('change',resetActor);
+// Le bilan ne consigne ni saisies ni réponses de fournisseurs.
+for(const [field,label] of [[ideaText,'Idée travaillée'],[ideaTitle,'Titre modifié'],[attempt,'Essai décrit'],[lesson,'Acquis formulé']]){
+ field.addEventListener('input',()=>{if(field.value.trim())markStep(label)});
+}
+function duration(ms){
+ const sec=Math.floor(ms/1000);
+ return Math.floor(sec/60)+' min '+String(sec%60).padStart(2,'0')+' s';
+}
+let snapshot='';
+function showSession(){
+ pauseTime();
+ const host=byId('reportBody');
+ host.replaceChildren();
+ const lines=[];
+ function line(tag,txt,parent=host){
+  const node=document.createElement(tag);node.textContent=txt;parent.append(node);
+  lines.push((tag==='li'?'• ':'')+txt);return node;
+ }
+ line('small','BRIDGE · '+session.date.toLocaleString('fr-FR'));
+ line('h2','Ton bilan de séance').id='reportTitle';
+ const clocks=document.createElement('div');clocks.className='clock';host.append(clocks);
+ for(const [name,value] of [['Durée écoulée',sessionClock()-session.start],['Panneau visible',session.visible]]){
+  const cell=line('div',name,clocks);line('strong',duration(value),cell);
+ }
+ line('p','Le temps visible exclut les onglets masqués et la lecture du bilan. Il inclut les pauses devant le panneau.').className='note';
+ line('h3','Ton parcours · travail effectué');
+ const trace=document.createElement('ul');host.append(trace);
+ for(const [label,ms] of session.events)line('li',duration(ms)+' · '+label,trace);
+ if(!session.events.size)line('p','Aucune étape de travail relevée.');
+ else line('p','Premier passage par chaque étape, même si tu as ensuite modifié ton travail.').className='note';
+ const savedRows=[...session.saved.values()];
+ line('h3','Livrables enregistrés');
+ if(savedRows.length){
+  const counts=[['Fiches d’idée',savedRows.length],['Portraits avec mots-clés',savedRows.filter(r=>r.portrait).length],['Essais décrits',savedRows.filter(r=>r.attempt).length]];
+  for(const [name,n] of counts)line('p',name+' · '+n);
+ }else line('p','Aucune fiche enregistrée pendant cette séance.');
+ line('h3','Ce que tu as capitalisé');
+ line('p','Acquis conservés · '+savedRows.filter(r=>r.lesson).length);
+ line('p','Mots enregistrés dans ton dictionnaire · '+session.words.size);
+ line('p','Sujets consultés · '+(Array.from(session.topics).join(', ')||'aucun'));
+ line('p','Chaque fiche compte une fois, dans sa dernière version enregistrée pendant cette séance. Une lecture ne valide aucune compétence.').className='note';
+ if(dirty)line('p','Il reste un brouillon non enregistré. Reviens à ton idée pour le conserver avant de fermer.').id='pending';
+ snapshot=lines.join('\n');
+ line('p','Le bilan ne contient pas tes textes. Terminer remet les compteurs à zéro et laisse le recueil intact.').className='note';
+ byId('finishSession').textContent=dirty?'Terminer en gardant le brouillon ouvert':'Terminer la séance';
+ report.showModal();report.scrollTop=0;
+}
+byId('showReport').onclick=showSession;
+report.addEventListener('close',()=>{resumeTime();checkView()});
+byId('resumeSession').onclick=()=>report.close();
+byId('finishSession').onclick=()=>{
+ report.close();session=freshSession();snapshot='';
+ byId('sessionOffer').querySelector('p').textContent=dirty?'Séance terminée. Ton brouillon est toujours ouvert et reste à enregistrer.':'Séance terminée. Ton recueil reste disponible. On repart sur une nouvelle séance ?';
+};
+byId('exportSession').onclick=()=>{
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([snapshot+'\n'],{type:'text/plain;charset=utf-8'}));
+ link.download='Bridge-bilan-'+session.date.toISOString().slice(0,10)+'.txt';
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
 // Cinq secondes continues hors champ. Aucun suivi permanent par trame.
 let awayTimer,landing;
 function cancelReturn(){
@@ -1679,7 +1794,7 @@ function cancelReturn(){
  awayTimer=null;
 }
 function outside(){
- if(document.hidden||motion.matches||welcome.hidden||witness||stage>=5||!actor.classList.contains('out'))return false;
+ if(report.open||document.hidden||motion.matches||welcome.hidden||witness||stage>=5||!actor.classList.contains('out'))return false;
  const r=byId('flame').getBoundingClientRect();
  return r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth;
 }

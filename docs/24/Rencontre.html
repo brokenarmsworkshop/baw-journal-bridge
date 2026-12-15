@@ -230,7 +230,12 @@ header{gap:8px}
 </g>
 <g fill="url(#gloves)" stroke="#167cbd" stroke-width=".65">
  <g id="grip"><g id="paw"><path d="M-6 2Q-8 -3 -5 -5Q-4 -6 -2 -5Q0 -7 2 -5Q6 -6 6 -1L7 3Q4 8 -2 6Z"/><path d="M-5 -4Q-9 -4 -7 1Q-6 4 -4 2Q-2 6 0 3Q3 5 3 0L3 -3M-4 2L-5 -2M0 3L-1 -3" stroke-linecap="round"/></g>
- </g><g id="clasp"><use href="#paw"/></g><g id="point"><path d="M6 -3Q9 0 6 4Q4 7 -2 6Q-5 5 -4 1L-12 1C-16 1 -16 -3 -12 -3H-4Q-7 -7 -4 -8L1 -5Z"/><path fill="none" d="M-4 1Q-2 -1 1 1M-4 4Q-2 2 0 4"/></g>
+ </g><g id="clasp"><use href="#paw"/></g><g id="point"><g id="indexPose"><path d="M6 -3Q9 0 6 4Q4 7 -2 6Q-5 5 -4 1L-12 1C-16 1 -16 -3 -12 -3H-4Q-7 -7 -4 -8L1 -5Z"/><path fill="none" d="M-4 1Q-2 -1 1 1M-4 4Q-2 2 0 4"/></g>
+ <g id="palmPose" opacity="0" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M7 -3 Q9 1 6 5 Q4 7 -1 7 L-9 8 Q-12 8 -11 5 Q-11 4 -9 4 L-5 3.2 L-12 3.1 C-15 3 -15 -.6 -12 -.8 L-5 -1 L-11 -2.4 C-14 -3 -13 -6.5 -10 -6 L-1 -4.5 L-3 -8 C-4 -11 -1 -12 1 -10 L5 -6 Q7 -5 7 -3Z"/>
+  <path d="M-1 -4Q2 -3 2 0M-5 3.2L-3 3M-5 -1L-3 -.8" fill="none" stroke="#429ec9"/>
+  <path d="M-10 -4.6L-5 -3.7M-12 .6H-8" fill="none" stroke="white"/>
+ </g></g>
 </g></svg></div>
 
 <div><strong>Journal Bridge</strong><small id="mode"></small></div>
@@ -657,7 +662,12 @@ function sweep(index=0){
  const fly=(id,start,end,poses)=>motionFrames(id,[[0,...start],...poses.map(relative),[1,...end]],ms);
  fly('flame',[72,39,-6],[72,39,-6],[[.08,72,39-y,-12],[.16,46,74-y,14],[.27,26,-59,-15],[.36,44,-26,14],[.49,49,-25,19],[.59,39,-24,-10],[.7,48,-23,-7],[.79,42,-30,10],[.9,19,80-y,-20]]);
  fly('clasp',[43,37,50],[43,37,50],[[.07,63,38-y,30],[.13,52,54-y,0],[.3,14,-30,0],[.39,4,2,0],[.46,22,17,25],[.69,22,17,25],[.75,4,1,0],[.81,15,-18,0],[.93,41,53-y,18]]);
- fly('point',[99,47,-44],[99,47,-44],[[.04,81,39-y,-48],[.08,93,51-y,-24],[.12,78,43-y,-32],[.17,96,60-y,-25],[.33,105,-19,-25],[.41,104,-4,-27],[.55,32,8,2],[.6,69,-4,-14],[.69,32,9,4],[.8,73,-15,-30],[.92,78,68-y,-53]]);
+ // Ouvrir la main avant l'époussetage et la refermer après les deux passes.
+ const offsets=[0,.015,.045,.81,.86,1];
+ for(const [pose,opacity] of [['indexPose',[1,1,0,0,1,1]],['palmPose',[0,0,1,1,0,0]]]){
+  byId(pose).animate({offset:offsets,opacity},{duration:ms,fill:'both'});
+ }
+ fly('point',[99,47,-44],[99,47,-44],[[.04,81,39-y,-48],[.08,93,51-y,-24],[.12,78,43-y,-32],[.17,96,60-y,-25],[.33,105,-19,-25,1.08],[.41,104,-4,-27,1.15],[.5,59,5,-12,1.15],[.55,36,9,3,1.08],[.6,69,-4,-19,1.14],[.69,36,10,5,1.08],[.8,73,-15,-30],[.92,78,68-y,-53]]);
  motionFrames('look',[[0,0,0],[.12,2,3],[.37,0,3],[.54,-3,3],[.6,3,2],[.7,-3,2],[.8,3,-2],[1,0,0]],ms);
  expression([[0,1,1],[.1,.42,.7,14],[.21,1,1],[.44,.78,1],[.58,.48,.86,13],[.73,1,1],[.77,.04,.04],[.82,1,1],[1,1,1]],ms);
  motionFrames('curl',[[0,0,0,0,0],[.38,0,0,0,0],[.46,0,0,0,1],[.7,0,0,0,1],[.76,0,0,0,0],[1,0,0,0,0]],ms);
@@ -669,12 +679,23 @@ function sweep(index=0){
  }
  pendingIntro=setTimeout(()=>{clearFold();finishEntrance()},ms);
 }
+function hello(){
+ const ms=1170;
+ const offsets=[0,.09,.16,.79,.92,1];
+ for(const [pose,opacity] of [['indexPose',[1,1,0,0,1,1]],['palmPose',[0,0,1,1,0,0]]]){
+  byId(pose).animate({offset:offsets,opacity},{duration:ms,fill:'both'});
+ }
+ motionFrames('point',[[0,99,47,-44],[.08,98,48,-10,.72],[.22,100,30,70,1.08],[.36,103,31,112,1.08],[.50,97,30,66,1.08],[.64,104,30,113,1.08],[.76,101,31,85],[.88,99,43,12,.72],[1,99,47,-44]],ms);
+ motionFrames('flame',[[0,72,39,-6],[.26,72,35,6],[.53,71,39,-8],[.74,72,36,4],[1,72,39,-6]],ms);
+ motionFrames('look',[[0,0,0],[.18,2,-1],[.37,0,0],[1,0,0]],ms);
+ expression([[0,1,1],[.35,1.1,1.1],[.46,.06,.06],[.55,1,1],[1,1,1]],ms);
+ pendingIntro=setTimeout(()=>{pendingIntro=null;pointBack()},ms);
+}
 function finishEntrance(){
  successes++;
  question.hidden=false;
  pulling=false;
- pendingIntro=null;
- pointBack();
+ hello();
 }
 for(const type of ['resize','scroll'])window.addEventListener(type,()=>{
  if(!folded.hidden)resetActor();
@@ -691,6 +712,9 @@ function mime(cues){
   sound.append(el);
   el.animate({opacity:[0,1,1,0],transform:['translateY(4px) scale(.7) rotate(-8deg)','translateY(0) scale(1.13) rotate(4deg)','translateY(-2px) scale(1) rotate(-3deg)','translateY(-7px) scale(.9)'],offset:[0,.18,.7,1]},{duration:ms,delay,fill:'both'});
  }
+}
+function restoreIndex(){
+ for(const id of ['indexPose','palmPose'])byId(id).getAnimations().forEach(a=>a.cancel());
 }
 function stopSecret(){
 
@@ -711,6 +735,7 @@ function secret(){
   return;
  }
  if(!motion.matches && !actor.classList.contains('out'))return;
+ restoreIndex();
  whispering=true;
  clearTimeout(pendingIntro);
  pendingIntro=null;
@@ -782,6 +807,7 @@ function launch(){
  },ms);
 }
 function dive(){
+ restoreIndex();
  stopSecret();question.hidden=!motion.matches;
  if(pulling){resetActor();return}
  clearTimeout(pendingIntro);
@@ -829,7 +855,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleGuide(false,tr
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetActor()});
 motion.addEventListener('change',resetActor);
 toggleGuide(false,false);
-if(saved===null){
+if(['#balayage','#rencontre','#elan'].includes(location.hash)){
+ successes=['#rencontre','#balayage','#elan'].indexOf(location.hash);
+ toggleGuide(true,false);
+}else if(saved===null){
  welcome.hidden=false; review.textContent='Fermer';review.setAttribute('aria-expanded','true');explain();
  pendingIntro=setTimeout(emerge,10000);
 }

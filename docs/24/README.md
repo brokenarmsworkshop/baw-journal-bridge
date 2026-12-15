@@ -29,3 +29,5 @@ Dans [Rencontre](Rencontre.html), laisser Sparkie terminer son entrée. La premi
 3. Il sort d’un seul élan.
 
 La réduction des mouvements laisse la confidence accessible en texte. Les bruitages sont écrits et silencieux.
+
+[Lot 01 · Répertoire et recette](LOT-01.md) · [Planche des douze gestes](Gestes.html) · [Rencontre](Rencontre.html)

@@ -1,13 +1,18 @@
 import anime from 'animejs/lib/anime.es.js';
 import {createNoise2D} from 'simplex-noise';
 
+// Les gestes et les ondes SVG fonctionnent sans cette couche décorative.
+function install(){
+if(location.hash==='#natif')return;
 const noise=createNoise2D();
 const canvas=document.createElement('canvas');
 canvas.setAttribute('aria-hidden','true');
 canvas.style.cssText='position:absolute;left:-32px;top:-17px;width:210px;height:112px;pointer-events:none;z-index:1';
-document.getElementById('anchor').append(canvas);
-const ctx=canvas.getContext('2d');
-if(!ctx)canvas.remove();
+function context(surface){
+ try{return surface.getContext('2d')}catch{return null}
+}
+const ctx=context(canvas);
+if(!ctx)return;
 const dpr=Math.min(devicePixelRatio,2);
 canvas.width=210*dpr; canvas.height=112*dpr;
 ctx?.setTransform(dpr,0,0,dpr,32*dpr,0);
@@ -15,14 +20,44 @@ const colors=['#48faff','#518aff','#b095ff','#fff1ac'];
 const sprites=colors.map(color=>{
  const tile=document.createElement('canvas');
  tile.width=tile.height=64;
- const c=tile.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32);
+ const c=context(tile);
+ if(!c)return null;
+ const g=c.createRadialGradient(32,32,0,32,32,32);
  g.addColorStop(0,'white');g.addColorStop(.13,color);g.addColorStop(.38,color+'65');g.addColorStop(1,color+'00');
  c.fillStyle=g;c.fillRect(0,0,64,64);
  return tile;
 });
+if(sprites.includes(null))return;
+document.getElementById('anchor').append(canvas);
 const dots=[],trail=[];
+let disposed=false,slow=0,samples=0;
+function dispose(){
+ if(disposed)return;
+ disposed=true;
+ clock?.pause();
+ dots.length=trail.length=0;
+ canvas.remove();
+ canvas.width=canvas.height=0;
+ sprites.forEach(tile=>{tile.width=tile.height=0});
+ delete window.sparkFX;
+}
+canvas.addEventListener('contextlost',dispose,{once:true});
+window.addEventListener('pagehide',event=>event.persisted?clear():dispose());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!disposed)clear()});
+function render(ms){
+ if(disposed)return;
+ const start=performance.now();
+ try{frame(ms)}catch{dispose();return}
+ // Fenêtre courte, uniquement sur les appels de dessin réellement effectués.
+ if(performance.now()-start>8)slow++;
+ if(++samples===12){
+  if(slow>=5)dispose();
+  samples=slow=0;
+ }
+}
 let clock,last,phase,beat;
 function clear(){
+ if(disposed)return;
  clock?.pause();
  dots.length=trail.length=0;
  ctx.clearRect(-32,0,210,112);
@@ -125,6 +160,8 @@ function play(kind,chargeTime){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  phase=kind;last=beat=0;
  const time={ms:0},duration=chargeTime || (kind==='home'?1150:3650);
- clock=anime({targets:time,ms:duration,duration,easing:'linear',update(){frame(time.ms)},complete:clear});
+ clock=anime({targets:time,ms:duration,duration,easing:'linear',update(){render(time.ms)},complete:clear});
 }
-if(ctx)window.sparkFX={clear,play};
+window.sparkFX={clear,play};
+}
+install();

@@ -174,13 +174,24 @@ ol{max-height:140px;overflow:auto;padding-left:28px}
  10%{transform:translateY(-.1px)}
 }
 
-#review{margin-left:auto;font-size:13px;padding:7px;min-height:44px}
+#settings{margin-left:auto;justify-content:center;flex:none;width:44px;height:44px;padding:0}
+@media(max-width:565px){header #anchor.lit+div{display:none}}
+#review{font-size:13px;padding:7px;min-height:44px}
 header{gap:8px}
 #welcome{text-align:left;margin:0 0 15px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
 .hello,.actions{display:flex;align-items:center;gap:8px}
 .hello svg{flex:none;filter:drop-shadow(0 0 7px #20c9ff80)}
 .hello strong{font-size:18px}
-.actions{justify-content:space-between}
+.actions{justify-content:space-between;flex-wrap:wrap}
+.actions [hidden],#reminder[hidden]{display:none}
+#welcome{border-color:var(--active);box-shadow:0 0 16px color-mix(in srgb,var(--active) 17%,transparent)}
+#speech{border-inline-start:3px solid var(--active);padding:9px 12px;background:color-mix(in srgb,var(--active) 8%,transparent);margin:10px 0}
+#reminder{font-size:14px;margin:10px 0}
+.tourTarget{outline:2px solid var(--active);outline-offset:3px;border-radius:var(--radius)}
+@media(prefers-reduced-motion:no-preference){
+ .tourTarget{animation:invite 1.2s ease-out}
+ @keyframes invite{40%{box-shadow:0 0 20px color-mix(in srgb,var(--active) 50%,transparent)}}
+}
 .actions button{font-size:14px;min-height:44px}
 #next{color:var(--ink);background:var(--active);font-weight:bold}
 #skip{border:0;color:var(--muted)}
@@ -240,6 +251,8 @@ header{gap:8px}
 </g></svg></div>
 
 <div><strong>Journal Bridge</strong><small id="mode"></small></div>
+<button id="settings" aria-label="Paramètres · Changer d’univers" aria-controls="choices">
+<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.7 2 .9 2.4-1.3 2.7 2.8-1.3 2.3.8 2 2.3.6v3l-2.7.7-.9 1.8 1.1 2-2.8 2.6-2.1-1.3-2 .7-.5 2h-3.5l-.6-2.4-2-.9-2.2 1.1-2.5-2.7 1.2-2.3-.8-2-2.5-.6V10l2.7-.6.9-2-1.2-2.1L6 3l2.2 1.3 1.3-.4Z" transform="translate(1 1) scale(.9)"/><circle cx="12" cy="12" r="3.6"/></svg></button>
 <button id="review" aria-expanded="false" aria-controls="welcome">Rencontre</button></header>
 <div id="sky" aria-hidden="true">
 <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
@@ -303,14 +316,15 @@ header{gap:8px}
 </g>
 </svg></div>
 <article>
-<section hidden id="welcome" aria-label="Première rencontre">
+<section hidden id="welcome" aria-label="Aide de Sparkie">
 <div class="hello">
 
 <div><small id="who"></small><strong id="intro"></strong></div></div>
 <p id="speech" aria-live="polite"></p>
-<p hidden id="secret" role="status"></p>
+<p id="reminder">Besoin d’aide ? À tout moment, maintiens l’icône du Bridge enfoncée pendant <strong>3 secondes</strong> pour me rappeler.</p>
+<p hidden id="secret"  role="status"></p>
 <button id="question" hidden>Comment tu parles sans bouche ?</button>
-<div class="actions"><button id="skip">Passer</button><button id="next"></button></div>
+<div class="actions"><button hidden id="replay">Rejouer l’intro</button><button id="skip">Passer</button><button id="next"></button></div>
 </section>
 <small id="tag"></small><h1 id="heading"></h1>
 <div class="zone">
@@ -425,6 +439,7 @@ for (const id of Object.keys(texts)) {
     expanded[mode].has(id) ? 'Replier cette explication' : id === 'lead' ? 'Afficher ce qui change avec l’univers' : 'Afficher les règles de sauvegarde');
 }
 help(byId('cycle'),() => byId('cycle').getAttribute('aria-label')+' · Maintenir 3 s pour rappeler Sparkie');
+help(byId('settings'),()=> 'Paramètres · Changer d’univers');
 help(byId('heading'),() => 'L’arche en haut permet aussi de changer d’univers.');
 help(byId('mode'),() => 'Le panneau fonctionne sur cet appareil, sans connexion externe.');
 help(byId('keep'),() => 'Mémoriser ce choix sur cet appareil.');
@@ -562,19 +577,37 @@ https://creativecommons.org/licenses/by-sa/4.0/
 -->
 <script>
 const welcome=byId('welcome'), review=byId('review');
-let stage=0;
+let stage=0,returning=false,visited=saved!==null,finished=visited;
+let target=null;
+function highlight(id){
+ target?.classList.remove('tourTarget');
+ target=id?byId(id):null;
+ target?.classList.add('tourTarget');
+}
 function explain(){
  const cards=[
-  ['Bonjour, moi c’est Sparkie.','Je peux te montrer les trois univers. Tu peux aussi en choisir un directement ci-dessous.','Découvrir'],
-  ['À toi d’essayer.', 'Touche l’arche en haut pour changer d’univers. Tu gardes les mêmes informations, les mêmes outils et les mêmes droits.', 'Et ensuite ?'],
-  ['Quel univers te convient ?', ['Courant explique chaque étape en mots simples.', 'Aventurier te laisse déchiffrer les runes en les touchant.', 'Technique affiche les commandes et les événements du panneau.'][mode]+' Essaie les trois, puis confirme ton choix en bas du panneau.', 'Terminer']
+  ['Bienvenue dans le Bridge !','Moi, c’est Sparkie. Je te fais visiter ? Tu peux aussi choisir un univers directement.','Faire le tour',null],
+  ['L’icône du Bridge','Tu vois l’arche en haut ? Un clic bref change d’univers. Essaie, je reste avec toi.','La zone principale','cycle'],
+  ['La zone principale','Ici, tu choisis comment lire le Bridge. Courant va à l’essentiel, Aventurier parle en runes et Technique précise les commandes. Tu peux changer sans perdre tes outils.','Les paramètres','choices'],
+  ['La roue dentée','Tu peux changer d’univers à tout moment. Ouvre les paramètres avec la roue dentée en haut du Bridge, puis choisis ton univers.','Voir les détails','settings'],
+  ['Un peu plus de sens ?',mode===1?'Touche les runes sous les trois univers pour révéler leur traduction. Touche-les à nouveau pour la masquer.':'Touche le texte sous les trois univers pour déplier son explication. Un second geste la replie.','Mon choix','hint'],
+  ['Ton univers',saved===mode?names[mode]+' est déjà enregistré sur cet appareil. Tu peux changer d’avis à tout moment.':'Tu essaies l’univers '+names[mode]+'. Le bouton en bas du panneau garde ce choix sur cet appareil.','Terminer','keep']
  ];
- const [title,body,label]=cards[stage];
- byId('who').textContent='Sparkie · '+(stage+1)+' / 3';
+ const helpCard=failure
+  ? ['Je suis là.','Le navigateur a refusé la sauvegarde. Tu peux continuer avec ce choix temporaire.','Voir mon choix','keep']
+  : saved!==null && saved!==mode
+  ? ['Tu hésites encore ?',names[saved]+' est enregistré. Tu essaies '+names[mode]+'. Tu peux garder ce nouvel univers en bas du panneau.','Voir mon choix','keep']
+  : ['Me revoilà !',mode===1?'Tu veux que je te traduise les runes de la zone principale ?':mode===2?'Je peux afficher les détails de la configuration locale.':'Je peux te montrer ce qui change avec ton univers.',mode===1?'Voir la traduction':'Voir les détails','lead'];
+ const [title,body,label,id]=returning?helpCard:cards[stage];
+ byId('who').textContent=returning?'Sparkie · '+names[mode]:'Sparkie · '+(stage+1)+' / '+cards.length;
  byId('intro').textContent=title;
  byId('speech').textContent=body;
  byId('next').textContent=label;
- byId('skip').hidden=stage===2;
+ byId('reminder').hidden=returning;
+ byId('replay').hidden=!returning||finished||saved!==null;
+ byId('skip').hidden=!returning&&stage===cards.length-1;
+ byId('skip').textContent=returning?'Fermer':'Passer';
+ highlight(id);
 }
 function expression(frames,ms){
  const eyes=byId('look').children;
@@ -624,6 +657,11 @@ function light(ms,delay=0){
 }
 function pointBack(){
  if(!actor.classList.contains('out'))return;
+ if(target===byId('settings')){
+  motionFrames('look',[[0,0,0],[.28,3,-1],[1,3,-1]],650);
+  motionFrames('point',[[0,99,47,-44],[.28,100,51,-105],[.65,128,39,-180],[1,122,39,-180]],650);
+  return;
+ }
  curious();
  motionFrames('look',[[0,0,0],[.16,-3,1],[.68,-3,1],[.84,-1,-1],[1,0,0]],1550);
  motionFrames('point',[[0,99,47,-44],[.19,104,50,-60],[.52,80,61,4],[.8,56,60,28],[1,60,59,25]],760);
@@ -839,12 +877,17 @@ function dive(){
  window.sparkFX?.play('home',back);
  back.finished.then(()=>{if(ticket===serial)resetActor()},()=>{});
 }
-function toggleGuide(open,focus){
+function toggleGuide(open,focus,intro=false){
  welcome.hidden=!open;
- review.textContent=open?'Fermer':'Rejouer';
+ review.textContent=open?'Fermer':'Aide';
  review.setAttribute('aria-expanded',open);
  stage=0;
- if(open){explain();emerge()}else resetActor();
+ if(open){
+  returning=visited&&!intro;
+  visited=true;
+  explain();emerge();
+  welcome.scrollIntoView({block:'nearest'});
+ }else{highlight(null);resetActor()}
  if(focus)(open?byId('next'):buttons[mode]).focus({preventScroll:true});
 }
 // Le clic bref change d’univers. Un maintien interrompu ne change rien.
@@ -891,16 +934,45 @@ window.addEventListener('blur',()=>stopPress());
 document.addEventListener('visibilitychange',()=>stopPress());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')stopPress()});
 
+byId('settings').onclick=()=>{
+ toggleGuide(false,false);
+ buttons[mode].focus({preventScroll:true});
+ byId('choices').scrollIntoView({block:'center'});
+ if(!motion.matches)byId('choices').animate({boxShadow:['none','0 0 18px var(--active)','none']},1100);
+};
 review.onclick=()=>toggleGuide(welcome.hidden,true);
 byId('skip').onclick=()=>toggleGuide(false,true);
+byId('replay').onclick=()=>{successes=0;toggleGuide(true,true,true)};
 byId('next').onclick=()=>{
  if(whispering)stopSecret();
- if(stage===2){dive();welcome.hidden=true;review.textContent='Rejouer';review.setAttribute('aria-expanded','false');buttons[mode].focus({preventScroll:true});}
- else{stage++;explain();if(!actor.classList.contains('out'))emerge();else if(stage===1 && !pendingIntro)pointBack();else if(stage===2 && !pulling)curious()}
+ if(returning){
+  const destination=target;
+  toggleGuide(false,false);
+  if(destination===byId('lead')&&!expanded[mode].has('lead'))destination.click();
+  destination.focus();
+  destination.scrollIntoView({block:'center'});
+  return;
+ }
+ if(stage===5){
+  finished=true;
+  dive();highlight(null);welcome.hidden=true;review.textContent='Aide';review.setAttribute('aria-expanded','false');
+  byId('keep').focus();
+ }else{
+  stage++;explain();
+  if(stage===1||stage===3)document.querySelector("header").scrollIntoView();
+  else target.scrollIntoView({block:"nearest"});
+  byId("next").scrollIntoView({block:"nearest"});
+  if(!actor.classList.contains('out'))emerge();
+  else if([1,3,4].includes(stage)&&!pendingIntro)pointBack();
+  else if(stage===2&&!pulling)curious();
+ }
 };
 for(const el of [byId('cycle'),...buttons])el.addEventListener('click',()=>{
- clearTimeout(pendingIntro);
- if(!welcome.hidden){stage=2;explain();if(actor.classList.contains("out"))dive()}
+ if(!welcome.hidden){
+  if(!returning&&stage===0)stage=2;
+  if(returning&&actor.classList.contains('out'))dive();
+  explain();
+ }
 });
 byId('keep').addEventListener('click',()=>{if(!failure)toggleGuide(false,false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleGuide(false,true)});
@@ -930,7 +1002,7 @@ if(witness){
   }
   if(previous<0){
    group=[];successes=0;
-   toggleGuide(true,false);
+   toggleGuide(true,false,true);
    capture();
    start=0;
   }
@@ -950,9 +1022,9 @@ if(witness){
  motion.addEventListener('change',()=>{previous=-1});
 }else if(['#balayage','#rencontre','#elan'].includes(location.hash)){
  successes=['#rencontre','#balayage','#elan'].indexOf(location.hash);
- window.addEventListener('load',()=>toggleGuide(true,false),{once:true});
+ window.addEventListener('load',()=>toggleGuide(true,false,true),{once:true});
 }else if(saved===null){
- welcome.hidden=false; review.textContent='Fermer';review.setAttribute('aria-expanded','true');explain();
+ visited=true;welcome.hidden=false; review.textContent='Fermer';review.setAttribute('aria-expanded','true');explain();
  pendingIntro=setTimeout(emerge,10000);
 }
 </script>

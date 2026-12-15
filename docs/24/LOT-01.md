@@ -38,3 +38,17 @@ Tester « Pousser » et « Tirer » à 0, 50 et 100 %. L’opacité du corps pas
 ## Technique
 
 Gestes.html utilise SVG et requestAnimationFrame, avec arrêt en fin de geste ou au masquage. Rencontre.html utilise SVG, Web Animations API et Canvas 2D, avec simplex-noise 4.0.3 intégré sous licence MIT. Les deux scènes utilisent les dessins de la rencontre. Les chronologies de la planche sont simplifiées. Ne pas confondre leur validation avec celle d’une extension installée. Les attributions de l’arche figurent dans Rencontre.html.
+
+## Bienvenue et rappel
+
+Ouvrir Rencontre.html#rencontre pour lancer explicitement la visite. Tester les six étapes, puis fermer. Un clic sur l’arche change d’univers. Un maintien de trois secondes ou le bouton Aide rappelle Sparkie. La visite interrompue peut être rejouée tant que la visite reste inachevée dans le panneau et qu’aucun univers n’est enregistré. Seul le choix d’univers persiste après rechargement.
+
+Au rappel, vérifier la traduction en Aventurier, les détails en Courant et Technique, puis l’accès au bouton de sauvegarde si l’aperçu diffère du choix enregistré. Cette dernière action ne confirme rien automatiquement.
+
+La roue dentée donne accès au sélecteur d’univers existant. Vérifier le geste de la main pendant l’étape 4 et le contour visible même avec les mouvements réduits.
+
+### Perspective vocale, hors recette
+
+« Bridge » ouvrirait le panneau et « Sparkie » rappellerait le guide dans le contexte courant. Conserver les commandes tactiles et clavier. Avant toute expérimentation, qualifier les limites de Firefox sur l’ouverture du panneau par la voix, le consentement, le traitement local, l’indication d’écoute et l’arrêt immédiat. Cette simulation ne demande aucun accès au micro.
+
+Mise à jour à privilégier avec la version mobile. Prévoir une synthèse vocale expressive des dialogues de Sparkie, synchronisée avec les gestes et fondée sur le même texte que la bulle. Laisser le texte visible et permettre de couper ou répéter la réplique. La lecture doit fonctionner indépendamment de l’autorisation du micro et des mots d’appel.

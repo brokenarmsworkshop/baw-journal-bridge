@@ -20,3 +20,7 @@ Les documents techniques de recherche restent accessibles dans les branches de c
 ## Des racines locales, une ambition collective
 
 BAW Journal Bridge est porté depuis la Lozère, en Occitanie. Notre exploration des besoins, ressources et réseaux se développera progressivement : Lozère, Occitanie, France, Europe, puis monde. Cette progression n'est pas une restriction géographique : toute personne, communauté ou organisation souhaitant contribuer est bienvenue, où qu'elle se trouve. Nous souhaitons apprendre des initiatives existantes, coopérer et partager nos acquis. Aucun partenariat ni couverture territoriale exhaustive n'est revendiqué à ce stade.
+
+## Coopérer et construire autour du Bridge
+
+[Le Relais des aventuriers](../../community/README.md) · [Architecture de l'écosystème](../../community/ECOSYSTEME.md) · [Charte de coopération](../../community/CHARTE.md)

@@ -17,3 +17,5 @@ Ne publiez ni secrets, données de tiers, adresse personnelle, dossiers confiden
 
 ## English
 This is our first public community contribution space, not a deployed social network. Contributions from anywhere are welcome: documented tools, resources, accessible methods, corrections, translations and anonymized experience reports. Use the issue forms or submit a pull request. Never publish private records, secrets or personal addresses. See the [community charter](CHARTE.md) and [resource template](FICHE-RESSOURCE.md).
+
+[Les quatre diagrammes du projet](../docs/public-wiki/cartographie-projet.md)

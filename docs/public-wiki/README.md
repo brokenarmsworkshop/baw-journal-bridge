@@ -24,3 +24,13 @@ BAW Journal Bridge est porté depuis la Lozère, en Occitanie. Notre exploration
 ## Coopérer et construire autour du Bridge
 
 [Le Relais des aventuriers](../../community/README.md) · [Architecture de l'écosystème](../../community/ECOSYSTEME.md) · [Charte de coopération](../../community/CHARTE.md)
+
+## Où en sommes-nous ? — 15 décembre 2026
+
+| Ce qui est posé | Prochaines étapes | Horizons futurs |
+|---|---|---|
+| Encyclopédie, charte et Relais des aventuriers publics. | J0 puis J1 après validation ; premières fiches de ressources. | Bibliothèque, artefacts, Atlas, pactes et coopération. |
+
+Ces horizons distinguent documentation, réalisation et ambition ; aucun calendrier ferme ni qualification implicite.
+
+[Une pause à la Taverne des Grandes Certitudes](taverne.md) — satire facultative du bavardage algorithmique.

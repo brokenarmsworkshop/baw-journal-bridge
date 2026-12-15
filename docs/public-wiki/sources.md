@@ -22,3 +22,13 @@ Les arches officielles dérivent du travail de Surprizi, Wikimedia Commons, *Map
 
 ## Participer
 Proposer une référence historique précise, une composition graphique originale, un exemple de phrase, une amélioration d'accessibilité ou un scénario de test via les [issues](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues). Distinguer fait attesté, analogie et invention ; joindre provenance et droits. Ne jamais transmettre de données confidentielles. Les contributions volontaires alimentent la recherche, pas une collecte cachée.
+
+## Où en sommes-nous ? — 15 décembre 2026
+
+| Ce qui est posé | Prochaines étapes | Horizons futurs |
+|---|---|---|
+| Références et crédits recensés ; vérification partielle. | Auditer provenance, droits et références prioritaires. | Bibliothèque contributive sourcée et réciprocité. |
+
+Ces horizons distinguent documentation, réalisation et ambition ; aucun calendrier ferme ni qualification implicite.
+
+[Une pause à la Taverne des Grandes Certitudes](taverne.md) — satire facultative du bavardage algorithmique.

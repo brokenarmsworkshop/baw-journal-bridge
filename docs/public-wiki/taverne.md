@@ -176,4 +176,10 @@ Cette scène est volontairement longue et absurde. Nous ferons tout ce qui est r
 
 La complaisance n'est pas le seul écueil : une contradiction artificielle peut aussi tourner à vide. Coopération, critique croisée entre modèles, avocat du diable et contre-expertise peuvent être utiles ponctuellement. Les différences de comportement peuvent provenir de l'entraînement, des instructions, du contexte ou de la formulation ; ne pas supposer une intention de programmation sans preuve. Ni consensus ni désaccord ne prouvent une affirmation. Fixer un objectif, une limite de temps ou de tours, rechercher des objections concrètes et vérifier les résultats. L'utilisateur garde l'arbitrage. L'absurdité assumée conserve sa place.
 
-Clin d'œil culturel : le monologue d'Otis dans *Astérix et Obélix : Mission Cléopâtre* (Alain Chabat, 2002), sans reproduction du monologue.
+### Si vous n'avez pas la réf…
+
+« Vous savez, moi, je ne crois pas qu’il y ait de bonne ou de mauvaise situation… » — Otis, interprété par Édouard Baer, dans *Astérix et Obélix : Mission Cléopâtre*, réalisé par Alain Chabat (2002).
+
+[Retrouver la scène et sa version longue — Europe 2](https://www.europe2.fr/cinema/asterix-obelix-mission-cleopatre-le-monologue-dotis-en-version-longue-video-110887.html) · [Les répliques du film — Première](https://www.premiere.fr/tele/asterix-et-obelix-mission-cleopatre-les-meilleures-repliques-du-film-d-alain-chabat).
+
+Clin d'œil à la digression comique, non critique de l'œuvre ni reproduction intégrale du monologue.

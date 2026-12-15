@@ -1,4 +1,4 @@
-<h1><img src="docs/assets/sparkie-blue.png" width="48" height="48" alt=""> BAW Journal Bridge</h1>
+<h1><img src="docs/assets/bridge-arche-bleue.svg" width="48" height="48" alt="Bridge arch"> BAW Journal Bridge</h1>
 
 **From idea to project. From project to autonomy.**
 
@@ -41,7 +41,17 @@ The public encyclopedia is initially in French. It documents the vision and curr
 
 The Bridge aims to help people clarify ideas, choose suitable methods and tools, experiment, decide and retain reusable knowledge. Coordinating AI conversations and keeping a Git journal are its initial technical capabilities, not its entire purpose.
 
-Sparkie, the luminous project companion, helps people discover and reflect. Its facets can support welcoming, direction, choice, action and technical learning. Further critical and trust-related facets are proposed, not delivered features.
+## Meet Sparkie, the companion
+
+<img src="docs/assets/sparkie-blue.png" width="96" alt="Sparkie, the luminous companion">
+
+Sparkie is the guardian of the journey, a weaver and arcane debugger. He helps explore alternatives, understand tools and risks, and retain knowledge. He protects freedom of choice rather than deciding for the adventurer. Informed decisions, their limits and consequences remain visible. These are design commitments, not claims of currently implemented capabilities.
+
+## Building the ecosystem
+
+The Bridge connects people to existing resources rather than rebuilding everything. We aim to develop a library of knowledge, an inventory of reusable artefacts with creator attribution, an atlas of territorial networks, infrastructure transparency through the Aqueduct, and voluntary cooperation. Value can be social, cultural, artistic, environmental, educational or economic. Reuse before invention, informed spending, accessibility and reciprocity toward creators guide the work.
+
+**[Join the adventurers' meeting point](community/README.md)** — our first public contribution space is now documented on GitHub. Suggest a resource, method, correction or local initiative; no confidential information. The integrated community service remains future work.
 
 Inspired by role-playing and serious games, the experience is optional and should never lock essential functionality behind quests. Direct access is a design commitment. All three presentations are now planned together from the first rebuild milestone.
 

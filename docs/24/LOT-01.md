@@ -72,6 +72,6 @@ Faire défiler le panneau jusqu’à masquer entièrement la flamme. Après cinq
 1. Dans Rencontre.html#rencontre, garder un univers. Sparkie ressort de son icône, salue et présente « Commencer par mon idée ». Pour écrire directement, utiliser « Passer à mon idée » sous les choix.
 2. Saisir une idée, corriger son titre, replier et reprendre. Le texte reste dans le panneau. Le compteur signale un dépassement de 30 000 unités UTF-16 sans couper le texte.
 3. Choisir « Explorer mon idée ici », décrire un essai, puis « Noter ce que j’en retiens ». Le premier acquis est formulé par la personne.
-4. Enregistrer volontairement puis rouvrir Rencontre.html sans fragment dans le même navigateur et à la même adresse. Vérifier la restitution des quatre champs. Un seul parcours est conservé dans bridge.simulation.idea.v1, chaque enregistrement met à jour le même identifiant. En cas de stockage indisponible, garder le panneau ouvert.
+4. Enregistrer volontairement puis rouvrir Rencontre.html sans fragment dans le même navigateur et à la même adresse. Vérifier la restitution des quatre champs. Le recueil bridge.recueil.v1 conserve plusieurs idées avec un identifiant par fiche. Voir [la méthode de tri](RECUEIL.md). En cas de stockage indisponible, garder le panneau ouvert.
 
 Utiliser des données fictives. Stockage local du navigateur, sans transfert au chat. Ce parcours ne qualifie ni la liaison Firefox ni la synchronisation entre appareils.

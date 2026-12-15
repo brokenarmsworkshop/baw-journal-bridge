@@ -20,7 +20,7 @@ with sync_playwright() as pw:
   p.fill('#ideaTitle','Mon titre')
   p.click('#begin')
   p.click('#begin')
-  assert p.input_value('#ideaText')==text and not p.evaluate('localStorage.getItem(draftKey)')
+  assert p.input_value('#ideaText')==text and not p.evaluate('localStorage.getItem(bookKey)')
   p.click('#storeIdea')
   p.click('#explore')
   p.fill('#attempt','Tester une balade')
@@ -37,7 +37,7 @@ with sync_playwright() as pw:
   assert p.is_disabled('#storeIdea') and len(p.input_value('#ideaText'))==30001
   p.fill('#ideaText','Encore')
   p.click('#storeIdea')
-  assert p.evaluate('JSON.parse(localStorage.getItem(draftKey)).id')==key
+  assert p.evaluate('JSON.parse(localStorage.getItem(bookKey))[0].id')==key
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert not errors,errors
   print(b.version,'PASS',flush=True)

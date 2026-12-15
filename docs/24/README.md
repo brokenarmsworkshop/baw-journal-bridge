@@ -37,3 +37,5 @@ Dans [Rencontre](Rencontre.html), cliquer sur l’arche pour changer d’univers
 [Stratégie de rendu adaptatif](RENDU-ADAPTATIF.md) · Proposition à qualifier sur la sortie de l’arche.
 
 [Première boucle locale](Rencontre.html) · [Recette](LOT-01.md). Ouvrir sans fragment pour la reprise. Le fragment #rencontre force la présentation.
+
+[Recueil, tri des mots, avertissement et évaluation du vocabulaire](RECUEIL.md)

@@ -40,6 +40,41 @@ p,li{color:var(--muted);margin:10px 0 20px}
 .writing #directIdea{display:none}
 #begin,#storeIdea,#explore{justify-content:center;width:100%;background:var(--active);color:var(--ink);font-weight:bold;min-height:44px}
 #ideaPanel{text-align:left;border-left:3px solid var(--active);padding-left:12px}
+#collection,#scope{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+#ideaPanel select{width:100%;padding:10px 6px;background:var(--panel);color:inherit;border:1px solid var(--muted);border-radius:9px;font:inherit}
+#scope input[type=checkbox]{display:inline-block;width:20px;height:20px;vertical-align:middle}
+#scope a{display:block;color:var(--active);padding:6px;overflow-wrap:anywhere}
+#scope button:disabled{opacity:.55}
+#beforeShare,#advicePreview{padding:10px;border-left:3px solid var(--active)}
+#scope h2{font-size:21px;margin:6px 0}
+#scope p{margin:8px 0;font-size:14px}
+#scope button{display:inline-flex;margin:3px 2px;padding:7px 10px;font-size:14px;min-height:40px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#scope #cloud{padding:10px 0;text-align:center}
+#scope #cloud button{border-radius:30px}
+#scope #cloud button:nth-child(3n+1){font-size:16px}
+#scope #cloud button[aria-pressed=true]:after{display:none}
+#scope #customWord{display:flex;align-items:center}
+#scope #word{min-width:0}
+#scope #customWord button{flex:none}
+#scope #themes button{hyphens:auto}
+#scope #circle{border-radius:48% / 65px}
+#scope #learn{font-size:13px;border:0;text-decoration:underline}
+#scope [data-zone]{padding:14px 6px;margin:14px 0;text-align:center;border:1px dashed var(--muted);border-radius:16px}
+#scope #circle{border:2px solid var(--active);border-radius:50%;padding:36px 12%;min-height:185px;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 0 36px color-mix(in srgb,var(--active) 15%,transparent)}
+#scope #circle p{font-size:12px}
+#inside button:first-child{background:var(--active);color:var(--ink);font-weight:bold;font-size:17px}
+#inside button:nth-child(-n+3){border-color:var(--active)}
+#scope #opposite{border-color:#cf8666}
+#scope #editWord,#portrait{padding:12px;border-left:3px solid var(--active);background:color-mix(in srgb,var(--active) 7%,transparent);overflow-wrap:anywhere}
+#scope #editWord[hidden],#scope #portrait[hidden]{display:none}
+#matches{color:var(--active)}
+#scope button:focus-visible{outline-offset:1px}
+#themes{display:flex;gap:6px;overflow-x:auto;padding:6px}
+#scope #themes button{flex:0 0 116px;height:116px;border-radius:50%;justify-content:center;text-align:center;padding:5px;font-size:13px}
+#scope h3{font-size:16px;margin:18px 0 6px}
+#scope #themes button[aria-pressed=true]{background:var(--active);color:var(--ink)}
+#scope #themes button[aria-pressed=true]:after{display:none}
+#scope #cloud button[aria-pressed=true]{background:var(--active);color:var(--ink)}
 #ideaPanel label{display:block;font-weight:bold;margin:12px 0 6px}
 #ideaPanel textarea,#ideaPanel input{display:block;box-sizing:border-box;width:100%;font:inherit;font-size:16px;background:var(--panel);color:inherit;border:1px solid var(--muted);border-radius:var(--radius);padding:12px;resize:vertical}
 #ideaPanel textarea{min-height:130px}
@@ -363,12 +398,79 @@ header{gap:8px}
 <div id="handoff"><p id="status" role="status"></p>
 <button id="begin" hidden aria-controls="ideaPanel" aria-expanded="false">Commencer par mon idée</button></div>
 <section id="ideaPanel" hidden aria-label="Mon idée">
+<div id="collection"><label for="recueil">Recueil d’idées</label><select id="recueil"></select><button id="newIdea">Nouvelle idée</button></div>
+<small>Prototype local sans chiffrement dédié. Ne saisis aucune donnée de dossier réel.</small>
 <label for="ideaText">Ton idée, avec tes mots</label>
 <textarea id="ideaText" rows="6" aria-describedby="ideaNote" placeholder="Une intuition, une question, quelques mots…"></textarea>
 <small id="count"></small>
 <label for="ideaTitle">Titre proposé · modifiable</label>
 <input id="ideaTitle" type="text" autocomplete="off">
 <p id="ideaNote">Le brouillon reste dans ce panneau. Pour le retrouver après fermeture, enregistre-le dans ce navigateur.</p>
+<section id="scope">
+<small>SPARKIE　·　LE PORTRAIT DU PROJET</small>
+<h2>Quels mots décrivent ton projet ?</h2>
+<p id="advice"></p>
+<p id="matches"></p>
+<button id="progressTopics"></button><div id="visitedTopics" hidden></div>
+<button id="methods" aria-controls="helpMethods" aria-expanded="false">Comment Sparkie fait-il le tri ?</button>
+<section hidden id="helpMethods">
+<p><strong>Ici, sur ton appareil.</strong> Je compare tes mots à un dictionnaire et je repère des expressions comme « sans » ou « peut-être ». Je peux me tromper. À toi de valider les mots et leur ordre.</p>
+<p><strong>Avec ChatGPT, Claude ou Mistral.</strong> Tu peux demander un autre avis. Je prépare une question à partir des mots du portrait. Relis-la et retire toute information sensible avant de la copier dans le service de ton choix.</p>
+<p><strong>Évolution envisagée.</strong> Un petit modèle local pourrait repérer une ambiguïté et te demander de la préciser. Si le doute persiste, tu pourrais autoriser un avis de Mistral sur un extrait relu. En mode strictement local, tout resterait sur ton appareil.</p>
+<button id="prepareAdvice">Examiner les précautions avant partage</button><section id="beforeShare" hidden>
+<h3 tabindex="-1" id="warningTitle">Un instant, avant de partager</h3>
+<p><strong>Sparkie · Je n’ai rien envoyé.</strong> Avant de quitter le Bridge, voici les points importants. Tu peux aussi continuer ici, sans service externe.</p>
+<p>Quand tu colles un texte chez un fournisseur, il peut déjà le recevoir. Retire les noms, lieux précis, références de dossier, secrets et données de santé. Remplace-les par des exemples fictifs. Si tu ne peux pas partager ces informations, reste en local.</p>
+<p>Le lieu de stockage et de calcul dépend de l’offre. Ici, <strong>la localisation européenne n’est pas vérifiée</strong>. Un traitement hors d’Europe est possible.</p>
+<p>Une offre gratuite peut limiter les messages, la taille du texte ou l’accès au modèle choisi. La qualité peut varier. Même un modèle payant peut se tromper.</p>
+<div id="miniLessons"></div>
+<label><input type="checkbox" id="informed"> J’ai lu ces points. Je souhaite préparer un brouillon local.</label>
+<button id="continueAdvice" disabled>Préparer le brouillon</button>
+<button id="stayLocal">Rester en local</button>
+</section>
+
+<div hidden id="advicePreview">
+<label for="adviceText">À relire · aucun envoi automatique</label>
+<textarea id="adviceText" rows="8"></textarea>
+<p>Les mots choisis peuvent aussi identifier des personnes. La copie place ce texte dans le presse-papiers de ton appareil.</p>
+<label><input id="reviewed" type="checkbox"> J’ai relu cette version et retiré les données sensibles.</label>
+<button id="copyAdvice" disabled>Copier ma question</button>
+<small role="status" id="copyState"></small><button id="compareAnswers">Comparer deux ou trois avis</button>
+<section id="answerDesk" hidden>
+<p>Pose exactement la même question expurgée. Retire aussi les données sensibles des réponses. Les avis restent dans ce panneau, sans enregistrement.</p>
+<div id="answerInputs"></div>
+<button id="blind">Masquer les sources et comparer</button>
+<p id="compareState" role="status"></p>
+<div id="answerList"></div>
+<p id="verdict" role="status"></p>
+</section>
+
+</div></section>
+<button id="suggest">Repérer les mots du texte</button>
+<h3>1 · Ouvre un cercle thématique</h3>
+<div id="themes"></div>
+<label for="family">Domaine, métier ou autre facette</label>
+<select id="family"></select>
+<h3>2 · Pioche dans le nuage</h3>
+<select id="direction" aria-label="Destination des prochains mots"><option value="yes">Dans le projet</option><option value="no">Hors du projet</option><option value="maybe">À décider</option></select>
+<div id="cloud"></div>
+<form id="customWord"><input id="word" maxlength="60" aria-label="Mot libre" placeholder="Ton propre mot"><button>Ajouter</button></form>
+<button id="learn">Ajouter au dictionnaire</button>
+<small id="wordMessage" role="status"></small>
+<h3>3 · Classe tes priorités</h3><div id="circle" data-zone="yes"><strong>Mon projet</strong><p>Du plus important au moins important</p><div id="inside"></div></div>
+<p>Touche un mot pour le classer ou le sortir du cercle. Les trois premiers forment le cœur du projet.</p>
+<div id="editWord" hidden>
+<strong id="currentWord"></strong>
+<div id="moves"></div>
+</div>
+<section id="opposite" data-zone="no">
+<strong>Ce que mon projet n’est pas</strong>
+<p>Quels trois mots donneraient une fausse idée de ton projet ?</p>
+<small id="negativeCount"></small><div id="outsideWords"></div></section>
+<div data-zone="maybe"><strong>À décider</strong><div id="uncertain"></div></div>
+<small>Suggestions par dictionnaire local, sans IA. Tu peux corriger chaque mot. Les mots non choisis restent neutres.</small>
+<button id="summaryButton" aria-expanded="false">Relire mon portrait</button><div id="portrait" hidden></div>
+</section>
 <button id="explore" aria-expanded="false" aria-controls="ideaReflection">Explorer mon idée ici</button>
 <section id="ideaReflection" hidden>
 <p><strong>Sparkie · </strong>Quel petit essai te permettrait de vérifier ton idée ?</p>
@@ -1158,6 +1260,302 @@ byId('takeaway').onclick=()=>{
  if(!finding.hidden)lesson.focus();
 };
 attempt.oninput=lesson.oninput=()=>{dirty=true;refreshDraft()};
+/* filters:start */
+const catalogue={"types": [["Accompagnement associatif", ["ref218"], "Quelle activité veux-tu organiser en premier ? Utilise un exemple fictif, sans nom ni donnée de santé individuelle."], ["Vie du foyer rural", ["ref205"], "Quelle tâche du foyer prend le plus de temps aux bénévoles ? Décris-la avant de choisir un outil."], ["Bibliothèque", ["ref126"], "Veux-tu retrouver les livres, suivre leurs prêts ou les deux ?"], ["Encyclopédie", ["ref122"], "Comment veux-tu relier deux articles et retrouver leurs sources ?"], ["Jardin partagé", ["ref138"], "Qui entretiendra le jardin et comment répartir les tâches ?"], ["Agenda", ["ref130"], "Quelle tâche est la plus difficile à commencer ou à reprendre ?"], ["Guide éditorial", ["ref191"], "Quelles rubriques communes permettent de comparer deux métiers sans effacer leurs différences ?"], ["Jeu de société", ["ref184"], "Quelles décisions les joueurs prennent-ils à chaque tour ?"], ["Jeu vidéo", ["ref175"], "Quelle action le joueur doit-il avoir envie de répéter ?"], ["Environnement de travail", ["poste", "metier"], "Quelle tâche fait perdre du temps ou présente un risque aujourd’hui ?"], ["Protection des données", ["securite", "donnees"], "Sur un dossier fictif, qui doit pouvoir lire, modifier ou transmettre chaque document ?"], ["Application d’un guide", ["guide"], "Choisis une règle du guide. Quelle action concrète exige-t-elle et comment vérifier qu’elle a été faite ?"], ["Automatisation", ["automatisation", "manuel"], "Quelle étape répétitive pourrait être assistée et quelle décision doit rester humaine ?"], ["Organisation documentaire", ["documents", "classement"], "Quel document doit-on pouvoir retrouver, et à partir de quelle information ?"], ["Création numérique", ["application", "site", "logiciel"], "Qui utilisera ce service et quelle action doit être possible en premier ?"], ["Apprentissage", ["formation"], "Qu’aimerais-tu savoir faire seul à la fin ?"], ["Création de contenu", ["creation", "ref127", "ref191", "ref192"], "À qui s’adresse ta création et sous quelle forme la partager ?"], ["Initiative de territoire", ["village", "departement", "terroir"], "Quel besoin précis rencontres-tu sur ce territoire et qui pourrait le confirmer ?"], ["Vie collective", ["club", "communaute", "association"], "Quel membre du collectif utiliserait ce projet en premier, et pour quoi faire ?"], ["Activité économique", ["rentable", "entreprise"], "Quels coûts faut-il couvrir et qui pourrait payer pour ce service ?"], ["Projet personnel", ["passion", "loisir", "personnel"], "Quel premier résultat te donnerait envie de continuer ?"], ["Réalisation physique", ["physique"], "Quel objet ou lieu faut-il transformer, et pour quel usage ?"]], "terms": [["poste", "Environnement de travail", "Objet", "environnement de travail|environnement de travial|poste de travail|espace de travail|bureau numerique"], ["metier", "Expertise judiciaire", "Métier", "experte judiciaire|expert judiciaire|expertise judiciaire|expert judiciaire independant"], ["securite", "Sécurité", "Exigence", "securite|securise|securisee|securiser|protection|securisation|confidentiel|confidentialite"], ["local", "En local", "Implantation", "local|locale|localement|en local|sur mon ordinateur"], ["donnees", "Données", "Objet", "donnees|donnee|informations sensibles"], ["guide", "Guide à appliquer", "Référence", "appliquer un guide|suivre un guide|suivant un guide|appliquer le guide|guide a appliquer"], ["llm", "Modèle de langage (LLM)", "Outil", "llm|modele de langage|grand modele de langue"], ["ia", "Intelligence artificielle", "Outil", "ia|intelligence artificielle"], ["cloud", "Cloud", "Lieu", "cloud|nuage|hebergement distant"], ["automatisation", "Automatisation", "Action", "automatisme|automatisation|automatiser|automatique"], ["manuel", "Processus manuel", "Existant", "manuelle|manuel|manuellement|a la main"], ["assistance", "Assistance", "Besoin", "assistance|assiste|assistee|aide"], ["documents", "Documents", "Objet", "documents|document|dossiers|dossier|archives"], ["classement", "Classement", "Action", "classer|classement|organiser les documents|ranger|categorisation"], ["application", "Application", "Objet", "application|appli|applicaiton|outil informatique|aplli|applications"], ["site", "Site web", "Objet", "site internet|site web|site vitrine"], ["formation", "Apprentissage", "Action", "apprendre|formation|enseigner|cours"], ["creation", "Création de contenu", "Action", "dessiner|illustrer|filmer|carnet"], ["mobile", "Mobile", "Support", "telephone|mobile|smartphone"], ["budget", "Budget", "Contrainte", "budget|cout|financement"], ["gratuit", "Gratuité", "Contrainte", "gratuit|gratuite|sans frais"], ["horsligne", "Hors ligne", "Exigence", "hors ligne|sans internet|sans connexion"], ["logiciel", "Logiciel", "Objet", "logiciel|logicieln|logiciels"], ["creer", "Création", "Action", "creer|concevoir|fabriquer|developper|creation|crereation"], ["numerique", "Numérique", "Nature", "numerique|digital|numeriques"], ["physique", "Physique", "Nature", "physique|materiel|objet concret"], ["association", "Associatif", "Cadre", "associatif|asoociatif|associative|association|associations"], ["entreprise", "Entrepreneurial", "Cadre", "entrepreneurial|entreprenariual|entreprenarial|entrepreneuriat|entreprise|entrepreneur"], ["terroir", "Terroir", "Territoire", "terroir|terroirs"], ["village", "Village", "Territoire", "village|commune|villages"], ["departement", "Département", "Territoire", "departement|departemant|departemental"], ["communaute", "Communauté", "Public", "communaute|commuanute|collectif"], ["club", "Club", "Public", "club|clubs"], ["loisir", "Loisir", "Motivation", "loisir|loisirn|loisirs|hobby|passe temps"], ["passion", "Passion", "Motivation", "passion|passionne|passionnee"], ["rentable", "Rentabilité", "Économie", "rentable|rentabilite|rentabiliser|lucratif"], ["benevole", "Bénévolat", "Économie", "benevolat|benevole|benevoles"], ["personnel", "Personnel", "Cadre", "personnel|personnelle|pour moi"], ["style38", "Chaleur", "Ambiance", "chaleur|challeur|chaleureux|chaleureuse"], ["style39", "Automne", "Ambiance", "automne|autome|automnal"], ["style40", "Rassurant", "Identité", "rassurant|rassurante|reconfortant"], ["style41", "Froid", "Ambiance", "froid|froide"], ["style42", "Distant", "Identité", "distant|distante"], ["style43", "Agressif", "Identité", "agressif|agressif|agressive"], ["style44", "Institutionnel", "Identité", "institutionnel|institutionnelle"], ["style45", "Ludique", "Identité", "ludique"], ["style46", "Sobre", "Identité", "sobre"], ["style47", "Complexe", "Identité", "complexe"], ["style48", "Simple", "Identité", "simple"], ["style49", "Artisanal", "Identité", "artisanal"], ["style50", "Industriel", "Identité", "industriel"], ["style51", "Élégant", "Identité", "élégant"], ["style52", "Printemps", "Ambiance", "printemps"], ["style53", "Été", "Ambiance", "été"], ["style54", "Hiver", "Ambiance", "hiver"], ["style55", "Convivial", "Identité", "convivial"], ["style56", "Sérieux", "Identité", "sérieux"], ["style57", "Audacieux", "Identité", "audacieux"], ["style58", "Minimaliste", "Identité", "minimaliste"], ["theme59", "Art", "Thème", "art"], ["theme60", "Illustration", "Thème", "illustration"], ["theme61", "Écriture", "Thème", "écriture"], ["theme62", "Musique", "Thème", "musique"], ["theme63", "Photographie", "Thème", "photographie"], ["theme64", "Artisanat", "Thème", "artisanat"], ["theme65", "Design", "Thème", "design"], ["theme66", "Programmation", "Domaine", "programmation|programation|programmer"], ["theme67", "Code ouvert", "Thème", "code ouvert"], ["theme68", "Santé", "Domaine", "santé"], ["theme69", "Prévention", "Thème", "prévention"], ["theme70", "Soins", "Thème", "soins"], ["theme71", "Accessibilité", "Thème", "accessibilité|accessible|accessibles"], ["theme72", "Autonomie", "Thème", "autonomie"], ["theme73", "Confidentialité", "Thème", "confidentialité"], ["theme74", "Vivre ensemble", "Domaine", "vivre ensemble"], ["theme75", "Quartier", "Thème", "quartier"], ["theme76", "Lien social", "Thème", "lien social"], ["theme77", "Entraide", "Thème", "entraide"], ["theme78", "Inclusion", "Thème", "inclusion"], ["theme79", "Progrès social", "Domaine", "progrès social"], ["theme80", "Insertion", "Thème", "insertion"], ["theme81", "Éducation", "Thème", "éducation"], ["theme82", "Accès aux droits", "Thème", "accès aux droits"], ["theme83", "Participation", "Thème", "participation"], ["theme84", "Emploi", "Thème", "emploi"], ["theme85", "Écologie", "Domaine", "écologie|ecologique"], ["theme86", "Biodiversité", "Thème", "biodiversité"], ["theme87", "Réemploi", "Thème", "réemploi"], ["theme88", "Sobriété", "Thème", "sobriété"], ["theme89", "Énergie", "Thème", "énergie"], ["theme90", "Mobilité durable", "Thème", "mobilité durable"], ["theme91", "Solidarité", "Domaine", "solidarité|solidaire"], ["theme92", "Économie sociale et solidaire", "Thème", "économie sociale et solidaire"], ["theme93", "Coopération", "Thème", "coopération|cooperatif|cooperative"], ["theme94", "Mutualisation", "Thème", "mutualisation"], ["theme95", "Égalité", "Domaine", "égalité"], ["theme96", "Équité", "Thème", "équité"], ["theme97", "Parité", "Thème", "parité"], ["theme98", "Non-discrimination", "Thème", "non-discrimination"], ["theme99", "Souveraineté", "Domaine", "souveraineté|souverenete"], ["theme100", "Souveraineté numérique", "Thème", "souveraineté numérique"], ["theme101", "Maîtrise des données", "Thème", "maîtrise des données"], ["theme102", "Hébergement local", "Thème", "hébergement local"], ["theme103", "Indépendance", "Thème", "indépendance"], ["theme104", "Justice", "Domaine", "justice"], ["theme105", "Traçabilité", "Thème", "traçabilité"], ["theme106", "Territoire", "Domaine", "territoire"], ["theme107", "Circuit court", "Thème", "circuit court"], ["theme108", "Artiste", "Métier", "artiste"], ["theme109", "Développeur", "Métier", "développeur|developpeuse"], ["theme110", "Soignant", "Métier", "soignant|soignante"], ["theme111", "Artisan", "Métier", "artisan"], ["theme112", "Enseignant", "Métier", "enseignant|enseignante"], ["theme113", "Éducateur", "Métier", "éducateur"], ["theme114", "Agriculteur", "Métier", "agriculteur"], ["theme115", "Juriste", "Métier", "juriste"], ["ref116", "Randonnée", "Balades", "randonnée|randonnee|randonne|randonnée pédestre"], ["ref117", "Sentiers", "Balades", "sentiers|sentier"], ["ref118", "Cartographie", "Balades", "cartographie|carte topographique|carte geographique"], ["ref119", "Géolocalisation", "Balades", "géolocalisation"], ["ref120", "Itinéraires", "Balades", "itinéraires"], ["ref121", "Montagne", "Balades", "montagne"], ["ref122", "Encyclopédie", "Savoirs", "encyclopédie"], ["ref123", "Connaissances", "Savoirs", "connaissances|connaissance"], ["ref124", "Sources", "Savoirs", "sources|source"], ["ref125", "Liens", "Savoirs", "liens|relier"], ["ref126", "Bibliothèque", "Savoirs", "bibliothèque"], ["ref127", "Livres", "Savoirs", "livres|livre"], ["ref128", "Prêts", "Savoirs", "prets|pret de livres"], ["ref129", "Auteur", "Savoirs", "auteur|auteurs"], ["ref130", "Agenda", "Organisation", "agenda"], ["ref131", "Calendrier", "Organisation", "calendrier"], ["ref132", "TDAH", "Organisation", "tdah"], ["ref133", "Rappels", "Organisation", "rappels|rappel"], ["ref134", "Routines", "Organisation", "routines|routine"], ["ref135", "Organisation", "Organisation", "organisation"], ["ref136", "Diagnostic", "Organisation", "diagnostic"], ["ref137", "Attention", "Organisation", "attention"], ["ref138", "Jardin partagé", "Jardin", "jardin partagé|jardins partages|jardin aprteage"], ["ref139", "Jardin", "Jardin", "jardin"], ["ref140", "Potager", "Jardin", "potager"], ["ref141", "Agriculture", "Jardin", "agriculture"], ["ref142", "Eau", "Jardin", "eau"], ["ref143", "Voisinage", "Jardin", "voisinage|voisins|voisin"], ["ref144", "Légumes", "Jardin", "légumes"], ["ref145", "Compostage", "Jardin", "compostage"], ["ref146", "Partage", "Jardin", "partage"], ["ref147", "Sciences", "Sciences", "sciences|science|sience"], ["ref148", "Intergénérationnel", "Sciences", "intergénérationnel|intergrationnel"], ["ref149", "Expériences", "Sciences", "expériences|experience"], ["ref150", "Enfants", "Sciences", "enfants|enfant"], ["ref151", "Retraités", "Sciences", "retraités|retraite"], ["ref152", "Capteurs", "Sciences", "capteurs|capteur"], ["ref153", "Mesure", "Sciences", "mesure|mesurer"], ["ref154", "Recherche", "Sciences", "recherche"], ["ref155", "Patrimoine", "Patrimoine", "patrimoine"], ["ref156", "Chants", "Patrimoine", "chants|chant"], ["ref157", "Langues", "Patrimoine", "langues|langue"], ["ref158", "Enregistrement", "Patrimoine", "enregistrement|enregistrements"], ["ref159", "Consentement", "Patrimoine", "consentement"], ["ref160", "Transmission", "Patrimoine", "transmission|transmettre"], ["ref161", "Traditions", "Patrimoine", "traditions|traditionnels"], ["ref162", "Atelier", "Atelier", "atelier"], ["ref163", "Réparation", "Atelier", "réparation|reparer"], ["ref164", "Vélo", "Atelier", "vélo|velos"], ["ref165", "Itinérance", "Atelier", "itinérance|itinerant|itinerante"], ["ref166", "Outillage", "Atelier", "outillage"], ["ref167", "Prototype", "Atelier", "prototype"], ["ref168", "Littoral", "Milieux naturels", "littoral"], ["ref169", "Érosion", "Milieux naturels", "érosion"], ["ref170", "Forêt", "Milieux naturels", "forêt"], ["ref171", "Rivière", "Milieux naturels", "rivière"], ["ref172", "Océan", "Milieux naturels", "océan"], ["ref173", "Climat", "Milieux naturels", "climat"], ["ref174", "Données ouvertes", "Milieux naturels", "données ouvertes"], ["ref175", "Jeu vidéo", "Jeu vidéo", "jeu vidéo|jeux video"], ["ref176", "Narration", "Jeu vidéo", "narration|narratif|narrative"], ["ref177", "2D", "Jeu vidéo", "2d"], ["ref178", "3D", "Jeu vidéo", "3d"], ["ref179", "Ordinateur", "Jeu vidéo", "ordinateur|pc"], ["ref180", "Solo", "Jeu vidéo", "solo"], ["ref181", "Multijoueur", "Jeu vidéo", "multijoueur"], ["ref182", "Publicité", "Jeu vidéo", "publicité"], ["ref183", "Console", "Jeu vidéo", "console"], ["ref184", "Jeu de société", "Jeu de société", "jeu de société|jeux de societe|jeu de soicite"], ["ref185", "Cartes à jouer", "Jeu de société", "cartes à jouer|jeu de cartes|jeu de carte|paquet de cartes"], ["ref186", "Plateau", "Jeu de société", "plateau"], ["ref187", "Dés", "Jeu de société", "des a jouer|jeu de des|lancer de des"], ["ref188", "Impression", "Jeu de société", "impression|imprimer"], ["ref189", "Familles", "Jeu de société", "familles|famille"], ["ref190", "Règles", "Jeu de société", "règles"], ["ref191", "Guide éditorial", "Édition", "guide éditorial|charte editoriale"], ["ref192", "Rédaction", "Édition", "rédaction|rediger|ecrire"], ["ref193", "Collection", "Édition", "collection"], ["ref194", "Lectorat", "Édition", "lectorat"], ["ref195", "Éditeur", "Édition", "éditeur"], ["ref196", "Métiers", "Édition", "métiers|metier"], ["ref197", "Guide", "Édition", "guide"], ["ref198", "Fonction publique", "Service public", "fonction publique|focnttion publique"], ["ref199", "Service public", "Service public", "service public"], ["ref200", "Collectivité", "Service public", "collectivité"], ["ref201", "Administration", "Service public", "administration"], ["ref202", "Agent public", "Service public", "agent public"], ["ref203", "Usagers", "Service public", "usagers"], ["ref204", "État", "Service public", "services de l etat|etat francais"], ["ref205", "Foyer rural", "Structure", "foyer rural|foyers ruraux"], ["ref206", "Maison des associations", "Structure", "maison des associations"], ["ref207", "Association locale", "Structure", "association locale"], ["ref208", "Coopérative", "Structure", "coopérative"], ["ref209", "Allenc", "Territoire", "allenc"], ["ref210", "Lozère", "Territoire", "lozère|lozezere|lozezer"], ["ref211", "Hérault", "Territoire", "hérault|eherault"], ["ref212", "Occitanie", "Territoire", "occitanie"], ["ref213", "Jeunes adultes", "Public", "jeunes adultes|jeune adulte|jkeuns adultes"], ["ref214", "Adolescents", "Public", "adolescents"], ["ref215", "Seniors", "Public", "seniors"], ["ref216", "Aidants", "Public", "aidants"], ["ref217", "Adhérents", "Public", "adhérents"], ["ref218", "Accompagnement", "Accompagnement", "accompagnement|accompagner|accopagnement"], ["ref219", "Autisme", "Accompagnement", "autisme|autistes|autiste|tsa"], ["ref220", "Handicap", "Accompagnement", "handicap"], ["ref221", "Inclusion sociale", "Accompagnement", "inclusion sociale"], ["ref222", "Autonomie quotidienne", "Accompagnement", "autonomie quotidienne"], ["ref223", "Gestion", "Organisation", "gestion|gerer"], ["ref224", "Amélioration", "Organisation", "amélioration|ameliorer"], ["ref225", "Coordination", "Organisation", "coordination"], ["ref226", "Planning", "Organisation", "planning"], ["ref227", "Inscriptions", "Organisation", "inscriptions"]], "themes": {"Art et création": ["Art", "Création", "Illustration", "Écriture", "Musique", "Photographie", "Artisanat", "Design"], "Programmation": ["Programmation", "Logiciel", "Application", "Mobile", "Site web", "Automatisation", "Code ouvert", "En local"], "Santé": ["Santé", "Prévention", "Soins", "Accessibilité", "Autonomie", "Confidentialité"], "Vivre ensemble": ["Vivre ensemble", "Quartier", "Club", "Communauté", "Lien social", "Entraide", "Inclusion"], "Progrès social": ["Progrès social", "Insertion", "Éducation", "Accès aux droits", "Participation", "Emploi"], "Écologie": ["Écologie", "Biodiversité", "Réemploi", "Sobriété", "Énergie", "Mobilité durable"], "Solidarité": ["Solidarité", "Économie sociale et solidaire", "Bénévolat", "Coopération", "Mutualisation", "Entraide"], "Égalité": ["Égalité", "Équité", "Parité", "Accessibilité", "Non-discrimination"], "Souveraineté": ["Souveraineté", "Souveraineté numérique", "Autonomie", "Maîtrise des données", "Hébergement local", "Indépendance"], "Justice": ["Justice", "Expertise judiciaire", "Guide à appliquer", "Sécurité", "Données", "Documents", "En local", "Traçabilité"], "Territoire": ["Territoire", "Village", "Département", "Terroir", "Circuit court", "Communauté", "Allenc", "Lozère", "Hérault", "Occitanie"], "Métiers": ["Expertise judiciaire", "Artiste", "Développeur", "Soignant", "Artisan", "Enseignant", "Éducateur", "Agriculteur", "Juriste"], "Identité sensible": ["Chaleur", "Automne", "Rassurant", "Passion", "Convivial", "Simple", "Froid", "Distant", "Agressif", "Complexe", "Industriel", "Institutionnel"], "Balades": ["Randonnée", "Sentiers", "Cartographie", "Géolocalisation", "Itinéraires", "Accessibilité", "Hors ligne", "Montagne"], "Savoirs": ["Encyclopédie", "Connaissances", "Sources", "Liens", "Bibliothèque", "Classement", "Livres", "Prêts", "Auteur"], "Organisation": ["Agenda", "Calendrier", "TDAH", "Rappels", "Routines", "Organisation", "Diagnostic", "Attention", "Gestion", "Amélioration", "Coordination", "Planning", "Inscriptions"], "Jardin": ["Jardin partagé", "Jardin", "Potager", "Agriculture", "Eau", "Voisinage", "Légumes", "Compostage", "Partage"], "Sciences": ["Sciences", "Intergénérationnel", "Expériences", "Enfants", "Retraités", "Capteurs", "Mesure", "Recherche"], "Patrimoine": ["Patrimoine", "Musique", "Chants", "Langues", "Enregistrement", "Consentement", "Transmission", "Traditions"], "Atelier": ["Atelier", "Réparation", "Vélo", "Itinérance", "Réemploi", "Outillage", "Prototype"], "Milieux naturels": ["Littoral", "Érosion", "Forêt", "Rivière", "Océan", "Climat", "Données ouvertes", "Biodiversité", "Cartographie"], "Jeu vidéo": ["Jeu vidéo", "Narration", "2D", "3D", "Ordinateur", "Solo", "Multijoueur", "Publicité", "Console"], "Jeu de société": ["Jeu de société", "Cartes à jouer", "Plateau", "Dés", "Coopération", "Impression", "Familles", "Règles"], "Édition": ["Guide éditorial", "Rédaction", "Livres", "Illustration", "Collection", "Lectorat", "Éditeur", "Métiers", "Guide"], "Service public": ["Fonction publique", "Service public", "Collectivité", "Administration", "Agent public", "Usagers", "État"], "Structure": ["Foyer rural", "Maison des associations", "Association locale", "Coopérative"], "Public": ["Jeunes adultes", "Adolescents", "Seniors", "Aidants", "Adhérents"], "Accompagnement": ["Accompagnement", "Autisme", "Handicap", "Inclusion sociale", "Autonomie quotidienne"]}};
+// Fonction pure. Aucun stockage, aucune requête, aucune dépendance au DOM.
+function filterIdea(text,catalogue){
+ const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
+ const terms=new Map();
+ for(const [id,label,axis,list] of catalogue.terms){
+  for(const name of list.split('|'))terms.set(normalize(name),{id,label,axis});
+ }
+ // Pluriels réguliers. Une entrée explicite du lexique prime toujours.
+ for(const [key,value] of [...terms]){
+  if(/^[a-z]{5,}$/.test(key)&&!/[sxz]$/.test(key)&&!terms.has(key+'s'))terms.set(key+'s',value);
+ }
+ const found=new Map();
+ for(const clause of text.split(/[.,;:!?\n]+/)){
+  const words=normalize(clause).split(' ');
+  let relation='yes',previous=null;
+  for(let i=0;i<words.length;i++){
+   const word=words[i];
+   let match,end=Math.min(words.length,i+5);
+   for(;end>i;end--){
+    match=terms.get(words.slice(i,end).join(' '));
+    if(match)break;
+   }
+   if(!match){
+    if(['sans','ni','exclure','sauf'].includes(word)||word==='pas'&&words[i+1]!=='quoi')relation='no';
+    if(word==='mais')relation='but';
+    if(word==='et'&&relation!=='no')relation='and';
+    if(word==='avec')relation='yes';
+    if(word==='ou'&&words[i+1]!=='en'){
+     if(previous&&!['no','maybe'].includes(previous.relation))previous.relation='or';
+     relation='or';
+    }
+    if(['eventuellement','optionnel','possible'].includes(word)||word==='peut'&&['etre','petre'].includes(words[i+1])){
+     if(previous&&i===previous.end)previous.relation='maybe';
+     else relation='maybe';
+    }
+    continue;
+   }
+   const item={...match,relation,source:words.slice(i,end).join(' '),end};
+   if(found.has(match.id)){
+    const old=found.get(match.id);
+    if(old.relation!==relation&&[old.relation,relation].includes('no'))old.relation='maybe';
+    previous=old;
+   }else{
+    found.set(match.id,item);
+    previous=item;
+   }
+   i=end-1;
+   if(relation!=='no')relation='yes';
+  }
+ }
+ return [...found.values()].map(({end,...item})=>item);
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=filterIdea;
+/* filters:end */
+const wordRelations={yes:'Oui',and:'Et',or:'Ou',but:'Mais',maybe:'À vérifier',no:'Non'};
+let picks=[],selected='',manual=false,customWords=[],records=[];
+const family=byId('family'),recueil=byId('recueil');
+const groups=['yes','no','maybe'];
+const zone=r=>r==='no'?'no':['maybe','or'].includes(r)?'maybe':'yes';
+const labels=r=>picks.filter(w=>zone(w.relation)===r).map(w=>w.label);
+const personalKey='bridge.lexique.v1',bookKey='bridge.recueil.v1';
+try{customWords=JSON.parse(localStorage.getItem(personalKey)||'[]').filter(x=>typeof x==='string')}catch{}
+function dictionary(){
+ return {...catalogue,terms:[...catalogue.terms,...customWords.map(w=>['custom'+w,w,'Mes mots',w])]};
+}
+function chip(parent,label,click){
+ const b=document.createElement('button');
+ b.type='button';b.textContent=label;b.onclick=click;parent.append(b);return b;
+}
+function choose(label,relation='yes'){
+ if(!label)return;
+ let item=picks.find(w=>w.label===label);
+ if(!item){
+  const row=dictionary().terms.find(t=>t[1]===label);
+  item={label,id:row?.[0]||'custom'+label,axis:row?.[2]||'Mes mots',relation};
+  picks.push(item);
+ }else item.relation=relation;
+ selected=label;manual=dirty=true;drawScope();refreshDraft();
+}
+function edit(label){
+ selected=label;drawScope();
+ byId('editWord').scrollIntoView({block:'nearest'});
+}
+function rankedThemes(){
+ const score=words=>picks.filter(w=>zone(w.relation)==='yes'&&words.includes(w.label)).length;
+ return Object.entries(catalogue.themes).sort((a,b)=>score(b[1])-score(a[1]));
+}
+byId('methods').onclick=()=>{
+ const el=byId('helpMethods');el.hidden=!el.hidden;
+ byId('methods').setAttribute('aria-expanded',!el.hidden);
+};
+const lessonData=[
+ ['Confidentialité','Que dois-je retirer ?','Un nom remplacé par des initiales peut rester reconnaissable par le lieu, la fonction et la date.','Un modèle réellement exécuté hors ligne peut aider à repérer les éléments sensibles. Vérifie chaque ligne. Un outil distant recevrait déjà le texte brut.','Exemple · « Mme X, seule experte du village, dossier 421 » devient « une professionnelle qui traite des dossiers confidentiels ». Ne joins aucun document réel.','CNIL','https://www.cnil.fr/'],
+ ['Souveraineté','Où vont mes données ?','Vérifie qui peut accéder aux informations, où elles sont stockées et où les calculs sont effectués.','Le siège du fournisseur, le lieu du stockage et le lieu de calcul peuvent différer. Un stockage dans l’UE ne suffit pas à garantir un traitement dans l’UE.','Vérifie ton offre, la région configurée, les sous-traitants, la durée de conservation et les possibilités de suppression. Pour une obligation de traitement local, ne partage rien.','CNIL · transferts','https://www.cnil.fr/fr/les-transferts-de-donnees-hors-ue'],
+ ['Tokens','Pourquoi raccourcir la question ?','Un token est un morceau de texte lu ou produit par le modèle. Un mot peut en occuper plusieurs.','La question, le contexte de la discussion et la réponse consomment une capacité limitée. À la limite, le service peut refuser le texte ou perdre une partie du contexte.','Le découpage dépend du modèle et de la langue. Pour économiser de la place, garde l’objectif, les contraintes et une question précise. Un quota de messages est une limite distincte.','OpenAI · tokens','https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them'],
+ ['Quotas et qualité','Que permet une offre gratuite ?','Un quota peut être atteint en quelques échanges longs. Les seuils changent selon le service, le modèle et la période.','Un modèle plus léger peut prendre le relais. Il peut moins bien suivre des consignes complexes. Un abonnement ne garantit ni exactitude ni usage illimité.','Conserve ta question pour la reprendre plus tard. Compare la fidélité aux contraintes, les hypothèses, les sources vérifiables et la pertinence de la prochaine question.','OpenAI · offre gratuite','https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq']
+];
+const readKey='bridge.simulation.read.v1';
+let readTopics={};
+try{readTopics=JSON.parse(localStorage.getItem(readKey))||{}}catch{}
+function renderTopics(){
+ byId('progressTopics').textContent=lessonData.filter(([name])=>readTopics[name]).length+' / '+lessonData.length+' sujets consultés';
+ byId('visitedTopics').replaceChildren();
+ for(const [name] of lessonData){
+  const row=document.createElement('p');row.textContent=name+' · '+(['À découvrir','Aperçu consulté','Détail consulté','Fiche consultée'][readTopics[name]||0]);
+  byId('visitedTopics').append(row);
+ }
+}
+function recordTopic(name,level){
+ readTopics[name]=Math.max(readTopics[name]||0,level);renderTopics();
+ try{localStorage.setItem(readKey,JSON.stringify(readTopics))}catch{byId('progressTopics').textContent+=' · session uniquement'}
+}
+function fold(parent,name,onOpen){
+ const button=chip(parent,name,()=>{body.hidden=!body.hidden;button.setAttribute('aria-expanded',!body.hidden);if(!body.hidden)onOpen()});
+ button.setAttribute('aria-expanded',false);
+ const body=document.createElement('div');body.hidden=true;parent.append(body);return body;
+}
+function resource(parent,label,url){
+ const link=document.createElement('a');link.textContent=label+' ↗';link.href=url;link.target='_blank';link.rel='noopener noreferrer';parent.append(link);
+}
+for(const [name,question,short,detail,example,label,url] of lessonData){
+ let parent=byId('miniLessons');
+ [question,'En savoir plus','Encyclopédie du Bridge · '+name].forEach((caption,i)=>{
+  parent=fold(parent,caption,()=>recordTopic(name,i+1));
+  const p=document.createElement('p');p.textContent=[short,detail,example][i];parent.append(p);
+ });
+ resource(parent,label,url);
+ if(name==='Souveraineté'){
+  resource(parent,'ChatGPT · résidence','https://help.openai.com/en/articles/9903489-data-residency-and-inference-residency-for-chatgpt');
+  resource(parent,'Claude · confidentialité','https://www.anthropic.com/legal/privacy');
+  resource(parent,'Mistral · traitement','https://legal.mistral.ai/terms/data-processing-addendum');
+ }
+}
+renderTopics();
+byId('progressTopics').onclick=()=>{byId('visitedTopics').hidden=!byId('visitedTopics').hidden};
+function closeShare(){
+ byId('beforeShare').hidden=byId('advicePreview').hidden=true;
+ byId('informed').checked=byId('reviewed').checked=false;
+ byId('continueAdvice').disabled=byId('copyAdvice').disabled=true;
+ byId('copyState').textContent='';
+}
+byId('prepareAdvice').onclick=()=>{
+ closeShare();
+ byId('beforeShare').hidden=false;byId('warningTitle').focus();
+};
+byId('informed').onchange=e=>{byId('continueAdvice').disabled=!e.target.checked};
+byId('stayLocal').onclick=()=>{closeShare();byId('helpMethods').hidden=true;byId('methods').setAttribute('aria-expanded',false);byId('methods').focus()};
+byId('reviewed').onchange=e=>{byId('copyAdvice').disabled=!e.target.checked};
+byId('adviceText').oninput=()=>{byId('reviewed').checked=false;byId('copyAdvice').disabled=true;byId('copyState').textContent=''};
+const sources=['ChatGPT','Claude','Mistral'];
+for(const name of sources){
+ const label=document.createElement('label'),area=document.createElement('textarea');
+ area.rows=3;label.textContent=name;area.id='answer'+name;label.htmlFor=area.id;
+ byId('answerInputs').append(label,area);
+}
+byId('compareAnswers').onclick=()=>{byId('answerDesk').hidden=!byId('answerDesk').hidden};
+function resetAnswers(){
+ for(const name of sources)byId('answer'+name).value='';
+ byId('answerList').replaceChildren();byId('verdict').textContent=byId('compareState').textContent='';
+ byId('answerDesk').hidden=true;byId('answerInputs').hidden=false;
+ byId('blind').textContent='Masquer les sources et comparer';
+}
+byId('blind').onclick=()=>{
+ const inputs=byId('answerInputs'),list=byId('answerList');
+ list.replaceChildren();byId('verdict').textContent='';
+ if(inputs.hidden){inputs.hidden=false;byId('blind').textContent='Masquer les sources et comparer';return}
+ const options=sources.filter(n=>byId('answer'+n).value.trim());
+ if(options.length<2){byId('compareState').textContent='Ajoute au moins deux réponses.';return}
+ byId('compareState').textContent='Quel avis respecte le mieux tes priorités et tes exclusions ? Vérifie les faits avant de choisir.';
+ inputs.hidden=true;byId('blind').textContent='Modifier les réponses';
+ for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}
+ options.forEach((name,i)=>{
+  const p=document.createElement('p');p.textContent=byId('answer'+name).value;p.style.whiteSpace='pre-wrap';p.style.overflowWrap='anywhere';list.append(p);
+  chip(list,'Je préfère l’avis '+String.fromCharCode(65+i),()=>{byId('verdict').textContent='Source de ta préférence · '+name+'. Ce choix ne valide pas les faits.'});
+ });
+ chip(list,'Aucun de ces avis',()=>{byId('verdict').textContent='Tu peux reformuler ta question ou poursuivre ici.'});
+};
+byId('continueAdvice').onclick=()=>{
+ if(!byId('informed').checked)return;
+
+ const input=byId('adviceText');
+ if(input.value&&input.value!==input.defaultValue&&!confirm('Remplacer ta question modifiée par le portrait actuel ?'))return;
+ const lines=['Aide-moi à préciser mon projet. Distingue mes choix des hypothèses.'];
+ for(const [name,list] of [['Priorités dans l’ordre',labels('yes')],['Conditions',picks.filter(w=>w.relation==='but').map(w=>w.label)],['Alternatives et incertitudes',labels('maybe')],['Exclusions',labels('no')]]){
+  if(list.length)lines.push(name+' · '+list.join(', '));
+ }
+ lines.push('Réponds en 150 mots maximum. Distingue 1) le besoin, 2) deux ambiguïtés, 3) un risque ou une contradiction, 4) la question prioritaire. N’invente aucun fait ni exigence. Ne suppose pas qu’une IA est nécessaire.');
+ byId('beforeShare').hidden=true;
+ byId('reviewed').checked=false;byId('copyAdvice').disabled=true;
+ input.value=lines.join('\n');input.defaultValue=input.value;
+ byId('advicePreview').hidden=false;byId('copyState').textContent='';input.focus();
+};
+byId('copyAdvice').onclick=async()=>{
+ if(!byId('informed').checked||!byId('reviewed').checked||byId('advicePreview').hidden)return;
+ const input=byId('adviceText');
+ try{
+  await navigator.clipboard.writeText(input.value);
+  byId('copyState').textContent='Question copiée. Colle-la toi-même si tu souhaites la partager.';
+ }catch{
+  input.focus();input.select();
+  byId('copyState').textContent='Copie automatique indisponible. Le texte est sélectionné, utilise la commande Copier.';
+ }
+};
+function drawScope(){
+ if(!byId('advicePreview').hidden)closeShare();
+ const yes=labels('yes'),no=labels('no'),maybe=labels('maybe');
+ const types=catalogue.types.filter(([,ids])=>picks.some(w=>yes.includes(w.label)&&ids.includes(w.id)));
+
+ const guide=types.find(([,ids])=>ids.includes('guide'))?.[2]||types[0]?.[2];
+ byId('advice').textContent=guide||'À qui cette idée rendrait-elle service ? Choisis un domaine ou un métier pour trouver les mots.';
+ byId('matches').textContent=types.length?'Pistes · '+types.map(t=>t[0]).join(' · '):'';
+ const themes=byId('themes');themes.replaceChildren();
+ const ordered=rankedThemes();
+ for(const [name] of ordered){
+  const b=chip(themes,name,()=>{family.value=name;drawScope();byId('cloud').scrollIntoView({block:'nearest'})});
+  b.setAttribute('aria-pressed',family.value===name);
+ }
+ const activeTheme=themes.querySelector('[aria-pressed=true]');
+ if(activeTheme)themes.scrollLeft=activeTheme.offsetLeft-themes.firstElementChild.offsetLeft;
+ const cloud=byId('cloud');cloud.replaceChildren();
+ const words=catalogue.themes[family.value]||dictionary().terms.filter(t=>t[2]===family.value).map(t=>t[1]);
+ for(const label of words){
+  const picked=picks.some(w=>w.label===label);
+  const b=chip(cloud,label,()=>picked?edit(label):choose(label,byId('direction').value));
+  b.setAttribute('aria-pressed',picked);
+ }
+ const nodes=['inside','outsideWords','uncertain'];
+ groups.forEach((g,i)=>{
+  const area=byId(nodes[i]);area.replaceChildren();
+  labels(g).forEach((label,j)=>{
+   const w=picks.find(t=>t.label===label);
+   const b=chip(area,(i===0?(j+1)+' · ':'')+label+(['or','but'].includes(w.relation)?' · '+wordRelations[w.relation]:''),()=>edit(label));
+   b.title=w.axis+(w.source?' · '+w.source:'');
+   b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',label);
+  });
+ });
+ byId('negativeCount').textContent=no.length+' / 3 proposés';
+ const item=picks.find(w=>w.label===selected);
+ byId('editWord').hidden=!item;
+ const moves=byId('moves');moves.replaceChildren();
+ if(item){
+  byId('currentWord').textContent=item.label+' · '+item.axis;
+  for(const [r,name] of Object.entries(wordRelations)){
+   const b=chip(moves,name,()=>choose(item.label,r));b.setAttribute('aria-pressed',item.relation===r);
+  }
+  if(yes.includes(selected))for(const delta of [-1,1]){
+   const j=yes.indexOf(selected)+delta;
+   const b=chip(moves,delta<0?'↑ Monter':'↓ Descendre',()=>{
+    const k=picks.indexOf(item),l=picks.findIndex(t=>t.label===yes[j]);
+    [picks[k],picks[l]]=[picks[l],picks[k]];manual=dirty=true;drawScope();refreshDraft();
+   });b.disabled=j<0||j>=yes.length;
+  }
+  chip(moves,'Retirer',()=>{picks=picks.filter(w=>w!==item);selected='';manual=dirty=true;drawScope();refreshDraft()});
+ }
+ const portrait=byId('portrait');portrait.replaceChildren();
+ for(const [name,list] of [['Cœur du projet',yes.slice(0,3)],['Autres critères',yes.slice(3)],['Conditions',picks.filter(w=>w.relation==='but').map(w=>w.label)],['Alternatives ou hypothèses',maybe],['Hors périmètre',no]]){
+  if(name==='Autres critères'&&!list.length||name==='Conditions'&&!list.length)continue;
+  const p=document.createElement('p');p.textContent=name+' · '+(list.join(', ')||'À préciser');portrait.append(p);
+ }
+}
+function suggestWords(){
+ const detected=filterIdea(ideaText.value,dictionary());
+ if(!manual){
+  picks=detected;
+  const theme=rankedThemes()[0];
+  if(theme)family.value=theme[0];
+ }else for(const item of detected)if(!picks.some(w=>w.id===item.id))picks.push(item);
+ drawScope();
+}
+for(const name of new Set([...Object.keys(catalogue.themes),...catalogue.terms.map(t=>t[2]),'Mes mots']))family.add(new Option(name,name));
+family.onchange=drawScope;
+byId('suggest').onclick=()=>{suggestWords();dirty=true;refreshDraft()};
+byId('customWord').onsubmit=e=>{
+ e.preventDefault();const w=byId('word').value.trim();if(!w)return;
+ choose(w,byId('direction').value);byId('word').value='';
+};
+byId('learn').onclick=()=>{
+ const w=byId('word').value.trim()||selected;
+ if(!w){byId('wordMessage').textContent='Saisis un mot ou sélectionne-le dans ton portrait.';return}
+ try{
+  const next=[...new Set([...customWords,w])];
+  localStorage.setItem(personalKey,JSON.stringify(next));customWords=next;
+  family.value='Mes mots';drawScope();byId('wordMessage').textContent='« '+w+' » ajouté à Mes mots.';
+ }catch{byId('wordMessage').textContent='Stockage indisponible.'}
+};
+for(const box of document.querySelectorAll('[data-zone]')){
+ box.ondragover=e=>e.preventDefault();
+ box.ondrop=e=>{e.preventDefault();const label=e.dataTransfer.getData('text/plain');if(picks.some(w=>w.label===label))choose(label,box.dataset.zone)};
+}
+byId('summaryButton').onclick=()=>{
+ const box=byId('portrait');box.hidden=!box.hidden;
+ byId('summaryButton').setAttribute('aria-expanded',!box.hidden);
+};
+
 const draftKey='bridge.simulation.idea.v1';
 let draftId='',customTitle=false,dirty=false;
 function refreshDraft(){
@@ -1169,13 +1567,19 @@ function refreshDraft(){
  byId('storeIdea').textContent=lesson.value.trim()?'Enregistrer mon idée et mon acquis':'Enregistrer sur cet appareil';
  draftState.textContent=size>30000?'Limite dépassée. Le texte reste intact dans le panneau.':dirty?'Modifications non enregistrées.':draftId?(lesson.value.trim()?'Sparkie · Premier acquis conservé avec ton idée. Tu pourras les retrouver ici.':'Idée enregistrée dans ce navigateur.'):'';
 }
-ideaText.oninput=()=>{dirty=true;refreshDraft()};
+ideaText.oninput=()=>{dirty=true;if(!manual&&ideaText.value.length<=30000)suggestWords();refreshDraft()};
 ideaTitle.oninput=()=>{customTitle=true;dirty=true;refreshDraft()};
 byId('storeIdea').onclick=()=>{
  try{
   const id=draftId||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));
-  localStorage.setItem(draftKey,JSON.stringify({id,text:ideaText.value,title:ideaTitle.value,attempt:attempt.value,lesson:lesson.value}));
-  draftId=id;dirty=false;refreshDraft();draftState.scrollIntoView({block:"nearest"});
+  const record={id,text:ideaText.value,title:ideaTitle.value,attempt:attempt.value,lesson:lesson.value,picks,manual};
+  const disk=JSON.parse(localStorage.getItem(bookKey));
+  const next=[record,...(Array.isArray(disk)?disk:records).filter(r=>r.id!==id)];
+  localStorage.setItem(bookKey,JSON.stringify(next));
+  records=next;
+  // La v1 reste lisible pour la migration. Ne jamais écraser une ancienne idée.
+  draftId=id;listIdeas();
+  dirty=false;refreshDraft();draftState.scrollIntoView({block:"nearest"});
  }catch{draftState.textContent='Enregistrement impossible. Garde ce panneau ouvert pour conserver ton texte.'}
 };
 function leaveIdea(){
@@ -1232,17 +1636,39 @@ byId('keep').addEventListener('click',()=>{
  toggleGuide(false,false);
  offerIdea(source);
 });
+function listIdeas(){
+ recueil.replaceChildren(new Option('Brouillon libre',''));
+ for(const r of records)recueil.add(new Option(r.title||r.text.slice(0,40),r.id));
+ recueil.value=draftId;
+}
+function loadIdea(r){
+ closeShare();resetAnswers();
+ byId('advicePreview').hidden=true;
+ byId('adviceText').value=byId('adviceText').defaultValue='';
+ byId('copyState').textContent='';
+ draftId=r?.id||'';ideaText.value=r?.text||'';ideaTitle.value=r?.title||'';customTitle=!!r;
+ attempt.value=r?.attempt||'';lesson.value=r?.lesson||'';
+ reveal('explore',ideaReflection,!!(attempt.value||lesson.value));
+ reveal('takeaway',finding,!!lesson.value);
+ picks=structuredClone(r?.picks||[]);manual=!!r?.manual;dirty=false;selected='';
+ byId('portrait').hidden=true;byId('summaryButton').setAttribute('aria-expanded','false');
+ byId('direction').value='yes';byId('word').value='';byId('wordMessage').textContent='';
+ if(r?.picks)drawScope();else suggestWords();
+ listIdeas();refreshDraft();
+}
+function switchIdea(id){
+ if(dirty&&!confirm('Abandonner les changements non enregistrés de cette idée ?')){recueil.value=draftId;return}
+ loadIdea(records.find(r=>r.id===id));ideaText.focus();
+}
+recueil.onchange=()=>switchIdea(recueil.value);
+byId('newIdea').onclick=()=>switchIdea('');
 try{
- const draft=JSON.parse(localStorage.getItem(draftKey));
- if(draft&&typeof draft.id==='string'&&typeof draft.text==='string'&&typeof draft.title==='string'){
-  draftId=draft.id;ideaText.value=draft.text;ideaTitle.value=draft.title;customTitle=true;
-  attempt.value=typeof draft.attempt==='string'?draft.attempt:'';
-  lesson.value=typeof draft.lesson==='string'?draft.lesson:'';
-  if(attempt.value||lesson.value)reveal('explore',ideaReflection,true);
-  if(lesson.value)reveal('takeaway',finding,true);
-  byId('directIdea').textContent='Reprendre mon idée';
- }
+ const old=JSON.parse(localStorage.getItem(draftKey));
+ const book=JSON.parse(localStorage.getItem(bookKey));
+ records=(Array.isArray(book)?book:[old]).filter(r=>r&&typeof r.id==='string'&&typeof r.text==='string'&&typeof r.title==='string');
 }catch{}
+loadIdea(records[0]);
+if(draftId)byId('directIdea').textContent='Reprendre mon idée';
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleGuide(false,true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetActor()});
 motion.addEventListener('change',resetActor);

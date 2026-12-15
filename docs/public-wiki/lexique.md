@@ -45,3 +45,13 @@ Les expressions ci-dessous sont des illustrations pédagogiques, pas des command
 | REPETER(action,3) | Répéter trois fois. |
 
 Le registre complet des opérateurs et extensions est dans le [dictionnaire machine](https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/docs/sparkie-transparence-storyboard/docs/ux/sparkie/grimoire/dictionnaire.json). Les traductions doivent rester dépliables et accessibles sans apprentissage obligatoire.
+
+## Où en sommes-nous ? — 15 décembre 2026
+
+| Ce qui est posé | Prochaines étapes | Horizons futurs |
+|---|---|---|
+| Racines et exemples documentés ; graphies candidates. | Vérifier graphies et collisions sémantiques. | Lexique enrichi et anciennes lectures préservées. |
+
+Ces horizons distinguent documentation, réalisation et ambition ; aucun calendrier ferme ni qualification implicite.
+
+[Une pause à la Taverne des Grandes Certitudes](taverne.md) — satire facultative du bavardage algorithmique.

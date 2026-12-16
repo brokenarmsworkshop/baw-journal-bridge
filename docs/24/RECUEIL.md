@@ -113,3 +113,11 @@ Les [situations du catalogue](filters/catalogue.json) associent des expressions 
 2. Rejouer le parcours sans ouvrir les outils avancés. Relever les choix absents, ambigus et superflus.
 3. Corriger le lexique pour les synonymes ou la rubrique `situations` pour une nouvelle branche. Ajouter une expression témoin et un contre-exemple. Aucun apprentissage automatique sur les fiches privées.
 4. Reconstruire avec `python docs/24/filters/build.py`. Vérifier le portrait, les exclusions et la réversibilité dans `tests/portrait24.py`. Conserver les cas précédents.
+
+## Carte mentale d’audit
+
+Ouvrir [la carte](Rencontre.html#audit) ou choisir « Carte d’audit du parcours » dans les outils du portrait. Explorer par question, contexte, obstacle ou dictionnaire. « Tout ouvrir » déploie aussi le code des conditions. Utiliser la recherche pour isoler un terme. JSON exporte l’arbre complet indépendamment des branches ouvertes. Aucun récit ni lexique personnel ne sert à le construire.
+
+La carte est reconstruite à chaque ouverture à partir des définitions embarquées. Après modification du catalogue ou de filters/audit.js, exécuter `python docs/24/filters/build.py` puis recharger la simulation. Les règles contextualisées dans contextualHints sont communes au parcours et à la carte. Les résumés pédagogiques des décisions, de la visibilité des questions et des sorties doivent être revus lors d’un changement de logique. Les conditions techniques restent consultables dans la dernière branche.
+
+« Sans filtre dédié » recense les contextes sans suggestions, métiers ni situations associés explicitement. Les propositions générales restent disponibles. Ce compteur ne mesure ni la pertinence ni la couverture des tests. La carte décrit les embranchements et non toutes les combinaisons de réponses. Vérifier les évolutions avec `python tests/audit24.py`.

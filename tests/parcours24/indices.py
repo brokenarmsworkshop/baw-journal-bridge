@@ -4,6 +4,15 @@ from playwright.sync_api import sync_playwright
 
 html=Path('docs/24/Rencontre.html').read_text()
 cases=[
+    ('Échanger entre aidants','domain','Proches aidants',True),
+    ('Lutter contre les discriminations au logement','domain','Lutte contre les discriminations',True),
+    ('Prévenir la transphobie dans les associations','domain','Lutte contre les discriminations',True),
+    ('Créer une équipe de jeunes','domain','Égalité femmes-hommes',False),
+    ('Discuter de mes vacances','domain','Handicap et inclusion',False),
+    ('Réhabiliter une tourbière','domain','Zones humides',True),
+    ('Planter des haies avec les habitants','what','Chantier participatif',True),
+    ('Soutenir des retraités et des étudiants','domain','Lien intergénérationnel',True),
+    ('Découverte des corridors écologiques','domain','Continuités écologiques',True),
     ('Comparer des trajets en bus à batteries','what','Guide pratique',False),
     ('Comparer plusieurs batteries','what','Guide pratique',True),
     ('Comparer les escales de navires à batteries','what','Simulateur',True),

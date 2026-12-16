@@ -1,0 +1,49 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge · 200 initiatives sociales et environnementales</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;background:#f6f5ee;color:#153932;font:16px/1.5 system-ui;padding:3%;overflow-wrap:anywhere}
+header{background:#123d37;color:#f6f5ee;border-radius:22px;padding:5%}header small{color:#bcdfab;letter-spacing:.13em}h1{font:normal clamp(33px,5vw,65px)/1.07 Georgia;max-width:850px;margin:20px 0}
+a{color:#096952}h2{font:normal 30px Georgia}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(12px,1.5vw,16px)}td,th{padding:10px 3px;text-align:center;border-bottom:1px solid #ccc}th:first-child,td:first-child{width:36%;text-align:left}tr:last-child{font-weight:bold;background:#e4ebd8}
+input,select{max-width:100%;font:inherit;background:white;padding:10px;border:1px solid #b2c2b9;border-radius:10px;margin:3px 0}
+details{margin:10px 0;background:white;padding:18px;border-radius:14px}summary{cursor:pointer;font-weight:bold}summary small{display:block;color:#126346;font-weight:600}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:10px}
+p{max-width:850px}#count{font-weight:bold}details p{font-size:15px}details b{color:#974313}
+</style>
+<header><small>BAW JOURNAL BRIDGE　 /　 CORPUS 02</small><h1>200 initiatives sociales et environnementales</h1>Explore les projets par besoin, public ou territoire. Chaque proposition est une adaptation libre. Ouvre la fiche pour retrouver l’initiative originale et les choix du Bridge.</header>
+<h2>Avant et après enrichissement</h2>
+<table><thead><tr><th>Famille</th><th>Cas</th><th>Court avant</th><th>Guidé avant</th><th>Court après</th><th>Guidé après</th></tr></thead><tbody></tbody></table>
+<p>Un cas est complet si le domaine, l’objet et le résultat attendus se retrouvent dans le portrait. Le mode guidé connaît les termes à rechercher. Les scores mesurent la présence de libellés exacts. La qualité de l’accompagnement reste à évaluer avec les personnes concernées.</p>
+<p>Les projets proviennent de La France s’engage, de l’Avise et du Centre de ressources pour l’adaptation au changement climatique. La sélection couvre plusieurs années. Le lot Égalité comprend aussi l’accès aux droits et à la participation.</p>
+<h2>Répertoire des 200 idées</h2>
+<input type=search aria-label="Recherche" placeholder="Aidants, haies, bénévoles…">
+<select aria-label="Thème"><option value="">Tous les thèmes</option></select>
+<select aria-label="Filtre"><option value="">Tous les résultats</option><option>Complet en court</option><option>Guidage nécessaire</option><option>Écart persistant</option></select>
+<p id="count" aria-live="polite"></p><section></section>
+<script>
+const [bilan,data]=/*DATA*/;
+const [q,t,e]=document.querySelectorAll('input,select');
+const add=(el,tag,text)=>{const a=document.createElement(tag);a.textContent=text;el.append(a);return a};
+for(const row of bilan){
+ const tr=add(document.querySelector('tbody'),'tr','');row.forEach(x=>add(tr,'td',x));
+ if(row[0]!=='Ensemble')t.add(new Option(row[0],row[0]));
+}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+const cards=data.map(r=>{
+ const status=r.absent[3]?3:r.absent[2]?2:1;
+ const el=add(document.querySelector('section'),'details','');
+ const head=add(el,'summary','');add(head,'small',r.id+' · '+r.group);head.append(r.idea);
+ add(el,'p',e.options[status].text);
+ add(el,'b','Cibles proposées');add(el,'p',Object.values(r.target).join(' · '));
+ add(el,'p','Manques en court avant → après　'+(r.absent[0]||'aucun')+' → '+(r.absent[2]||'aucun'));
+ add(el,'p','Manques en guidé avant → après　'+(r.absent[1]||'aucun')+' → '+(r.absent[3]||'aucun'));
+ add(el,'b','Premières propositions après enrichissement');
+ for(const [k,v] of Object.entries(r.options))add(el,'p',({domain:'Domaine',what:'Objet',goal:'Résultat'})[k]+' · '+v.join(' · '));
+ const link=add(el,'a',r.title+' · '+r.source+' ↗');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';
+ return [el,norm([r.id,r.idea,r.group,r.source,r.title,...Object.values(r.target)].join(' ')),r.group,status];
+});
+function update(){let n=0;for(const [el,key,group,s] of cards){
+ el.hidden=!!((t.value&&group!==t.value)||(e.selectedIndex&&s!==e.selectedIndex)||!key.includes(norm(q.value)));
+ if(!el.hidden)n++;
+}document.querySelector('#count').textContent=n+' sur 200';}
+document.oninput=update;update();
+</script></html>

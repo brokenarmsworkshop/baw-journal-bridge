@@ -62,3 +62,7 @@ Ces réponses caractérisent l’objet souhaité. Les compétences et besoins en
 ## Indices croisés
 
 Les couples de contextualPairs utilisent deux indices dans un même segment, après retrait des exclusions. Ils proposent des thèmes ou des supports à confirmer sans choisir pour la personne. Les rapprochements visent notamment les récits historiques, les milieux naturels et les sciences de l’atmosphère. Les intitulés directs gardent la priorité. Une piste de classement ne vaut pas validation du domaine.
+
+## Dimensions sociales et milieux naturels
+
+Le [second corpus](../recette/INITIATIVES.md) distingue les besoins d’accompagnement, les lieux, les formes de participation et les supports de sensibilisation. Une association de mots propose une piste dans la rubrique concernée. Elle ne renseigne ni handicap, ni origine, ni état de santé dans le profil. Le lexique de recherche comprend aussi les métiers et publics de terrain. Le résultat guidé traduit la disponibilité des termes dans le répertoire.

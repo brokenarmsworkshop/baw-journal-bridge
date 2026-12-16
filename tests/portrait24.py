@@ -39,5 +39,26 @@ with sync_playwright() as pw:
  if len(sys.argv)>1:p.pdf(path=sys.argv[1],format='A4',print_background=True)
  assert p.evaluate("filterIdea('festival en été',catalogue).some(w=>w.label==='Été')")
  assert not p.evaluate("filterIdea('le guide a été transmis',catalogue).some(w=>w.label==='Été')")
+ assert sheet['recommandationEssais'] and 'Données à terme' in sheet['caracteristiques']
+ p.evaluate('loadIdea(null)')
+ assert p.evaluate('stepKey')=='domain'
+ p.fill('#ideaText','Créer une association')
+ p.locator('#options').get_by_text('Vie associative',exact=True).click(timeout=3000)
+ p.click('#nextQ')
+ assert p.evaluate('stepKey')=='kind'
+ p.locator('#options').get_by_text('Organiser un événement',exact=True).click(timeout=3000)
+ p.click('#nextQ')
+ assert 'Expertise judiciaire' not in p.inner_text('#options')
+ assert p.evaluate("optionsFor(prompts.find(q=>q[0]==='goal'))")==['Un premier événement']
+ assert 'Un prototype' in p.evaluate("optionsFor(prompts.find(q=>q[0]==='goal'),true)")
+ for role in ['Expert judiciaire','Experte judiciaire','']:
+  p.evaluate("""role=>{
+   const both=['Experte judiciaire','Expert judiciaire'];
+   loadIdea({text:role,profile:{domain:['Justice'],job:both,who:both,when:['En continu']},
+    picks:[...both,'En continu'].map(label=>({label,relation:'yes',stars:3,decision:'flex'})),stepKey:'job'});
+  }""",role)
+  assert p.evaluate("listFor('job')")==p.evaluate("listFor('who')")==[role or 'Experte judiciaire']
+  assert p.evaluate("optionsFor(prompts.find(q=>q[0]==='job'),true).filter(x=>judicialRole.test(x)).length")==1
+  assert p.evaluate("projectSheet().compromis")==[]
  print('Portrait OK')
  b.close()

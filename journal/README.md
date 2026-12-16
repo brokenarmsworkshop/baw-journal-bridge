@@ -1,5 +1,5 @@
 # Project journal
-- [2026-12-14 — Trois univers, portrait par activité et domaine, étoiles, PDF, premier essai, gouvernance et comparaison Sobre et Standard #24](2026-12-14-univers.md)
+- [2026-12-14 — Trois univers, portrait filtré par domaine et type de projet, étoiles, PDF, premier essai, gouvernance et comparaison Sobre et Standard #24](2026-12-14-univers.md)
 - [2026-12-13 — Livret V0.5](2026-12-13-livret.md)
 - [2026-12-12 — Logo Sparkie en tête de la fiche publique](2026-12-12-logo-public-sparkie.md)
 - [2026-12-12 — État d’avancement public du Bridge](2026-12-12-etat-public-bridge.md)

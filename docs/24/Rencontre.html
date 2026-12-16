@@ -1649,19 +1649,19 @@ byId('copyAdvice').onclick=async()=>{
 };
 // Les ressources personnelles restent distinctes du périmètre du projet.
 const prompts=[
- ['why','Pourquoi viens-tu dans le Bridge ?','But de la séance','Clarifier une idée|Organiser le projet|Trouver de l’aide|Gagner du temps|Apprendre|Comparer des solutions|Garder une trace'],
- ['activity','Quelle activité veux-tu faciliter ?','Activité','Gestion de dossiers|Recherche|Création|Accompagnement|Formation|Organisation'],
+ ['domain','Dans quel domaine s’inscrit ton idée ?','Domaine','Santé|Justice|Éducation|Art et création|Écologie|Solidarité|Programmation|Vie associative|Culture|Sport|Service public'],
  ['kind','Quel type de projet envisages-tu ?','Type de projet','Améliorer une pratique|Créer un outil|Mettre en place un service|Organiser un événement|Créer une œuvre|Expérimenter'],
- ['when','Quand cette activité a-t-elle lieu ?','Temporalité','En continu|Ponctuellement|À échéance fixe|Selon la saison|À préciser'],
+ ['activity','Quelle activité veux-tu faciliter ?','Activité','Gestion de dossiers|Recherche|Création|Accompagnement|Formation|Organisation'],
+ ['job','Quel métier ou rôle est concerné ?','Métier ou rôle','Experte judiciaire|Expert judiciaire|Artisan|Développeur|Enseignant|Bénévole|Éducateur|Soignant|Coordinateur|Éditeur|Président d’association'],
+ ['who','Pour qui ?','Public','Pour moi|Familles|Jeunes adultes|Adhérents|Habitants|Professionnels|Bénévoles|Équipe|Enfants|Aidants|Élèves'],
  ['what','Que veux-tu créer ou améliorer ?','Objet','Environnement de travail|Application|Service|Association|Livre|Événement|Lieu|Méthode|Jeu de société|Site web|Logiciel|Jeu vidéo|Organisation'],
  ['change','Que veux-tu améliorer en priorité ?','Changements souhaités','Sécuriser les données|Réduire les tâches manuelles|Simplifier le travail|Transmettre un savoir|Réduire les coûts|Renforcer les liens|Faciliter l’accès'],
  ['goal','Quel résultat veux-tu obtenir ?','Résultat attendu','Un prototype|Un service utilisable|Une méthode fiable|Un premier événement|Un savoir partagé|Une décision éclairée|Une preuve de faisabilité'],
  ['nature','Quelle est la nature du projet ?','Nature','Numérique|Physique|Service|Organisation|Éditorial|Événementiel|Mixte'],
  ['purpose','À quoi servira le projet ?','Finalité','Recherche|Formation|Accompagnement|Diffusion|Création|Gestion|Usage professionnel|Usage personnel|Expérimentation'],
- ['who','Pour qui ?','Public','Pour moi|Familles|Jeunes adultes|Adhérents|Habitants|Professionnels|Bénévoles|Équipe|Enfants|Aidants|Élèves'],
- ['data','Quelles données utiliseras-tu ?','Données','Exemples fictifs uniquement|Données publiques|Coordonnées personnelles|Données sensibles|Dossiers confidentiels|Données de santé|Données de mineurs|Je ne sais pas encore'],
- ['domain','Dans quel domaine ?','Domaine','Santé|Justice|Éducation|Art et création|Écologie|Solidarité|Programmation|Vie associative|Culture|Sport|Service public'],
- ['job','Quel métier ou rôle est concerné ?','Métier ou rôle','Experte judiciaire|Expert judiciaire|Artisan|Développeur|Enseignant|Bénévole|Éducateur|Soignant|Coordinateur|Éditeur|Président d’association'],
+ ['when','Quand cette activité a-t-elle lieu ?','Temporalité','En continu|Ponctuellement|À échéance fixe|Selon la saison|À préciser'],
+ ['data','Une fois le projet en service, quelles données utiliseras-tu ?','Données à terme','Exemples fictifs uniquement|Données publiques|Coordonnées personnelles|Données sensibles|Dossiers confidentiels|Données de santé|Données de mineurs|Je ne sais pas encore'],
+ ['why','Pourquoi viens-tu dans le Bridge ?','But de la séance','Clarifier une idée|Organiser le projet|Trouver de l’aide|Gagner du temps|Apprendre|Comparer des solutions|Garder une trace'],
  ['place','Où le projet prend-il vie ?','Territoire','Village|Département|Quartier|En ligne|Chez moi|Au travail|Plusieurs territoires'],
  ['how','Comment veux-tu procéder ?','Moyens','En local|Avec un tiers|En équipe|Seul|Automatisation|Ateliers|Sur papier|Mobile|Expérimentation'],
  ['values','Quelles valeurs veux-tu préserver ?','Valeurs','Autonomie|Solidarité|Égalité|Écologie|Souveraineté|Accessibilité|Confidentialité|Partage|Entraide'],
@@ -1675,7 +1675,7 @@ const prompts=[
 ];
 const coreFields=['activity','kind','when','change','goal','what','nature','purpose','who','domain','job','place','how','values'];
 const axes={what:['Objet','Action'],nature:['Nature'],who:['Public'],domain:['Domaine'],activity:['Action'],job:['Métier'],place:['Territoire'],how:['Outil','Lieu','Implantation','Support'],values:['Motivation','Économie','Identité']};
-let profile={},stepKey='why',expandedWords=false;
+let profile={},stepKey='domain',expandedWords=false;
 const listFor=k=>profile[k]||[];
 const needsPartner=()=>listFor('needs').includes('Aide d’un tiers')||listFor('how').includes('Avec un tiers')||listFor('why').includes('Trouver de l’aide');
 function cautious(){
@@ -1690,7 +1690,17 @@ function activeQuestions(){
  const local=/village|rural|commun|jardin|territoire|association|club|lieu|habitants|quartier/i.test([ideaText.value,...listFor('what'),...listFor('who'),...listFor('domain')].join(' '));
  return prompts.filter(([k])=>k==='partner'?needsPartner():k==='place'?local||picks.some(w=>w.axis==='Territoire')||listFor(k).length:true);
 }
-function optionsFor(q){
+const suggestions={
+ Justice:{activity:['Expertise judiciaire','Gestion de dossiers','Recherche'],who:['Experte judiciaire','Professionnels','Pour moi'],data:['Dossiers judiciaires','Dossiers confidentiels','Coordonnées personnelles','Je ne sais pas encore']},
+ 'Vie associative':{activity:['Organisation','Accompagnement','Formation'],who:['Adhérents','Bénévoles','Habitants'],data:['Coordonnées personnelles','Données publiques','Je ne sais pas encore']},
+ 'Améliorer une pratique':{what:['Environnement de travail','Méthode','Organisation'],goal:['Une méthode fiable','Une décision éclairée'],change:['Simplifier le travail','Réduire les tâches manuelles','Sécuriser les données']},
+ 'Créer un outil':{what:['Application','Logiciel','Site web','Environnement de travail'],goal:['Un prototype','Un service utilisable','Une preuve de faisabilité']},
+ 'Mettre en place un service':{what:['Service','Lieu','Organisation'],goal:['Un service utilisable','Une méthode fiable']},
+ 'Organiser un événement':{what:['Événement','Lieu'],goal:['Un premier événement'],when:['Ponctuellement','À échéance fixe','Selon la saison']},
+ 'Créer une œuvre':{what:['Livre','Jeu vidéo','Jeu de société'],goal:['Un prototype','Un savoir partagé']},
+ 'Expérimenter':{what:['Méthode','Application','Service'],goal:['Une preuve de faisabilité','Un prototype','Une décision éclairée']}
+};
+function optionsFor(q,full=expandedWords){
  const [k,,,options]=q;
  const detected=picks.filter(w=>axes[k]?.includes(w.axis)&&!(k==='job'&&w.label==='Expertise judiciaire')&&zone(w.relation)==='yes').map(w=>w.label);
  const related=[];
@@ -1701,6 +1711,7 @@ function optionsFor(q){
  }
  if(k==='change'&&/guide/i.test(ideaText.value))related.push('Rendre le guide applicable');
  if(k==='when'&&listFor(k).includes('Selon la saison'))related.push('Printemps','Été','Automne','Hiver');
+ if(k==='domain'&&/associati|foyer rural|club/i.test(ideaText.value))related.push('Vie associative');
  if(k==='domain'&&(listFor('activity').includes('Expertise judiciaire')||/judiciaire/i.test(ideaText.value)))related.push('Justice');
  if(k==='protect')related.push(...listFor('values'));
  if(k==='trade'&&listFor('limits').includes('Peu de temps'))related.push('Réduire le périmètre','Reporter une fonctionnalité');
@@ -1716,8 +1727,13 @@ function optionsFor(q){
  }
  if(k==='needs'&&listFor('why').includes('Trouver de l’aide'))related.unshift('Aide d’un tiers');
  if(k==='exclude')related.push(...labels('no'));
- const all=[...new Set([...detected,...related,...options.split('|'),...listFor(k)])].filter(x=>validField(k,x));
- return [...new Set([...(expandedWords?all:all.slice(0,7)),...listFor(k)])];
+ const focused=[...listFor('domain'),...listFor('kind')].flatMap(name=>suggestions[name]?.[k]||[]);
+ const narrow=focused.length||k==='job'&&related.length;
+ const unique=items=>[...new Set(items.map(canonicalWord))].filter((x,i,a)=>
+  validField(k,x)&&(!judicialRole.test(x)||i===a.findIndex(t=>judicialRole.test(t))));
+ const hints=unique([...related,...focused,...detected]);
+ const all=unique([...hints,...options.split('|'),...listFor(k)]);
+ return full?all:unique([...(narrow?hints.slice(0,5):all.slice(0,7)),...listFor(k)]);
 }
 function validField(k,x){
  if(/^métiers?$/i.test(x))return false;
@@ -1726,7 +1742,13 @@ function validField(k,x){
  if(k==='what'&&['Données','Sécurité','Expertise judiciaire'].includes(x))return false;
  return true;
 }
+const judicialRole=/^experte?s?\s+judiciaires?$/i;
 function canonicalWord(x){
+ if(judicialRole.test(x.trim())){
+  const named=ideaText.value.match(/\b(experte?)s?\s+judiciaires?\b/i);
+  const preferred=named?.[1]||[...listFor('job'),...listFor('who'),...picks.map(w=>w.label),x.trim()].find(t=>judicialRole.test(t));
+  return /^experte/i.test(preferred)?'Experte judiciaire':'Expert judiciaire';
+ }
  const key=t=>t.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
  return [...catalogue.terms.map(t=>t[1]),...picks.map(w=>w.label)].find(t=>key(t)===key(x))||x.trim();
 }
@@ -1777,8 +1799,12 @@ function goQuestion(k){
 function writeLine(parent,kind,text){
  const n=document.createElement(kind);n.textContent=text;parent.append(n);return n;
 }
+function canRate(w){
+ const inField=k=>listFor(k).includes(w.label);
+ return ['goal','change','values'].some(inField)||!coreFields.some(inField)&&!['Métier','Domaine','Public','Territoire','Implantation'].includes(w.axis);
+}
 function priorities(){
- return picks.filter(w=>zone(w.relation)==='yes'&&w.stars>0).sort((a,b)=>b.stars-a.stars);
+ return picks.filter(w=>zone(w.relation)==='yes'&&canRate(w)&&w.stars>0).sort((a,b)=>b.stars-a.stars);
 }
 function stars(row,w){
  for(let n=1;n<=3;n++){
@@ -1802,6 +1828,7 @@ function projectSheet(){
  return {
   format:'bridge-analyse-v1',caracteristiques:fields,
   importance:Object.fromEntries(projectWords.map(w=>[w.label,w.stars])),
+  recommandationEssais:cautious()||!listFor('data').length?'Pour le développement et les premiers essais, crée des dossiers entièrement fictifs sur ton appareil. Aucun dossier réel.':'',
   vigilance:!listFor('data').length?'Données à qualifier':listFor('data').includes('Je ne sais pas encore')?'Sensibilité à vérifier':cautious()?'Précautions renforcées':'Précautions générales',
   traitement:localOnly()?'Local uniquement':'Local par défaut',
   compromis:[...new Set([...listFor('trade'),...projectWords.filter(w=>w.decision==='flex').map(w=>w.label)])],
@@ -1818,7 +1845,7 @@ function downloadSheet(){
  a.download='Bridge-analyse-projet.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 function renderQuestions(){
- if(!['order','distill','compass'].includes(stepKey)&&!activeQuestions().some(q=>q[0]===stepKey))stepKey='why';
+ if(!['order','distill','compass'].includes(stepKey)&&!activeQuestions().some(q=>q[0]===stepKey))stepKey='domain';
  const safe=cautious();
  byId('lockedAdvice').hidden=!localOnly();
  byId('prepareAdvice').disabled=localOnly();
@@ -1846,7 +1873,7 @@ function renderQuestions(){
    const b=chip(group,word,()=>answerWord(word));
    b.setAttribute('aria-pressed',listFor(k).includes(word));
   }
-  byId('moreWords').hidden=options.length<7||!expandedWords&&options.length===7&&q[3].split('|').length===7&&!['domain','how','job'].includes(k);
+  byId('moreWords').hidden=!expandedWords&&options.length===optionsFor(q,true).length;
   byId('moreWords').textContent=expandedWords?'Moins de mots':'Autres mots';
   back.onclick=()=>goQuestion(flow[i-1][0]);
   next.textContent=i===flow.length-1?'Hiérarchiser':listFor(k).length?'Suivant':'Passer';
@@ -1858,7 +1885,7 @@ function renderQuestions(){
  if(phase==='order'){
   ask.textContent='Qu’est-ce qui compte le plus ?';
   clue.textContent='De 1 à 3 étoiles. Seuls les critères étoilés passent au jeu du retrait. Reclique sur ta note pour la retirer.';
-  const words=picks.filter(w=>zone(w.relation)==='yes');
+  const words=picks.filter(w=>zone(w.relation)==='yes'&&canRate(w));
   const main=words.filter(w=>listFor('change').includes(w.label)||listFor('goal').includes(w.label)||listFor('values').includes(w.label)||
    (w.axis==='Exigence'&&!(w.label==='Sécurité'&&listFor('change').includes('Sécuriser les données'))));
   const visible=new Set(main.slice(0,5));
@@ -1901,6 +1928,7 @@ function renderQuestions(){
   section('Principes non négociables proposés',sheet.nonNegociables);
   section('Compromis possibles pour un futur pacte',sheet.compromis);
   for(const [name,words] of Object.entries(sheet.caracteristiques))section(name,words);
+  if(sheet.recommandationEssais)section('Essais proposés par le Bridge',[sheet.recommandationEssais]);
   section('Vigilance à prévoir dans les pactes',[sheet.vigilance,sheet.traitement]);
   section('Mots à examiner',sheet.aExaminer);
   section('Secondaires',sheet.secondaires);
@@ -1938,7 +1966,7 @@ function renderQuestions(){
   writeLine(host,'p',(short?'En dix minutes, vise une seule chose. ':'')+tip);
   if(safe&&needsPartner())writeLine(host,'p','Demande à ton appui de relire le résultat attendu, sans partager de dossier réel.');
   const trialButton=chip(host,attempt.value.trim()?'Reprendre mon essai':'Préparer mon premier essai',openTrial);trialButton.id='tryNow';
-  back.onclick=()=>goQuestion('order');next.textContent='Revoir mes réponses';next.onclick=()=>goQuestion('why');
+  back.onclick=()=>goQuestion('order');next.textContent='Revoir mes réponses';next.onclick=()=>goQuestion('domain');
  }
 }
 byId('mockOpen').onclick=()=>{const el=byId('mockRows');el.hidden=!el.hidden;byId('mockOpen').setAttribute('aria-expanded',!el.hidden)};
@@ -1991,7 +2019,7 @@ function drawScope(){
   for(const [r,name] of Object.entries(wordRelations)){
    const b=chip(moves,name,()=>choose(item.label,r));b.setAttribute('aria-pressed',item.relation===r);
   }
-  if(yes.includes(selected))stars(moves,item);
+  if(yes.includes(selected)&&canRate(item))stars(moves,item);
   chip(moves,'Retirer',()=>{picks=picks.filter(w=>w!==item);selected='';markStep('Mots du projet classés');manual=dirty=true;drawScope();refreshDraft()});
  }
  const portrait=byId('portrait');portrait.replaceChildren();
@@ -2150,7 +2178,7 @@ function loadIdea(r){
  }
  picks=picks.filter((w,i)=>picks.findIndex(t=>t.label===w.label)===i);
  manual=!!r?.manual;dirty=false;selected='';
- stepKey=[...activeQuestions().map(q=>q[0]),'order','distill','compass'].includes(r?.stepKey)?r.stepKey:'why';
+ stepKey=[...activeQuestions().map(q=>q[0]),'order','distill','compass'].includes(r?.stepKey)?r.stepKey:'domain';
  byId('portrait').hidden=true;byId('summaryButton').setAttribute('aria-expanded','false');
  byId('direction').value='yes';byId('word').value='';byId('wordMessage').textContent='';
  if(r?.picks)drawScope();else suggestWords();

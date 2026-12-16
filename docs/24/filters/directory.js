@@ -155,15 +155,30 @@ const readingHints={
   'Plan d’affaires':['business plan']
  }
 };
+// Ces entrées ouvrent des pistes en recherche volontaire. Seules, elles
+// n’autorisent pas une spécialisation du domaine dans la liste courte.
+const explorationOnly=new Set([
+ 'maquette','robots','données','data','automatisation','llm','salon','maker',
+ 'attention','hérault','indépendant','transport','marche','plateau','diffusion',
+ 'bois','mémoire','transparence','éthique','intelligence artificielle','club',
+ 'santé','soins','artisanat','justice','nature','psychocriminologie'
+]);
 function readingSuggestions(key,text){
- if(!Object.hasOwn(readingHints,key)||!text.trim())return [];
- const source=' '+searchKey(expandConnectors(text))+' ';
+ if(!associationsActives||!Object.hasOwn(readingHints,key)||!text.trim())return [];
+ // Une exclusion coordonnée continue jusqu’à la prochaine proposition.
+ const source=expandConnectors(text).split(/[.,;:!?\n]+/).map(part=>
+  ' '+searchKey(part).replace(/\b(?:sans(?! (?:code|reseau)\b)|ni|sauf|exclure|pas de|pas d|aucun|aucune|hors(?! (?:ligne|connexion)\b))\b.*?(?=\b(?:avec|mais)\b|$)/g,' ')+' '
+ ).join('|');
  const scores=new Map();
+ // Le modèle seul ne renseigne ni le lieu d’exécution ni le type de projet.
+ if(/\b(?:llm|modele de langage)\b/.test(source)&&/\b(?:sur mon ordinateur|en local|hors ligne|sur mon poste)\b/.test(source)){
+  if(key==='domain')scores.set('IA locale',90);
+  if(key==='what'&&source.includes(' assistant documentaire '))scores.set('Assistant documentaire hors ligne',90);
+ }
  function consider(label,phrase,weight){
   const term=searchKey(phrase);
   if(term.length<3)return;
-  const pos=source.indexOf(' '+term+' ');
-  if(pos<0||/(?:^| )(?:sans|pas de|pas d|aucun|aucune|exclure|hors)$/.test(source.slice(0,pos)))return;
+  if(!source.includes(' '+term+' '))return;
   const score=weight+Math.min(term.length,60);
   if(score>(scores.get(label)||0))scores.set(label,score);
  }
@@ -174,7 +189,7 @@ function readingSuggestions(key,text){
  for(const t of topics){
   if(key==='domain'){
    consider(t[1],t[1],100);
-   for(const alias of t[2])consider(t[1],alias,20);
+   for(const alias of t[2])if(!explorationOnly.has(alias))consider(t[1],alias,20);
   }
   for(const project of t[3])consider(key==='domain'?t[1]:project,project,200);
  }

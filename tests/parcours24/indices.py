@@ -4,6 +4,23 @@ from playwright.sync_api import sync_playwright
 
 html=Path('docs/24/Rencontre.html').read_text()
 cases=[
+    ('Évaluer un LLM','domain','IA locale',False),
+    ('Évaluer un LLM en local','domain','IA locale',True),
+    ('Comparer des données publiques','domain','Ingénierie des données',False),
+    ('Maquette de bâtiment','domain','Modélisme naval',False),
+    ('Des robots agricoles','domain','Robotique éducative',False),
+    ('Ouvrir un salon de thé','domain','Aménagement intérieur',False),
+    ('Ouvrir un salon de thé','domain','Services de proximité',True),
+    ('Mon salon est à réaménager','domain','Salons et foires',False),
+    ('Un club de lecture','domain','Pratiques sportives',False),
+    ('Créer un atelier dans l’Hérault','domain','Autisme et inclusion',False),
+    ('Je travaille sans robots ni simulateur','what','Simulateur',False),
+    ('Je travaille 🚫 robots ni simulateur + un podcast','what','Podcast',True),
+    ('Une application de randonnée hors ligne','what','Application de randonnée hors ligne',True),
+    ('Assistant de recherche sans réseau','what','Assistant de recherche sans réseau',True),
+    ('Application interne sans code','what','Application interne sans code',True),
+    ('Sans robotique, simuler un trajet','what','Simulateur',True),
+    ('Je prépare une étude sans robots et sans simulateur','domain','Robotique',False),
     ('Une étude sans robotique', 'domain', 'Robotique', False),
     ('Une étude 🚫 robotique + cartographie', 'domain', 'Robotique', False),
     ('Une enquête sans carte interactive', 'what', 'Carte interactive', False),

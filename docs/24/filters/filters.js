@@ -1,6 +1,9 @@
 // Fonction pure. Aucun stockage, aucune requête, aucune dépendance au DOM.
+// Retour au classement standard sans modifier le répertoire ni les fiches.
+const associationsActives=true;
 // Le + isolé laisse intacts C++, les numéros internationaux et les quantités.
 function expandConnectors(text){
+ if(!associationsActives)return text;
  return text.replace(/🚫/gu,' sans ').replace(/(^|\s)\+(?=\s|$)/gu,'$1avec');
 }
 function filterIdea(text,catalogue){

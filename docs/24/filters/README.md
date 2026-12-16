@@ -35,3 +35,9 @@ Les 17 domaines et 25 objets supplémentaires sont des entrées de recherche tra
 Pour contrôler les indices et la carte d’audit, lancer `python3 tests/parcours24/indices.py` après reconstruction.
 
 Dans le récit, un signe + isolé équivaut à « avec », 🚫 à « sans ». Le filtre lexical conserve « ou » comme alternative à vérifier. Par exemple, « application 🚫 cloud + sécurité » replace la sécurité dans le périmètre après l’exclusion du cloud. Les raccourcis s’appliquent aux termes reconnus, sans modifier le récit original. Le sélecteur du nuage propose toujours une troisième destination « À décider ».
+
+## Expérimentation réversible
+
+Le commutateur `associationsActives` de filters.js permet de revenir au comportement témoin. Le passer à false puis reconstruire avec `python3 docs/24/filters/build.py`. Le lexique, les recherches volontaires et les fiches enregistrées restent disponibles. Les raccourcis + et 🚫 et les suggestions de readingSuggestions sont alors désactivés. Le traitement historique des mots « avec », « ou » et « sans » reste actif.
+
+La liste explorationOnly limite les rattachements automatiques trop spécifiques. Par exemple « maquette » reste un objet possible sans entraîner le modélisme naval. Les indices de lecture filtrent les exclusions coordonnées. Les expressions « hors ligne », « sans réseau » et « sans code » restent recherchables comme unités. Cette heuristique ne constitue pas un analyseur grammatical.

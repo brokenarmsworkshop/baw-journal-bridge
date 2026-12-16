@@ -69,3 +69,18 @@ Conserver le seuil de 95 fiches complètes sur 100 en parcours court. Le guidage
 Après franchissement du seuil retenu, geler la version et constituer 200 nouvelles idées. Exclure les identifiants déjà utilisés ainsi que les reformulations d’une même idée. Fixer les cibles avant toute exécution et publier les résultats du premier passage avant correction. Les cas ajustés après examen des erreurs deviennent des cas de régression.
 
 Les 312 phrases initiales ne contiennent ni + ni 🚫. L'ajout final des deux raccourcis est contrôlé à part avec `node tests/parcours24/connecteurs.cjs` et `python3 tests/parcours24/indices.py`.
+
+## Comparaison des associations
+
+[Résultats par scénario](ASSOCIATIONS.md) · [Données comparatives compressées](associations.json.gz). Le rapport HTML de la campagne précédente est conservé comme référence. Le nouveau bilan porte sur les 100 idées externes et les 15 cas libres. Les titres internes recopiés mot à mot sont exclus de cette comparaison. Lancer depuis la racine avec le commutateur actif.
+
+```sh
+D=$(mktemp -d)
+python3 tests/parcours24/ab.py A > "$D/A.jsonl"
+python3 tests/parcours24/ab.py B > "$D/B.jsonl"
+python3 tests/parcours24/bilan_ab.py "$D/A.jsonl" "$D/B.jsonl"
+node tests/parcours24/connecteurs.cjs
+python3 tests/parcours24/indices.py
+```
+
+En recette humaine, alterner l’ordre A et B entre participants. Pour chaque tâche, relever les propositions jugées trompeuses, les retours et corrections, puis demander de reformuler le portrait et de signaler les erreurs. Revenir au témoin si la qualification recule ou que la confusion supplémentaire se confirme. Aucun de ces retours humains n’est simulé par le pilote.

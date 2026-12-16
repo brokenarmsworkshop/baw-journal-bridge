@@ -26,7 +26,7 @@ function auditTree(){
  };
  const contexts=[...new Set([...choices('domain'),...choices('frame'),...choices('kind'),...Object.keys(suggestions),...Object.keys(jobOptions),...rules.flatMap(r=>r.domains)])];
  const question=([k,title,,raw],i)=>{
-  const items=[node('Choix de base',leaves(raw.split('|')))];
+  const items=[node('Choix de base',leaves(raw.split('|'))),node('Expressions du répertoire',links(facets[k]||[],k))];
   if(axes[k])items.push(node('Détection par famille',axes[k].map(a=>node(a,leaves(catalogue.terms.filter(t=>t[2]===a&&validField(k,t[1])).map(t=>t[1]))))));
   for(const [name,targets] of Object.entries(suggestions))if(targets[k])items.push(node(name,links(targets[k],k)));
   if(k==='frame')for(const [,name,question,options] of frameAxes)items.push(node(name+' — '+question,links(options,'frame')));
@@ -57,6 +57,7 @@ function auditTree(){
   node('Domaines, cadres et types',contexts.map(byContext)),
   node('Obstacles et essais',rules.map(branch)),
   node('Décisions et sorties',[
+   node('Recherche par expression',Object.entries(searchRoles).map(([key,[path,hint]])=>node(path,[node(hint),...links(expressionIndex.filter(r=>r.key===key).map(r=>r.label),key)]))),
    node('Boucles de requalification',reviewRules.map(r=>node(labelsByKey[r.key],[node(r.help),...links(['Sans réponse → reprise facultative','Doute → préciser puis confirmer'],r.key)]))),
    node('Données à terme',[node('Sensibles ou inconnues',['Essais fictifs','Traitement local','Partage bloqué'].map(t=>node(t))),node('Autres données',[node('Vérifier le choix local et les exclusions avant tout partage')])]),
    node('Hiérarchiser',[node('Voir plus de critères',priorityLibrary().map(([name,words])=>node(name,leaves(words)))),node('Sans étoile · hors du retrait'),node('1 à 3 étoiles · retrait',leaves(['Essentiel → axe prioritaire','Négociable → compromis','De côté → secondaire'])),node('Principe protégé → Constitution proposée')]),
@@ -65,6 +66,14 @@ function auditTree(){
   node('Nuages thématiques',Object.entries(catalogue.themes).map(([name,words])=>node(name,leaves(words)))),
   node('Pistes détectées',catalogue.types.map(([name,ids,tip])=>node(name,[...triggers(ids),node(tip)]))),
   node('Sans filtre dédié',leaves(generic),generic.length>0),
+  node('Répertoire des projets',topics.map(t=>node(t[0]+' › '+t[1],[
+   node('Mots associés',leaves(t[2])),...Object.keys(topicFields).map(k=>node(labelsByKey[k],links(topicWords(t,k),k)))
+  ]))),
+  node('France Travail · ROME v463',[
+   ...Object.entries(sourceTitles).map(([axis,name])=>node(name+' · '+new Set(directoryRows.filter(r=>r.axis===axis).map(r=>r.label)).size)),
+   node('Liens NAF → métiers · '+Object.values(rome.naf).flat().length),
+   node('Liens métiers → compétences et savoirs · '+rome.links.length)
+  ]),
   node('Conditions du moteur',[...logic.map(fn=>node(fn.name,[node(fn.toString())])),...contextualHints.map(r=>node(r.title,[node(r.test.toString())]))])
  ]);
 }
@@ -124,7 +133,7 @@ function openAudit(){
   [...tree.querySelectorAll('.ref')].find(el=>el.sourceNode===state.n)?.focus({preventScroll:true});
  };
  const colors=['#67dfca','#9bb9ff','#ccadff','#ffbf86','#80d7fc','#95dd97','#f0a3c7','#ffc768','#a2b3c9'];
- $('#stats').textContent=prompts.length+' questions　·　'+catalogue.situations.length+' situations　·　'+catalogue.terms.length+' termes　·　'+data.children[7].children.length+' contextes sans filtre dédié';
+ $('#stats').textContent=prompts.length+' questions　·　'+catalogue.situations.length+' situations　·　'+catalogue.terms.length+' termes de détection　·　'+topics.length+' familles Bridge　·　'+data.children[7].children.length+' contextes sans filtre dédié';
  const norm=x=>x.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
  let zoom=1;
  function render(anchor){

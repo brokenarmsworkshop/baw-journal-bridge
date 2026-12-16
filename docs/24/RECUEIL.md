@@ -1,5 +1,7 @@
 # Recueil d’idées et tri par étapes
 
+[Répertoire de projets, facettes et sources France Travail](filters/README.md)
+
 Dans [la simulation](Rencontre.html), choisir « Passer à mon idée » ou garder un univers. Utiliser uniquement des exemples fictifs. L’espace de stockage du navigateur ne constitue pas un environnement sécurisé pour un dossier professionnel.
 
 ## Méthode

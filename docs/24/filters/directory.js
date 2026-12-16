@@ -1,0 +1,92 @@
+// Les familles Bridge restent indépendantes des nomenclatures professionnelles.
+const topicFields={domain:1,what:3,how:4,skills:5,needs:5,job:6};
+function topicWords(topic,k){
+ const i=topicFields[k];
+ return !i?[]:i===1?[topic[1]]:topic[i];
+}
+const sourceTitles={job:'Métiers ROME',domain:'Domaines ROME',ability:'Compétences ROME',knowledge:'Savoirs ROME',naf:'Secteurs NAF'};
+const directoryRows=[];
+for(const [axis,path,ids] of rome.groups){
+ for(const id of ids)directoryRows.push({axis,path,id,label:rome.labels[id]});
+}
+for(const label of Object.keys(rome.naf))directoryRows.push({axis:'naf',label,path:'Activités économiques'});
+const normalLabels=rome.labels.map(searchKey);
+const normalAliases=new Map(Object.entries(rome.aliases).map(([id,a])=>[Number(id),searchKey(a.join(' '))]));
+const normalPaths=new Map(rome.groups.map(([,path])=>[path,searchKey(path)]));
+const scopeSelect=byId('directoryScope');
+for(const [key,name] of Object.entries(sourceTitles))scopeSelect.add(new Option(name,key));
+function directorySearch(query,host,offer){
+ const scope=scopeSelect.value;
+ const bits=query.split(' ').filter(Boolean);
+ const contains=s=>bits.every(x=>x==='ia'?s.split(' ').includes(x):s.includes(x));
+ function pages(rows,show){
+  let index=0;
+  function more(){
+   const stop=Math.min(index+8,rows.length);
+   while(index<stop)show(rows[index++]);
+   if(index<rows.length)chip(host,'Voir la suite ('+(rows.length-index)+')',e=>{e.currentTarget.remove();more()});
+  }
+  more();
+ }
+ function route(key,label,prefix){
+  const q=prompts.find(x=>x[0]===key);
+  const [path,hint]=searchRoles[key]||['Portrait › '+q[2],q[1]];
+  offer({key,label,path:prefix+' › '+path,hint});
+ }
+ function browse(t){
+  host.replaceChildren();
+  chip(host,'↶ Résultats',searchRoutes);
+  writeLine(host,'h3',t[0]+' › '+t[1]);
+  for(const k of Object.keys(topicFields)){
+   for(const label of topicWords(t,k))route(k,label,t[1]);
+  }
+ }
+ const found=topics.filter(t=>contains(searchKey(t.flat().join(' '))));
+ if((scope==='all'||scope==='topics')&&found.length){
+  writeLine(host,'h3','Familles Bridge · '+found.length);
+  pages(found,t=>{chip(host,t[0]+' › '+t[1]+' ›',()=>browse(t)).dataset.topic=t[1]});
+ }
+ if(scope==='topics'||scope==='field'||scope==='bridge'||scope==='all'&&query.length<3)return;
+ function professional(row){
+  const {axis,path,label,id}=row;
+  const prefix=sourceTitles[axis]+' › '+path;
+  const b=chip(host,prefix+' › '+label,()=>{
+   host.replaceChildren();chip(host,'↶ Résultats',searchRoutes);
+   writeLine(host,'h3',label);
+   if(axis==='job')route('job',label,prefix);
+   else if(axis==='domain'||axis==='naf')route('domain',label,prefix);
+   else{
+    route('skills',label,prefix);
+    route('needs',label,prefix);
+   }
+   function linked(title,ids,types){
+    const seen=new Set();
+    const rows=directoryRows.filter(x=>types.includes(x.axis)&&ids.has(x.id)&&!seen.has(x.id)&&seen.add(x.id));
+    if(rows.length){
+     writeLine(host,'h3',title+' · '+rows.length);
+     pages(rows,professional);
+    }
+   }
+   if(axis==='naf')linked('Métiers associés',new Set(rome.naf[label]),['job']);
+   if(axis==='job'){
+    linked('Compétences et savoirs associés',new Set(rome.links.filter(x=>x[0]===id).map(x=>x[1])),['ability','knowledge']);
+   }
+   if(['ability','knowledge'].includes(axis))linked('Métiers associés',new Set(rome.links.filter(x=>x[1]===id).map(x=>x[0])),['job']);
+   if(axis==='domain')pages(directoryRows.filter(r=>r.axis==='job'&&r.path.split(' › ').includes(label)),professional);
+  });
+  b.dataset.source=axis;
+ }
+ const exact=[],direct=[],others=[];
+ for(const r of directoryRows){
+  if(scope!=='all'&&scope!==r.axis)continue;
+  const text=normalLabels[r.id]||searchKey(r.label);
+  if(query&&text===query)exact.push(r);
+  else if(contains(text))direct.push(r);
+  else if(contains((normalPaths.get(r.path)||'')+' '+text+' '+(r.axis==='job'?normalAliases.get(r.id)||'':'')))others.push(r);
+ }
+ const rows=[...exact,...direct,...others];
+ if(rows.length){
+  writeLine(host,'h3','France Travail · '+rows.length+' correspondances');
+  pages(rows,professional);
+ }
+}

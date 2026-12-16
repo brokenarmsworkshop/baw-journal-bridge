@@ -11,3 +11,25 @@ s=page.read_text()
 a,b='/* audit:start */','/* audit:end */'
 audit=(root/'audit.js').read_text()
 page.write_text(s[:s.index(a)+len(a)]+'\n'+audit+s[s.index(b):])
+import gzip
+def columns(file,n):
+    rows=[line.split('|') for line in (root/file).read_text().splitlines() if line and not line.startswith('#')]
+    assert all(len(r)==n for r in rows),file
+    return rows
+topics=[r[:2]+[x.split(';') for x in r[2:]] for r in columns('repertoire.txt',7)]
+facets={k:x.split(';') for k,x in columns('facettes.txt',2)}
+refs=json.loads(gzip.decompress((root/'rome.json.gz').read_bytes()))
+def encode(obj):
+    return json.dumps(obj,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+s=page.read_text()
+a,b='/* directory:start */','/* directory:end */'
+bundle='const topics='+encode(topics)+';\nconst facets='+encode(facets)+';\nconst rome='+encode(refs)+';\n'+(root/'directory.js').read_text()
+page.write_text(s[:s.index(a)+len(a)]+'\n'+bundle+s[s.index(b):])
+# Vue de recette lisible dans un tableur, indépendante des données utilisateurs.
+import csv
+with (root/'projets-bridge.csv').open('w',encoding='utf-8-sig',newline='') as f:
+    writer=csv.writer(f,delimiter=';',lineterminator='\n')
+    writer.writerow(['Univers','Domaine','Projet','Mots associés','Pratiques possibles','Compétences à qualifier','Rôles possibles'])
+    for family,domain,tags,projects,methods,skills,roles in topics:
+        for project in projects:
+            writer.writerow([family,domain,project]+[' · '.join(v) for v in [tags,methods,skills,roles]])

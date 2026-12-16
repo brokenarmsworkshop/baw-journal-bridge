@@ -12,10 +12,13 @@ with sync_playwright() as pw:
   p.goto('https://bridge.test/')
   p.click('#directIdea')
   p.fill('#ideaText','Exemple fictif')
-  answers={'why':'Clarifier une idée','what':'Application','goal':'Un prototype','nature':'Numérique','purpose':'Recherche','data':'Données sensibles','values':'Autonomie','skills':'Expertise métier','needs':'Aide d’un tiers','partner':'Avis juridique','limits':'Peu de temps','trade':'Réduire le périmètre','protect':'Autonomie'}
+  answers={'frame':'Loisir ou passion','why':'Clarifier une idée','what':'Application','goal':'Un prototype','nature':'Numérique','purpose':'Recherche','data':'Données sensibles','values':'Autonomie','skills':'Expertise métier','needs':'Aide d’un tiers','partner':'Avis juridique','limits':'Peu de temps','trade':'Réduire le périmètre','protect':'Autonomie'}
   for n in range(26):
    key=p.evaluate('stepKey')
    if key=='order':break
+   if key=='frame':
+    p.click('#frameDetails summary')
+    p.locator('#frameAxes').get_by_text('Très pointu',exact=True).click()
    if key in answers:p.locator('#options').get_by_text(answers[key],exact=True).click()
    p.click('#nextQ')
   assert key=='order'
@@ -31,6 +34,8 @@ with sync_playwright() as pw:
   assert 'Les pactes se décident séparément' in p.inner_text('#compass')
   with p.expect_download() as downloaded:p.locator('#compass button',has_text='JSON').click()
   data=json.loads(downloaded.value.path().read_text())
+  assert data['caracteristiques']['Niveau d’exigence']==['Très pointu']
+  assert 'Intention commerciale' not in data['caracteristiques']
   assert data['caracteristiques']['Finalité']==['Recherche']
   assert 'Autonomie' in data['nonNegociables'] and 'Réduire le périmètre' in data['compromis']
   assert 'Avis juridique' not in str(data) and 'Peu de temps' not in str(data)

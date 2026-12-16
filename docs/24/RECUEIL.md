@@ -138,3 +138,18 @@ Huit rubriques comportent une aide à la qualification. Les données, le public,
 - Un doute sur l’obstacle ou le résultat suspend la proposition d’essai associée. Un essai déjà rédigé est conservé.
 - Le classement et la fiche permettent la reprise sans renvoi forcé. Les doutes et la destination de retour sont enregistrés avec l’idée. Le JSON et l’impression du portrait excluent les rappels personnels sur les besoins et l’appui.
 - Dans la carte, ouvrir « Décisions et sorties » puis « Boucles de requalification ». Les liens documentent le retour vers chaque question sans lire les fiches privées.
+
+### Cadre et orientations
+
+Après le domaine, la question « Dans quel cadre se situe ton projet ? » accepte plusieurs réponses. Elles orientent le type, le public et la finalité, sans remplir ces champs. Les premiers choix des différents cadres sont alternés. « Autres mots » conserve le choix complet. Le cadre peut être requalifié depuis la fiche.
+
+Le volet facultatif sépare le niveau d’exigence, la diffusion, l’intention commerciale, la place dans l’activité et les bénéfices attendus. Chaque dimension peut rester vide. Plusieurs bénéfices peuvent être sélectionnés. Les réponses décrivent le projet et ne deviennent pas des priorités à étoiler.
+
+| Exemple | Cadre | Précisions possibles |
+|---|---|---|
+| Catalogue naturaliste amateur | Loisir ou passion | Très pointu, recherche, partage de connaissances |
+| Outil de contrôle documentaire | Plutôt professionnel | Interne à l’équipe, non commercial, appui au métier, moins d’erreurs |
+| Ateliers de quartier | Communautaire et associatif | Impact collectif, diffusion publique |
+| Produit dérivé du savoir-faire d’un atelier | Plutôt professionnel | Activité complémentaire, commercialisation possible, revenu complémentaire |
+
+La valeur créée peut soutenir l’activité principale ou provenir d’une activité complémentaire. Seule la personne précise une éventuelle commercialisation.

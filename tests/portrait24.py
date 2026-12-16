@@ -13,7 +13,7 @@ with sync_playwright() as pw:
  p.evaluate("""()=>{
   window.print=()=>{};
  }""")
- answers={'domain':['Justice'],'kind':['Améliorer une pratique'],'activity':['Expertise judiciaire'],'job':['Experte judiciaire'],'who':['Experte judiciaire'],'what':['Environnement de travail'],'situation':['Je ne sais pas comment appliquer un guide'],'change':['Sécuriser les données','Rendre le guide applicable','Réduire les tâches manuelles'],'goal':['Une méthode fiable','Une procédure qui permet de vérifier une règle du guide'],'purpose':['Usage professionnel'],'nature':['Numérique'],'data':['Dossiers confidentiels'],'how':['En local'],'needs':['Aide d’un tiers']}
+ answers={'domain':['Justice'],'frame':['Plutôt professionnel'],'kind':['Améliorer une pratique'],'activity':['Expertise judiciaire'],'job':['Experte judiciaire'],'who':['Experte judiciaire'],'what':['Environnement de travail'],'situation':['Je ne sais pas comment appliquer un guide'],'change':['Sécuriser les données','Rendre le guide applicable','Réduire les tâches manuelles'],'goal':['Une méthode fiable','Une procédure qui permet de vérifier une règle du guide'],'purpose':['Usage professionnel'],'nature':['Numérique'],'data':['Dossiers confidentiels'],'how':['En local'],'needs':['Aide d’un tiers']}
  for _ in range(28):
   key=p.evaluate('stepKey')
   if key=='order':break
@@ -50,6 +50,13 @@ with sync_playwright() as pw:
  p.fill('#ideaText','Créer une association')
  p.locator('#options').get_by_text('Vie associative',exact=True).click(timeout=3000)
  p.click('#nextQ')
+ assert p.evaluate('stepKey')=='frame'
+ for word in ['Projet associatif','Projet communautaire']:
+  p.locator('#options').get_by_text(word,exact=True).click()
+ assert p.evaluate("projectSheet().caracteristiques['Cadre du projet']")==['Projet associatif','Projet communautaire']
+ assert p.evaluate("listFor('purpose')")==[]
+ assert {'Mobiliser les bénévoles','Créer du lien'}<=set(p.evaluate("optionsFor(prompts.find(q=>q[0]==='purpose'))"))
+ p.click('#nextQ')
  assert p.evaluate('stepKey')=='kind'
  p.locator('#options').get_by_text('Organiser un événement',exact=True).click(timeout=3000)
  p.click('#nextQ')
@@ -80,5 +87,20 @@ with sync_playwright() as pw:
   assert p.evaluate('projectSheet().essaiPropose')==rule['trial']
   p.evaluate("answerWord('Un autre résultat')")
   assert not p.evaluate('projectSheet().essaiPropose')
+ for frame in p.evaluate("prompts.find(q=>q[0]==='frame')[3].split('|')"):
+  p.evaluate("frame=>{loadIdea(null);goQuestion('frame');answerWord(frame)}",frame)
+  assert p.evaluate("['kind','who','purpose'].every(k=>!listFor(k).length&&optionsFor(prompts.find(q=>q[0]===k)).includes(suggestions[listFor('frame')[0]][k][0]))")
+  assert p.evaluate("projectSheet().axesPrioritaires")==[]
+ p.evaluate("loadIdea(null);goQuestion('frame')")
+ p.locator('#options').get_by_text('Plutôt professionnel',exact=True).click()
+ p.click('#frameDetails summary')
+ for x in ['Interne à l’équipe','Non commercial','Appui au métier','Gain de temps','Moins d’erreurs']:
+  p.locator('#frameAxes').get_by_text(x,exact=True).click()
+ fields=p.evaluate("projectSheet().caracteristiques")
+ assert fields['Intention commerciale']==['Non commercial']
+ assert fields['Diffusion']==['Interne à l’équipe']
+ assert fields['Place dans l’activité']==['Appui au métier']
+ assert fields['Valeur créée']==['Gain de temps','Moins d’erreurs']
+ assert 'Niveau d’exigence' not in fields
  print('Portrait OK')
  b.close()

@@ -24,11 +24,12 @@ function auditTree(){
   if(!items.length)items.push(node('Choix généraux',[],true));
   return node(name,items);
  };
- const contexts=[...new Set([...choices('domain'),...choices('kind'),...Object.keys(suggestions),...Object.keys(jobOptions),...rules.flatMap(r=>r.domains)])];
+ const contexts=[...new Set([...choices('domain'),...choices('frame'),...choices('kind'),...Object.keys(suggestions),...Object.keys(jobOptions),...rules.flatMap(r=>r.domains)])];
  const question=([k,title,,raw],i)=>{
   const items=[node('Choix de base',leaves(raw.split('|')))];
   if(axes[k])items.push(node('Détection par famille',axes[k].map(a=>node(a,leaves(catalogue.terms.filter(t=>t[2]===a&&validField(k,t[1])).map(t=>t[1]))))));
   for(const [name,targets] of Object.entries(suggestions))if(targets[k])items.push(node(name,links(targets[k],k)));
+  if(k==='frame')for(const [,name,question,options] of frameAxes)items.push(node(name+' — '+question,links(options,'frame')));
   if(k==='job')for(const [name,words] of Object.entries(jobOptions))items.push(node(name,links(words,'job')));
   if(k==='situation')items.push(...rules.map(branch));
   if(k==='place')items.unshift(node('Si contexte territorial, territoire détecté ou déjà renseigné'));
@@ -53,7 +54,7 @@ function auditTree(){
  const logic=[reviewPoints,filterIdea,activeQuestions,needsPartner,optionsFor,canonicalWord,validField,answerWord,chosenSituation,selectedTrial,cautious,localOnly,canRate,priorities,projectSheet,trialPlan,renderQuestions];
  return node('Qualification',[
   node('Questions dans l’ordre',questions),
-  node('Domaines et types',contexts.map(byContext)),
+  node('Domaines, cadres et types',contexts.map(byContext)),
   node('Obstacles et essais',rules.map(branch)),
   node('Décisions et sorties',[
    node('Boucles de requalification',reviewRules.map(r=>node(labelsByKey[r.key],[node(r.help),...links(['Sans réponse → reprise facultative','Doute → préciser puis confirmer'],r.key)]))),

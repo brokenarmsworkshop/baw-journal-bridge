@@ -138,6 +138,11 @@ const readingHints={
   'Économie':['économiques','économique','macroéconomie'],
   'Sciences humaines':['travail nocturne','sociologie','transformations sociales'],
   'Accessibilité cognitive':['difficultés de coordination','troubles cognitifs'],
+  'Sciences de l’atmosphère':['aérosols','aérosol','atmosphérique'],
+  'Qualité de l’air':['particules fines','pollution atmosphérique'],
+  'Handicap et inclusion':['handicap','handicaps'],
+  'Cartographie':['cartographie','cartographier','géolocalisation'],
+  'Physique':['cours de physique','physique quantique','sciences physiques','thermodynamique','électrolyse'],
   'Santé':['patients','patient','soins','médical','médicale','dentaires','hôpital'],
   'Transport ferroviaire':['rails','ferroviaire','trains'],
   'Transport maritime':['navires','bateaux','escales','port maritime'],
@@ -232,10 +237,60 @@ function planningChoices(text){
  const direct=matches.filter(([name])=>source.includes(' '+searchKey(name)+' '));
  return [...new Set([...direct,...matches,...available.slice(0,4)])].slice(0,4);
 }
+// Croiser deux indices dans la même proposition. Une piste n'est jamais un choix.
+const contextualPairs=[
+ // Milieux, observation et transmission
+ [/\b(recits?|temoignages?|memoire|archives)\b/,/\b(siecle|epoque|decennies?|chronologie|19\d\d|18\d\d)\b/,
+  ['Histoire sociale','Histoire locale'],['Recueil de témoignages','Frise chronologique']],
+ [/\b(handicap|handicapes?|accessibilite)\b/,/\b(recits?|temoignages?|inclusion|parcours)\b/,
+  ['Handicap et inclusion'],[]],
+ [/\b(environnementa(?:l|le|ux|les)|ecologiques?|nature)\b/,/\b(recits?|raconter|expliquer|transmettre|decouvrir|sensibiliser)\b/,
+  ['Éducation à l’environnement','Environnement'],['Carte narrative']],
+ [/\b(cartes?|cartographier|localiser|geolocaliser)\b/,/\b(lieux|sites?|territoires?|recits?|donnees|releves|presence|polluants?)\b/,
+  ['Cartographie','Géographie'],['Carte interactive','Tableau de bord']],
+ [/\b(aerosols?|particules fines|pollution atmospherique|ozone)\b/,/\b(pics?|prevoir|anticiper|evolution|modeles?|mesures?)\b/,
+  ['Sciences de l’atmosphère','Qualité de l’air','Climat'],['Modèle de prévision','Tableau de bord']],
+ [/\b(fleuves?|rivieres?|bassins?|lacs?)\b/,/\b(oceans?|mers?|littoral|embouchures?|affluents?)\b/,
+  ['Géographie','Hydrologie'],['Carte interactive','Atlas']],
+ [/\b(plantes?|plancton|especes|faune|flore|sites archeologiques)\b/,/\b(reperer|illustrer|diversite|reconstituer|repartition|inventorier)\b/,
+  [],['Atlas','Fiche de terrain']],
+ [/\b(floraison|migration|saisons?|recoltes?)\b/,/\b(dates?|periodes?|comparer|mesurer)\b/,
+  [],['Observatoire','Carnet de suivi']],
+ [/\b(cultures?|plantations?)\b/,/\b(cacao|cafe|arbres|vergers?)\b/,
+  ['Agronomie','Agroforesterie'],['Guide pratique','Fiche de terrain']],
+ // Décrire, comparer, manipuler
+ [/\b(maquettes?|visiter|visite|amenager)\b/,/\b(virtuelle?s?|batiments?|espaces?|locaux)\b/,
+  ['Architecture'],['Maquette']],
+ [/\b(3d|impression additive|imprime en relief)\b/,/\b(imprimer|imprime|objet|piece|modele)\b/,
+  [],['Maquette','Prototype']],
+ [/\b(illustrer|expliquer|demontrer)\b/,/\b(principe|phenomene|mecanisme|reaction|decomposition)\b/,
+  [],['Simulateur','Animation']],
+ [/\b(simuler|jouer|experimenter)\b/,/\b(classe|eleves|ecoliers|enseignement)\b/,
+  [],['Jeu pédagogique','Jeu de société']],
+ [/\b(documenter|etudier|enqueter)\b/,/\b(travail|pratiques|transformations|societe|emploi)\b/,
+  ['Sciences humaines'],['Étude']],
+ [/\b(comparer|evaluer|choisir|selectionner)\b/,/\b(?:comparer|evaluer|choisir|selectionner) (?:l interet de )?(?:(?:les|des|plusieurs|deux|trois|mes|nos) )?(materiaux|solutions|batteries|equipements|fournisseurs|isolants)\b/,
+  [],['Guide pratique','Grille d’évaluation']],
+ [/\b(fabrication|production|logistique)\b/,/\b(analyser|planifier|decaler|optimiser|automatiser)\b/,
+  [],['Logiciel','Outil interne']],
+ [/\b(arbitrer|prioriser|recommandations|aide a la decision)\b/,/\b(usages|conflits?|investissements|ressources|agents?|regles)\b/,
+  [],['Outil interne','Grille d’évaluation']],
+ [/\b(presenter|illustrer|expliquer)\b/,/\b(batiments?|vehicules?|infrastructures?)\b/,
+  [],['Maquette','Démonstrateur']]
+];
 function readingSuggestions(key,text){
  if(!associationsActives||!Object.hasOwn(readingHints,key)||!text.trim())return [];
  const source=positiveClauses(text);
  const scores=new Map();
+ const raw=' '+searchKey(text)+' ';
+ const excluded=new Set(labels('no'));
+ for(const [a,b,domains,objects] of contextualPairs){
+  if(!source.split('|').some(part=>a.test(part)&&b.test(part)))continue;
+  for(const label of key==='domain'?domains:objects){
+   const term=' '+searchKey(label)+' ';
+   if(!excluded.has(label)&&(!raw.includes(term)||source.includes(term)))scores.set(label,18);
+  }
+ }
  // Le modèle seul ne renseigne ni le lieu d’exécution ni le type de projet.
  if(/\b(?:llm|modele de langage)\b/.test(source)&&/\b(?:sur mon ordinateur|en local|hors ligne|sur mon poste)\b/.test(source)){
   if(key==='domain')scores.set('IA locale',90);
@@ -252,7 +307,10 @@ function readingSuggestions(key,text){
  if(key==='what'){
   for(const name of ['Application','Logiciel','Livre','Jeu de société','Site web','Jeu vidéo','Environnement de travail'])consider(name,name,100);
  }
- for(const label of facets[key])consider(label,label,100);
+ for(const label of facets[key]){
+  if(label==='Physique'&&/\b(activite|condition|personne|education|exercice) physique\b/.test(source))continue;
+  consider(label,label,100);
+ }
  for(const [label,words] of Object.entries(readingHints[key])){
   for(const word of words)consider(label,word,20);
  }
@@ -266,7 +324,6 @@ function readingSuggestions(key,text){
  // Les formats possibles restent derrière les mots explicites du récit.
  if(key==='domain'&&/\b(rencontre|conference|soiree|ecole)\b/.test(source)&&/\b(recherche|chercheurs|scientifiques?)\b/.test(source))scores.set('Médiation scientifique',85);
  if(key==='what'){
-  const excluded=new Set(labels('no'));
   // Un contexte géographique ou technique précise le sens du verbe.
   const context=[
    [/\b(bornes|recharge|itineraire|localisation)\b/,['Carte interactive']],

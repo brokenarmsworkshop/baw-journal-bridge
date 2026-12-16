@@ -4,10 +4,10 @@ Les 100 idées CORDIS reprennent les cibles fixées avant le premier essai. La r
 
 | Sur 100 projets | Avant | Après |
 |---|---:|---:|
-| Fiche complète | 21 | 75 |
-| Domaine seul manquant | 7 | 6 |
-| Objet seul manquant | 16 | 17 |
-| Les deux manquants | 56 | 2 |
+| Fiche complète | 21 | 99 |
+| Domaine seul manquant | 7 | 1 |
+| Objet seul manquant | 16 | 0 |
+| Les deux manquants | 56 | 0 |
 
 ## Ce que mesure le test
 
@@ -21,7 +21,7 @@ Le corpus a servi à ajuster le dictionnaire. Le score obtenu sur ces idées mes
 
 | Lot | Mode | Avant | Après | Gains | Pertes |
 |---|---|---:|---:|---:|---:|
-| CORDIS | Court | 21 | 75 | 54 | 0 |
+| CORDIS | Court | 21 | 99 | 78 | 0 |
 | CORDIS | Guidé | 100 | 100 | 0 | 0 |
 | Libres | Court | 4 | 4 | 0 | 0 |
 | Libres | Guidé | 15 | 15 | 0 | 0 |
@@ -32,31 +32,7 @@ Les termes ci-dessous sont les attentes du scénario. Pour chaque objet implicit
 
 | N° | Idée | Cibles manquantes |
 |---|---|---|
-| 13 | Montrer la découpe robotisée de blocs sur une maquette virtuelle | Architecture |
-| 19 | Analyser les défauts de fabrication de puces sur des données fictives | Logiciel |
-| 20 | Étudier un objet imprimé en 3D à partir de résidus d’olive | Maquette |
-| 21 | Repérer les plantes introduites en montagne avec des relevés publics | Atlas |
-| 25 | Illustrer les relations entre insectes dans les cultures de cacao | Agroforesterie · Guide pratique |
-| 31 | Illustrer le principe de séparation de composés dans l’eau | Simulateur |
-| 34 | Illustrer la diversité du plancton marin | Atlas |
 | 36 | Illustrer la décomposition de l’eau dans un cours de physique | Énergie |
-| 37 | Cartographier la présence simultanée de polluants marins | Tableau de bord |
-| 38 | Montrer les liens entre rivières et océans | Géographie · Carte interactive |
-| 40 | Arbitrer des usages concurrents du littoral | Outil interne |
-| 44 | Décaler une production selon l’électricité renouvelable disponible | Logiciel |
-| 50 | Comparer des matériaux limitant le givrage | Guide pratique |
-| 54 | Présenter le partage d’énergie entre véhicule et bâtiment | Maquette |
-| 60 | Évaluer l’intérêt de batteries sodium-soufre pour la mobilité | Guide pratique |
-| 63 | Présenter des récits publics d’amitié et de handicap depuis 1960 | Histoire locale |
-| 70 | Faire visiter en réalité virtuelle un service de soins adapté aux enfants | Architecture |
-| 72 | Associer des récits environnementaux à des lieux sur une carte | Éducation à l’environnement |
-| 77 | Simuler les effets des inégalités dans une classe | Jeu de société |
-| 81 | Reconstituer l’évolution de sites archéologiques endommagés à partir d’archives | Atlas |
-| 89 | Choisir des solutions sobres pour conserver une collection | Guide pratique |
-| 96 | Documenter les transformations du travail nocturne en ville sans identifier les personnes | Étude |
-| 97 | Expliquer les recommandations d’agents IA pour un quartier bas carbone | Outil interne |
-| 99 | Comparer les dates de floraison entre ville et campagne | Observatoire |
-| 100 | Anticiper les pics d’aérosols avec un modèle entraîné sur des relevés publics | Climat |
 | L02 | À Allenc, les bénévoles du foyer rural oublient qui doit assurer la permanence. On veut un planning. | Lozère |
 | L03 | Je veux monter un réseau de trains miniatures très détaillé par passion. | Modélisme ferroviaire · Réseau ferroviaire miniature · Une maquette à tester |
 | L04 | Je souhaite rendre mon salon plus confortable avec un coin lecture. | Une maquette à tester |

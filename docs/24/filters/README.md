@@ -58,3 +58,7 @@ Le cas « planifier » bénéficie d’une famille de quatre propositions visibl
 | Tâches à faire, en cours, avancement | Tableau Kanban |
 
 Ces réponses caractérisent l’objet souhaité. Les compétences et besoins en planification conservent leurs propres rubriques. Le Bridge ne génère pas ces outils à cette étape.
+
+## Indices croisés
+
+Les couples de contextualPairs utilisent deux indices dans un même segment, après retrait des exclusions. Ils proposent des thèmes ou des supports à confirmer sans choisir pour la personne. Les rapprochements visent notamment les récits historiques, les milieux naturels et les sciences de l’atmosphère. Les intitulés directs gardent la priorité. Une piste de classement ne vaut pas validation du domaine.

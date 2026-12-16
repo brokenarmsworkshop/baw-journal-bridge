@@ -4,6 +4,20 @@ from playwright.sync_api import sync_playwright
 
 html=Path('docs/24/Rencontre.html').read_text()
 cases=[
+    ('Comparer des trajets en bus à batteries','what','Guide pratique',False),
+    ('Comparer plusieurs batteries','what','Guide pratique',True),
+    ('Comparer les escales de navires à batteries','what','Simulateur',True),
+    ('Témoignages du siècle dernier','domain','Histoire sociale',True),
+    ('Envoyer des récits depuis mon téléphone','domain','Histoire locale',False),
+    ('Des histoires pour sensibiliser à la nature','domain','Éducation à l’environnement',True),
+    ('Prévoir les pics de particules fines','domain','Sciences de l’atmosphère',True),
+    ('Ma condition physique','domain','Physique',False),
+    ('Illustrer un phénomène en cours de physique','domain','Physique',True),
+    ('Inventorier la flore de la vallée','what','Atlas',True),
+    ('Classer les archives sans atlas','what','Atlas',False),
+    ('Comparer des fournisseurs sans guide pratique','what','Guide pratique',False),
+    ('Étudier les cycles du café','domain','Agroforesterie',False),
+    ('Créer une affiche sur le café. Étudier les cultures','domain','Agroforesterie',False),
     ('Suivre les niveaux des lacs','domain','Eau et milieux aquatiques',True),
     ('Observer chaque semaine les oiseaux du port','what','Carnet de suivi',True),
     ('Suivre mon activité sans tableau de bord','what','Tableau de bord',False),

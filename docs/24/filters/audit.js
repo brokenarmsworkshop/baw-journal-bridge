@@ -3,13 +3,14 @@ function auditTree(){
  const node=(name,children=[],flag=false)=>({name,children,flag});
  const leaves=xs=>[...new Set(xs)].map(x=>node(x));
  const labelsByKey=Object.fromEntries(prompts.map(([k,,title])=>[k,title]));
+ const links=(xs,key)=>leaves(xs).map(n=>({...n,ref:key}));
  const terms=new Map(catalogue.terms.map(([id,label])=>[id,label]));
  const triggers=ids=>ids.map(id=>node(terms.get(id)||'Référence absente · '+id,[],!terms.has(id)));
  const rules=catalogue.situations;
  const branch=r=>node(r.label,[
-  node('Contexte suggéré',leaves(r.domains.length?r.domains:['Tous les domaines'])),
+  node('Contexte suggéré',r.domains.length?links(r.domains,'domain'):leaves(['Tous les domaines'])),
   ...(r.ids.length?[node('Indices du récit',triggers(r.ids))]:[]),
-  node('Changements',leaves(r.changes)),
+  node('Changements',links(r.changes,'change')),
   node('Si ce résultat est retenu',[node(r.goal,[node(r.trial,[node(r.expected)])])]),
   node('Autre résultat ou réponse passée',[node('Essai général selon les données, la nature et la finalité')])
  ]);
@@ -17,7 +18,7 @@ function auditTree(){
  const byContext=name=>{
   const targets={...suggestions[name]};
   if(Object.hasOwn(jobOptions,name))targets.job=jobOptions[name];
-  const items=Object.entries(targets).map(([k,x])=>node(labelsByKey[k]||k,leaves(x)));
+  const items=Object.entries(targets).map(([k,x])=>node(labelsByKey[k]||k,links(x,k)));
   const matches=rules.filter(r=>r.domains.includes(name));
   if(matches.length)items.push(node('Situations proposées',matches.map(branch)));
   if(!items.length)items.push(node('Choix généraux',[],true));
@@ -27,25 +28,35 @@ function auditTree(){
  const question=([k,title,,raw],i)=>{
   const items=[node('Choix de base',leaves(raw.split('|')))];
   if(axes[k])items.push(node('Détection par famille',axes[k].map(a=>node(a,leaves(catalogue.terms.filter(t=>t[2]===a&&validField(k,t[1])).map(t=>t[1]))))));
-  for(const [name,targets] of Object.entries(suggestions))if(targets[k])items.push(node(name,leaves(targets[k])));
-  if(k==='job')for(const [name,words] of Object.entries(jobOptions))items.push(node(name,leaves(words)));
+  for(const [name,targets] of Object.entries(suggestions))if(targets[k])items.push(node(name,links(targets[k],k)));
+  if(k==='job')for(const [name,words] of Object.entries(jobOptions))items.push(node(name,links(words,'job')));
   if(k==='situation')items.push(...rules.map(branch));
   if(k==='place')items.unshift(node('Si contexte territorial, territoire détecté ou déjà renseigné'));
   if(k==='partner')items.unshift(node('Si aide demandée, tiers ou recherche d’aide'));
-  for(const r of contextualHints.filter(r=>r.key===k))items.push(node(r.title,leaves(r.words)));
+  for(const r of contextualHints.filter(r=>r.key===k))items.push(node(r.title,links(r.words,k)));
   if(k==='protect')items.push(node('Reprise des valeurs sélectionnées'));
   if(k==='exclude')items.push(node('Reprise des exclusions détectées'));
   if(k==='change'||k==='goal')for(const r of rules)items.push(node(r.label,leaves(k==='change'?r.changes:[r.goal])));
-  return node(String(i+1).padStart(2,'0')+' · '+title,items);
+  return {...node(String(i+1).padStart(2,'0')+' · '+labelsByKey[k]+' — '+title,items),id:k};
  };
  const dictionary=[...new Set(catalogue.terms.map(t=>t[2]))].sort().map(axis=>node(axis,catalogue.terms.filter(t=>t[2]===axis).map(([id,label,,aliases])=>node(label+' · '+id,leaves(aliases.split('|'))))));
  const generic=contexts.filter(name=>byContext(name).children[0]?.flag);
- const logic=[filterIdea,activeQuestions,needsPartner,optionsFor,canonicalWord,validField,answerWord,chosenSituation,selectedTrial,cautious,localOnly,canRate,priorities,projectSheet,trialPlan,renderQuestions];
+ const questions=prompts.map(question);
+ // Un renvoi est une clé, jamais une copie récursive de la cible.
+ for(const q of questions){
+  const base=q.children[0]?.name==='Choix de base'?q.children[0]:q.children.find(n=>n.name==='Choix de base');
+  for(const item of base.children){
+   const condition=q.children.find(n=>n.name===item.name);
+   if(condition)item.ref=q.id;
+  }
+ }
+ const logic=[reviewPoints,filterIdea,activeQuestions,needsPartner,optionsFor,canonicalWord,validField,answerWord,chosenSituation,selectedTrial,cautious,localOnly,canRate,priorities,projectSheet,trialPlan,renderQuestions];
  return node('Qualification',[
-  node('Questions dans l’ordre',prompts.map(question)),
+  node('Questions dans l’ordre',questions),
   node('Domaines et types',contexts.map(byContext)),
   node('Obstacles et essais',rules.map(branch)),
   node('Décisions et sorties',[
+   node('Boucles de requalification',reviewRules.map(r=>node(labelsByKey[r.key],[node(r.help),...links(['Sans réponse → reprise facultative','Doute → préciser puis confirmer'],r.key)]))),
    node('Données à terme',[node('Sensibles ou inconnues',['Essais fictifs','Traitement local','Partage bloqué'].map(t=>node(t))),node('Autres données',[node('Vérifier le choix local et les exclusions avant tout partage')])]),
    node('Hiérarchiser',[node('Sans étoile · hors du retrait'),node('1 à 3 étoiles · retrait',leaves(['Essentiel → axe prioritaire','Négociable → compromis','De côté → secondaire'])),node('Principe protégé → Constitution proposée')]),
    node('Portrait',leaves(['Impression PDF','Fiche JSON','Révision des réponses','Premier essai → observation → acquis → prochaine action']))]),
@@ -83,15 +94,34 @@ function openAudit(){
  b{font-size:12px;color:var(--c);white-space:nowrap}
  .root{background:#153e49;font-size:19px;font-weight:700;min-width:0!important}
  .code{font:13px/1.55 monospace;max-width:680px}
+ .ref{display:block;color:#78e3cf;font-size:12px;padding:3px 6px;margin-top:5px;border-color:#45796f}.box:focus{outline:2px solid #ffc768}
  .hit{color:#ffe495;border-color:#ffc671}
  footer{padding:9px 4vw;color:#b0c9d9;background:#0d2032;font-size:13px}
  @media(max-width:600px){header{padding:10px}nav{gap:4px}input{flex-basis:100%}button{font-size:13px;padding:7px}.kids{margin-left:16px}.kids:before{width:16px;left:-16px}.limb{padding-left:16px}.limb:before{width:16px}.box{max-width:210px}button.box{min-width:160px}.root{font-size:14px}.code{max-width:270px}}
  </style><dialog aria-label="Carte d’audit"><header><button id="close">Fermer</button><small>BRIDGE　 /　 AUDIT</small>
  <h1>Carte de qualification</h1><p id="stats"></p>
- <nav><input type="search" aria-label="Rechercher une branche" placeholder="Rechercher un mot, une règle, un essai…"><button id="reset">Vue générale</button><button id="expand">Tout ouvrir</button><button id="minus" aria-label="Réduire">−</button><button id="plus" aria-label="Agrandir">+</button><button id="save">JSON</button></nav></header>
+ <nav><button id="return" hidden>↶ Retour au renvoi</button><input type="search" aria-label="Rechercher une branche" placeholder="Rechercher un mot, une règle, un essai…"><button id="reset">Vue générale</button><button id="expand">Tout ouvrir</button><button id="minus" aria-label="Réduire">−</button><button id="plus" aria-label="Agrandir">+</button><button id="save">JSON</button></nav></header>
  <main><div id="tree"></div></main><footer aria-live="polite"></footer></dialog>`;
  const $=s=>shadow.querySelector(s), dialog=$('dialog'),tree=$('#tree'),input=$('input'),main=$('main');
  const data=auditTree(),opened=new Set([data]);
+ const historyStack=[],questions=data.children[0],targets=new Map(questions.children.map(n=>[n.id,n]));
+ const titles=Object.fromEntries(prompts.map(([key,,title])=>[key,title]));
+ function jump(n){
+  const target=targets.get(n.ref);
+  if(!target)return;
+  historyStack.push({query:input.value,opened:[...opened],x:main.scrollLeft,y:main.scrollTop,n});
+  $('#return').hidden=false;
+  input.value='';opened.clear();
+  for(const x of [data,questions,target,...target.children.filter(c=>c.name==='Choix de base'||c.name===n.name||c.children.some(t=>t.name===n.name))])opened.add(x);
+  render(target);
+ }
+ $('#return').onclick=()=>{
+  const state=historyStack.pop();if(!state)return;
+  $('#return').hidden=!historyStack.length;
+  input.value=state.query;opened.clear();state.opened.forEach(n=>opened.add(n));render();
+  main.scrollTo(state.x,state.y);
+  [...tree.querySelectorAll('.ref')].find(el=>el.sourceNode===state.n)?.focus({preventScroll:true});
+ };
  const colors=['#67dfca','#9bb9ff','#ccadff','#ffbf86','#80d7fc','#95dd97','#f0a3c7','#ffc768','#a2b3c9'];
  $('#stats').textContent=prompts.length+' questions　·　'+catalogue.situations.length+' situations　·　'+catalogue.terms.length+' termes　·　'+data.children[7].children.length+' contextes sans filtre dédié';
  const norm=x=>x.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
@@ -111,7 +141,14 @@ function openAudit(){
    const box=document.createElement(count?'button':'div');
    box.className='box'+(!depth?' root':'')+(hits.has(n)||n.flag?' hit':'')+(n.name.includes('\n')?' code':'');
    box.textContent=n.name;wrap.append(box);
-   if(!count)return;
+   if(!count){
+    if(n.ref&&targets.has(n.ref)){
+     const link=document.createElement('button');link.className='ref';link.sourceNode=n;
+     link.textContent='↗ '+titles[n.ref];link.dataset.ref=n.ref;
+     link.onclick=()=>jump(n);box.append(link);
+    }
+    return;
+   }
    const badge=document.createElement('b');badge.textContent=count+(open?'  −':'  +');box.append(badge);
    box.setAttribute('aria-expanded',open);
    if(n===anchor)requestAnimationFrame(()=>{box.focus({preventScroll:true});box.scrollIntoView({block:'center',inline:'nearest'})});
@@ -132,7 +169,7 @@ function openAudit(){
   if(!q||paths.size)draw(data,tree,0);
   $('footer').textContent=q?hits.size+' correspondances dans la carte':'Déplie une branche pour suivre ses connexions. Les nombres indiquent les branches directes. Les fiches privées restent hors de la carte.';
  }
- function home(){zoom=1;tree.style.zoom=1;input.value='';opened.clear();opened.add(data);render();main.scrollTo(0,0)}
+ function home(){historyStack.length=0;$('#return').hidden=true;zoom=1;tree.style.zoom=1;input.value='';opened.clear();opened.add(data);render();main.scrollTo(0,0)}
  input.oninput=()=>{render();main.scrollTo(0,0)};
  $('#reset').onclick=home;
  $('#expand').onclick=()=>{input.value='';function all(n){opened.add(n);n.children.forEach(all)}all(data);render();main.scrollTo(0,0)};

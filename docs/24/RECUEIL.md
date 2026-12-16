@@ -121,3 +121,20 @@ Ouvrir [la carte](Rencontre.html#audit) ou choisir « Carte d’audit du parcour
 La carte est reconstruite à chaque ouverture à partir des définitions embarquées. Après modification du catalogue ou de filters/audit.js, exécuter `python docs/24/filters/build.py` puis recharger la simulation. Les règles contextualisées dans contextualHints sont communes au parcours et à la carte. Les résumés pédagogiques des décisions, de la visibilité des questions et des sorties doivent être revus lors d’un changement de logique. Les conditions techniques restent consultables dans la dernière branche.
 
 « Sans filtre dédié » recense les contextes sans suggestions, métiers ni situations associés explicitement. Les propositions générales restent disponibles. Ce compteur ne mesure ni la pertinence ni la couverture des tests. La carte décrit les embranchements et non toutes les combinaisons de réponses. Vérifier les évolutions avec `python tests/audit24.py`.
+
+### Renvois et requalification
+
+Les occurrences contextuelles d’un choix gardent leur place dans la carte. La flèche ↗ ouvre sa rubrique de référence. « Retour au renvoi » restitue la recherche et les branches précédentes. Les clés `ref` du JSON désignent les `id` des questions, sans développer récursivement les cycles. La navigation d’audit ne modifie aucune réponse.
+
+Dans le questionnaire, la temporalité peut rester à préciser. Le classement propose alors un rappel facultatif. La fiche permet de revoir ce choix à tout moment. Une précision remplace « À préciser » et retirer « Selon la saison » supprime ses saisons dans cette rubrique. Le retour ramène au classement ou à la fiche.
+
+### Règles des rappels
+
+Huit rubriques comportent une aide à la qualification. Les données, le public, le domaine, la situation, le résultat, la temporalité, les besoins et l’appui extérieur ont chacun une clé stable. La liste est recalculée à partir des questions actives. Un besoin d’appui devenu sans objet ne produit donc plus de rappel.
+
+- Une question passée reste facultative dans « Autres rubriques à revoir ». Des données inconnues restent visibles et imposent le mode local.
+- « Je ne suis pas sûr » conserve une réponse éventuelle comme provisoire. L’aide explique ce qui peut être vérifié. Confirmer explicitement lève le doute. Une incertitude sur le public, le domaine ou les données maintient la restriction locale.
+- Les choix explicites « À préciser » et « Je ne sais pas encore » restent ouverts jusqu’à leur remplacement ou retrait. Les saisons manquantes et les anciens résultats multiples sont signalés séparément.
+- Un doute sur l’obstacle ou le résultat suspend la proposition d’essai associée. Un essai déjà rédigé est conservé.
+- Le classement et la fiche permettent la reprise sans renvoi forcé. Les doutes et la destination de retour sont enregistrés avec l’idée. Le JSON et l’impression du portrait excluent les rappels personnels sur les besoins et l’appui.
+- Dans la carte, ouvrir « Décisions et sorties » puis « Boucles de requalification ». Les liens documentent le retour vers chaque question sans lire les fiches privées.

@@ -120,6 +120,8 @@ p,li{color:var(--muted);margin:10px 0 20px}
 #distill,#compass{overflow-wrap:anywhere}
 #scope #compass h3{color:var(--active)}
 #scope #compass p{font-size:15px}
+#reviewLinks summary{cursor:pointer;color:var(--active);padding:10px 0}
+#reviewLinks small{display:block}
 #allTools{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 
 #ideaPanel #trialCard [hidden]{display:none!important}
@@ -478,6 +480,7 @@ header{gap:8px}
 <div id="order" hidden></div>
 <div id="distill" hidden></div>
 <div id="compass" hidden></div>
+<div id="reviewLinks"></div>
 <div id="navigate"><button id="backQ">Retour</button><button id="nextQ">Suivant</button></div>
 <button id="snapshotQ">Fiche d’analyse</button>
 <button id="fastQ">Passer au classement</button>
@@ -1684,8 +1687,33 @@ const axes={what:['Objet','Action'],nature:['Nature'],who:['Public'],domain:['Do
 let profile={},stepKey='domain',expandedWords=false;
 const listFor=k=>profile[k]||[];
 const needsPartner=()=>listFor('needs').includes('Aide d’un tiers')||listFor('how').includes('Avec un tiers')||listFor('why').includes('Trouver de l’aide');
+// Les doutes sont propres à une fiche. Les rappels sont recalculés, jamais empilés.
+let doubts=new Set();
+const reviewRules=[
+ ['data','Des données pourraient-elles identifier quelqu’un, même sans son nom ? En cas de doute, reste en local et invente les exemples.'],
+ ['who','Qui fera réellement le geste ou utilisera le résultat ? Pense à une personne type, sans la nommer.'],
+ ['domain','Dans quel domaine se déroule le travail, indépendamment de la technologie utilisée ?'],
+ ['situation','À quelle étape faut-il aujourd’hui s’arrêter ou demander de l’aide ?'],
+ ['goal','Que pourrais-tu montrer ou vérifier à la fin du premier essai ?'],
+ ['when','L’activité dépend-elle du calendrier ? Une saison suffit, sans date précise.'],
+ ['needs','Quelle partie ne pourrais-tu pas réaliser seul ? Un type d’aide suffit.'],
+ ['partner','Quelle tâche confierais-tu à une autre personne ? Un rôle suffit.']
+].map(([key,help])=>({key,help}));
+function reviewPoints(){
+ const flow=activeQuestions();
+ return reviewRules.flatMap(({key,help})=>{
+  const q=flow.find(x=>x[0]===key);if(!q)return [];
+  const answers=listFor(key);
+  let state='';
+  if(doubts.has(key)||answers.some(x=>['À préciser','Je ne sais pas encore'].includes(x)))state='À préciser';
+  else if(!answers.length)state='Sans réponse';
+  else if(key==='when'&&answers.includes('Selon la saison')&&!answers.some(x=>['Été','Hiver','Automne','Printemps'].includes(x)))state='Saison à préciser';
+  else if(['goal','situation'].includes(key)&&answers.length>1)state='Choix multiples à revoir';
+  return state?[{key,title:q[2],state,help}]:[];
+ });
+}
 function cautious(){
- return listFor('data').some(x=>!['Exemples fictifs uniquement','Données publiques'].includes(x))||
+ return ['data','who','domain'].some(k=>doubts.has(k))||listFor('data').some(x=>!['Exemples fictifs uniquement','Données publiques'].includes(x))||
  listFor('limits').includes('Données sensibles')||listFor('who').some(x=>['Enfants','Élèves','Aidants','Jeunes adultes'].includes(x))||
  /judiciaire|autis|santé|mineur|enfant|confidentiel|médical|handicap|données sensibles/i.test([ideaText.value,...listFor('who'),...listFor('domain'),...listFor('job')].join(' '));
 }
@@ -1711,6 +1739,7 @@ function chosenSituation(){
  return catalogue.situations.find(rule=>listFor('situation').includes(rule.label));
 }
 function selectedTrial(){
+ if(doubts.has('goal')||doubts.has('situation'))return null;
  const rule=chosenSituation();
  return rule&&listFor('goal').includes(rule.goal)?rule:null;
 }
@@ -1757,6 +1786,7 @@ function optionsFor(q,full=expandedWords){
 
  if(k==='exclude')related.push(...labels('no'));
  const focused=[...listFor('domain'),...listFor('kind')].flatMap(name=>suggestions[name]?.[k]||[]);
+ if(k==='when')related.push('À préciser');
  const narrow=k==='change'&&situation||k==='how'&&related.length||focused.length||k==='job'&&related.length;
  const unique=items=>[...new Set(items.map(canonicalWord))].filter((x,i,a)=>
   validField(k,x)&&(!judicialRole.test(x)||i===a.findIndex(t=>judicialRole.test(t))));
@@ -1789,6 +1819,8 @@ function answerWord(label){
  if(!label)return;
  if(k==='data'&&!listFor(k).includes(label)&&(['Je ne sais pas encore','Exemples fictifs uniquement'].includes(label)||listFor(k).some(x=>['Je ne sais pas encore','Exemples fictifs uniquement'].includes(x))))profile[k]=[];
  const removing=listFor(k).includes(label);
+ if(k==='needs'&&!removing)profile.needs=label==='Je ne sais pas encore'?[]:listFor(k).filter(x=>x!=='Je ne sais pas encore');
+ if(!removing&&['Je ne sais pas encore','À préciser'].includes(label))doubts.delete(k);
  if(!removing&&k==='change'&&listFor(k).length>=3){
   byId('clue').textContent='Tu as déjà trois changements. Retire un choix pour en essayer un autre.';return;
  }
@@ -1797,10 +1829,15 @@ function answerWord(label){
   profile[k]=[];
   picks=picks.filter(w=>!old.includes(w.label)||w.source||coreFields.some(field=>listFor(field).includes(w.label)));
  }
+ if(k==='when'&&!removing){
+  const stale=listFor(k).filter(x=>label==='À préciser'||x==='À préciser');
+  profile.when=listFor(k).filter(x=>!stale.includes(x));
+  picks=picks.filter(w=>!stale.includes(w.label)||coreFields.some(field=>listFor(field).includes(w.label)));
+ }
  if(k==='when'&&removing&&label==='Selon la saison'){
   const seasons=['Été','Hiver','Automne','Printemps'];
   profile.when=listFor(k).filter(x=>!seasons.includes(x));
-  picks=picks.filter(w=>!seasons.includes(w.label));
+  picks=picks.filter(w=>!seasons.includes(w.label)||coreFields.some(field=>listFor(field).includes(w.label)));
  }
  profile[k]=removing?listFor(k).filter(x=>x!==label):[...listFor(k),label];
  if(k==='protect'&&removing){const old=picks.find(w=>w.label===label);if(old)delete old.decision}
@@ -1827,7 +1864,9 @@ function answerWord(label){
  }
  dirty=true;markStep('Portrait renseigné');drawScope();refreshDraft();
 }
-function goQuestion(k){
+let reviewOrigin='';
+function goQuestion(k,origin=''){
+ reviewOrigin=origin;
  stepKey=k;expandedWords=false;byId('free').value='';
  byId('allTools').hidden=true;byId('toolToggle').setAttribute('aria-expanded',false);
  renderQuestions();
@@ -1864,11 +1903,12 @@ function projectSheet(){
  const projectWords=priorities();
  return {
   format:'bridge-analyse-v1',caracteristiques:fields,
+  pointsOuverts:reviewPoints().filter(r=>!['partner','needs'].includes(r.key)&&(r.state!=='Sans réponse'||r.key==='data')).map(r=>r.title+' · '+r.state),
   importance:Object.fromEntries(projectWords.map(w=>[w.label,w.stars])),
   essaiPropose:selectedTrial()?.trial||'',
   criterePropose:selectedTrial()?.expected||'',
   recommandationEssais:cautious()||!listFor('data').length?'Pour le développement et les premiers essais, crée des dossiers entièrement fictifs sur ton appareil. Aucun dossier réel.':'',
-  vigilance:!listFor('data').length?'Données à qualifier':listFor('data').includes('Je ne sais pas encore')?'Sensibilité à vérifier':cautious()?'Précautions renforcées':'Précautions générales',
+  vigilance:doubts.has('data')?'Sensibilité à vérifier':!listFor('data').length?'Données à qualifier':listFor('data').includes('Je ne sais pas encore')?'Sensibilité à vérifier':cautious()?'Précautions renforcées':'Précautions générales',
   traitement:localOnly()?'Local uniquement':'Local par défaut',
   compromis:[...new Set([...listFor('trade'),...projectWords.filter(w=>w.decision==='flex').map(w=>w.label)])],
   nonNegociables:[...listFor('protect')],
@@ -1902,6 +1942,24 @@ function renderQuestions(){
  byId('fastQ').hidden=i<0;
  byId('fastQ').disabled=!labels('yes').length;
  const ask=byId('ask'),clue=byId('clue');
+ const review=byId('reviewLinks');review.replaceChildren();
+ if(phase==='compass'||phase==='order'){
+  const pending=reviewPoints();
+  const urgent=pending.filter(r=>r.state!=='Sans réponse'||r.key==='data');
+  const rest=pending.filter(r=>!urgent.includes(r));
+  if(phase==='compass'&&!pending.some(r=>r.key==='when'))rest.push({key:'when',title:'Temporalité',state:'Revoir'});
+  const show=(parent,r)=>{
+   const button=chip(parent,'↗ '+r.title+' · '+r.state,()=>goQuestion(r.key,phase));
+   button.dataset.review=r.key;
+  };
+  if(urgent.length)writeLine(review,'small','Tu peux continuer et revenir sur ces points plus tard.');
+  urgent.forEach(r=>show(review,r));
+  if(rest.length){
+   const details=document.createElement('details');review.append(details);
+   writeLine(details,'summary','Autres rubriques à revoir ('+rest.length+')');
+   rest.forEach(r=>show(details,r));
+  }
+ }
  if(i>=0){
   const q=flow[i],k=q[0];
   ask.textContent=q[1];
@@ -1916,6 +1974,21 @@ function renderQuestions(){
    data:'Pense à l’usage final. Indique uniquement les catégories. Pour les essais, le Bridge pourra proposer des exemples fictifs.'
   };
   if(advice[k])clue.textContent=advice[k];
+  if(k==='when')clue.textContent=listFor(k).includes('Selon la saison')?'Quelles saisons ? Tu peux préciser ce point plus tard.':'Si tu hésites, choisis « À préciser ». Tu pourras y revenir depuis la fiche.';
+  const rule=reviewRules.find(r=>r.key===k);
+  if(rule){
+   const native=listFor(k).some(x=>['Je ne sais pas encore','À préciser'].includes(x));
+   if(reviewOrigin||native||doubts.has(k))writeLine(review,'p',rule.help);
+   if(!native){
+    const uncertain=doubts.has(k);
+    const action=chip(review,uncertain?(listFor(k).length?'Confirmer ma réponse':'Retirer le rappel'):'Je ne suis pas sûr',()=>{
+     if(uncertain)doubts.delete(k);else doubts.add(k);
+     dirty=true;drawScope();refreshDraft();
+    });
+    action.id='doubtQ';
+    if(uncertain&&listFor(k).length)writeLine(review,'small','Réponse provisoire. Confirme-la quand tu es prêt.');
+   }
+  }
   const group=byId('options');group.replaceChildren();
   const options=optionsFor(q);
   for(const word of options){
@@ -1927,6 +2000,10 @@ function renderQuestions(){
   back.onclick=()=>goQuestion(flow[i-1][0]);
   next.textContent=i===flow.length-1?'Hiérarchiser':listFor(k).length?'Suivant':'Passer';
   next.onclick=()=>goQuestion(flow[i+1]?.[0]||'order');
+  if(reviewOrigin){
+   next.textContent=reviewOrigin==='compass'?'Retour à la fiche':'Retour au classement';
+   next.onclick=()=>goQuestion(reviewOrigin);
+  }
   return;
  }
  const candidates=priorities();
@@ -1968,7 +2045,7 @@ function renderQuestions(){
  }else{
   ask.textContent='Fiche d’analyse';
   const sheet=projectSheet();
-  clue.textContent=sheet.aExaminer.length?'Classement en cours · fiche provisoire':'Caractéristiques du projet';
+  clue.textContent=sheet.aExaminer.length||sheet.pointsOuverts.length?'Classement en cours · fiche provisoire':'Caractéristiques du projet';
   function section(name,words){
    if(!words.length)return;
    writeLine(host,'h3',name);writeLine(host,'p',words.join(' · '));
@@ -1980,6 +2057,7 @@ function renderQuestions(){
   if(sheet.recommandationEssais)section('Essais proposés par le Bridge',[sheet.recommandationEssais]);
   if(sheet.essaiPropose)section('Premier essai proposé',[sheet.essaiPropose,sheet.criterePropose]);
   section('Vigilance à prévoir dans les pactes',[sheet.vigilance,sheet.traitement]);
+  section('Points à préciser',sheet.pointsOuverts);
   section('Mots à examiner',sheet.aExaminer);
   section('Secondaires',sheet.secondaires);
   section('À vérifier',sheet.hypotheses);
@@ -2132,7 +2210,7 @@ ideaTitle.oninput=()=>{customTitle=true;dirty=true;refreshDraft()};
 byId('storeIdea').onclick=()=>{
  try{
   const id=draftId||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));
-  const record={id,text:ideaText.value,title:ideaTitle.value,attempt:attempt.value,lesson:lesson.value,trial:Object.fromEntries(trialFields.map(k=>[k,byId(k).value])),caseIndex:byId('trialCase').selectedIndex,picks,manual,profile,stepKey};
+  const record={id,text:ideaText.value,title:ideaTitle.value,attempt:attempt.value,lesson:lesson.value,trial:Object.fromEntries(trialFields.map(k=>[k,byId(k).value])),caseIndex:byId('trialCase').selectedIndex,picks,manual,profile,stepKey,doubts:[...doubts],reviewOrigin};
   const disk=JSON.parse(localStorage.getItem(bookKey));
   const next=[record,...(Array.isArray(disk)?disk:records).filter(r=>r.id!==id)];
   localStorage.setItem(bookKey,JSON.stringify(next));
@@ -2205,6 +2283,8 @@ function listIdeas(){
  recueil.value=draftId;
 }
 function loadIdea(r){
+ doubts=new Set((Array.isArray(r?.doubts)?r.doubts:[]).filter(k=>reviewRules.some(rule=>rule.key===k)));
+ reviewOrigin=['order','compass'].includes(r?.reviewOrigin)?r.reviewOrigin:'';
  closeShare();resetAnswers();
  byId('advicePreview').hidden=true;
  byId('adviceText').value=byId('adviceText').defaultValue='';
@@ -2415,13 +2495,14 @@ function auditTree(){
  const node=(name,children=[],flag=false)=>({name,children,flag});
  const leaves=xs=>[...new Set(xs)].map(x=>node(x));
  const labelsByKey=Object.fromEntries(prompts.map(([k,,title])=>[k,title]));
+ const links=(xs,key)=>leaves(xs).map(n=>({...n,ref:key}));
  const terms=new Map(catalogue.terms.map(([id,label])=>[id,label]));
  const triggers=ids=>ids.map(id=>node(terms.get(id)||'Référence absente · '+id,[],!terms.has(id)));
  const rules=catalogue.situations;
  const branch=r=>node(r.label,[
-  node('Contexte suggéré',leaves(r.domains.length?r.domains:['Tous les domaines'])),
+  node('Contexte suggéré',r.domains.length?links(r.domains,'domain'):leaves(['Tous les domaines'])),
   ...(r.ids.length?[node('Indices du récit',triggers(r.ids))]:[]),
-  node('Changements',leaves(r.changes)),
+  node('Changements',links(r.changes,'change')),
   node('Si ce résultat est retenu',[node(r.goal,[node(r.trial,[node(r.expected)])])]),
   node('Autre résultat ou réponse passée',[node('Essai général selon les données, la nature et la finalité')])
  ]);
@@ -2429,7 +2510,7 @@ function auditTree(){
  const byContext=name=>{
   const targets={...suggestions[name]};
   if(Object.hasOwn(jobOptions,name))targets.job=jobOptions[name];
-  const items=Object.entries(targets).map(([k,x])=>node(labelsByKey[k]||k,leaves(x)));
+  const items=Object.entries(targets).map(([k,x])=>node(labelsByKey[k]||k,links(x,k)));
   const matches=rules.filter(r=>r.domains.includes(name));
   if(matches.length)items.push(node('Situations proposées',matches.map(branch)));
   if(!items.length)items.push(node('Choix généraux',[],true));
@@ -2439,25 +2520,35 @@ function auditTree(){
  const question=([k,title,,raw],i)=>{
   const items=[node('Choix de base',leaves(raw.split('|')))];
   if(axes[k])items.push(node('Détection par famille',axes[k].map(a=>node(a,leaves(catalogue.terms.filter(t=>t[2]===a&&validField(k,t[1])).map(t=>t[1]))))));
-  for(const [name,targets] of Object.entries(suggestions))if(targets[k])items.push(node(name,leaves(targets[k])));
-  if(k==='job')for(const [name,words] of Object.entries(jobOptions))items.push(node(name,leaves(words)));
+  for(const [name,targets] of Object.entries(suggestions))if(targets[k])items.push(node(name,links(targets[k],k)));
+  if(k==='job')for(const [name,words] of Object.entries(jobOptions))items.push(node(name,links(words,'job')));
   if(k==='situation')items.push(...rules.map(branch));
   if(k==='place')items.unshift(node('Si contexte territorial, territoire détecté ou déjà renseigné'));
   if(k==='partner')items.unshift(node('Si aide demandée, tiers ou recherche d’aide'));
-  for(const r of contextualHints.filter(r=>r.key===k))items.push(node(r.title,leaves(r.words)));
+  for(const r of contextualHints.filter(r=>r.key===k))items.push(node(r.title,links(r.words,k)));
   if(k==='protect')items.push(node('Reprise des valeurs sélectionnées'));
   if(k==='exclude')items.push(node('Reprise des exclusions détectées'));
   if(k==='change'||k==='goal')for(const r of rules)items.push(node(r.label,leaves(k==='change'?r.changes:[r.goal])));
-  return node(String(i+1).padStart(2,'0')+' · '+title,items);
+  return {...node(String(i+1).padStart(2,'0')+' · '+labelsByKey[k]+' — '+title,items),id:k};
  };
  const dictionary=[...new Set(catalogue.terms.map(t=>t[2]))].sort().map(axis=>node(axis,catalogue.terms.filter(t=>t[2]===axis).map(([id,label,,aliases])=>node(label+' · '+id,leaves(aliases.split('|'))))));
  const generic=contexts.filter(name=>byContext(name).children[0]?.flag);
- const logic=[filterIdea,activeQuestions,needsPartner,optionsFor,canonicalWord,validField,answerWord,chosenSituation,selectedTrial,cautious,localOnly,canRate,priorities,projectSheet,trialPlan,renderQuestions];
+ const questions=prompts.map(question);
+ // Un renvoi est une clé, jamais une copie récursive de la cible.
+ for(const q of questions){
+  const base=q.children[0]?.name==='Choix de base'?q.children[0]:q.children.find(n=>n.name==='Choix de base');
+  for(const item of base.children){
+   const condition=q.children.find(n=>n.name===item.name);
+   if(condition)item.ref=q.id;
+  }
+ }
+ const logic=[reviewPoints,filterIdea,activeQuestions,needsPartner,optionsFor,canonicalWord,validField,answerWord,chosenSituation,selectedTrial,cautious,localOnly,canRate,priorities,projectSheet,trialPlan,renderQuestions];
  return node('Qualification',[
-  node('Questions dans l’ordre',prompts.map(question)),
+  node('Questions dans l’ordre',questions),
   node('Domaines et types',contexts.map(byContext)),
   node('Obstacles et essais',rules.map(branch)),
   node('Décisions et sorties',[
+   node('Boucles de requalification',reviewRules.map(r=>node(labelsByKey[r.key],[node(r.help),...links(['Sans réponse → reprise facultative','Doute → préciser puis confirmer'],r.key)]))),
    node('Données à terme',[node('Sensibles ou inconnues',['Essais fictifs','Traitement local','Partage bloqué'].map(t=>node(t))),node('Autres données',[node('Vérifier le choix local et les exclusions avant tout partage')])]),
    node('Hiérarchiser',[node('Sans étoile · hors du retrait'),node('1 à 3 étoiles · retrait',leaves(['Essentiel → axe prioritaire','Négociable → compromis','De côté → secondaire'])),node('Principe protégé → Constitution proposée')]),
    node('Portrait',leaves(['Impression PDF','Fiche JSON','Révision des réponses','Premier essai → observation → acquis → prochaine action']))]),
@@ -2495,15 +2586,34 @@ function openAudit(){
  b{font-size:12px;color:var(--c);white-space:nowrap}
  .root{background:#153e49;font-size:19px;font-weight:700;min-width:0!important}
  .code{font:13px/1.55 monospace;max-width:680px}
+ .ref{display:block;color:#78e3cf;font-size:12px;padding:3px 6px;margin-top:5px;border-color:#45796f}.box:focus{outline:2px solid #ffc768}
  .hit{color:#ffe495;border-color:#ffc671}
  footer{padding:9px 4vw;color:#b0c9d9;background:#0d2032;font-size:13px}
  @media(max-width:600px){header{padding:10px}nav{gap:4px}input{flex-basis:100%}button{font-size:13px;padding:7px}.kids{margin-left:16px}.kids:before{width:16px;left:-16px}.limb{padding-left:16px}.limb:before{width:16px}.box{max-width:210px}button.box{min-width:160px}.root{font-size:14px}.code{max-width:270px}}
  </style><dialog aria-label="Carte d’audit"><header><button id="close">Fermer</button><small>BRIDGE　 /　 AUDIT</small>
  <h1>Carte de qualification</h1><p id="stats"></p>
- <nav><input type="search" aria-label="Rechercher une branche" placeholder="Rechercher un mot, une règle, un essai…"><button id="reset">Vue générale</button><button id="expand">Tout ouvrir</button><button id="minus" aria-label="Réduire">−</button><button id="plus" aria-label="Agrandir">+</button><button id="save">JSON</button></nav></header>
+ <nav><button id="return" hidden>↶ Retour au renvoi</button><input type="search" aria-label="Rechercher une branche" placeholder="Rechercher un mot, une règle, un essai…"><button id="reset">Vue générale</button><button id="expand">Tout ouvrir</button><button id="minus" aria-label="Réduire">−</button><button id="plus" aria-label="Agrandir">+</button><button id="save">JSON</button></nav></header>
  <main><div id="tree"></div></main><footer aria-live="polite"></footer></dialog>`;
  const $=s=>shadow.querySelector(s), dialog=$('dialog'),tree=$('#tree'),input=$('input'),main=$('main');
  const data=auditTree(),opened=new Set([data]);
+ const historyStack=[],questions=data.children[0],targets=new Map(questions.children.map(n=>[n.id,n]));
+ const titles=Object.fromEntries(prompts.map(([key,,title])=>[key,title]));
+ function jump(n){
+  const target=targets.get(n.ref);
+  if(!target)return;
+  historyStack.push({query:input.value,opened:[...opened],x:main.scrollLeft,y:main.scrollTop,n});
+  $('#return').hidden=false;
+  input.value='';opened.clear();
+  for(const x of [data,questions,target,...target.children.filter(c=>c.name==='Choix de base'||c.name===n.name||c.children.some(t=>t.name===n.name))])opened.add(x);
+  render(target);
+ }
+ $('#return').onclick=()=>{
+  const state=historyStack.pop();if(!state)return;
+  $('#return').hidden=!historyStack.length;
+  input.value=state.query;opened.clear();state.opened.forEach(n=>opened.add(n));render();
+  main.scrollTo(state.x,state.y);
+  [...tree.querySelectorAll('.ref')].find(el=>el.sourceNode===state.n)?.focus({preventScroll:true});
+ };
  const colors=['#67dfca','#9bb9ff','#ccadff','#ffbf86','#80d7fc','#95dd97','#f0a3c7','#ffc768','#a2b3c9'];
  $('#stats').textContent=prompts.length+' questions　·　'+catalogue.situations.length+' situations　·　'+catalogue.terms.length+' termes　·　'+data.children[7].children.length+' contextes sans filtre dédié';
  const norm=x=>x.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
@@ -2523,7 +2633,14 @@ function openAudit(){
    const box=document.createElement(count?'button':'div');
    box.className='box'+(!depth?' root':'')+(hits.has(n)||n.flag?' hit':'')+(n.name.includes('\n')?' code':'');
    box.textContent=n.name;wrap.append(box);
-   if(!count)return;
+   if(!count){
+    if(n.ref&&targets.has(n.ref)){
+     const link=document.createElement('button');link.className='ref';link.sourceNode=n;
+     link.textContent='↗ '+titles[n.ref];link.dataset.ref=n.ref;
+     link.onclick=()=>jump(n);box.append(link);
+    }
+    return;
+   }
    const badge=document.createElement('b');badge.textContent=count+(open?'  −':'  +');box.append(badge);
    box.setAttribute('aria-expanded',open);
    if(n===anchor)requestAnimationFrame(()=>{box.focus({preventScroll:true});box.scrollIntoView({block:'center',inline:'nearest'})});
@@ -2544,7 +2661,7 @@ function openAudit(){
   if(!q||paths.size)draw(data,tree,0);
   $('footer').textContent=q?hits.size+' correspondances dans la carte':'Déplie une branche pour suivre ses connexions. Les nombres indiquent les branches directes. Les fiches privées restent hors de la carte.';
  }
- function home(){zoom=1;tree.style.zoom=1;input.value='';opened.clear();opened.add(data);render();main.scrollTo(0,0)}
+ function home(){historyStack.length=0;$('#return').hidden=true;zoom=1;tree.style.zoom=1;input.value='';opened.clear();opened.add(data);render();main.scrollTo(0,0)}
  input.oninput=()=>{render();main.scrollTo(0,0)};
  $('#reset').onclick=home;
  $('#expand').onclick=()=>{input.value='';function all(n){opened.add(n);n.children.forEach(all)}all(data);render();main.scrollTo(0,0)};

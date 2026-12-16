@@ -70,8 +70,15 @@ export function renderJourneyMap(container,draft){
  graph.className="journey-graph";
  graph.setAttribute("aria-hidden","true");
  const list=document.createElement("ul");
+ const listFold=document.createElement("details");
+ const listSummary=document.createElement("summary");
+ listSummary.textContent="Tous les repères";
+ listFold.append(listSummary,list);
+ const layout=document.createElement("div");
+ layout.className="journey-map-layout";
  const detail=document.createElement("section");
- detail.className="panel";
+ detail.className="panel journey-map-detail";
+ detail.setAttribute("aria-label","Détail du repère");
  const title=document.createElement("h2");
  const text=document.createElement("p");
  text.className="history";
@@ -99,7 +106,9 @@ export function renderJourneyMap(container,draft){
   }
  });
  handoff.append(summary,prompt,copy,status);
- detail.append(title,text,handoff);
+ const context=document.createElement("dl");
+ context.className="journey-map-context";
+ detail.append(title,text,context,handoff);
  const controls=document.createElement("div");
  controls.className="journey-map-controls";
  const fit=document.createElement("button");
@@ -111,14 +120,15 @@ export function renderJourneyMap(container,draft){
  orbit.textContent="Vue circulaire";
  orbit.setAttribute("aria-pressed","false");
  controls.append(fit,resume,orbit);
- container.append(controls,graph,detail,list);
+ layout.append(graph,detail);
+ container.append(controls,layout,listFold);
 
  const branches={name:"preset",positions:branchPositions(points),padding:24};
  const circles={name:"preset",positions:orbitalPositions(points),padding:24};
  const cy=globalThis.cytoscape({
   container:graph,
-  elements:points.flatMap(({id,label,parent})=>[
-   {data:{id,label,branch:parent}},
+  elements:points.flatMap(({id,label,parent,text})=>[
+   {data:{id,label:parent==="idea"&&id.startsWith("decision-")?excerpt(text):label,branch:parent}},
    ...(parent?[{data:{id:"link-"+id,source:parent,target:id}}]:[])
   ]),
   layout:branches,
@@ -130,6 +140,11 @@ export function renderJourneyMap(container,draft){
    {selector:".current",style:{"border-width":3,"border-color":"#78ded5"}}
   ]
  });
+ function excerpt(value){
+  const line=value.trim().replace(/\s+/g," ");
+  return line.length>42?line.slice(0,39)+"…":line;
+ }
+ const byId=new Map(points.map(point=>[point.id,point]));
  const buttons=new Map();
  function select(point,center=false){
   cy.nodes().removeClass("current");
@@ -138,13 +153,26 @@ export function renderJourneyMap(container,draft){
   if(center){cy.zoom(Math.max(.9,cy.zoom()));cy.center(node);}
   title.textContent=point.label+(point.state?" · "+point.state:"");
   text.textContent=point.text;
+  const decision=point.parent&&point.parent!=="idea"?byId.get(point.parent):point;
+  context.replaceChildren();
+  if(decision.id.startsWith("decision-")){
+   const related=[decision,byId.get(decision.id+"-evidence"),byId.get(decision.id+"-next")];
+   for(const item of related){
+    if(!item||item.id===point.id)continue;
+    const label=document.createElement("dt");
+    const value=document.createElement("dd");
+    label.textContent=item.label;
+    value.textContent=item.text;
+    context.append(label,value);
+   }
+  }
+  context.hidden=!context.childElementCount;
   prompt.value=point.handoff||"";
   handoff.hidden=!prompt.value;
   handoff.open=false;
   status.textContent="";
   for(const [id,button] of buttons)button.setAttribute("aria-pressed",String(id===point.id));
  }
- const byId=new Map(points.map(point=>[point.id,point]));
  for(const point of points){
   const button=document.createElement("button");
   const item=document.createElement("li");
@@ -167,6 +195,6 @@ export function renderJourneyMap(container,draft){
  });
  fit.addEventListener("click",()=>cy.fit(cy.elements(),24));
  cy.on("tap","node",event=>select(byId.get(event.target.id())));
- select(points[0]);
+ select(next||points[0]);
  return ()=>cy.destroy();
 }

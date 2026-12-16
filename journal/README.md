@@ -1,5 +1,5 @@
 # Project journal
-- [Carte de reprise horizontale et circulaire](carte-reprise-parcours.md)
+- [Carte et fiche de reprise du projet](carte-reprise-parcours.md)
 - [2026-12-12 — Issue nº 11 : parcours sans compte et carte des choix](2026-12-12-issue-11-parcours-invite.md)
 - [2026-12-12 — Issue nº 11 : premier acquis, reprise Markdown et continuité](2026-12-12-issue-11-premier-acquis.md)
 - [2026-12-12 — Issue nº 11, lot B : accueil local de Sparkie](2026-12-12-issue-11-sparkie-local.md)

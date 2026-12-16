@@ -135,4 +135,4 @@ Issue nº 11 : premier acquis sans compte et reprise par fichier Markdown, valid
 
 [Parcours sans compte et carte des choix](journal/2026-12-12-issue-11-parcours-invite.md) : étape suivante, distinction des alternatives et jalon de reprise par fichier. L’accès invité au fournisseur reste à qualifier.
 
-[Carte de reprise du parcours](journal/carte-reprise-parcours.md) : après la reprise par fichier, retrouver la décision, la preuve référencée et le prochain geste dans une vue locale de l’extension, puis copier une consigne de reprise depuis une décision validée, avec des vues en branches horizontales et en secteurs circulaires.
+[Carte de reprise du parcours](journal/carte-reprise-parcours.md) : après la reprise par fichier, retrouver la décision, la preuve référencée et le prochain geste dans une vue locale de l’extension, puis copier une consigne de reprise depuis une décision validée, avec des vues en branches horizontales et en secteurs circulaires. La fiche de reprise s’adapte à la largeur.

@@ -7,3 +7,5 @@ Cytoscape.js 3.35.1 (MIT) est fourni localement. La carte s’ouvre depuis le pa
 Vérifications : 186 tests Node et Firefox 140 hors ligne. Le scénario crée une décision, sa référence et son geste, exporte le parcours, le réimporte puis retrouve les deux éléments dans la carte.
 
 Depuis un prochain geste lié à une décision validée, la carte prépare une consigne à relire et à copier. Elle reprend l’idée, la décision, la référence déclarée lorsqu’elle existe et l’action choisie. Une décision retirée reste visible dans la carte et sa consigne de reprise devient indisponible.
+
+Vérification de la consigne : 187 tests Node. Firefox 140 hors ligne avec le ZIP du commit `296c6a438ac0` : après réimport, ouverture du prochain geste, relecture du texte avec sa référence et confirmation de copie. Ouverture du ZIP et SHA-256 contrôlés.

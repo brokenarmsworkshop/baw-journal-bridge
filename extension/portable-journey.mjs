@@ -14,7 +14,7 @@ export function exportJourney(data){
  const body=["# Parcours Bridge", "## Idée\n\n"+draft.idea];
  if(draft.cadrage)body.push("## Cadrage\n\n"+draft.cadrage);
  if(draft.quest?.artifact&&draft.quest.artifact!==draft.cadrage)body.push("## Copie de bibliothèque\n\n"+draft.quest.artifact);
- if(draft.entries.length)body.push("## Journal\n\n"+draft.entries.map(entry=>"- "+entry.text).join("\n"));
+ if(draft.entries.length)body.push("## Journal\n\n"+draft.entries.map(entry=>"- "+entry.text+(entry.evidence?"\n  - Preuve : "+entry.evidence:"")+(entry.nextAction?"\n  - Prochain geste : "+entry.nextAction:"")).join("\n"));
  body.push("## Données de reprise\n\nÀ conserver pour rouvrir le parcours dans le Bridge.",
   "```bjb-parcours-v1\n"+JSON.stringify(draft)+"\n```");
  return body.join("\n\n")+"\n";

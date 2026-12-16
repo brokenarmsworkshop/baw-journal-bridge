@@ -93,3 +93,23 @@ Terminer relance les compteurs sans effacer le recueil ni enregistrer les brouil
 Choisir un cas, puis « Utiliser cette proposition » pour remplir uniquement l’action et le critère de réussite. Les deux restent modifiables. Ouvrir la suite pour noter l’observation, l’acquis et le prochain geste. Enregistrer et reprendre la même fiche. Le bilan distingue les essais décrits des observations consignées. La simulation conserve un essai par idée, sans historique des versions. La liaison avec un chat externe reste hors de cet essai local.
 
 Le domaine et le type de projet ouvrent la collecte. Justice et Vie associative ont des propositions ciblées pour les activités, publics et données. Les six types orientent notamment le résultat attendu. « Autres mots » déplie les choix restants. Les données décrivent le projet en service. Les essais fictifs relèvent des recommandations du Bridge.
+
+## Du portrait cible au parcours
+
+Le recueil commence par le projet et les personnes concernées. Il relie ensuite un obstacle principal à trois changements au maximum, puis à un seul premier résultat observable. Les conditions d’usage et les moyens personnels viennent après. Tout reste facultatif. En présence de changements sélectionnés, le classement privilégie ces changements. Les anciennes notes sont conservées.
+
+Les [situations du catalogue](filters/catalogue.json) associent des expressions et domaines à des suggestions. La personne choisit le point de départ. Le Bridge propose un essai et un critère uniquement si le résultat correspondant est retenu. Changer de résultat retire cette proposition sans écraser un essai déjà rédigé.
+
+| Point de départ | Premier résultat possible | Contrôle |
+|---|---|---|
+| Guide difficile à appliquer | Procédure de vérification | Distinguer deux cas fictifs |
+| Saisie répétitive | Tâche sans double saisie | Comparer les saisies et vérifier le résultat |
+| Responsabilités floues | Planning attribué | Repérer une tâche sans responsable |
+| Faisabilité incertaine | Preuve de faisabilité | Identifier une condition et un obstacle |
+
+### Pour chaque prochaine recette
+
+1. Écrire un exemple fictif et son portrait cible. Distinguer les faits déclarés, les inconnues et les suggestions.
+2. Rejouer le parcours sans ouvrir les outils avancés. Relever les choix absents, ambigus et superflus.
+3. Corriger le lexique pour les synonymes ou la rubrique `situations` pour une nouvelle branche. Ajouter une expression témoin et un contre-exemple. Aucun apprentissage automatique sur les fiches privées.
+4. Reconstruire avec `python docs/24/filters/build.py`. Vérifier le portrait, les exclusions et la réversibilité dans `tests/portrait24.py`. Conserver les cas précédents.

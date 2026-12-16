@@ -12,16 +12,15 @@ with sync_playwright() as pw:
  p.fill('#ideaText','Un environnement de travail sécurisé en local pour une experte judiciaire avec un LLM peut-être. Un guide qui m’a été transmis.')
  p.evaluate("""()=>{
   window.print=()=>{};
-  const selected={activity:['Expertise judiciaire'],kind:['Améliorer une pratique'],what:['Environnement de travail'],domain:['Justice'],job:['Experte judiciaire'],who:['Experte judiciaire'],purpose:['Usage professionnel'],nature:['Numérique'],data:['Dossiers confidentiels'],how:['En local'],goal:['Une méthode fiable'],change:['Sécuriser les données','Rendre le guide applicable','Réduire les tâches manuelles'],needs:['Aide d’un tiers']};
-  for(const [k,items] of Object.entries(selected)){
-   goQuestion(k);expandedWords=true;
-   for(const x of items){
-    if(!optionsFor(prompts.find(q=>q[0]===k)).includes(x))throw Error(k+' '+x);
-    answerWord(x);
-   }
-  }
-  goQuestion('order');
  }""")
+ answers={'domain':['Justice'],'kind':['Améliorer une pratique'],'activity':['Expertise judiciaire'],'job':['Experte judiciaire'],'who':['Experte judiciaire'],'what':['Environnement de travail'],'situation':['Je ne sais pas comment appliquer un guide'],'change':['Sécuriser les données','Rendre le guide applicable','Réduire les tâches manuelles'],'goal':['Une méthode fiable','Une procédure qui permet de vérifier une règle du guide'],'purpose':['Usage professionnel'],'nature':['Numérique'],'data':['Dossiers confidentiels'],'how':['En local'],'needs':['Aide d’un tiers']}
+ for _ in range(28):
+  key=p.evaluate('stepKey')
+  if key=='order':break
+  for x in answers.pop(key,[]):
+   p.locator('#options').get_by_text(x,exact=True).click(timeout=3500)
+  p.click('#nextQ')
+ assert not answers and key=='order'
  assert p.locator('#order .rankRow').count()<=5
  for word,n in [('Réduire les tâches manuelles',2),('Sécuriser les données',3),('Rendre le guide applicable',3)]:
   p.get_by_role('button',name=f'{word} · {n} étoiles',exact=True).click(timeout=3000)
@@ -29,6 +28,8 @@ with sync_playwright() as pw:
  for _ in range(3):p.click('#essentialKeep',timeout=3000)
  p.click('#nextQ')
  sheet=p.evaluate('projectSheet()')
+ assert sheet['caracteristiques']['Résultat attendu']==['Une procédure qui permet de vérifier une règle du guide']
+ assert 'deux dossiers' in sheet['essaiPropose']
  assert sheet['caracteristiques']['Domaine']==['Justice']
  assert sheet['axesPrioritaires']==['Sécuriser les données','Rendre le guide applicable','Réduire les tâches manuelles']
  assert sheet['hypotheses']==['Modèle de langage (LLM)'],sheet
@@ -40,6 +41,10 @@ with sync_playwright() as pw:
  assert p.evaluate("filterIdea('festival en été',catalogue).some(w=>w.label==='Été')")
  assert not p.evaluate("filterIdea('le guide a été transmis',catalogue).some(w=>w.label==='Été')")
  assert sheet['recommandationEssais'] and 'Données à terme' in sheet['caracteristiques']
+ p.click('#tryNow')
+ p.click('#adoptTrial')
+ assert p.input_value('#attempt')==sheet['essaiPropose']
+ assert p.input_value('#expected')==sheet['criterePropose']
  p.evaluate('loadIdea(null)')
  assert p.evaluate('stepKey')=='domain'
  p.fill('#ideaText','Créer une association')
@@ -51,6 +56,9 @@ with sync_playwright() as pw:
  assert 'Expertise judiciaire' not in p.inner_text('#options')
  assert p.evaluate("optionsFor(prompts.find(q=>q[0]==='goal'))")==['Un premier événement']
  assert 'Un prototype' in p.evaluate("optionsFor(prompts.find(q=>q[0]==='goal'),true)")
+ p.evaluate("goQuestion('situation');answerWord('La répartition des tâches est floue');goQuestion('goal');answerWord('Un planning où chaque tâche a un responsable')")
+ assert 'bénévoles' in p.evaluate("projectSheet().essaiPropose")
+ assert 'judiciaire' not in str(p.evaluate('projectSheet()')).lower()
  for role in ['Expert judiciaire','Experte judiciaire','']:
   p.evaluate("""role=>{
    const both=['Experte judiciaire','Expert judiciaire'];
@@ -60,5 +68,17 @@ with sync_playwright() as pw:
   assert p.evaluate("listFor('job')")==p.evaluate("listFor('who')")==[role or 'Experte judiciaire']
   assert p.evaluate("optionsFor(prompts.find(q=>q[0]==='job'),true).filter(x=>judicialRole.test(x)).length")==1
   assert p.evaluate("projectSheet().compromis")==[]
+ for rule in p.evaluate("catalogue.situations"):
+  p.evaluate("""rule=>{
+   loadIdea(null);
+   goQuestion('situation');answerWord(rule.label);
+   goQuestion('change');
+   for(const x of ['A','B','C','D'])answerWord(x);
+   goQuestion('goal');answerWord(rule.goal);
+  }""",rule)
+  assert p.evaluate("listFor('change')")==['A','B','C']
+  assert p.evaluate('projectSheet().essaiPropose')==rule['trial']
+  p.evaluate("answerWord('Un autre résultat')")
+  assert not p.evaluate('projectSheet().essaiPropose')
  print('Portrait OK')
  b.close()

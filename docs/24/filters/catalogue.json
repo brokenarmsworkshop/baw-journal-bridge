@@ -206,7 +206,7 @@
       "guide",
       "Guide à appliquer",
       "Référence",
-      "appliquer un guide|suivre un guide|suivant un guide|appliquer le guide|guide a appliquer"
+      "appliquer un guide|suivre un guide|suivant un guide|appliquer le guide|guide a appliquer|guide à mettre en pratique|mettre en pratique un guide|appliquer les consignes"
     ],
     [
       "llm",
@@ -236,7 +236,7 @@
       "manuel",
       "Processus manuel",
       "Existant",
-      "manuelle|manuel|manuellement|a la main"
+      "manuelle|manuel|manuellement|a la main|saisie répétitive|double saisie|ressaisie"
     ],
     [
       "assistance",
@@ -1802,5 +1802,69 @@
       "Inclusion sociale",
       "Autonomie quotidienne"
     ]
-  }
+  },
+  "situations": [
+    {
+      "label": "Je ne sais pas comment appliquer un guide",
+      "ids": [
+        "guide"
+      ],
+      "domains": [
+        "Justice"
+      ],
+      "changes": [
+        "Rendre le guide applicable",
+        "Sécuriser les données",
+        "Réduire les tâches manuelles"
+      ],
+      "goal": "Une procédure qui permet de vérifier une règle du guide",
+      "trial": "Choisis une règle du guide. Invente deux dossiers, un qui respecte la règle et un qui ne la respecte pas.",
+      "expected": "La procédure distingue les deux cas et indique la règle à vérifier."
+    },
+    {
+      "label": "Je répète des tâches à la main",
+      "ids": [
+        "manuel"
+      ],
+      "domains": [
+        "Justice",
+        "Vie associative"
+      ],
+      "changes": [
+        "Réduire les tâches manuelles",
+        "Réduire les erreurs",
+        "Simplifier le travail"
+      ],
+      "goal": "Une tâche terminée sans double saisie",
+      "trial": "Simule deux fois la même tâche avec des exemples inventés. Compte les saisies avant et après.",
+      "expected": "Chaque information est saisie une seule fois et le résultat est complet."
+    },
+    {
+      "label": "La répartition des tâches est floue",
+      "ids": [],
+      "domains": [
+        "Vie associative"
+      ],
+      "changes": [
+        "Répartir les responsabilités",
+        "Faciliter la coordination",
+        "Accueillir les bénévoles"
+      ],
+      "goal": "Un planning où chaque tâche a un responsable",
+      "trial": "Prépare trois tâches avec deux bénévoles fictifs. Laisse une tâche sans responsable.",
+      "expected": "Le groupe repère la tâche non attribuée et sait comment la répartir."
+    },
+    {
+      "label": "Je ne sais pas si mon idée est réalisable",
+      "ids": [],
+      "domains": [],
+      "changes": [
+        "Vérifier la faisabilité",
+        "Limiter les coûts"
+      ],
+      "goal": "Une preuve de faisabilité",
+      "trial": "Essaie la partie la plus incertaine avec un exemple inventé.",
+      "expected": "Je peux nommer une condition de réussite et un obstacle observé."
+    }
+  ]
 }

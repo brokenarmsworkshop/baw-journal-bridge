@@ -1,0 +1,44 @@
+import json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+html=Path('docs/24/Rencontre.html').read_text()
+with sync_playwright() as pw:
+ for b in (pw.firefox.launch(),pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])):
+  p=b.new_page(viewport=dict(width=360,height=740))
+  errors=[]
+  p.on('pageerror',lambda e: errors.append(str(e)))
+  p.set_default_timeout(4000)
+  p.route('https://bridge.test/**',lambda r:r.fulfill(body=html,content_type='text/html'))
+  p.goto('https://bridge.test/')
+  p.click('#directIdea')
+  p.fill('#ideaText','Exemple fictif')
+  answers={'why':'Clarifier une idée','what':'Application','goal':'Un prototype','nature':'Numérique','purpose':'Recherche','data':'Données sensibles','values':'Autonomie','skills':'Expertise métier','needs':'Aide d’un tiers','partner':'Avis juridique','limits':'Peu de temps','trade':'Réduire le périmètre','protect':'Autonomie'}
+  for n in range(22):
+   key=p.evaluate('stepKey')
+   if key=='order':break
+   if key in answers:p.locator('#options').get_by_text(answers[key],exact=True).click()
+   p.click('#nextQ')
+  assert key=='order'
+  assert p.is_visible('#fiction') and p.is_disabled('#prepareAdvice')
+  p.locator('#order button').nth(1).click()
+  p.click('#nextQ')
+  p.locator('#distill button').nth(1).click()
+  for i in range(12):
+   if not p.is_visible('#essentialKeep'):break
+   p.click('#essentialKeep')
+  p.click('#nextQ')
+  assert 'Avis juridique' in p.inner_text('#compass')
+  p.locator('#compass button',has_text='Constitution').click()
+  assert 'Les pactes se décident séparément' in p.inner_text('#compass')
+  with p.expect_download() as downloaded:p.locator('#compass button',has_text='JSON').click()
+  data=json.loads(downloaded.value.path().read_text())
+  assert data['caracteristiques']['Finalité']==['Recherche']
+  assert 'Autonomie' in data['nonNegociables'] and 'Réduire le périmètre' in data['compromis']
+  assert 'Avis juridique' not in str(data) and 'Peu de temps' not in str(data)
+  assert data['axesPrioritaires'][0]=='Un prototype'
+  p.click('#storeIdea')
+  p.reload()
+  p.click('#begin')
+  assert p.evaluate('projectSheet()')==data and not errors,errors
+  print(b.version,'PASS',flush=True)
+  b.close()

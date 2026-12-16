@@ -79,6 +79,7 @@ p,li{color:var(--muted);margin:10px 0 20px}
 #ideaPanel textarea,#ideaPanel input{display:block;box-sizing:border-box;width:100%;font:inherit;font-size:16px;background:var(--panel);color:inherit;border:1px solid var(--muted);border-radius:var(--radius);padding:12px;resize:vertical}
 #ideaPanel textarea{min-height:130px}
 #ideaPanel [hidden],#begin[hidden],#ideaPanel[hidden]{display:none}
+.writing article{padding-bottom:max(90px,env(safe-area-inset-bottom))}
 #sessionOffer{margin:22px 0 0;padding:16px 0;border-top:1px solid var(--line);text-align:left}
 #sessionOffer p{margin:3px 0 10px}
 #sessionOffer button,#report button{justify-content:center;min-height:44px;width:100%;margin-top:8px;white-space:normal}
@@ -95,6 +96,32 @@ p,li{color:var(--muted);margin:10px 0 20px}
 #report .note{font-size:13px;color:var(--muted)}
 #report #pending{border-left:3px solid var(--active);padding-left:10px;font-weight:bold}
 #report #resumeSession{background:var(--active);color:var(--ink);font-weight:bold}
+#localFirst{font-size:14px;padding:10px 12px;border-left:3px solid var(--active);text-align:left}
+#fiction{margin:14px 0;padding:14px;background:var(--panel);border:1px solid var(--active);border-radius:var(--radius)}
+#fiction[hidden],#mockRows[hidden]{display:none}
+#scope [hidden]{display:none!important}
+#scope #steps{width:100%;height:6px;accent-color:var(--active);margin:10px 0}
+#scope #ask{outline:none;line-height:1.24;margin:6px 0 12px}
+#scope #options{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}
+#scope #options button{border-radius:24px;margin:0;padding:9px 13px}
+#scope #options [aria-pressed=true],#scope #nextQ,#scope #essentialKeep{color:var(--ink);background:var(--active);font-weight:bold}
+#scope #options [aria-pressed=true]:before{content:'✓ '}
+#scope #options [aria-pressed=true]:after{display:none}
+#scope #freeForm,#navigate,.rankRow{display:flex;align-items:center;gap:6px}
+#scope #free{min-width:0;padding:9px}
+#scope #freeForm button{flex:none}
+#navigate{justify-content:space-between;margin:16px 0 4px}
+#scope #snapshotQ,#scope #fastQ,#scope #toolToggle,#scope #moreWords{font-size:13px;border:none;color:var(--active);text-decoration:underline;padding:4px}
+#scope #toolToggle{display:block;color:var(--muted)}
+#scope .rankRow{padding:7px 0;border-bottom:1px solid var(--line);gap:2px}
+.rankRow span{flex:1;overflow-wrap:anywhere}
+#scope .rankRow button{margin:0;min-width:36px;justify-content:center}
+#scope .focusWord{padding:22px 10px;text-align:center;border-radius:26px;border:1px solid var(--active);font-size:21px;margin:16px 0;background:color-mix(in srgb,var(--active) 9%,transparent)}
+#distill,#compass{overflow-wrap:anywhere}
+#scope #compass h3{color:var(--active)}
+#scope #compass p{font-size:15px}
+#allTools{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+
 #ideaNote,#draftState{font-size:14px}
 #ideaPanel button{margin-top:10px}
 details{border-top:1px solid var(--line);padding-top:12px}
@@ -415,7 +442,7 @@ header{gap:8px}
 <button id="begin" hidden aria-controls="ideaPanel" aria-expanded="false">Commencer par mon idée</button></div>
 <section id="ideaPanel" hidden aria-label="Mon idée">
 <div id="collection"><label for="recueil">Recueil d’idées</label><select id="recueil"></select><button id="newIdea">Nouvelle idée</button></div>
-<small>Prototype local sans chiffrement dédié. Ne saisis aucune donnée de dossier réel.</small>
+<div id="localFirst"><strong>Commence en local</strong><br>Décris le besoin sans nom, adresse ni dossier réel. Utilise des exemples inventés. Le stockage de ce navigateur n’a pas de chiffrement dédié.</div>
 <label for="ideaText">Ton idée, avec tes mots</label>
 <textarea id="ideaText" rows="6" aria-describedby="ideaNote" placeholder="Une intuition, une question, quelques mots…"></textarea>
 <small id="count"></small>
@@ -423,8 +450,24 @@ header{gap:8px}
 <input id="ideaTitle" type="text" autocomplete="off">
 <p id="ideaNote">Le brouillon reste dans ce panneau. Pour le retrouver après fermeture, enregistre-le dans ce navigateur.</p>
 <section id="scope">
-<small>SPARKIE　·　LE PORTRAIT DU PROJET</small>
-<h2>Quels mots décrivent ton projet ?</h2>
+<small id="phase"></small>
+<progress id="steps"></progress>
+<h2 id="ask" tabindex="-1"></h2>
+<p id="clue"></p>
+<div id="collect">
+<div id="options"></div>
+<button id="moreWords">Autres mots</button>
+<form id="freeForm"><input id="free" aria-label="Ma réponse" placeholder="Mes propres mots" maxlength="120"><button>Ajouter</button></form>
+</div>
+<div id="order" hidden></div>
+<div id="distill" hidden></div>
+<div id="compass" hidden></div>
+<div id="navigate"><button id="backQ">Retour</button><button id="nextQ">Suivant</button></div>
+<button id="snapshotQ">Fiche d’analyse</button>
+<button id="fastQ">Passer au classement</button>
+<button id="toolToggle" aria-expanded="false">Outils du portrait</button>
+<div id="allTools" hidden>
+
 <p id="advice"></p>
 <p id="matches"></p>
 <button id="progressTopics"></button><div id="visitedTopics" hidden></div>
@@ -433,7 +476,7 @@ header{gap:8px}
 <p><strong>Ici, sur ton appareil.</strong> Je compare tes mots à un dictionnaire et je repère des expressions comme « sans » ou « peut-être ». Je peux me tromper. À toi de valider les mots et leur ordre.</p>
 <p><strong>Avec ChatGPT, Claude ou Mistral.</strong> Tu peux demander un autre avis. Je prépare une question à partir des mots du portrait. Relis-la et retire toute information sensible avant de la copier dans le service de ton choix.</p>
 <p><strong>Évolution envisagée.</strong> Un petit modèle local pourrait repérer une ambiguïté et te demander de la préciser. Si le doute persiste, tu pourrais autoriser un avis de Mistral sur un extrait relu. En mode strictement local, tout resterait sur ton appareil.</p>
-<button id="prepareAdvice">Examiner les précautions avant partage</button><section id="beforeShare" hidden>
+<p id="lockedAdvice" hidden>Restons en local. Vérifie la catégorie de données et travaille sur des exemples fictifs. Le partage est suspendu.</p><button id="prepareAdvice">Examiner les précautions avant partage</button><section id="beforeShare" hidden>
 <h3 tabindex="-1" id="warningTitle">Un instant, avant de partager</h3>
 <p><strong>Sparkie · Je n’ai rien envoyé.</strong> Avant de quitter le Bridge, voici les points importants. Tu peux aussi continuer ici, sans service externe.</p>
 <p>Quand tu colles un texte chez un fournisseur, il peut déjà le recevoir. Retire les noms, lieux précis, références de dossier, secrets et données de santé. Remplace-les par des exemples fictifs. Si tu ne peux pas partager ces informations, reste en local.</p>
@@ -474,7 +517,7 @@ header{gap:8px}
 <button id="learn">Ajouter au dictionnaire</button>
 <small id="wordMessage" role="status"></small>
 <h3>3 · Classe tes priorités</h3><div id="circle" data-zone="yes"><strong>Mon projet</strong><p>Du plus important au moins important</p><div id="inside"></div></div>
-<p>Touche un mot pour le classer ou le sortir du cercle. Les trois premiers forment le cœur du projet.</p>
+<p>Touche un mot pour le classer ou le sortir du cercle. Le jeu de retrait permet de choisir les mots essentiels.</p>
 <div id="editWord" hidden>
 <strong id="currentWord"></strong>
 <div id="moves"></div>
@@ -485,8 +528,18 @@ header{gap:8px}
 <small id="negativeCount"></small><div id="outsideWords"></div></section>
 <div data-zone="maybe"><strong>À décider</strong><div id="uncertain"></div></div>
 <small>Suggestions par dictionnaire local, sans IA. Tu peux corriger chaque mot. Les mots non choisis restent neutres.</small>
-<button id="summaryButton" aria-expanded="false">Relire mon portrait</button><div id="portrait" hidden></div>
+<button id="summaryButton" aria-expanded="false">Relire mon portrait</button><div id="portrait" hidden></div></div>
 </section>
+<section id="fiction" hidden>
+<strong>Sparkie · Testons sur des fiches inventées</strong>
+<p>Reste en local. Invente les données de toutes pièces, sans reprendre de noms, de lieux ou de dossiers réels.</p>
+<button id="mockOpen" aria-expanded="false">Voir la matrice fictive</button>
+<div id="mockRows" hidden>
+<p><strong>TEST-01 · Accès autorisé</strong><br>Rôle A, fiche fictive complète. Attendu : le rôle A peut la consulter.</p>
+<p><strong>TEST-02 · Accès refusé</strong><br>Rôle B, même fiche. Attendu : aucun contenu confidentiel affiché.</p>
+<p><strong>TEST-03 · Information absente</strong><br>Rôle A, champ requis vide. Attendu : signaler le manque sans inventer la réponse.</p>
+<p>Adapte les rôles et les résultats attendus aux règles de ton projet. Ces essais restent à réaliser.</p>
+</div></section>
 <button id="explore" aria-expanded="false" aria-controls="ideaReflection">Explorer mon idée ici</button>
 <section id="ideaReflection" hidden>
 <p><strong>Sparkie · </strong>Quel petit essai te permettrait de vérifier ton idée ?</p>
@@ -1379,7 +1432,7 @@ function chip(parent,label,click){
  b.type='button';b.textContent=label;b.onclick=click;parent.append(b);return b;
 }
 function choose(label,relation='yes'){
- if(!label)return;
+ if(!label||listFor('protect').includes(label))return;
  let item=picks.find(w=>w.label===label);
  if(!item){
   const row=dictionary().terms.find(t=>t[1]===label);
@@ -1489,12 +1542,12 @@ byId('blind').onclick=()=>{
  chip(list,'Aucun de ces avis',()=>{byId('verdict').textContent='Tu peux reformuler ta question ou poursuivre ici.'});
 };
 byId('continueAdvice').onclick=()=>{
- if(!byId('informed').checked)return;
+ if(localOnly()||!byId('informed').checked)return;
 
  const input=byId('adviceText');
  if(input.value&&input.value!==input.defaultValue&&!confirm('Remplacer ta question modifiée par le portrait actuel ?'))return;
  const lines=['Aide-moi à préciser mon projet. Distingue mes choix des hypothèses.'];
- for(const [name,list] of [['Priorités dans l’ordre',labels('yes')],['Conditions',picks.filter(w=>w.relation==='but').map(w=>w.label)],['Alternatives et incertitudes',labels('maybe')],['Exclusions',labels('no')]]){
+ for(const [name,list] of [['Priorités dans l’ordre',picks.filter(w=>zone(w.relation)==='yes'&&w.decision!=='aside').map(w=>w.label)],['Conditions',picks.filter(w=>w.relation==='but').map(w=>w.label)],['Alternatives et incertitudes',labels('maybe')],['Exclusions',labels('no')]]){
   if(list.length)lines.push(name+' · '+list.join(', '));
  }
  lines.push('Réponds en 150 mots maximum. Distingue 1) le besoin, 2) deux ambiguïtés, 3) un risque ou une contradiction, 4) la question prioritaire. N’invente aucun fait ni exigence. Ne suppose pas qu’une IA est nécessaire.');
@@ -1505,7 +1558,7 @@ byId('continueAdvice').onclick=()=>{
  byId('advicePreview').hidden=false;byId('copyState').textContent='';input.focus();
 };
 byId('copyAdvice').onclick=async()=>{
- if(!byId('informed').checked||!byId('reviewed').checked||byId('advicePreview').hidden)return;
+ if(localOnly()||!byId('informed').checked||!byId('reviewed').checked||byId('advicePreview').hidden)return;
  const input=byId('adviceText');
  try{
   await navigator.clipboard.writeText(input.value);
@@ -1515,7 +1568,249 @@ byId('copyAdvice').onclick=async()=>{
   byId('copyState').textContent='Copie automatique indisponible. Le texte est sélectionné, utilise la commande Copier.';
  }
 };
+// Les ressources personnelles restent distinctes du périmètre du projet.
+const prompts=[
+ ['why','Pourquoi viens-tu dans le Bridge ?','But de la séance','Clarifier une idée|Organiser le projet|Trouver de l’aide|Gagner du temps|Apprendre|Comparer des solutions|Garder une trace'],
+ ['what','Que veux-tu créer ou améliorer ?','Objet','Application|Service|Association|Livre|Événement|Lieu|Méthode|Jeu de société|Site web|Logiciel|Jeu vidéo|Organisation'],
+ ['goal','Quel résultat veux-tu obtenir ?','Résultat attendu','Un prototype|Un service utilisable|Une méthode fiable|Un premier événement|Un savoir partagé|Une décision éclairée|Une preuve de faisabilité'],
+ ['nature','Quelle est la nature du projet ?','Nature','Numérique|Physique|Service|Organisation|Éditorial|Événementiel|Mixte'],
+ ['purpose','À quoi servira le projet ?','Finalité','Recherche|Formation|Accompagnement|Diffusion|Création|Gestion|Usage professionnel|Usage personnel|Expérimentation'],
+ ['who','Pour qui ?','Public','Pour moi|Familles|Jeunes adultes|Adhérents|Habitants|Professionnels|Bénévoles|Équipe|Enfants|Aidants|Élèves'],
+ ['data','Quelles données utiliseras-tu ?','Données','Exemples fictifs uniquement|Données publiques|Coordonnées personnelles|Données sensibles|Dossiers confidentiels|Données de santé|Données de mineurs|Je ne sais pas encore'],
+ ['domain','Dans quel domaine ?','Domaines','Santé|Justice|Éducation|Art et création|Écologie|Solidarité|Programmation|Vie associative|Culture|Sport|Service public'],
+ ['job','Quel métier ou rôle est concerné ?','Métiers et rôles','Expertise judiciaire|Artisan|Développeur|Enseignant|Bénévole|Éducateur|Soignant|Coordinateur|Éditeur|Président d’association'],
+ ['place','Où le projet prend-il vie ?','Territoire','Village|Département|Quartier|En ligne|Chez moi|Au travail|Plusieurs territoires'],
+ ['how','Comment veux-tu procéder ?','Moyens','En local|Avec un tiers|En équipe|Seul|Automatisation|Ateliers|Sur papier|Mobile|Expérimentation'],
+ ['values','Quelles valeurs veux-tu préserver ?','Valeurs','Autonomie|Solidarité|Égalité|Écologie|Souveraineté|Accessibilité|Confidentialité|Partage|Entraide'],
+ ['skills','Que sais-tu déjà faire ?','Savoir-faire déclarés','Expertise métier|Créer une trame|Aspects juridiques|Organiser le projet|Programmation|Usage de l’IA|Rédaction|Animation de groupe|Gestion'],
+ ['needs','Où as-tu besoin d’aide ?','Besoins','Organiser le projet|Programmation|Usage de l’IA|Aspects juridiques|Trouver un financement|Créer une trame|Aide d’un tiers|Je ne sais pas encore'],
+ ['partner','Quel appui attends-tu de cette personne ?','Appui extérieur','Conseil métier|Avis juridique|Aide technique|Coordination|Relecture|Accompagnement régulier|Mise en relation'],
+ ['limits','Qu’est-ce qui te limite ?','Contraintes','Peu de temps|Budget limité|Données sensibles|Matériel limité|Connexion instable|Échéance proche|Disponibilité du groupe'],
+ ['trade','Sur quoi peux-tu faire un compromis ?','Compromis possibles','Reporter une fonctionnalité|Réduire le périmètre|Allonger le délai|Limiter la personnalisation|Commencer à petite échelle|Accepter une étape manuelle'],
+ ['protect','Que veux-tu préserver absolument ?','À préserver','Confidentialité|Autonomie|Accessibilité|Qualité|Budget plafond|Échéance|Lien humain|Contrôle des données'],
+ ['exclude','Qu’est-ce qui ne correspond pas au projet ?','Exclusions','Complexe|Coûteux|Publicité|Cloud|Intelligence artificielle|Dépendance à un fournisseur|Froid|Industriel|Agressif']
+];
+const coreFields=['goal','what','nature','purpose','who','domain','job','place','how','values'];
+const axes={what:['Objet','Action'],nature:['Nature'],who:['Public'],domain:['Domaine','Thème'],job:['Métier'],place:['Territoire'],how:['Outil','Lieu','Implantation','Support','Exigence'],values:['Motivation','Économie','Identité']};
+let profile={},stepKey='why',expandedWords=false;
+const listFor=k=>profile[k]||[];
+const needsPartner=()=>listFor('needs').includes('Aide d’un tiers')||listFor('how').includes('Avec un tiers')||listFor('why').includes('Trouver de l’aide');
+function cautious(){
+ return listFor('data').some(x=>!['Exemples fictifs uniquement','Données publiques'].includes(x))||
+ listFor('limits').includes('Données sensibles')||listFor('who').some(x=>['Enfants','Élèves','Aidants','Jeunes adultes'].includes(x))||
+ /judiciaire|autis|santé|mineur|enfant|confidentiel|médical|handicap|données sensibles/i.test([ideaText.value,...listFor('who'),...listFor('domain'),...listFor('job')].join(' '));
+}
+function localOnly(){
+ return cautious()||!listFor('data').length||listFor('how').includes('En local')||labels('no').includes('Intelligence artificielle');
+}
+function activeQuestions(){
+ const local=/village|rural|commun|jardin|territoire|association|club|lieu|habitants|quartier/i.test([ideaText.value,...listFor('what'),...listFor('who'),...listFor('domain')].join(' '));
+ return prompts.filter(([k])=>k==='partner'?needsPartner():k==='place'?local||picks.some(w=>w.axis==='Territoire')||listFor(k).length:true);
+}
+function optionsFor(q){
+ const [k,,,options]=q;
+ const detected=picks.filter(w=>axes[k]?.includes(w.axis)&&zone(w.relation)==='yes').map(w=>w.label);
+ const related=[];
+ if(k==='protect')related.push(...listFor('values'));
+ if(k==='trade'&&listFor('limits').includes('Peu de temps'))related.push('Réduire le périmètre','Reporter une fonctionnalité');
+ if(k==='nature'&&listFor('what').some(x=>['Application','Site web','Logiciel','Jeu vidéo'].includes(x)))related.push('Numérique');
+ if(k==='purpose'&&/recherche|étude|science/i.test(ideaText.value))related.push('Recherche');
+ if(k==='data'&&cautious())related.push('Données sensibles','Je ne sais pas encore');
+ if(k==='limits'&&listFor('why').includes('Gagner du temps'))related.push('Peu de temps');
+ if(k==='domain')related.push(...rankedThemes().filter(([,words])=>words.some(w=>labels('yes').includes(w))).map(([name])=>name));
+ if(k==='job'||k==='how'){
+  for(const name of listFor('domain')){
+   const map={Justice:['Expertise judiciaire','Juriste'],Santé:['Soignant','Médecin'],Programmation:['Développeur','Designer'],Éducation:['Enseignant','Éducateur'],'Vie associative':['Bénévole','Trésorier'],Édition:['Éditeur','Auteur']};
+   related.push(...(k==='job'?map[name]||[]:catalogue.themes[name]||[]));
+  }
+ }
+ if(k==='needs'&&listFor('why').includes('Trouver de l’aide'))related.unshift('Aide d’un tiers');
+ if(k==='exclude')related.push(...labels('no'));
+ const all=[...new Set([...detected,...related,...options.split('|'),...(k==='domain'?Object.keys(catalogue.themes):[]),...listFor(k)])];
+ return [...new Set([...(expandedWords?all:all.slice(0,7)),...listFor(k)])];
+}
+function answerWord(label){
+ const k=stepKey;
+ if(!label)return;
+ if(k==='data'&&!listFor(k).includes(label)&&(['Je ne sais pas encore','Exemples fictifs uniquement'].includes(label)||listFor(k).some(x=>['Je ne sais pas encore','Exemples fictifs uniquement'].includes(x))))profile[k]=[];
+ const removing=listFor(k).includes(label);
+ profile[k]=removing?listFor(k).filter(x=>x!==label):[...listFor(k),label];
+ if(k==='protect'&&removing){const old=picks.find(w=>w.label===label);if(old)delete old.decision}
+ if(k==='protect'&&!removing){
+  profile.trade=listFor('trade').filter(x=>x!==label);
+  profile.exclude=listFor('exclude').filter(x=>x!==label);
+  const existing=picks.find(w=>w.label===label);
+  if(existing){existing.relation='yes';existing.decision='keep'}
+ }
+ if((k==='trade'||k==='exclude')&&listFor('protect').includes(label)){
+  profile[k]=listFor(k).filter(x=>x!==label);
+  byId('clue').textContent='Ce critère est protégé. Reviens à la question sur ce que tu veux préserver pour le modifier.';return;
+ }
+ if(coreFields.includes(k)||k==='exclude'){
+  manual=true;
+  const item=picks.find(w=>w.label===label);
+  const row=dictionary().terms.find(t=>t[1]===label);
+  if(!removing){
+   const relation=k==='exclude'?'no':'yes';
+   if(item){item.relation=relation;delete item.decision}
+   else picks.push({label,relation,id:row?.[0]||'custom'+label,axis:row?.[2]||k});
+   for(const other of [...coreFields,'exclude'])if(other!==k&&((other==='exclude')!==(k==='exclude')))profile[other]=listFor(other).filter(x=>x!==label);
+  }else if(![...coreFields,'exclude'].some(key=>listFor(key).includes(label)))picks=picks.filter(w=>w!==item);
+ }
+ dirty=true;markStep('Portrait renseigné');drawScope();refreshDraft();
+}
+function goQuestion(k){
+ stepKey=k;expandedWords=false;byId('free').value='';
+ byId('allTools').hidden=true;byId('toolToggle').setAttribute('aria-expanded',false);
+ renderQuestions();
+ byId('ask').focus({preventScroll:true});byId('scope').scrollIntoView({block:'start'});
+}
+function writeLine(parent,kind,text){
+ const n=document.createElement(kind);n.textContent=text;parent.append(n);return n;
+}
+function projectSheet(){
+ const fields={};
+ for(const [k,,name] of activeQuestions()){
+  if((coreFields.includes(k)||k==='data')&&listFor(k).length)fields[name]=listFor(k);
+ }
+ const projectWords=picks.filter(w=>zone(w.relation)==='yes');
+ return {
+  format:'bridge-analyse-v1',caracteristiques:fields,
+  vigilance:!listFor('data').length?'Données à qualifier':listFor('data').includes('Je ne sais pas encore')?'Sensibilité à vérifier':cautious()?'Précautions renforcées':'Précautions générales',
+  traitement:localOnly()?'Local uniquement':'Local par défaut',
+  compromis:[...new Set([...listFor('trade'),...projectWords.filter(w=>w.decision==='flex').map(w=>w.label)])],
+  nonNegociables:[...listFor('protect')],
+  axesPrioritaires:projectWords.filter(w=>w.decision==='keep').map(w=>w.label),
+  aExaminer:projectWords.filter(w=>!w.decision).map(w=>w.label),
+  secondaires:projectWords.filter(w=>w.decision==='aside').map(w=>w.label),
+  hypotheses:labels('maybe'),exclusions:labels('no')
+ };
+}
+function downloadSheet(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(projectSheet(),null,2)],{type:'application/json'}));
+ a.download='Bridge-analyse-projet.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function renderQuestions(){
+ if(!['order','distill','compass'].includes(stepKey)&&!activeQuestions().some(q=>q[0]===stepKey))stepKey='why';
+ const safe=cautious();
+ byId('lockedAdvice').hidden=!localOnly();
+ byId('prepareAdvice').disabled=localOnly();
+ if(localOnly())closeShare();
+ byId('snapshotQ').hidden=['compass','distill'].includes(stepKey);
+ byId('fiction').hidden=!safe;
+ byId('attempt').placeholder=safe?'Exemple fictif · vérifier que le rôle B ne peut pas ouvrir la fiche TEST-01.':'Ce que je peux essayer avec les moyens du bord…';
+ const flow=activeQuestions(),i=flow.findIndex(q=>q[0]===stepKey);
+ const phase=i>=0?'collect':stepKey;
+ for(const id of ['collect','order','distill','compass'])byId(id).hidden=id!==phase;
+ const bar=byId('steps'),back=byId('backQ'),next=byId('nextQ');
+ bar.max=flow.length+3;bar.value=i>=0?i+1:flow.length+['order','distill','compass'].indexOf(phase)+1;
+ byId('phase').textContent=i>=0?'SPARKIE　·　RÉCOLTE　'+(i+1)+' / '+flow.length:({order:'02　·　HIÉRARCHISER',distill:'03　·　GARDER L’ESSENTIEL',compass:'LE PORTRAIT DU PROJET'})[phase];
+ back.disabled=i===0;next.disabled=false;next.hidden=false;
+ byId('fastQ').hidden=i<0;
+ byId('fastQ').disabled=!labels('yes').length;
+ const ask=byId('ask'),clue=byId('clue');
+ if(i>=0){
+  const q=flow[i],k=q[0];
+  ask.textContent=q[1];
+  clue.textContent=({goal:'Quel changement concret montrerait que le projet a réussi ?',trade:'Si le temps ou le budget se réduit, que peux-tu adapter ?',protect:'Quel principe doit tenir pendant tout le projet, même si les moyens diminuent ?',data:'Garde les données sur ton appareil. Choisis juste une catégorie, sans décrire de personnes. Dans le doute, choisis « Je ne sais pas encore ».',partner:'Un rôle suffit. Inutile de donner un nom.',skills:'Choisis tes points d’appui. Ce sont tes propres déclarations.',limits:'Ces contraintes aideront à choisir un premier pas réaliste.',exclude:'Trois contre-exemples, si tu en as. Un mot écarté ici sort du projet.',needs:'Tu peux connaître un sujet et demander de l’aide pour aller plus loin.'})[k]||'Choisis plusieurs mots si tu veux. Tu peux aussi passer.';
+  const group=byId('options');group.replaceChildren();
+  const options=optionsFor(q);
+  for(const word of options){
+   const b=chip(group,word,()=>answerWord(word));
+   b.setAttribute('aria-pressed',listFor(k).includes(word));
+  }
+  byId('moreWords').hidden=options.length<7||!expandedWords&&options.length===7&&q[3].split('|').length===7&&!['domain','how','job'].includes(k);
+  byId('moreWords').textContent=expandedWords?'Moins de mots':'Autres mots';
+  back.onclick=()=>goQuestion(flow[i-1][0]);
+  next.textContent=i===flow.length-1?'Hiérarchiser':listFor(k).length?'Suivant':'Passer';
+  next.onclick=()=>goQuestion(flow[i+1]?.[0]||'order');
+  return;
+ }
+ const candidates=picks.filter(w=>zone(w.relation)==='yes');
+ const host=byId(phase);host.replaceChildren();
+ if(phase==='order'){
+  ask.textContent='Qu’est-ce qui compte le plus ?';
+  clue.textContent=candidates.length?'Monte ou descends les mots. Commence par celui qui donne son sens au projet.':'Reviens aux questions pour choisir au moins un mot.';
+  candidates.forEach((w,j)=>{
+   const row=document.createElement('div');row.className='rankRow';host.append(row);
+   writeLine(row,'span',(j+1)+' · '+w.label);
+   for(const d of [-1,1]){
+    const b=chip(row,d<0?'↑':'↓',()=>{
+     const a=picks.indexOf(w),z=picks.indexOf(candidates[j+d]);
+     [picks[a],picks[z]]=[picks[z],picks[a]];manual=dirty=true;markStep('Priorités ordonnées');drawScope();refreshDraft();
+    });
+    b.disabled=!candidates[j+d];b.setAttribute('aria-label',(d<0?'Monter ':'Descendre ')+w.label);
+   }
+  });
+  back.onclick=()=>goQuestion('exclude');next.textContent='Jouer au retrait';next.disabled=!candidates.length;
+  next.onclick=()=>goQuestion('distill');
+ }else if(phase==='distill'){
+  const current=[...candidates].reverse().find(w=>!w.decision);
+  ask.textContent=current?'Sans ce mot, est-ce encore ton projet ?':'Voici ce qui reste';
+  clue.textContent='On part du moins important. Les mots mis de côté restent disponibles.';
+  if(current){
+   writeLine(host,'p',current.label).className='focusWord';
+   for(const [choice,text] of [['keep','Non, il est essentiel'],['flex','Je peux faire un compromis'],['aside','Oui, je le mets de côté']]){
+    const b=chip(host,text,()=>{current.decision=choice;manual=dirty=true;markStep('Jeu du retrait');drawScope();refreshDraft()});
+    if(choice==='keep')b.id='essentialKeep';
+   }
+  }
+  for(const [key,name] of [['keep','Essentiels'],['flex','Négociables'],['aside','De côté']]){
+   const items=candidates.filter(w=>w.decision===key);
+   if(items.length)writeLine(host,'h3',name);
+   for(const w of items)chip(host,listFor('protect').includes(w.label)?w.label+' · protégé':w.label,()=>{if(listFor('protect').includes(w.label))return goQuestion('protect');delete w.decision;dirty=true;drawScope();refreshDraft()});
+  }
+  back.onclick=()=>goQuestion('order');next.textContent='Voir ma fiche';next.disabled=!!current;
+  next.onclick=()=>{markStep('Portrait relu');goQuestion('compass')};
+ }else{
+  ask.textContent='Fiche d’analyse';
+  const sheet=projectSheet();
+  clue.textContent=sheet.aExaminer.length?'Classement en cours · fiche provisoire':'Caractéristiques du projet';
+  function section(name,words){
+   if(!words.length)return;
+   writeLine(host,'h3',name);writeLine(host,'p',words.join(' · '));
+  }
+  section('Axes prioritaires',sheet.axesPrioritaires.length?sheet.axesPrioritaires.map((w,j)=>(j+1)+'. '+w):['Aucun axe confirmé']);
+  section('Principes non négociables proposés',sheet.nonNegociables);
+  section('Compromis possibles pour un futur pacte',sheet.compromis);
+  for(const [name,words] of Object.entries(sheet.caracteristiques))section(name,words);
+  section('Vigilance à prévoir dans les pactes',[sheet.vigilance,sheet.traitement]);
+  section('Mots à examiner',sheet.aExaminer);
+  section('Secondaires',sheet.secondaires);
+  section('À vérifier',sheet.hypotheses);
+  section('Hors périmètre',sheet.exclusions);
+  if(sheet.nonNegociables.length){
+   const principles=fold(host,'Vers la Constitution du projet',()=>{});
+   writeLine(principles,'h3','Loi fondamentale · pistes à examiner');
+   writeLine(principles,'p','Une fois adopté, un principe ne souffre aucune dérogation pendant le projet. Même un pacte accepté doit le respecter.');
+   for(const rule of sheet.nonNegociables)writeLine(principles,'p','◆ '+rule);
+   writeLine(principles,'p','Ces pistes restent à valider. Les pactes se décident séparément. Ils précisent les compromis et les points de vigilance dans les limites de la Constitution. Aucun engagement ni droit d’accès n’est créé ici.');
+  }
+  chip(host,'Télécharger la fiche JSON',downloadSheet);
+  writeLine(host,'small','Fichier local sans récit ni profil personnel. Vérifie les mots libres avant tout partage.');
+  const resources=flow.filter(([k])=>['why','skills','needs','partner','limits'].includes(k)&&listFor(k).length);
+  if(resources.length){
+   writeLine(host,'h2','Mes moyens pour avancer');
+   for(const [k,,name] of resources)section(name,listFor(k));
+  }
+  writeLine(host,'h3','Premier pas');
+  const short=listFor('limits').includes('Peu de temps');
+  const tip=safe?'Teste le premier cas de la matrice fictive sur ton appareil.':needsPartner()?'Prépare une question précise pour la personne qui peut t’aider.':byId('advice').textContent;
+  writeLine(host,'p',(short?'En dix minutes, vise une seule chose. ':'')+tip);
+  if(safe&&needsPartner())writeLine(host,'p','Demande à ton appui de relire le résultat attendu, sans partager de dossier réel.');
+  back.onclick=()=>goQuestion('order');next.textContent='Revoir mes réponses';next.onclick=()=>goQuestion('why');
+ }
+}
+byId('mockOpen').onclick=()=>{const el=byId('mockRows');el.hidden=!el.hidden;byId('mockOpen').setAttribute('aria-expanded',!el.hidden)};
+byId('freeForm').onsubmit=e=>{e.preventDefault();const w=byId('free').value.trim();if(w&&!listFor(stepKey).includes(w))answerWord(w);byId('free').value=''};
+byId('moreWords').onclick=()=>{expandedWords=!expandedWords;renderQuestions()};
+byId('snapshotQ').onclick=()=>goQuestion('compass');
+byId('fastQ').onclick=()=>goQuestion('order');
+byId('toolToggle').onclick=()=>{const el=byId('allTools');el.hidden=!el.hidden;byId('toolToggle').setAttribute('aria-expanded',!el.hidden)};
+
 function drawScope(){
+ for(const w of picks)if(listFor('protect').includes(w.label)){w.decision='keep';w.relation='yes'}
  if(!byId('advicePreview').hidden)closeShare();
  const yes=labels('yes'),no=labels('no'),maybe=labels('maybe');
  const types=catalogue.types.filter(([,ids])=>picks.some(w=>yes.includes(w.label)&&ids.includes(w.id)));
@@ -1549,7 +1844,7 @@ function drawScope(){
   });
  });
  byId('negativeCount').textContent=no.length+' / 3 proposés';
- const item=picks.find(w=>w.label===selected);
+ const item=picks.find(w=>w.label===selected&&!listFor('protect').includes(w.label));
  byId('editWord').hidden=!item;
  const moves=byId('moves');moves.replaceChildren();
  if(item){
@@ -1567,10 +1862,11 @@ function drawScope(){
   chip(moves,'Retirer',()=>{picks=picks.filter(w=>w!==item);selected='';markStep('Mots du projet classés');manual=dirty=true;drawScope();refreshDraft()});
  }
  const portrait=byId('portrait');portrait.replaceChildren();
- for(const [name,list] of [['Cœur du projet',yes.slice(0,3)],['Autres critères',yes.slice(3)],['Conditions',picks.filter(w=>w.relation==='but').map(w=>w.label)],['Alternatives ou hypothèses',maybe],['Hors périmètre',no]]){
+ for(const [name,list] of [['Cœur du projet',picks.filter(w=>w.decision==='keep'&&zone(w.relation)==='yes').map(w=>w.label)],['Autres critères',yes.filter(label=>!picks.find(w=>w.label===label).decision)],['De côté',picks.filter(w=>w.decision==='aside').map(w=>w.label)],['Conditions',picks.filter(w=>w.relation==='but').map(w=>w.label)],['Alternatives ou hypothèses',maybe],['Hors périmètre',no]]){
   if(name==='Autres critères'&&!list.length||name==='Conditions'&&!list.length)continue;
   const p=document.createElement('p');p.textContent=name+' · '+(list.join(', ')||'À préciser');portrait.append(p);
  }
+ renderQuestions();
 }
 function suggestWords(){
  const detected=filterIdea(ideaText.value,dictionary());
@@ -1619,12 +1915,12 @@ function refreshDraft(){
  byId('storeIdea').textContent=lesson.value.trim()?'Enregistrer mon idée et mon acquis':'Enregistrer sur cet appareil';
  draftState.textContent=size>30000?'Limite dépassée. Le texte reste intact dans le panneau.':dirty?'Modifications non enregistrées.':draftId?(lesson.value.trim()?'Sparkie · Premier acquis conservé avec ton idée. Tu pourras les retrouver ici.':'Idée enregistrée dans ce navigateur.'):'';
 }
-ideaText.oninput=()=>{dirty=true;if(!manual&&ideaText.value.length<=30000)suggestWords();refreshDraft()};
+ideaText.oninput=()=>{dirty=true;if(!manual&&ideaText.value.length<=30000)suggestWords();else renderQuestions();refreshDraft()};
 ideaTitle.oninput=()=>{customTitle=true;dirty=true;refreshDraft()};
 byId('storeIdea').onclick=()=>{
  try{
   const id=draftId||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));
-  const record={id,text:ideaText.value,title:ideaTitle.value,attempt:attempt.value,lesson:lesson.value,picks,manual};
+  const record={id,text:ideaText.value,title:ideaTitle.value,attempt:attempt.value,lesson:lesson.value,picks,manual,profile,stepKey};
   const disk=JSON.parse(localStorage.getItem(bookKey));
   const next=[record,...(Array.isArray(disk)?disk:records).filter(r=>r.id!==id)];
   localStorage.setItem(bookKey,JSON.stringify(next));
@@ -1705,7 +2001,12 @@ function loadIdea(r){
  attempt.value=r?.attempt||'';lesson.value=r?.lesson||'';
  reveal('explore',ideaReflection,!!(attempt.value||lesson.value));
  reveal('takeaway',finding,!!lesson.value);
+ profile=structuredClone(r?.profile||{});expandedWords=false;
+ byId('allTools').hidden=true;byId('toolToggle').setAttribute('aria-expanded',false);
+ byId('mockRows').hidden=true;byId('mockOpen').setAttribute('aria-expanded',false);
+ byId('free').value='';
  picks=structuredClone(r?.picks||[]);manual=!!r?.manual;dirty=false;selected='';
+ stepKey=[...activeQuestions().map(q=>q[0]),'order','distill','compass'].includes(r?.stepKey)?r.stepKey:'why';
  byId('portrait').hidden=true;byId('summaryButton').setAttribute('aria-expanded','false');
  byId('direction').value='yes';byId('word').value='';byId('wordMessage').textContent='';
  if(r?.picks)drawScope();else suggestWords();

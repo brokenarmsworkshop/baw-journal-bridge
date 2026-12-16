@@ -1,0 +1,100 @@
+Santé|Assistant local|P|Résumer sur mon poste des dossiers patients fictifs avec une IA locale|Conserver trois faits du dossier sans inventer de diagnostic
+Solidarité|Grille d’évaluation|M|Évaluer si une association est prête à utiliser l’IA|Repérer un obstacle organisationnel et un risque de confidentialité
+Santé|Application|P|Présenter des images dentaires 3D fictives avec annotations IA|Superposer deux annotations sans perdre leur origine
+Photonique|Simulateur|F|Simuler un calcul optique pour une IA à faible consommation|Comparer une sortie simulée à une référence
+Mobilité|Carte interactive|P|Prévoir les besoins de recharge électrique sur un trajet interurbain|Signaler un tronçon sans borne accessible
+Agents IA|Banc de test|M|Comparer la fiabilité de deux agents IA sur des tâches fictives|Reproduire un échec et identifier l’étape concernée
+Jeu vidéo|Tableau de bord|P|Visualiser les endroits où les joueurs abandonnent une partie fictive|Retrouver le niveau qui concentre les abandons
+Finance|Annuaire|S|Relier investisseurs et jeunes entreprises du quantique à partir de données publiques|Trouver deux financeurs adaptés à un projet
+Transport ferroviaire|Jumeau numérique|P|Visualiser les effets du climat sur les rails grâce à un jumeau numérique|Comparer deux scénarios de température
+Médiation scientifique|Événement|E|Organiser une rencontre sur les usages de l’IA en recherche|Recueillir les questions du public lors d’une séance pilote
+Fabrication additive|Base de connaissances|S|Classer les études publiques sur l’impression 3D de pièces en tungstène|Retrouver une étude par matériau et procédé
+Microfabrication|Guide pratique|M|Décrire les usages de la microfabrication laser pour débutants|Associer trois usages à leurs contraintes
+Architecture|Maquette|P|Montrer la découpe robotisée de blocs sur une maquette virtuelle|Assembler trois blocs virtuels sans chevauchement
+Construction bois|Simulateur|P|Simuler des robots coordonnés sur un chantier bois|Détecter un conflit de calendrier entre deux robots
+Agriculture|Atelier|E|Initier des agriculteurs aux robots de terrain|Faire reconnaître une tâche à garder sous supervision
+Énergie|Tableau de bord|P|Comparer des lots fictifs de fabrication de batteries|Repérer une irrégularité dans une série de mesures
+Matériaux|Exposition|E|Expliquer au public les usages de la nanocellulose|Distinguer deux matériaux par leurs usages
+Robotique|Prototype|P|Évaluer la durabilité d’un robot souple|Comparer deux variantes sur le même cycle d’usage
+Microélectronique|Logiciel|P|Analyser les défauts de fabrication de puces sur des données fictives|Isoler le lot affichant le plus de rejets
+Économie circulaire|Maquette|F|Étudier un objet imprimé en 3D à partir de résidus d’olive|Dresser le bilan matière d’un objet
+Biodiversité|Atlas|P|Repérer les plantes introduites en montagne avec des relevés publics|Retrouver une espèce par massif
+Sciences naturalistes|Observatoire|S|Suivre les espèces observées sur plusieurs territoires|Comparer deux relevés de même durée
+Écologie forestière|Tableau de bord|P|Suivre le carbone des sols après reboisement|Afficher deux années comparables
+Sciences naturalistes|Carnet de suivi|P|Faire compter les pollinisateurs par les habitants|Comparer deux comptages sans doublon
+Agroforesterie|Guide pratique|M|Illustrer les relations entre insectes dans les cultures de cacao|Relier trois espèces à leur fonction
+Écologie forestière|Carte interactive|P|Comparer des scénarios de restauration d’une forêt|Repérer une parcelle prioritaire
+Eau et milieux aquatiques|Observatoire|S|Suivre les variations de qualité des lacs de montagne|Indiquer une mesure manquante
+Écologie forestière|Bibliothèque|P|Créer une bibliothèque de sons de la forêt pour le suivi des oiseaux|Retrouver deux enregistrements d’une même espèce
+Économie|Grille d’évaluation|M|Évaluer l’effet d’activités économiques sur la biodiversité|Comparer deux activités sur un indicateur partagé
+Culture|Club de lecture|E|Explorer la biodiversité dans la littérature avec un club de lecture|Faire comparer deux représentations de la nature
+Eau et milieux aquatiques|Simulateur|P|Illustrer le principe de séparation de composés dans l’eau|Montrer une différence mesurable entre deux scénarios
+Climat|Observatoire|S|Alerter sur les sécheresses avec des données publiques|Rejouer une période historique connue
+Environnement|Registre|M|Documenter les mesures de carbone retiré en mer|Retrouver la preuve associée à un chiffre
+Sciences naturalistes|Atlas|P|Illustrer la diversité du plancton marin|Identifier un groupe par un caractère visible
+Écologie forestière|Carnet de suivi|M|Suivre les réserves en eau des arbres à différentes saisons|Comparer un même arbre à deux dates
+Énergie|Animation|P|Illustrer la décomposition de l’eau dans un cours de physique|Faire identifier les transformations représentées
+Eau et milieux aquatiques|Tableau de bord|P|Cartographier la présence simultanée de polluants marins|Trouver un secteur concerné par deux polluants
+Géographie|Carte interactive|P|Montrer les liens entre rivières et océans|Suivre un cours d’eau jusqu’à son embouchure
+Entrepreneuriat|Plan d’affaires|F|Évaluer le démarrage d’une activité d’innovation dans l’eau|Identifier un client potentiel et un coût fixe
+Environnement|Outil interne|D|Arbitrer des usages concurrents du littoral|Expliciter le compromis entre deux scénarios
+Énergie|Grille d’évaluation|M|Comparer des membranes pour batteries stationnaires sur données publiques|Classer deux solutions par coût et durée de vie
+Énergie|Maquette|P|Expliquer les ancrages d’éoliennes flottantes par une maquette|Distinguer les éléments fixes et mobiles
+Matériaux|Base de connaissances|S|Répertorier des matériaux pour batteries au potassium|Retrouver la source de chaque performance
+Industrie|Logiciel|P|Décaler une production selon l’électricité renouvelable disponible|Réduire un pic sans réduire la production totale
+Énergie|Annuaire|S|Mettre en relation des équipes de recherche solaire|Trouver une équipe par spécialité
+Transport maritime|Simulateur|F|Comparer les escales de bateaux à batteries échangeables|Vérifier l’autonomie sur deux parcours
+Énergie|Tableau de bord|P|Suivre la stabilité d’un réseau alimenté par du solaire|Repérer une interruption simulée
+Énergie|Démonstrateur|F|Montrer la restitution de chaleur solaire à la demande|Comparer énergie stockée et restituée
+Énergie|Exposition|E|Expliquer le stockage d’énergie lié aux écarts de salinité|Vérifier la compréhension avec un exemple
+Matériaux|Guide pratique|D|Comparer des matériaux limitant le givrage|Sélectionner un matériau selon deux contraintes
+Mobilité|Simulateur|P|Comparer l’empreinte climatique de trajets aériens fictifs|Mesurer un écart entre deux itinéraires
+Mobilité|Application|P|Permettre de repérer des bornes de recharge hors connexion|Trouver une borne en mode avion
+Bâtiment|Carnet de suivi|M|Suivre le vieillissement des matériaux des infrastructures de transport|Repérer une inspection en retard
+Mobilité|Maquette|F|Présenter le partage d’énergie entre véhicule et bâtiment|Visualiser les deux sens de transfert
+Urbanisme|Plan d’action|D|Choisir des investissements en mobilité urbaine|Comparer trois options à budget constant
+Aéronautique|Carte interactive|P|Expliquer au public la coexistence des usages de l’espace aérien|Faire distinguer deux catégories d’usage
+Mobilité|Grille d’évaluation|M|Comparer encombrement et coût des moteurs électriques|Identifier deux modèles répondant au cahier des charges
+Mobilité|Observatoire|P|Estimer la circulation à partir de vibrations du sol|Confronter une estimation à un comptage manuel
+Mobilité|Simulateur|P|Illustrer les pertes énergétiques de la propulsion électrique|Comparer deux profils de circulation
+Énergie|Guide pratique|D|Évaluer l’intérêt de batteries sodium-soufre pour la mobilité|Documenter un avantage et une limite
+Santé|Maquette|P|Simuler une téléconsultation sur un réseau mobile instable avec un patient fictif|Préserver le fil de la consultation après une coupure
+Santé|Formation|E|Former des responsables de soins à l’écoute de leurs équipes|Rejouer une situation de désaccord
+Histoire locale|Exposition|E|Présenter des récits publics d’amitié et de handicap depuis 1960|Relier un témoignage à chaque décennie représentée
+Santé|Annuaire|S|Orienter les jeunes vers les services de soutien psychologique|Trouver un service accessible sans prescription
+Santé|Agenda|P|Aider un patient fictif à coordonner plusieurs rendez-vous spécialisés|Détecter un chevauchement de rendez-vous
+Santé|Guide pratique|M|Aider les bénévoles à préserver leur santé mentale|Retrouver une ressource d’aide en deux étapes
+Santé|Interface|P|Tester une interface tactile de retour sensoriel sur données fictives|Permettre l’arrêt immédiat du retour tactile
+Santé|Carnet de suivi|P|Simuler un carnet de repas et d’activité physique sur données fictives|Identifier un jour incomplet
+Santé|Inventaire|D|Repérer les fournitures de soin contenant des PFAS|Identifier un remplacement documenté
+Architecture|Maquette|P|Faire visiter en réalité virtuelle un service de soins adapté aux enfants|Repérer les zones difficiles à comprendre
+Médiation scientifique|Événement|E|Inviter des chercheurs dans une école pour une soirée scientifique|Obtenir une question de chaque groupe d’élèves
+Éducation à l’environnement|Atlas|P|Associer des récits environnementaux à des lieux sur une carte|Ouvrir un récit depuis le lieu correspondant
+Médiation scientifique|Club de sciences intergénérationnel|E|Réunir chercheurs, élèves et habitants autour du climat|Coanimer une première séance
+Éducation|Livre|P|Créer une édition commentée de textes anciens de grammaire|Relier une règle à un exemple annoté
+Informatique|Formation|E|Monter une école d’été sur le calcul haute performance|Faire terminer un exercice à un groupe débutant
+Éducation|Carte interactive|P|Cartographier les relais scolaires pour les familles déplacées|Retrouver une structure d’accueil par secteur
+Éducation|Jeu de société|P|Simuler les effets des inégalités dans une classe|Comparer deux parties avec des ressources différentes
+Éducation|Atelier|E|Animer un atelier citoyen sur la résolution pacifique des désaccords|Faire formuler une décision collective
+Accessibilité cognitive|Kit pédagogique|P|Adapter des exercices scolaires à des enfants ayant des difficultés de coordination|Tester une variante sans geste fin
+Éducation|Tableau de bord|D|Comparer des politiques de choix scolaire sur données agrégées|Visualiser un écart d’accès entre quartiers
+Patrimoine|Atlas|P|Reconstituer l’évolution de sites archéologiques endommagés à partir d’archives|Distinguer ce qui est documenté et ce qui est reconstitué
+Bibliothèques et archives|Inventaire|S|Numériser et classer un fonds historique du XIXe siècle|Retrouver une archive à partir de sa date
+Culture|Galerie virtuelle|P|Organiser une rencontre interculturelle dans un espace virtuel|Accueillir deux groupes à distance
+Musique et création sonore|Podcast|P|Raconter les liens entre industrie musicale et politique en Côte d’Ivoire|Relier chaque extrait à une source autorisée
+Musique et création sonore|Instrument de musique électronique|P|Imaginer un synthétiseur contrôlé à deux mains|Produire deux variations avec le même geste
+Urbanisme|Parcours|E|Faire découvrir le patrimoine des canaux urbains en promenade|Relier trois étapes accessibles à pied
+Artisanat|Exposition|E|Montrer la transmission des techniques anciennes de céramique|Comparer deux traditions sur des répliques
+Archéologie|Base de connaissances|S|Comparer des objets archéologiques issus de plusieurs régions|Retrouver un objet par région et période
+Patrimoine|Guide pratique|D|Choisir des solutions sobres pour conserver une collection|Comparer consommation et qualité de conservation
+Archéologie|Catalogue|M|Documenter les traces de suie sur les vestiges anciens|Associer une observation à son contexte
+Urbanisme|Carte interactive|P|Visualiser des relevés lidar pour repérer les îlots de chaleur|Identifier une zone à végétaliser
+Urbanisme|Maquette|D|Comparer rénovation et démolition d’un quartier|Présenter deux scénarios aux habitants
+Urbanisme|Jumeau numérique|P|Relier les maquettes numériques de quartiers pour estimer les émissions|Agréger deux quartiers sans double comptage
+Alimentation|Atelier|E|Organiser des expériences citoyennes sur alimentation et climat en ville|Comparer deux menus avec leurs hypothèses
+Médiation scientifique|Festival scientifique|E|Créer un festival de découverte scientifique pour toutes les générations|Faire participer enfants et adultes à la même activité
+Sciences humaines|Étude|M|Documenter les transformations du travail nocturne en ville sans identifier les personnes|Produire une synthèse sans témoignage identifiable
+Urbanisme|Outil interne|P|Expliquer les recommandations d’agents IA pour un quartier bas carbone|Retrouver la justification d’une recommandation
+Médiation scientifique|Événement|E|Réunir les habitants pour une nuit des sciences sur les transitions numériques et climatiques|Tester deux activités avec des publics différents
+Biodiversité|Observatoire|S|Comparer les dates de floraison entre ville et campagne|Afficher l’écart de floraison pour une espèce
+Climat|Tableau de bord|P|Anticiper les pics d’aérosols avec un modèle entraîné sur des relevés publics|Comparer une prévision à une mesure historique

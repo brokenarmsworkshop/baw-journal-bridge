@@ -1,0 +1,602 @@
+[
+ {
+  "group": "IA et données",
+  "id": "101310870",
+  "date": "2026-07-01",
+  "title": "MEDIQ Index - Local Clinical AI assistant for Real-Time Patient Summarization and Query"
+ },
+ {
+  "group": "IA et données",
+  "id": "101292886",
+  "date": "2026-10-01",
+  "title": "AI Readiness for Social Impact"
+ },
+ {
+  "group": "IA et données",
+  "id": "101312954",
+  "date": "2026-07-01",
+  "title": "CLINICCARDS: Voxel-Based AI for 3D Dental Diagnostics"
+ },
+ {
+  "group": "IA et données",
+  "id": "101276295",
+  "date": "2026-06-01",
+  "title": "Wave-based Integrated Nonlinear Generative System for Artificial Intelligence"
+ },
+ {
+  "group": "IA et données",
+  "id": "101334408",
+  "date": "2026-09-01",
+  "title": "INTERCITY-EVOPT: Driving the Green Transition: AI Framework for EV Corridor Charging"
+ },
+ {
+  "group": "IA et données",
+  "id": "101298951",
+  "date": "2026-06-01",
+  "title": "FRAME: A Model-Based Foundry for Engineering, Adapting, and Assuring the Quality of AI Agents"
+ },
+ {
+  "group": "IA et données",
+  "id": "101220528",
+  "date": "2026-02-01",
+  "title": "Scalable AI-driven Framework for Comprehensive Gameplay Characterization"
+ },
+ {
+  "group": "IA et données",
+  "id": "101319251",
+  "date": "2026-10-01",
+  "title": "Quantum & AI Investor Connectivity Mechanism"
+ },
+ {
+  "group": "IA et données",
+  "id": "101205368",
+  "date": "2026-04-01",
+  "title": "AI-enhanced digital twins for real-time assessment of wheel-rail contact conditions exposed to climate change impacts"
+ },
+ {
+  "group": "IA et données",
+  "id": "101351469",
+  "date": "2026-06-01",
+  "title": "AI IN SCIENCE SUMMIT 2026"
+ },
+ {
+  "group": "Fabrication",
+  "id": "101227691",
+  "date": "2026-01-01",
+  "title": "Scientific basis for tungsten and tungsten alloys tailored for electron beam additive manufacturing"
+ },
+ {
+  "group": "Fabrication",
+  "id": "101310224",
+  "date": "2026-07-01",
+  "title": "DaLab TrueCold™ Laser Platform for Breakthrough Microfabrication"
+ },
+ {
+  "group": "Fabrication",
+  "id": "101306896",
+  "date": "2026-09-01",
+  "title": "ROBOtic stereoTOMY"
+ },
+ {
+  "group": "Fabrication",
+  "id": "101307035",
+  "date": "2026-10-01",
+  "title": "Swarm robotic Intelligence for TimbEr Building On-site Technologies"
+ },
+ {
+  "group": "Fabrication",
+  "id": "101343678",
+  "date": "2026-11-01",
+  "title": "Human-Centric Robotics & Digital Upskilling for Europe’s Agricultural Workforce"
+ },
+ {
+  "group": "Fabrication",
+  "id": "101330983",
+  "date": "2026-12-01",
+  "title": "Enabling the Next Generation of Battery Manufacturing through Multilayer, High-Speed Electrode Coating"
+ },
+ {
+  "group": "Fabrication",
+  "id": "101231554",
+  "date": "2026-08-01",
+  "title": "Artificial Cellulose Synthesizing Machinery for Bottom-up Nanocellulose Manufacturing"
+ },
+ {
+  "group": "Fabrication",
+  "id": "101296768",
+  "date": "2026-10-01",
+  "title": "Resilient Efficient Soft and Sustainable Optimized Robotics Technology"
+ },
+ {
+  "group": "Fabrication",
+  "id": "101252456",
+  "date": "2026-05-01",
+  "title": "Revitalizing European Semiconductor Industry Through Data-enhanced Manufacturing"
+ },
+ {
+  "group": "Fabrication",
+  "id": "101209650",
+  "date": "2026-01-01",
+  "title": "Biohydrogel 3D printing: a feasible circular economy strategy for eco-friendly cellulose obtention from olive waste and its application in various fields"
+ },
+ {
+  "group": "Nature",
+  "id": "101218971",
+  "date": "2026-03-01",
+  "title": "Global status, trends, drivers and impacts of non-native plant species in mountain ecosystems"
+ },
+ {
+  "group": "Nature",
+  "id": "101288886",
+  "date": "2026-10-01",
+  "title": "Biodiversity methods for advanced monitoring at large scales (BEAGLE)"
+ },
+ {
+  "group": "Nature",
+  "id": "101273703",
+  "date": "2026-06-01",
+  "title": "Dynamics and microbial mechanisms of soil organic carbon during long-term forest succession after reforestation"
+ },
+ {
+  "group": "Nature",
+  "id": "101277689",
+  "date": "2026-06-01",
+  "title": "A Sight for sore Eyes: BRidging PeOple and PollinaTors ThrOugh PolliNator monItoriNg"
+ },
+ {
+  "group": "Nature",
+  "id": "101206173",
+  "date": "2026-09-01",
+  "title": "Disentangling and enhancing the central role of predatory arthropods in trophic webs within African cacao agroforestry through ecological intensification"
+ },
+ {
+  "group": "Nature",
+  "id": "101290137",
+  "date": "2026-12-01",
+  "title": "RESTORATION OF FOREST LANDSCAPES SUPPORTED BY INNOVATIVE MODELLING AND ASSESSMENT OF DYNAMIC FOREST CONDITION AND RESTORATION PATHWAYS"
+ },
+ {
+  "group": "Nature",
+  "id": "101272155",
+  "date": "2026-11-01",
+  "title": "Dysbiosis in mountain lakes and their health-related consequences."
+ },
+ {
+  "group": "Nature",
+  "id": "101275511",
+  "date": "2026-10-26",
+  "title": "Tuning into Fennoscandian forests: using bioacoustics to improve forest management for wildlife conservation"
+ },
+ {
+  "group": "Nature",
+  "id": "101286168",
+  "date": "2026-09-01",
+  "title": "Relational Biodiversity Economics Approach for Assessing, Weaving and Scaling Socio-Economic Models for Biodiversity Restoration, and Community Resilience To Climate Change and Wellbeing"
+ },
+ {
+  "group": "Nature",
+  "id": "101267067",
+  "date": "2026-10-01",
+  "title": "Biodiversity in Fiction"
+ },
+ {
+  "group": "Eau",
+  "id": "101230897",
+  "date": "2026-10-01",
+  "title": "Small Differences, Big Impact: Achieving Effective Selective Separations from Water by Tuning Ion Transport Processes"
+ },
+ {
+  "group": "Eau",
+  "id": "101283742",
+  "date": "2026-04-15",
+  "title": "Synoptic Drought Monitoring: A Multivariable Framework for Water Cycle and Impact Integration"
+ },
+ {
+  "group": "Eau",
+  "id": "101275251",
+  "date": "2026-08-01",
+  "title": "Measurement And Reporting for responsible marine CO2 removal"
+ },
+ {
+  "group": "Eau",
+  "id": "101201007",
+  "date": "2026-01-01",
+  "title": "Diversification of the Eukaryotic Plankton in the Sunlit Ocean"
+ },
+ {
+  "group": "Eau",
+  "id": "101204026",
+  "date": "2026-01-01",
+  "title": "Tracking and quantifying the dynamics of tree water storage under future climate change (CapaciTree)"
+ },
+ {
+  "group": "Eau",
+  "id": "101271904",
+  "date": "2026-05-01",
+  "title": "Modelling water splitting reactions at the electrochemical interface under operating conditions"
+ },
+ {
+  "group": "Eau",
+  "id": "101291975",
+  "date": "2026-09-01",
+  "title": "Tracking marine pollutant cocktails and their ecological impact with advanced analytical, technological and toxicological tools"
+ },
+ {
+  "group": "Eau",
+  "id": "101123972",
+  "date": "2026-01-01",
+  "title": "Global Hydroconnectivities beyond Oceans, Seas and Rivers"
+ },
+ {
+  "group": "Eau",
+  "id": "101314020",
+  "date": "2026-01-01",
+  "title": "Start-up Plan proposal for EIT Water"
+ },
+ {
+  "group": "Eau",
+  "id": "101295888",
+  "date": "2026-09-01",
+  "title": "INTEGRATED TERRESTRIAL AND MARINE DECISION SUPPORT TOOL FOR THE ASSESSMENT OF RESOURCE USE TRADE-OFFS IN EUROPE"
+ },
+ {
+  "group": "Énergie",
+  "id": "101312980",
+  "date": "2026-08-01",
+  "title": "Affordable and Reliable Membranes for the Iron Flow Batteries"
+ },
+ {
+  "group": "Énergie",
+  "id": "101206524",
+  "date": "2026-04-01",
+  "title": "Sustainable and Intelligent Installation of Anchor Piles for Floating Offshore Wind Energy"
+ },
+ {
+  "group": "Énergie",
+  "id": "101207694",
+  "date": "2026-01-01",
+  "title": "Prussian Blue Analogues for K-ion batteries"
+ },
+ {
+  "group": "Énergie",
+  "id": "101288697",
+  "date": "2026-09-01",
+  "title": "Flexible, Low-Energy, and Renewable-Integrated Production Systems for Resilient Bio-Based Industries"
+ },
+ {
+  "group": "Énergie",
+  "id": "101265485",
+  "date": "2026-04-01",
+  "title": "SUPPORT TO THE SOLAR PHOTOVOLTAIC RESEARCH AND INNOVATION COMMUNITY TOWARDS THE IMPLEMENTATION OF THE SET PLAN BY THE ETIP PV SECRETARIAT"
+ },
+ {
+  "group": "Énergie",
+  "id": "101268573",
+  "date": "2026-05-01",
+  "title": "Range-Improved Vessel with high EneRgy density swappable Batteries Optimized fOr Sustainable Transport"
+ },
+ {
+  "group": "Énergie",
+  "id": "101266587",
+  "date": "2026-05-01",
+  "title": "INverter Systems for Power Integration and Resilient Energy Systems"
+ },
+ {
+  "group": "Énergie",
+  "id": "101271592",
+  "date": "2026-09-01",
+  "title": "From Sunlight to Heat on Demand: Azo-Switches for Efficient and Robust Molecular Solar Thermal Fiber"
+ },
+ {
+  "group": "Énergie",
+  "id": "101290531",
+  "date": "2026-05-01",
+  "title": "Capattery ion gradient based bioelectrochemical energy storage system"
+ },
+ {
+  "group": "Énergie",
+  "id": "101318949",
+  "date": "2026-10-01",
+  "title": "Icing Control through Energy-efficient Smart Materials and Advanced Responsive Technologies"
+ },
+ {
+  "group": "Mobilité",
+  "id": "101269286",
+  "date": "2026-09-01",
+  "title": "Next-Generation ATS Platform for Innovative, Climate-Conscious, and Secure Air Traffic Management"
+ },
+ {
+  "group": "Mobilité",
+  "id": "101297585",
+  "date": "2026-06-01",
+  "title": ": SecureCharge FLEX: Offline, smart and inclusive EV charging propelling the electric mobility transition"
+ },
+ {
+  "group": "Mobilité",
+  "id": "101319000",
+  "date": "2026-10-01",
+  "title": "Materials and Technologies for Enduring, Resilient, and Sustainable Transport Infrastructure"
+ },
+ {
+  "group": "Mobilité",
+  "id": "101271110",
+  "date": "2026-06-01",
+  "title": "Efficient Wireless Stationary Bidirectional Charging Solutions for Light-Duty Vehicles"
+ },
+ {
+  "group": "Mobilité",
+  "id": "101269525",
+  "date": "2026-01-01",
+  "title": "EIT Urban Mobility Business Plan 2026-2028"
+ },
+ {
+  "group": "Mobilité",
+  "id": "101288550",
+  "date": "2026-07-01",
+  "title": "SCAN: Reviewing, Adapting and Developing CNS Infrastructure and Services to Ensure the Safe Integration of HAO And STO Vehicles"
+ },
+ {
+  "group": "Mobilité",
+  "id": "101298471",
+  "date": "2026-06-01",
+  "title": "The most compact, efficient and lowest cost electric drive unit to accelerate adoption of electric vehicles"
+ },
+ {
+  "group": "Mobilité",
+  "id": "101289316",
+  "date": "2026-06-01",
+  "title": "Seismic Traffic Awareness"
+ },
+ {
+  "group": "Mobilité",
+  "id": "101192612",
+  "date": "2026-01-01",
+  "title": "Optimised DYnamics of high voltage powertrains: developing Sustainable Systems for Electric Vehicles"
+ },
+ {
+  "group": "Mobilité",
+  "id": "101210698",
+  "date": "2026-02-01",
+  "title": "MXene-Driven Sodium Sulfur Batteries for Next-Generation Electric Vehicles"
+ },
+ {
+  "group": "Santé",
+  "id": "101287270",
+  "date": "2026-10-01",
+  "title": "6G-enabled Connected and Autonomous Response for eHealth"
+ },
+ {
+  "group": "Santé",
+  "id": "101284129",
+  "date": "2026-09-01",
+  "title": "COMpassionate leadership PAthways for Skills and Systemic impact in Healthcare"
+ },
+ {
+  "group": "Santé",
+  "id": "101231321",
+  "date": "2026-09-01",
+  "title": "Bridging Minds: Disability and Friendship since the 1960s from a Transnational Moral History Perspective"
+ },
+ {
+  "group": "Santé",
+  "id": "101287389",
+  "date": "2026-09-01",
+  "title": "SUPPORTING THE MENTAL HEALTH OF YOUTH IN EDUCATION, TRAINING AND WORK"
+ },
+ {
+  "group": "Santé",
+  "id": "101253264",
+  "date": "2026-03-01",
+  "title": "Cardio-Oncology Multidisciplinary Patient ASsistance Solution"
+ },
+ {
+  "group": "Santé",
+  "id": "101219235",
+  "date": "2026-01-01",
+  "title": "Strategic Care in Activism: Mental Health Across Scales of Social Change"
+ },
+ {
+  "group": "Santé",
+  "id": "101248649",
+  "date": "2026-03-01",
+  "title": "Combining Shape-change and Biofeedback to Improve Mental Health Delivery"
+ },
+ {
+  "group": "Santé",
+  "id": "101207146",
+  "date": "2026-01-01",
+  "title": "Exploring the impact of Time-Restricted Eating and Exercise interventions on Gut microbiome of patients with hepatic steatosis and obesity – TREEGut"
+ },
+ {
+  "group": "Santé",
+  "id": "101251281",
+  "date": "2026-09-01",
+  "title": "Driving Sustainable Innovation to Minimise PFAS in European Healthcare"
+ },
+ {
+  "group": "Santé",
+  "id": "101299356",
+  "date": "2026-10-01",
+  "title": "A Holistic Neuroarchitectural Approach to Child-Centred Healthcare Design: A Multimodal Framework Using Mixed Reality and Artificial Intelligence"
+ },
+ {
+  "group": "Éducation",
+  "id": "101305179",
+  "date": "2026-04-01",
+  "title": "European Researchers´ Night and Researchers at Schools 2026-2027 in Slovakia"
+ },
+ {
+  "group": "Éducation",
+  "id": "101281065",
+  "date": "2026-10-01",
+  "title": "Atlas for Spatial Education and Environmental Narratives"
+ },
+ {
+  "group": "Éducation",
+  "id": "101305378",
+  "date": "2026-05-01",
+  "title": "Bridges for Science: Engaging Researchers, Schools, and Citizens for a Sustainable Future in Europe"
+ },
+ {
+  "group": "Éducation",
+  "id": "101283632",
+  "date": "2026-09-01",
+  "title": "Verse, Grammar, Pedagogy: The Gaṇapāṭhavivṛti, a Ninth-Century Kashmiri Teaching Text on Pāṇini’s Lists"
+ },
+ {
+  "group": "Éducation",
+  "id": "101305606",
+  "date": "2026-05-01",
+  "title": "European Co-organisation of the International HPC Summer Schools 2026-29"
+ },
+ {
+  "group": "Éducation",
+  "id": "101278312",
+  "date": "2026-10-19",
+  "title": "Unpacking Networks in Forced Displacement and Education"
+ },
+ {
+  "group": "Éducation",
+  "id": "101229912",
+  "date": "2026-08-01",
+  "title": "The Vicious Cycle of Inequality: How Economic Inequality Perpetuates Itself by Creating a Culture of Competitiveness in Schools"
+ },
+ {
+  "group": "Éducation",
+  "id": "101300128",
+  "date": "2026-06-01",
+  "title": "Promoting Education and Active Citizenship for Europe through Peace"
+ },
+ {
+  "group": "Éducation",
+  "id": "101288610",
+  "date": "2026-09-01",
+  "title": "From Lab to School: Helping Children with Developmental Coordination Disorder"
+ },
+ {
+  "group": "Éducation",
+  "id": "101222486",
+  "date": "2026-02-01",
+  "title": "Solidarity Lost in Implementation? Social Mobility and Belief in Meritocracy Shaped by School Choice Policies."
+ },
+ {
+  "group": "Culture",
+  "id": "101267390",
+  "date": "2026-09-01",
+  "title": "Reconstructing Archaeology in Conflict-affected Territories: an interdisciplinary approach from Cyprus"
+ },
+ {
+  "group": "Culture",
+  "id": "101263918",
+  "date": "2026-09-01",
+  "title": "Researching European Legacy in ‘Cultural Sanctum’: Digitally Preserving Neglected 19th-Century Missionary Congregations’ Architecture and Its Transcultural Heritage in Sri Lanka."
+ },
+ {
+  "group": "Culture",
+  "id": "101287666",
+  "date": "2026-09-01",
+  "title": "LIVING CULTURAL LABS: EMPOWERING COMMUNITIES THROUGH INTERCULTURAL ENCOUNTERS IN VIRTUAL WORLDS"
+ },
+ {
+  "group": "Culture",
+  "id": "101268514",
+  "date": "2026-04-01",
+  "title": "Political Elites and Music Industry in Côte d'Ivoire"
+ },
+ {
+  "group": "Culture",
+  "id": "101275876",
+  "date": "2026-12-01",
+  "title": "Expanding Musical Interactions with a Digital Ambimodal Synthesiser"
+ },
+ {
+  "group": "Culture",
+  "id": "101334332",
+  "date": "2026-09-01",
+  "title": "Integrating Cultural And Natural Values in reimagining Urban WaterscapE Futures"
+ },
+ {
+  "group": "Culture",
+  "id": "101284239",
+  "date": "2026-09-01",
+  "title": "The Transmission of Early Farmers Ceramic Traditions towards the Atlantic: Modelling Cultural Interactions through Artefact Geometry and Computational Networks"
+ },
+ {
+  "group": "Culture",
+  "id": "101271732",
+  "date": "2026-10-01",
+  "title": "Sasanian Investment from Birthplace to Empire: A Comparative Archaeological Data Analysis of the Pars with Other Regions"
+ },
+ {
+  "group": "Culture",
+  "id": "101272978",
+  "date": "2026-04-01",
+  "title": "GreenTech Solutions for Sustainable Cultural Heritage"
+ },
+ {
+  "group": "Culture",
+  "id": "101282912",
+  "date": "2026-09-01",
+  "title": "Decoding Ancient Flames: Chemical Fingerprinting and Innovative Cleaning of Archaeological Soot Deposits"
+ },
+ {
+  "group": "Territoires",
+  "id": "101208357",
+  "date": "2026-01-01",
+  "title": "Photonic Lantern-Based LiDAR systems for future climate-neutral and smart-cities"
+ },
+ {
+  "group": "Territoires",
+  "id": "101230437",
+  "date": "2026-09-01",
+  "title": "Blueprints of Change: large-scale demolitions and the search for urban alternatives"
+ },
+ {
+  "group": "Territoires",
+  "id": "101270783",
+  "date": "2026-05-01",
+  "title": "The Federated Universe of AI-Enhanced Digital Twins to Achieve Climate Neutrality of Urban Environments"
+ },
+ {
+  "group": "Territoires",
+  "id": "101276567",
+  "date": "2026-07-01",
+  "title": "Empowering Diverse Food-Climate Experiments for Sustainability in European Cities"
+ },
+ {
+  "group": "Territoires",
+  "id": "101305255",
+  "date": "2026-04-01",
+  "title": "Sparking Curiosity in Citizens and the Next Generation of Scientists"
+ },
+ {
+  "group": "Territoires",
+  "id": "101269359",
+  "date": "2026-11-16",
+  "title": "When the lights go out: Sex work(ers) in the decay of urban entertainment"
+ },
+ {
+  "group": "Territoires",
+  "id": "101270173",
+  "date": "2026-06-01",
+  "title": "Generative Agentic AI and Explainable Digital Twins for Climate-Neutral Cities"
+ },
+ {
+  "group": "Territoires",
+  "id": "101302215",
+  "date": "2026-06-01",
+  "title": "Science & Future Night: Engaging Researchers and Citizens in Climate, Health and Digital Transitions in Türkiye"
+ },
+ {
+  "group": "Territoires",
+  "id": "101204042",
+  "date": "2026-07-01",
+  "title": "Urban Phenology and Anthropogenic Climate Effects: getting the timing right in a warmer and more urban world"
+ },
+ {
+  "group": "Territoires",
+  "id": "101284681",
+  "date": "2026-11-30",
+  "title": "Machine Learning for Detection and Forecasting of Aerosol Events Using Long-Term Aerosol Measurements from Coastal, Rural and Urban Environments"
+ }
+]

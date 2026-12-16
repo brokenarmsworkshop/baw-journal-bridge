@@ -1,5 +1,5 @@
 # Project journal
-- [2026-12-14 — Trois univers, carte d’audit avec renvois, répertoire croisé et métiers émergents, portrait par cadre et orientation, guidé du besoin au résultat vérifiable, étoiles et critères supplémentaires, impression A4, premier essai, gouvernance et comparaison Sobre et Standard #24](2026-12-14-univers.md)
+- [2026-12-14 — Trois univers, carte d’audit avec renvois, répertoire croisé et métiers émergents, portrait par cadre et orientation, guidé du besoin au résultat vérifiable, étoiles et critères supplémentaires, impression A4, premier essai, gouvernance et comparaison Sobre et Standard #24](2026-12-14-univers.md) · [Recette 2026](../docs/24/recette/PROTOCOLE.md)
 - [2026-12-13 — Livret V0.5](2026-12-13-livret.md)
 - [2026-12-12 — Logo Sparkie en tête de la fiche publique](2026-12-12-logo-public-sparkie.md)
 - [2026-12-12 — État d’avancement public du Bridge](2026-12-12-etat-public-bridge.md)

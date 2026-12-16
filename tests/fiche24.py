@@ -13,16 +13,15 @@ with sync_playwright() as pw:
   p.click('#directIdea')
   p.fill('#ideaText','Exemple fictif')
   answers={'why':'Clarifier une idée','what':'Application','goal':'Un prototype','nature':'Numérique','purpose':'Recherche','data':'Données sensibles','values':'Autonomie','skills':'Expertise métier','needs':'Aide d’un tiers','partner':'Avis juridique','limits':'Peu de temps','trade':'Réduire le périmètre','protect':'Autonomie'}
-  for n in range(22):
+  for n in range(26):
    key=p.evaluate('stepKey')
    if key=='order':break
    if key in answers:p.locator('#options').get_by_text(answers[key],exact=True).click()
    p.click('#nextQ')
   assert key=='order'
   assert p.is_visible('#fiction') and p.is_disabled('#prepareAdvice')
-  p.locator('#order button').nth(1).click()
+  p.click('#order [aria-label="Un prototype · 3 étoiles"]')
   p.click('#nextQ')
-  p.locator('#distill button').nth(1).click()
   for i in range(12):
    if not p.is_visible('#essentialKeep'):break
    p.click('#essentialKeep')

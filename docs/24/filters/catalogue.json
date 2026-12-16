@@ -494,7 +494,7 @@
       "style53",
       "Été",
       "Ambiance",
-      "été"
+      "en été|cet été|pendant l’été|saison estivale|vacances d’été|festival d’été|chaque été"
     ],
     [
       "style54",
@@ -1350,9 +1350,9 @@
     ],
     [
       "ref196",
-      "Métiers",
+      "Guide des métiers",
       "Édition",
-      "métiers|metier"
+      "guide des métiers|guide sur les métiers"
     ],
     [
       "ref197",
@@ -1640,17 +1640,6 @@
       "Hérault",
       "Occitanie"
     ],
-    "Métiers": [
-      "Expertise judiciaire",
-      "Artiste",
-      "Développeur",
-      "Soignant",
-      "Artisan",
-      "Enseignant",
-      "Éducateur",
-      "Agriculteur",
-      "Juriste"
-    ],
     "Identité sensible": [
       "Chaleur",
       "Automne",
@@ -1781,7 +1770,7 @@
       "Collection",
       "Lectorat",
       "Éditeur",
-      "Métiers",
+      "Guide des métiers",
       "Guide"
     ],
     "Service public": [

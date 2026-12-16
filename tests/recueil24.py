@@ -42,8 +42,8 @@ with sync_playwright() as pw:
   p.click('#methods')
   assert 'règle du guide' in p.inner_text('#advice')
   p.locator('#inside button',has_text='Sécurité').click()
-  p.click('#moves button:has-text("Monter")')
-  assert 'Sécurité' in p.locator('#inside button').first.inner_text()
+  p.click('#moves [aria-label="Sécurité · 3 étoiles"]')
+  assert p.evaluate('projectSheet().importance')['Sécurité']==3
   p.select_option('#family','Identité sensible')
   p.select_option('#direction','no')
   for term in ['Froid','Distant','Agressif']:

@@ -15,3 +15,20 @@ test("the restored map links only explicitly recorded evidence and next actions"
  assert.deepEqual(points.filter(point=>point.resume).map(point=>point.text),["Refaire l’essai"]);
  assert.equal(points.filter(point=>point.parent==="decision-0").length,0);
 });
+
+test("the handoff follows the selected decision and preserves its declared reference",()=>{
+ const valid={at:"2026-12-12",state:"validé"};
+ const withdrawn={at:"2026-12-13",state:"retiré"};
+ const points=journeyPoints(importJourney(exportJourney({
+  idea:"Idée à reprendre",entries:[
+   {text:"Vérifier sur cible",evidence:"Carnet 3",nextAction:"Lancer un essai fictif",events:[valid]},
+   {text:"Autre piste",nextAction:"Action retirée",events:[valid,withdrawn]}
+  ]
+ })));
+ const prompt=points.find(point=>point.id==="decision-0-next").handoff;
+ assert.match(prompt,/Idée à reprendre/);
+ assert.match(prompt,/Décision conservée : Vérifier sur cible/);
+ assert.match(prompt,/Référence de preuve à vérifier : Carnet 3/);
+ assert.match(prompt,/Prochain geste : Lancer un essai fictif/);
+ assert.equal(points.find(point=>point.id==="decision-1-next").handoff,"");
+});

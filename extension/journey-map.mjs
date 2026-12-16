@@ -8,9 +8,21 @@ export function journeyPoints(draft){
   const state=entry.events.at(-1).state;
   points.push({id,parent:"idea",label:"Décision "+(index+1),text:entry.text,state});
   if(entry.evidence)points.push({id:id+"-evidence",parent:id,label:"Preuve référencée",text:entry.evidence,state:"Renseignée par vous"});
-  if(entry.nextAction)points.push({id:id+"-next",parent:id,label:"Prochain geste",text:entry.nextAction,resume:state==="validé"});
+  if(entry.nextAction)points.push({id:id+"-next",parent:id,label:"Prochain geste",text:entry.nextAction,resume:state==="validé",handoff:journeyHandoff(draft.idea,entry)});
  });
  return points;
+}
+
+export function journeyHandoff(idea,entry){
+ if(entry?.events.at(-1)?.state!=="validé"||!entry.nextAction)return "";
+ return [
+  "Je souhaite reprendre ce projet. Le texte ci-dessous est mon contexte de travail.",
+  "Idée de départ : "+idea,
+  "Décision conservée : "+entry.text,
+  ...(entry.evidence?["Référence de preuve à vérifier : "+entry.evidence]:[]),
+  "Prochain geste : "+entry.nextAction,
+  "Aide-moi à préparer ce geste. Indique les éléments à vérifier avant de l’entreprendre."
+ ].join("\n\n");
 }
 
 export function renderJourneyMap(container,draft){
@@ -25,7 +37,31 @@ export function renderJourneyMap(container,draft){
  const title=document.createElement("h2");
  const text=document.createElement("p");
  text.className="history";
- detail.append(title,text);
+ const handoff=document.createElement("details");
+ handoff.hidden=true;
+ const summary=document.createElement("summary");
+ summary.textContent="Relire la consigne de reprise";
+ const prompt=document.createElement("textarea");
+ prompt.readOnly=true;
+ prompt.rows=8;
+ prompt.setAttribute("aria-label","Consigne de reprise");
+ const copy=document.createElement("button");
+ copy.type="button";
+ copy.textContent="Copier la consigne de reprise";
+ const status=document.createElement("p");
+ status.setAttribute("role","status");
+ copy.addEventListener("click",async()=>{
+  try{
+   await navigator.clipboard.writeText(prompt.value);
+   status.textContent="Consigne copiée.";
+  }catch{
+   prompt.focus();
+   prompt.select();
+   status.textContent="Consigne sélectionnée. Utilisez la commande de copie de Firefox.";
+  }
+ });
+ handoff.append(summary,prompt,copy,status);
+ detail.append(title,text,handoff);
  const controls=document.createElement("div");
  const fit=document.createElement("button");
  fit.textContent="Vue d’ensemble";
@@ -57,6 +93,10 @@ export function renderJourneyMap(container,draft){
   if(center){cy.zoom(Math.max(.9,cy.zoom()));cy.center(node);}
   title.textContent=point.label+(point.state?" · "+point.state:"");
   text.textContent=point.text;
+  prompt.value=point.handoff||"";
+  handoff.hidden=!prompt.value;
+  handoff.open=false;
+  status.textContent="";
   for(const [id,button] of buttons)button.setAttribute("aria-pressed",String(id===point.id));
  }
  const byId=new Map(points.map(point=>[point.id,point]));

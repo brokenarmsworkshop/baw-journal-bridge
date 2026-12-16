@@ -115,27 +115,62 @@ function directorySearch(query,host,offer){
 // Indices de lecture locaux. Proposer une piste ne valide aucune réponse.
 const readingHints={
  domain:{
+  'Entrepreneuriat':['démarrage d une activité','création d entreprise','lancer une entreprise'],
+  'Économie circulaire':['résidus','matières recyclées','valorisation des déchets'],
+  'Jeu vidéo':['jeux vidéo','joueurs','gameplay'],
+  'Eau et milieux aquatiques':['lacs','rivières','océans','marins','marin','littoral','eau','aquatique'],
+  'Écologie forestière':['reboisement','arbres','forêts','sylviculture'],
+  'Sciences naturalistes':['espèces','pollinisateurs','plantes','plancton','floraison','oiseaux'],
+  'Urbanisme':['quartier','quartiers','urbains','urbaine','urbain','îlots de chaleur'],
+  'Environnement':['polluants','carbone','littoral','pollution'],
+  'Microélectronique':['puces électroniques','semi conducteurs','fabrication de puces'],
+  'Industrie':['production industrielle','usine','chaîne de production','fabrication','production'],
+  'Aéronautique':['espace aérien','aériens','avions'],
+  'Archéologie':['archéologiques','fouilles','vestiges'],
+  'Patrimoine':['sites archéologiques','collection','monuments','fonds historique'],
+  'Bibliothèques et archives':['fonds historique','fonds documentaire','archives','ouvrage','ouvrages'],
+  'Artisanat':['céramique','ébénisterie','poterie','tissage'],
+  'Musique et création sonore':['synthétiseur','instrument','musicale','musiciens'],
+  'Culture':['littérature','interculturelle','théâtre','littéraire'],
+  'Médiation scientifique':['chercheurs','scientifique','vulgarisation','conférence scientifique'],
+  'Informatique':['calcul haute performance','serveurs','algorithmes'],
+  'Bâtiment':['infrastructures','rénovation','bâtiments'],
+  'Économie':['économiques','économique','macroéconomie'],
+  'Sciences humaines':['travail nocturne','sociologie','transformations sociales'],
+  'Accessibilité cognitive':['difficultés de coordination','troubles cognitifs'],
   'Santé':['patients','patient','soins','médical','médicale','dentaires','hôpital'],
   'Transport ferroviaire':['rails','ferroviaire','trains'],
-  'Transport maritime':['navires','port maritime'],
-  'Mobilité':['trajet','déplacements','transports','vélo','cyclable'],
+  'Transport maritime':['navires','bateaux','escales','port maritime'],
+  'Mobilité':['trajet','trajets','véhicule','véhicules','bornes de recharge','circulation','propulsion','moteurs électriques','déplacements','transports','vélo','cyclable'],
   'Finance':['investisseurs','financement','banque'],
   'Construction bois':['chantier bois','ossature bois'],
   'Robotique':['robots','robot','robotisée'],
-  'Matériaux':['matériau','alliages','composites'],
+  'Matériaux':['matériau','nanocellulose','polymères','alliages','composites'],
   'Photonique':['calcul optique','fibres optiques'],
-  'Biodiversité':['pollinisateurs','espèces','insectes'],
+  'Biodiversité':['pollinisateurs','plantes','floraison','espèces','insectes'],
   'Agriculture':['agricoles','cultures agricoles','agriculteurs'],
-  'Énergie':['énergies','électricité','solaire','éolien'],
-  'Climat':['climatique','climatiques'],
-  'Archéologie':['archéologiques','fouilles'],
+  'Énergie':['énergies','éoliennes','batteries','batterie','énergétiques','électricité','solaire','éolien'],
+  'Climat':['climatique','sécheresses','réchauffement','canicule','climatiques'],
   'Aménagement intérieur':['mon salon','pièce à vivre'],
   'Salons et foires':['stands','salon professionnel'],
   'Services de proximité':['salon de thé'],
   'Justice':['judiciaire','judiciaires']
  },
  what:{
-  'Événement':['réunir les habitants','organiser une rencontre','organiser une soirée','rassembler le public'],
+  'Exposition':['expliquer au public','présenter','exposer','montrer','faire découvrir'],
+  'Atlas':['sur une carte','cartographier','répartition','cartes'],
+  'Parcours':['promenade','itinéraire','visite guidée'],
+  'Formation':['former','initier','école d été'],
+  'Kit pédagogique':['exercices scolaires','ressources pédagogiques'],
+  'Festival scientifique':['festival de découverte scientifique','fête de la science'],
+  'Instrument de musique électronique':['synthétiseur','synthétiseurs'],
+  'Jumeau numérique':['maquettes numériques','réplique numérique'],
+  'Agenda':['rendez vous','planifier des rendez vous'],
+  'Maquette':['réalité virtuelle','maquettes','modélisation 3d'],
+  'Galerie virtuelle':['espace virtuel','exposition virtuelle'],
+  'Plan d’action':['choisir des investissements','prioriser'],
+  'Carnet de suivi':['carnet','journal de bord'],
+  'Événement':['soirée scientifique','réunir les habitants','organiser une rencontre','organiser une soirée','rassembler le public'],
   'Atelier':['initier','atelier participatif','organiser des expériences'],
   'Base de connaissances':['classer les études','répertorier','centraliser les connaissances'],
   'Démonstrateur':['faire une démonstration','montrer le fonctionnement'],
@@ -148,13 +183,23 @@ const readingHints={
   'Tableau de bord':['suivre les indicateurs','visualiser les indicateurs'],
   'Guide pratique':['guide','pas à pas','pour débutants'],
   'Assistant local':['sur mon poste','assistant hors ligne'],
-  'Formation':['former','initier'],
-  'Exposition':['exposer'],
-  'Agenda':['rendez vous','planifier des rendez vous'],
   'Prototype':['prototyper'],
   'Plan d’affaires':['business plan']
  }
 };
+const intentFormats=[
+ [/\b(suivre|surveiller|mesurer|relever|observer|alerter|compter)\b/,['Tableau de bord','Observatoire','Carnet de suivi']],
+ [/\b(comparer|arbitrer|estimer|prevoir|anticiper)\b/,['Grille d’évaluation','Tableau de bord','Simulateur']],
+ [/\b(reperer|localiser|cartographier|geolocaliser)\b/,['Carte interactive','Inventaire','Atlas']],
+ [/\b(illustrer|expliquer|montrer|demontrer)\b/,['Animation','Démonstrateur','Exposition']],
+ [/\b(documenter|classer|numeriser|archiver)\b/,['Inventaire','Catalogue','Registre']],
+ [/\b(visualiser|afficher|indicateurs)\b/,['Tableau de bord','Carte interactive']],
+ [/\b(orienter|mettre en relation|relier|contacter)\b/,['Annuaire','Répertoire']],
+ [/\b(simuler|tester|prototyper)\b/,['Simulateur','Maquette','Prototype']],
+ [/\b(aider|accompagner|guider)\b/,['Guide pratique','Tutoriel']],
+ [/\b(raconter|interviewer)\b/,['Podcast','Livre']],
+ [/\b(analyser|etudier|documenter)\b/,['Étude','Base de connaissances']],
+];
 // Ces entrées ouvrent des pistes en recherche volontaire. Seules, elles
 // n’autorisent pas une spécialisation du domaine dans la liste courte.
 const explorationOnly=new Set([
@@ -163,12 +208,33 @@ const explorationOnly=new Set([
  'bois','mémoire','transparence','éthique','intelligence artificielle','club',
  'santé','soins','artisanat','justice','nature','psychocriminologie'
 ]);
-function readingSuggestions(key,text){
- if(!associationsActives||!Object.hasOwn(readingHints,key)||!text.trim())return [];
+function positiveClauses(text){
  // Une exclusion coordonnée continue jusqu’à la prochaine proposition.
- const source=expandConnectors(text).split(/[.,;:!?\n]+/).map(part=>
+ return expandConnectors(text).split(/[.,;:!?\n]+/).map(part=>
   ' '+searchKey(part).replace(/\b(?:sans(?! (?:code|reseau)\b)|ni|sauf|exclure|pas de|pas d|aucun|aucune|hors(?! (?:ligne|connexion)\b))\b.*?(?=\b(?:avec|mais)\b|$)/g,' ')+' '
  ).join('|');
+}
+const planningFormats=[
+ ['Agenda',/\b(agenda|rendez vous|rdv|creneaux?|rappels?)\b/,'dates et rendez-vous'],
+ ['Feuille de route',/\b(roadmap|feuille de route|jalons?|grandes etapes|strategie)\b/,'grandes étapes et jalons'],
+ ['Diagramme de Gantt',/\b(gantt|dependances?|durees?|chemin critique|enchainement)\b/,'durées et dépendances'],
+ ['Plan d’action',/\b(plan d action|qui fait quoi|responsables?|attribuer|repartir les taches)\b/,'actions et responsables'],
+ ['Planning de ressources',/\b(permanences?|benevoles|equipes|roulement|disponibilites?|occupation des salles|affectations?)\b/,'personnes et créneaux'],
+ ['Tableau Kanban',/\b(kanban|avancement|en cours|a faire|suivi des taches)\b/,'tâches et avancement']
+];
+function planningChoices(text){
+ if(!associationsActives)return [];
+ const source=positiveClauses(text);
+ if(!/\b(planifier|planifie|planning|planification|roadmap|feuille de route|gantt|kanban|plan d action|agenda)\b/.test(source))return [];
+ const all=searchKey(text);
+ const available=planningFormats.filter(([name,re])=>!labels('no').includes(name)&&(!re.test(all)||re.test(source)));
+ const matches=available.filter(([,re])=>re.test(source));
+ const direct=matches.filter(([name])=>source.includes(' '+searchKey(name)+' '));
+ return [...new Set([...direct,...matches,...available.slice(0,4)])].slice(0,4);
+}
+function readingSuggestions(key,text){
+ if(!associationsActives||!Object.hasOwn(readingHints,key)||!text.trim())return [];
+ const source=positiveClauses(text);
  const scores=new Map();
  // Le modèle seul ne renseigne ni le lieu d’exécution ni le type de projet.
  if(/\b(?:llm|modele de langage)\b/.test(source)&&/\b(?:sur mon ordinateur|en local|hors ligne|sur mon poste)\b/.test(source)){
@@ -182,6 +248,10 @@ function readingSuggestions(key,text){
   const score=weight+Math.min(term.length,60);
   if(score>(scores.get(label)||0))scores.set(label,score);
  }
+ // Les noms des objets courants ne figurent pas tous dans les facettes.
+ if(key==='what'){
+  for(const name of ['Application','Logiciel','Livre','Jeu de société','Site web','Jeu vidéo','Environnement de travail'])consider(name,name,100);
+ }
  for(const label of facets[key])consider(label,label,100);
  for(const [label,words] of Object.entries(readingHints[key])){
   for(const word of words)consider(label,word,20);
@@ -192,6 +262,33 @@ function readingSuggestions(key,text){
    for(const alias of t[2])if(!explorationOnly.has(alias))consider(t[1],alias,20);
   }
   for(const project of t[3])consider(key==='domain'?t[1]:project,project,200);
+ }
+ // Les formats possibles restent derrière les mots explicites du récit.
+ if(key==='domain'&&/\b(rencontre|conference|soiree|ecole)\b/.test(source)&&/\b(recherche|chercheurs|scientifiques?)\b/.test(source))scores.set('Médiation scientifique',85);
+ if(key==='what'){
+  const excluded=new Set(labels('no'));
+  // Un contexte géographique ou technique précise le sens du verbe.
+  const context=[
+   [/\b(bornes|recharge|itineraire|localisation)\b/,['Carte interactive']],
+   [/\b(experimenter|durabilite|faisabilite)\b/,['Prototype']],
+   [/\b(traces|documentation|archives)\b/,['Registre']],
+   [/\b(restauration|renovation|demolition)\b/,['Maquette']],
+   [/\b(visualisation|flux de donnees|statistiques)\b/,['Tableau de bord']],
+   [/\b(lieux|zones|espace aerien|forets?|quartiers?)\b/,['Carte interactive','Atlas']],
+   [/\b(scenarios?|simulation|propulsion|modeliser|modelisation)\b/,['Simulateur','Maquette']],
+   [/\b(investissements|entreprise|demarrage d une activite)\b/,['Plan d’affaires','Plan d’action']],
+   [/\b(archives|collections?|objets archeologiques|fonds documentaire)\b/,['Catalogue','Inventaire','Base de connaissances']],
+   [/\b(indicateurs|releves|pics|variations|circulation)\b/,['Tableau de bord','Observatoire']],
+  ];
+  for(const [pattern,formats] of [...context,...intentFormats]){
+   if(!pattern.test(source))continue;
+   for(const label of formats){
+    if(excluded.has(label)||scores.has(label))continue;
+    const term=' '+searchKey(label)+' ';
+    if((' '+searchKey(text)+' ').includes(term)&&!source.includes(term))continue;
+    scores.set(label,context.some(row=>row[0]===pattern)?7:5);
+   }
+  }
  }
  return [...scores.keys()].sort((a,b)=>scores.get(b)-scores.get(a)).slice(0,3);
 }

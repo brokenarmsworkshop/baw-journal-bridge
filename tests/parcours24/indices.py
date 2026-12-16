@@ -4,6 +4,10 @@ from playwright.sync_api import sync_playwright
 
 html=Path('docs/24/Rencontre.html').read_text()
 cases=[
+    ('Suivre les niveaux des lacs','domain','Eau et milieux aquatiques',True),
+    ('Observer chaque semaine les oiseaux du port','what','Carnet de suivi',True),
+    ('Suivre mon activité sans tableau de bord','what','Tableau de bord',False),
+    ('Comparer sans simulateur','what','Simulateur',False),
     ('Évaluer un LLM','domain','IA locale',False),
     ('Évaluer un LLM en local','domain','IA locale',True),
     ('Comparer des données publiques','domain','Ingénierie des données',False),
@@ -43,6 +47,28 @@ with sync_playwright() as pw:
         for text,field,label,expected in cases:
             result=page.evaluate('([key,text])=>readingSuggestions(key,text)',[field,text])
             assert len(result)<=3 and (label in result)==expected,(text,result)
+        for expression,first in [
+            ('Planifier mes rendez-vous','Agenda'),
+            ('Planifier les jalons','Feuille de route'),
+            ('Planifier les dépendances','Diagramme de Gantt'),
+            ('Planifier qui fait quoi','Plan d’action'),
+            ('Planifier les permanences','Planning de ressources'),
+            ('Planifier le suivi des tâches','Tableau Kanban'),
+            ('Une roadmap','Feuille de route')]:
+            page.evaluate("loadIdea(null)")
+            page.fill('#ideaText',expression)
+            page.evaluate("goQuestion('what')")
+            assert page.locator('#options button').first.text_content()==first,expression
+            assert not page.evaluate("listFor('what').length")
+            assert first in page.inner_text('#clue')
+            page.locator('#options button').first.click()
+            assert page.evaluate("listFor('what')")==[first]
+        assert page.evaluate("planningChoices('Planifier').map(x=>x[0])")==['Agenda','Feuille de route','Diagramme de Gantt','Plan d’action']
+        assert page.evaluate("planningChoices('Planifier sans Gantt').every(x=>x[0]!=='Diagramme de Gantt')")
+        assert page.evaluate("planningChoices('Je ne veux pas de planning').length===0")
+        page.evaluate("loadIdea(null)")
+        assert page.evaluate("""topics.every(t=>t[3].every(title=>
+          readingSuggestions('domain',title).includes(t[1])&&readingSuggestions('what',title).includes(title)))""")
         page.fill('#ideaText','Cartographier les fontaines de la ville')
         assert page.evaluate("""() => {
             const q=prompts.find(q=>q[0]==='what');

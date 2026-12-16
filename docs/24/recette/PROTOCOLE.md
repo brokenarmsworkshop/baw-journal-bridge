@@ -4,6 +4,8 @@
 
 [Comparaison avant et après correction](COMPARAISON.md) · Le rapport, les traces et le CSV présentent la dernière exécution. Les chiffres ci-dessous documentent la référence initiale conservée dans le commit aaf8e61.
 
+[Diagnostic du parcours court et écarts résiduels](DIAGNOSTIC.md) · Comparaison à la variante B du commit fcf807d.
+
 ## Base de comparaison
 
 Version fdb8425 de Rencontre.html. Les 312 scénarios sont joués deux fois sous Chromium 156. Les 100 idées externes sont également rejouées dans les deux modes sous Firefox 153. Les 200 traces Firefox correspondent aux traces Chromium, y compris les fiches et les essais. Total de 824 parcours automatisés à 390 × 844 avec réduction des mouvements.
@@ -56,6 +58,7 @@ python3 "$T/run.py" innovation firefox > "$D/fx.jsonl"
 python3 "$T/run.py" libres chromium > "$D/lib.jsonl"
 python3 "$T/run.py" catalogue chromium > "$D/cat.jsonl"
 python3 "$T/rapport.py" "$D"
+python3 "$T/diagnostic.py"
 git show aaf8e61:docs/24/recette/traces.jsonl.gz > "$D/base.gz"
 python3 "$T/comparer.py" "$D/base.gz" docs/24/recette/traces.jsonl.gz > docs/24/recette/COMPARAISON.md
 ```
@@ -72,7 +75,7 @@ Les 312 phrases initiales ne contiennent ni + ni 🚫. L'ajout final des deux ra
 
 ## Comparaison des associations
 
-[Résultats par scénario](ASSOCIATIONS.md) · [Données comparatives compressées](associations.json.gz). Le rapport HTML de la campagne précédente est conservé comme référence. Le nouveau bilan porte sur les 100 idées externes et les 15 cas libres. Les titres internes recopiés mot à mot sont exclus de cette comparaison. Lancer depuis la racine avec le commutateur actif.
+[Résultats par scénario](ASSOCIATIONS.md) · [Données comparatives compressées](associations.json.gz). Le rapport HTML est actualisé à chaque campagne. Le bilan A/B archivé reste celui de fcf807d. Le nouveau bilan porte sur les 100 idées externes et les 15 cas libres. Les titres internes recopiés mot à mot sont exclus de cette comparaison. Lancer depuis la racine avec le commutateur actif.
 
 ```sh
 D=$(mktemp -d)

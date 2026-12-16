@@ -41,3 +41,20 @@ Dans le récit, un signe + isolé équivaut à « avec », 🚫 à « sans ». L
 Le commutateur `associationsActives` de filters.js permet de revenir au comportement témoin. Le passer à false puis reconstruire avec `python3 docs/24/filters/build.py`. Le lexique, les recherches volontaires et les fiches enregistrées restent disponibles. Les raccourcis + et 🚫 et les suggestions de readingSuggestions sont alors désactivés. Le traitement historique des mots « avec », « ou » et « sans » reste actif.
 
 La liste explorationOnly limite les rattachements automatiques trop spécifiques. Par exemple « maquette » reste un objet possible sans entraîner le modélisme naval. Les indices de lecture filtrent les exclusions coordonnées. Les expressions « hors ligne », « sans réseau » et « sans code » restent recherchables comme unités. Cette heuristique ne constitue pas un analyseur grammatical.
+
+## Du verbe aux formes possibles
+
+Les indices de domaine prennent en compte des termes de terrain et des variantes usuelles. Pour l’objet, les intitulés explicites passent avant les formes suggérées par le contexte et les verbes. Les suggestions restent des hypothèses et n’enregistrent aucune réponse. La liste courte garde sa capacité de cinq ou sept places avant ajout des choix conservés.
+
+Le cas « planifier » bénéficie d’une famille de quatre propositions visibles en tête. L’indice le plus précis passe en premier. Les deux spécialisations supplémentaires peuvent prendre une place si la personne précise son besoin. La recherche « planifier » permet de retrouver les six.
+
+| Besoin exprimé | Forme proposée |
+|---|---|
+| Rendez-vous, créneaux, rappels | Agenda |
+| Stratégie, jalons, grandes étapes | Feuille de route (roadmap) |
+| Durées, dépendances, chemin critique | Diagramme de Gantt |
+| Actions, responsables, qui fait quoi | Plan d’action |
+| Permanences, équipes, disponibilités | Planning de ressources |
+| Tâches à faire, en cours, avancement | Tableau Kanban |
+
+Ces réponses caractérisent l’objet souhaité. Les compétences et besoins en planification conservent leurs propres rubriques. Le Bridge ne génère pas ces outils à cette étape.

@@ -11,3 +11,5 @@ Depuis un prochain geste lié à une décision validée, la carte prépare une c
 Vérification de la consigne : 187 tests Node. Firefox 140 hors ligne avec le ZIP du commit `296c6a438ac0` : après réimport, ouverture du prochain geste, relecture du texte avec sa référence et confirmation de copie. Ouverture du ZIP et SHA-256 contrôlés.
 
 Deux dispositions sont proposées sur les mêmes données. La vue en branches réduit la hauteur du graphe et utilise des liens courbes. La vue circulaire place l’idée au centre, les branches sur un anneau et leurs preuves ou gestes sur l’anneau suivant, dans le même secteur. Firefox 140 hors ligne confirme le basculement des vues et la conservation de la sélection après réimport.
+
+La disposition en branches suit désormais trois colonnes, avec l’idée à gauche, les décisions et autres branches au milieu, puis les preuves et gestes à droite. En circulaire, les enfants d’une décision entourent l’axe de leur branche sur le second anneau. La barre de commandes se répartit sur une ligne si la largeur le permet. Vérifié par 188 tests Node et par le basculement des vues dans Firefox 140 hors ligne. Captures sur un parcours court.

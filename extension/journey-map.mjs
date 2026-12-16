@@ -25,6 +25,44 @@ export function journeyHandoff(idea,entry){
  ].join("\n\n");
 }
 
+export function branchPositions(points){
+ const positions={};
+ const branches=points.filter(point=>point.parent==="idea");
+ let row=0;
+ for(const branch of branches){
+  const children=points.filter(point=>point.parent===branch.id);
+  const height=Math.max(1,children.length);
+  positions[branch.id]={x:170,y:(row+(height-1)/2)*70};
+  children.forEach((child,index)=>{
+   positions[child.id]={x:350,y:(row+index)*70};
+  });
+  row+=height;
+ }
+ positions.idea={x:0,y:Math.max(0,row-1)*35};
+ return positions;
+}
+
+export function orbitalPositions(points){
+ const positions={idea:{x:0,y:0}};
+ const branches=points.filter(point=>point.parent==="idea");
+ const angleStep=2*Math.PI/Math.max(1,branches.length);
+ const innerRadius=Math.max(126,branches.length*32);
+ const outerRadius=innerRadius+155;
+ function position(id,angle,radius){
+  positions[id]={x:Math.cos(angle)*radius,y:Math.sin(angle)*radius};
+ }
+ branches.forEach((branch,index)=>{
+  const angle=index*angleStep;
+  position(branch.id,angle,innerRadius);
+  const children=points.filter(point=>point.parent===branch.id);
+  const spacing=Math.min(.70,angleStep/Math.max(1,children.length));
+  children.forEach((child,childIndex)=>{
+   position(child.id,angle+(childIndex-(children.length-1)/2)*spacing,outerRadius);
+  });
+ });
+ return positions;
+}
+
 export function renderJourneyMap(container,draft){
  const points=journeyPoints(draft);
  if(!points.length){container.textContent="Aucune idée sauvegardée dans cette fenêtre.";return ()=>{};}
@@ -63,6 +101,7 @@ export function renderJourneyMap(container,draft){
  handoff.append(summary,prompt,copy,status);
  detail.append(title,text,handoff);
  const controls=document.createElement("div");
+ controls.className="journey-map-controls";
  const fit=document.createElement("button");
  fit.textContent="Vue d’ensemble";
  const resume=document.createElement("button");
@@ -74,25 +113,8 @@ export function renderJourneyMap(container,draft){
  controls.append(fit,resume,orbit);
  container.append(controls,graph,detail,list);
 
- const branches={name:"breadthfirst",directed:true,roots:"#idea",padding:24};
- const branchesFromIdea=points.filter(point=>point.parent==="idea");
- const orbitPositions={idea:{x:0,y:0}};
- const angleStep=2*Math.PI/Math.max(1,branchesFromIdea.length);
- const innerRadius=Math.max(112,branchesFromIdea.length*28);
- const outerRadius=innerRadius+125;
- function position(id,angle,radius){
-  orbitPositions[id]={x:Math.cos(angle)*radius,y:Math.sin(angle)*radius};
- }
- branchesFromIdea.forEach((branch,index)=>{
-  const angle=-Math.PI/2+index*angleStep;
-  position(branch.id,angle,innerRadius);
-  const children=points.filter(point=>point.parent===branch.id);
-  const spacing=Math.min(.57,angleStep/Math.max(1,children.length));
-  children.forEach((child,childIndex)=>{
-   position(child.id,angle+(childIndex-(children.length-1)/2)*spacing,outerRadius);
-  });
- });
- const circles={name:"preset",positions:orbitPositions,padding:24};
+ const branches={name:"preset",positions:branchPositions(points),padding:24};
+ const circles={name:"preset",positions:orbitalPositions(points),padding:24};
  const cy=globalThis.cytoscape({
   container:graph,
   elements:points.flatMap(({id,label,parent})=>[

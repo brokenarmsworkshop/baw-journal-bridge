@@ -21,3 +21,5 @@ Dans l’exemple, un tiers propose une relecture sur une matrice fictive. On acc
 ## Portée de la simulation
 
 Le prototype fait émerger les candidats aux principes, les compromis et la vigilance. Il ne valide ni ne signe aucun texte. Le registre des règles, le contrôle des conflits et la gestion des pactes restent à concevoir avec A00. Les choix de la fiche sont révisables avant adoption. L’encyclopédie commune rassemble les ressources et la bibliothèque personnelle conserve les acquis. Le livret historique reste inchangé.
+
+Hypothèse à réexaminer pendant le développement : un pacte pourrait aussi regrouper les règles internes et les points de vigilance d’un mécanisme. Aucun schéma de données ne dépend de cette interprétation.

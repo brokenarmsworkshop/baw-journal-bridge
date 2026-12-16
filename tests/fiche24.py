@@ -36,9 +36,22 @@ with sync_playwright() as pw:
   assert 'Autonomie' in data['nonNegociables'] and 'Réduire le périmètre' in data['compromis']
   assert 'Avis juridique' not in str(data) and 'Peu de temps' not in str(data)
   assert data['axesPrioritaires'][0]=='Un prototype'
+  p.click('#tryNow')
+  assert 'Dix minutes' in p.inner_text('#trialPrompt')
+  p.select_option('#trialCase',index=1)
+  p.click('#adoptTrial')
+  assert 'TEST-02' in p.input_value('#attempt') and 'refusée' in p.input_value('#expected')
+  assert not p.input_value('#observed') and not p.input_value('#lesson')
+  p.click('#takeaway')
+  p.fill('#observed','Le titre reste visible')
+  p.fill('#lesson','Masquer aussi le titre')
+  p.fill('#nextAction','Revoir la maquette')
   p.click('#storeIdea')
   p.reload()
   p.click('#begin')
+  assert p.input_value('#observed')=='Le titre reste visible'
+  assert p.input_value('#nextAction')=='Revoir la maquette'
+  assert 'TEST-02' in p.input_value('#attempt')
   assert p.evaluate('projectSheet()')==data and not errors,errors
   print(b.version,'PASS',flush=True)
   b.close()

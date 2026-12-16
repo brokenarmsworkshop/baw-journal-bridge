@@ -85,3 +85,9 @@ En bas du panneau, Sparkie propose « Voir mon bilan de séance ». La durée é
 Les livrables comptent les fiches distinctes enregistrées pendant la séance et leurs composants dans leur dernière version sauvegardée. Les consultations ne valent pas validation. Les avis copiés et les textes des idées sont exclus du bilan téléchargeable. Aucun historique de bilans n’est enregistré automatiquement. Télécharger le fichier texte avant de fermer ou de terminer si on souhaite le conserver.
 
 Terminer relance les compteurs sans effacer le recueil ni enregistrer les brouillons. Un brouillon reste ouvert et sera perdu à la fermeture de la page si on ne le sauvegarde pas. Test automatisé via python tests/seance24.py.
+
+## De la fiche au premier essai
+
+« Préparer mon premier essai » reprend le premier axe retenu, à défaut le résultat ou l’objet déclaré. Les propositions locales tiennent compte de la recherche, du numérique, du manque de temps et de l’appui demandé. Pour les données sensibles, la matrice fictive prend la priorité. Aucun contrôle technique des droits réels n’est effectué.
+
+Choisir un cas, puis « Utiliser cette proposition » pour remplir uniquement l’action et le critère de réussite. Les deux restent modifiables. Ouvrir la suite pour noter l’observation, l’acquis et le prochain geste. Enregistrer et reprendre la même fiche. Le bilan distingue les essais décrits des observations consignées. La simulation conserve un essai par idée, sans historique des versions. La liaison avec un chat externe reste hors de cet essai local.

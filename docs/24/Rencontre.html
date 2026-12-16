@@ -122,6 +122,12 @@ p,li{color:var(--muted);margin:10px 0 20px}
 #scope #compass p{font-size:15px}
 #allTools{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 
+#ideaPanel #trialCard [hidden]{display:none!important}
+#trialCard{margin:14px 0;padding:14px;border:1px solid var(--active);border-radius:var(--radius);background:var(--panel);overflow-wrap:anywhere}
+#trialCard p{margin:9px 0}
+#ideaPanel #trialCard button,#ideaPanel #takeaway{width:100%;justify-content:center;white-space:normal}
+#scope #tryNow{width:100%;justify-content:center;background:var(--active);color:var(--ink);font-weight:bold;margin:10px 0}
+#trialStatus{display:block;margin:10px 0}
 #ideaNote,#draftState{font-size:14px}
 #ideaPanel button{margin-top:10px}
 details{border-top:1px solid var(--line);padding-top:12px}
@@ -542,14 +548,27 @@ header{gap:8px}
 </div></section>
 <button id="explore" aria-expanded="false" aria-controls="ideaReflection">Explorer mon idée ici</button>
 <section id="ideaReflection" hidden>
-<p><strong>Sparkie · </strong>Quel petit essai te permettrait de vérifier ton idée ?</p>
+<div id="trialCard">
+<small>SPARKIE　·　PREMIER ESSAI</small>
+<p id="trialPrompt"></p>
+<label for="trialCase">Cas fictif à vérifier</label>
+<select id="trialCase"><option>TEST-01 · Accès autorisé</option><option>TEST-02 · Accès refusé</option><option>TEST-03 · Information absente</option></select>
+<p id="trialExample"></p>
+<button id="adoptTrial">Utiliser cette proposition</button>
+</div>
 <label for="attempt">Mon premier essai</label>
 <textarea id="attempt" rows="3" placeholder="Ce que je peux essayer avec les moyens du bord…"></textarea>
+<label for="expected">À quoi verrai-je que ça fonctionne ?</label>
+<textarea rows="2" id="expected" placeholder="Un résultat que je pourrai vérifier…"></textarea>
 <button id="takeaway" aria-controls="finding" aria-expanded="false">Noter ce que j’en retiens</button>
 <div id="finding" hidden>
+<label for="observed">Qu’ai-je réellement observé ?</label>
+<textarea rows="3" id="observed" placeholder="Même un échec ou un doute est utile."></textarea>
 <label for="lesson">Mon premier acquis</label>
 <textarea rows="3" id="lesson" placeholder="Ce que j’ai observé, compris ou décidé…"></textarea>
-</div></section>
+<label for="nextAction">À ma prochaine séance</label>
+<textarea id="nextAction" rows="2" placeholder="Le premier geste à reprendre…"></textarea>
+</div><small id="trialStatus" role="status"></small></section>
 <button id="storeIdea">Enregistrer sur cet appareil</button>
 <p id="draftState" role="status"></p>
 </section>
@@ -1346,18 +1365,67 @@ for(const el of [byId('cycle'),...buttons])el.addEventListener('click',()=>{
 const handoff=byId('handoff'),begin=byId('begin'),panel=byId('ideaPanel');
 const ideaText=byId('ideaText'),ideaTitle=byId('ideaTitle'),draftState=byId('draftState');
 const attempt=byId('attempt'),lesson=byId('lesson'),ideaReflection=byId('ideaReflection'),finding=byId('finding');
+const trialFields=['expected','observed','nextAction'];
+function trialPlan(){
+ const sheet=projectSheet();
+ const axis=sheet.axesPrioritaires[0]||listFor('goal')[0]||listFor('what')[0]||'ton idée';
+ const safe=cautious();
+ const cases=[
+  ['Sur mon appareil, je simule la consultation de TEST-01 par le rôle A habilité.','Le rôle A voit uniquement les champs autorisés de la fiche fictive.'],
+  ['Sur mon appareil, je simule une demande du rôle B non habilité sur TEST-02.','La demande est refusée sans afficher le contenu de la fiche fictive.'],
+  ['Je retire un champ obligatoire de TEST-03 et je tente de valider la fiche fictive.','Le champ manquant est signalé sans inventer de valeur.']
+ ];
+ let action='Je représente « '+axis+' » sur papier et je déroule une situation typique du début à la fin.';
+ let expected='Je peux décrire le résultat obtenu et repérer la première étape qui bloque.';
+ if(listFor('nature').includes('Numérique')){
+  action='Je dessine un seul écran pour « '+axis+' » et je simule une tâche avec des exemples inventés.';
+  expected='Je peux atteindre le résultat voulu sur la maquette sans deviner où cliquer.';
+ }
+ if(listFor('purpose').includes('Recherche')){
+  action='Je formule une hypothèse sur « '+axis+' » et je compare deux exemples fictifs.';
+  expected='Je peux indiquer quelle observation irait à l’encontre de mon hypothèse.';
+ }
+ if(safe)[action,expected]=cases[byId('trialCase').selectedIndex];
+ const prompt=(listFor('limits').includes('Peu de temps')?'Dix minutes, un seul cas. ':'')+'Priorité · '+axis+'. '+(safe?'Reste en local avec des données entièrement inventées. ':'')+(needsPartner()?'Tu peux faire relire le critère à un tiers sur un exemple fictif.':'');
+ return {action,expected,prompt,safe};
+}
+function refreshTrial(){
+ const plan=trialPlan();
+ byId('trialPrompt').textContent=plan.prompt;
+ const started=!!(attempt.value.trim()||byId('expected').value.trim());
+ byId('trialCase').hidden=!plan.safe||started;
+ byId('trialCase').previousElementSibling.hidden=!plan.safe||started;
+ byId('trialExample').hidden=started;
+ byId('trialExample').textContent=plan.action+' Résultat attendu · '+plan.expected;
+ byId('adoptTrial').hidden=started;
+ byId('trialStatus').textContent=lesson.value.trim()?'Acquis formulé'+(dirty?' · à enregistrer':''):byId('observed').value.trim()?'Observation saisie · que veux-tu retenir ?':attempt.value.trim()?'Essai décrit · résultat à observer':'Proposition à adapter ou à remplacer par ton propre essai.';
+}
+function openTrial(){
+ reveal('explore',ideaReflection,true);
+ refreshTrial();
+ const field=byId('nextAction').value.trim()&&!finding.hidden?byId('nextAction'):attempt.value.trim()?byId('takeaway'):byId('adoptTrial').hidden?attempt:byId('adoptTrial');
+ field.focus({preventScroll:true});
+ (field===byId('nextAction')?field:ideaReflection).scrollIntoView({block:'start'});
+}
+byId('trialCase').onchange=refreshTrial;
+byId('adoptTrial').onclick=()=>{
+ if(attempt.value.trim()||byId('expected').value.trim())return;
+ const plan=trialPlan();
+ attempt.value=plan.action;byId('expected').value=plan.expected;
+ dirty=true;markStep('Proposition d’essai reprise');refreshDraft();attempt.focus();
+};
+for(const key of trialFields)byId(key).oninput=()=>{dirty=true;refreshDraft()};
 function reveal(control,section,open){
  section.hidden=!open;
  byId(control).setAttribute('aria-expanded',open);
  byId(control).textContent=control==='explore'?(open?'Replier mon exploration':'Explorer mon idée ici'):(open?'Replier mon acquis':'Noter ce que j’en retiens');
 }
 byId('explore').onclick=()=>{
- reveal('explore',ideaReflection,ideaReflection.hidden);
- if(!ideaReflection.hidden)attempt.focus();
+ if(ideaReflection.hidden)openTrial();else reveal('explore',ideaReflection,false);
 };
 byId('takeaway').onclick=()=>{
  reveal('takeaway',finding,finding.hidden);
- if(!finding.hidden)lesson.focus();
+ if(!finding.hidden)byId('observed').focus();
 };
 attempt.oninput=lesson.oninput=()=>{dirty=true;refreshDraft()};
 /* filters:start */
@@ -1699,7 +1767,7 @@ function renderQuestions(){
  if(localOnly())closeShare();
  byId('snapshotQ').hidden=['compass','distill'].includes(stepKey);
  byId('fiction').hidden=!safe;
- byId('attempt').placeholder=safe?'Exemple fictif · vérifier que le rôle B ne peut pas ouvrir la fiche TEST-01.':'Ce que je peux essayer avec les moyens du bord…';
+ byId('attempt').placeholder=safe?'Décris ton essai avec des données inventées…':'Ce que je peux essayer avec les moyens du bord…';
  const flow=activeQuestions(),i=flow.findIndex(q=>q[0]===stepKey);
  const phase=i>=0?'collect':stepKey;
  for(const id of ['collect','order','distill','compass'])byId(id).hidden=id!==phase;
@@ -1796,9 +1864,10 @@ function renderQuestions(){
   }
   writeLine(host,'h3','Premier pas');
   const short=listFor('limits').includes('Peu de temps');
-  const tip=safe?'Teste le premier cas de la matrice fictive sur ton appareil.':needsPartner()?'Prépare une question précise pour la personne qui peut t’aider.':byId('advice').textContent;
+  const tip=safe?'Choisis un cas fictif à vérifier sur ton appareil.':needsPartner()?'Prépare une question précise pour la personne qui peut t’aider.':byId('advice').textContent;
   writeLine(host,'p',(short?'En dix minutes, vise une seule chose. ':'')+tip);
   if(safe&&needsPartner())writeLine(host,'p','Demande à ton appui de relire le résultat attendu, sans partager de dossier réel.');
+  const trialButton=chip(host,attempt.value.trim()?'Reprendre mon essai':'Préparer mon premier essai',openTrial);trialButton.id='tryNow';
   back.onclick=()=>goQuestion('order');next.textContent='Revoir mes réponses';next.onclick=()=>goQuestion('why');
  }
 }
@@ -1907,6 +1976,7 @@ byId('summaryButton').onclick=()=>{
 const draftKey='bridge.simulation.idea.v1';
 let draftId='',customTitle=false,dirty=false;
 function refreshDraft(){
+ refreshTrial();
  const size=ideaText.value.length;
  byId('count').textContent=size.toLocaleString('fr-FR')+' / 30 000 caractères';
  if(!customTitle)ideaTitle.value=Array.from(ideaText.value.trim().split('\n')[0]).slice(0,64).join('');
@@ -1920,12 +1990,12 @@ ideaTitle.oninput=()=>{customTitle=true;dirty=true;refreshDraft()};
 byId('storeIdea').onclick=()=>{
  try{
   const id=draftId||(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));
-  const record={id,text:ideaText.value,title:ideaTitle.value,attempt:attempt.value,lesson:lesson.value,picks,manual,profile,stepKey};
+  const record={id,text:ideaText.value,title:ideaTitle.value,attempt:attempt.value,lesson:lesson.value,trial:Object.fromEntries(trialFields.map(k=>[k,byId(k).value])),caseIndex:byId('trialCase').selectedIndex,picks,manual,profile,stepKey};
   const disk=JSON.parse(localStorage.getItem(bookKey));
   const next=[record,...(Array.isArray(disk)?disk:records).filter(r=>r.id!==id)];
   localStorage.setItem(bookKey,JSON.stringify(next));
   records=next;
-  session.saved.set(id,{attempt:!!record.attempt.trim(),lesson:!!record.lesson.trim(),portrait:!!record.picks.length});
+  session.saved.set(id,{observation:!!record.trial.observed.trim(),attempt:!!record.attempt.trim(),lesson:!!record.lesson.trim(),portrait:!!record.picks.length});
   markStep('Fiche enregistrée dans le recueil');
   // La v1 reste lisible pour la migration. Ne jamais écraser une ancienne idée.
   draftId=id;listIdeas();
@@ -1999,8 +2069,11 @@ function loadIdea(r){
  byId('copyState').textContent='';
  draftId=r?.id||'';ideaText.value=r?.text||'';ideaTitle.value=r?.title||'';customTitle=!!r;
  attempt.value=r?.attempt||'';lesson.value=r?.lesson||'';
- reveal('explore',ideaReflection,!!(attempt.value||lesson.value));
- reveal('takeaway',finding,!!lesson.value);
+ for(const key of trialFields)byId(key).value=r?.trial?.[key]||'';
+ byId('trialCase').selectedIndex=[0,1,2].includes(r?.caseIndex)?r.caseIndex:0;
+ const findings=!!(lesson.value||byId('observed').value||byId('nextAction').value);
+ reveal('explore',ideaReflection,!!(attempt.value||byId('expected').value||findings));
+ reveal('takeaway',finding,findings);
  profile=structuredClone(r?.profile||{});expandedWords=false;
  byId('allTools').hidden=true;byId('toolToggle').setAttribute('aria-expanded',false);
  byId('mockRows').hidden=true;byId('mockOpen').setAttribute('aria-expanded',false);
@@ -2029,7 +2102,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!report.open)toggle
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetActor()});
 motion.addEventListener('change',resetActor);
 // Le bilan ne consigne ni saisies ni réponses de fournisseurs.
-for(const [field,label] of [[ideaText,'Idée travaillée'],[ideaTitle,'Titre modifié'],[attempt,'Essai décrit'],[lesson,'Acquis formulé']]){
+for(const [field,label] of [[ideaText,'Idée travaillée'],[ideaTitle,'Titre modifié'],[attempt,'Essai décrit'],[lesson,'Acquis formulé'],[byId('observed'),'Observation saisie'],[byId('nextAction'),'Prochaine étape notée']]){
  field.addEventListener('input',()=>{if(field.value.trim())markStep(label)});
 }
 function duration(ms){
@@ -2061,7 +2134,7 @@ function showSession(){
  const savedRows=[...session.saved.values()];
  line('h3','Livrables enregistrés');
  if(savedRows.length){
-  const counts=[['Fiches d’idée',savedRows.length],['Portraits avec mots-clés',savedRows.filter(r=>r.portrait).length],['Essais décrits',savedRows.filter(r=>r.attempt).length]];
+  const counts=[['Fiches d’idée',savedRows.length],['Portraits avec mots-clés',savedRows.filter(r=>r.portrait).length],['Essais décrits',savedRows.filter(r=>r.attempt).length],['Observations consignées',savedRows.filter(r=>r.observation).length]];
   for(const [name,n] of counts)line('p',name+' · '+n);
  }else line('p','Aucune fiche enregistrée pendant cette séance.');
  line('h3','Ce que tu as capitalisé');

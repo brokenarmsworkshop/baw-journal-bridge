@@ -2,6 +2,8 @@
 
 [Rapport autonome à ouvrir dans un navigateur](Recette-2026.html) · [Table des idées](100-idees-2026.csv) · [Traces JSON Lines compressées](traces.jsonl.gz)
 
+[Comparaison avant et après correction](COMPARAISON.md) · Le rapport, les traces et le CSV présentent la dernière exécution. Les chiffres ci-dessous documentent la référence initiale conservée dans le commit aaf8e61.
+
 ## Base de comparaison
 
 Version fdb8425 de Rencontre.html. Les 312 scénarios sont joués deux fois sous Chromium 156. Les 100 idées externes sont également rejouées dans les deux modes sous Firefox 153. Les 200 traces Firefox correspondent aux traces Chromium, y compris les fiches et les essais. Total de 824 parcours automatisés à 390 × 844 avec réduction des mouvements.
@@ -54,6 +56,16 @@ python3 "$T/run.py" innovation firefox > "$D/fx.jsonl"
 python3 "$T/run.py" libres chromium > "$D/lib.jsonl"
 python3 "$T/run.py" catalogue chromium > "$D/cat.jsonl"
 python3 "$T/rapport.py" "$D"
+git show aaf8e61:docs/24/recette/traces.jsonl.gz > "$D/base.gz"
+python3 "$T/comparer.py" "$D/base.gz" docs/24/recette/traces.jsonl.gz > docs/24/recette/COMPARAISON.md
 ```
 
 Le rapport est généré. Les chiffres du présent protocole sont le relevé initial à conserver pour comparaison.
+
+## Critère proposé pour le prochain échantillon
+
+Conserver le seuil de 95 fiches complètes sur 100 en parcours court. Le guidage mesure la disponibilité du vocabulaire et utilise les réponses attendues. Même le parcours court simule une personne qui sait reconnaître la cible parmi les propositions. Vérifier également les propositions hors sujet et la conservation des exclusions.
+
+Après franchissement du seuil retenu, geler la version et constituer 200 nouvelles idées. Exclure les identifiants déjà utilisés ainsi que les reformulations d’une même idée. Fixer les cibles avant toute exécution et publier les résultats du premier passage avant correction. Les cas ajustés après examen des erreurs deviennent des cas de régression.
+
+Les 312 phrases initiales ne contiennent ni + ni 🚫. L'ajout final des deux raccourcis est contrôlé à part avec `node tests/parcours24/connecteurs.cjs` et `python3 tests/parcours24/indices.py`.

@@ -1,4 +1,8 @@
 // Fonction pure. Aucun stockage, aucune requête, aucune dépendance au DOM.
+// Le + isolé laisse intacts C++, les numéros internationaux et les quantités.
+function expandConnectors(text){
+ return text.replace(/🚫/gu,' sans ').replace(/(^|\s)\+(?=\s|$)/gu,'$1avec');
+}
 function filterIdea(text,catalogue){
  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim();
  const terms=new Map();
@@ -10,7 +14,7 @@ function filterIdea(text,catalogue){
   if(/^[a-z]{5,}$/.test(key)&&!/[sxz]$/.test(key)&&!terms.has(key+'s'))terms.set(key+'s',value);
  }
  const found=new Map();
- for(const clause of text.split(/[.,;:!?\n]+/)){
+ for(const clause of expandConnectors(text).split(/[.,;:!?\n]+/)){
   const words=normalize(clause).split(' ');
   let relation='yes',previous=null;
   for(let i=0;i<words.length;i++){

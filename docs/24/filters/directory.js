@@ -111,3 +111,72 @@ function directorySearch(query,host,offer){
   pages(rows,professional);
  }
 }
+
+// Indices de lecture locaux. Proposer une piste ne valide aucune réponse.
+const readingHints={
+ domain:{
+  'Santé':['patients','patient','soins','médical','médicale','dentaires','hôpital'],
+  'Transport ferroviaire':['rails','ferroviaire','trains'],
+  'Transport maritime':['navires','port maritime'],
+  'Mobilité':['trajet','déplacements','transports','vélo','cyclable'],
+  'Finance':['investisseurs','financement','banque'],
+  'Construction bois':['chantier bois','ossature bois'],
+  'Robotique':['robots','robot','robotisée'],
+  'Matériaux':['matériau','alliages','composites'],
+  'Photonique':['calcul optique','fibres optiques'],
+  'Biodiversité':['pollinisateurs','espèces','insectes'],
+  'Agriculture':['agricoles','cultures agricoles','agriculteurs'],
+  'Énergie':['énergies','électricité','solaire','éolien'],
+  'Climat':['climatique','climatiques'],
+  'Archéologie':['archéologiques','fouilles'],
+  'Aménagement intérieur':['mon salon','pièce à vivre'],
+  'Salons et foires':['stands','salon professionnel'],
+  'Services de proximité':['salon de thé'],
+  'Justice':['judiciaire','judiciaires']
+ },
+ what:{
+  'Événement':['réunir les habitants','organiser une rencontre','organiser une soirée','rassembler le public'],
+  'Atelier':['initier','atelier participatif','organiser des expériences'],
+  'Base de connaissances':['classer les études','répertorier','centraliser les connaissances'],
+  'Démonstrateur':['faire une démonstration','montrer le fonctionnement'],
+  'Simulateur':['simuler','simulation'],
+  'Grille d’évaluation':['évaluer','critères d évaluation'],
+  'Carte interactive':['cartographier','carte cliquable'],
+  'Inventaire':['recenser','inventorier'],
+  'Annuaire':['mettre en relation','répertorier les acteurs','répertorier les associations'],
+  'Banc de test':['comparer la fiabilité','banc d essai'],
+  'Tableau de bord':['suivre les indicateurs','visualiser les indicateurs'],
+  'Guide pratique':['guide','pas à pas','pour débutants'],
+  'Assistant local':['sur mon poste','assistant hors ligne'],
+  'Formation':['former','initier'],
+  'Exposition':['exposer'],
+  'Agenda':['rendez vous','planifier des rendez vous'],
+  'Prototype':['prototyper'],
+  'Plan d’affaires':['business plan']
+ }
+};
+function readingSuggestions(key,text){
+ if(!Object.hasOwn(readingHints,key)||!text.trim())return [];
+ const source=' '+searchKey(expandConnectors(text))+' ';
+ const scores=new Map();
+ function consider(label,phrase,weight){
+  const term=searchKey(phrase);
+  if(term.length<3)return;
+  const pos=source.indexOf(' '+term+' ');
+  if(pos<0||/(?:^| )(?:sans|pas de|pas d|aucun|aucune|exclure|hors)$/.test(source.slice(0,pos)))return;
+  const score=weight+Math.min(term.length,60);
+  if(score>(scores.get(label)||0))scores.set(label,score);
+ }
+ for(const label of facets[key])consider(label,label,100);
+ for(const [label,words] of Object.entries(readingHints[key])){
+  for(const word of words)consider(label,word,20);
+ }
+ for(const t of topics){
+  if(key==='domain'){
+   consider(t[1],t[1],100);
+   for(const alias of t[2])consider(t[1],alias,20);
+  }
+  for(const project of t[3])consider(key==='domain'?t[1]:project,project,200);
+ }
+ return [...scores.keys()].sort((a,b)=>scores.get(b)-scores.get(a)).slice(0,3);
+}

@@ -25,3 +25,13 @@ Depuis la racine, `python docs/24/filters/build.py` reconstruit Rencontre hors l
 - **4 tendances technologiques** — [Forum économique mondial, Future of Jobs Report 2025](https://www.weforum.org/publications/the-future-of-jobs-report-2025/digest/). Projections mondiales d’employeurs pour 2025–2030. Elles ne préjugent pas du marché local.
 
 Les libellés français, regroupements et exemples de compétences sont des choix éditoriaux du Bridge. Aucun niveau de qualification ou de maîtrise n’est déduit. Sources complémentaires à consulter pour une analyse des niveaux et des spécialisations : [SFIA, profils IA](https://sfia-online.org/en/tools-and-resources/ai-skills-framework/illustrative-levelled-role-archetypes-for-cwa-18398-ai-professional-role-profiles-mapped-to-sfia) et [ENISA, ECSF](https://www.enisa.europa.eu/topics/skills-and-competences/skills-development/european-cybersecurity-skills-framework-ecsf). Leurs grilles ne sont pas redistribuées.
+
+## Indices tirés du récit
+
+Les rubriques Domaine et Objet proposent jusqu’à trois pistes en tête des choix existants. Un intitulé complet du répertoire passe avant un libellé de facette, puis viennent les mots associés et expressions de readingHints dans directory.js. À priorité égale, les expressions longues passent en premier. La détection ignore les accents et respecte les frontières de mots. Quelques exclusions immédiatement adjacentes sont filtrées. Les négations complexes et les ambiguïtés demandent une vérification humaine. Une piste n'est jamais validée automatiquement par ce classement.
+
+Les 17 domaines et 25 objets supplémentaires sont des entrées de recherche transversales. Deux objets existaient dans une autre famille, « Galerie virtuelle » et « Instrument de musique électronique ». Leur accès direct évite d’imposer une réorientation du domaine. Les 197 intitulés de référence restent inchangés.
+
+Pour contrôler les indices et la carte d’audit, lancer `python3 tests/parcours24/indices.py` après reconstruction.
+
+Dans le récit, un signe + isolé équivaut à « avec », 🚫 à « sans ». Le filtre lexical conserve « ou » comme alternative à vérifier. Par exemple, « application 🚫 cloud + sécurité » replace la sécurité dans le périmètre après l’exclusion du cloud. Les raccourcis s’appliquent aux termes reconnus, sans modifier le récit original. Le sélecteur du nuage propose toujours une troisième destination « À décider ».

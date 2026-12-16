@@ -35,9 +35,9 @@ page+='<p>Un cas compte si toutes ses cibles exactes sont présentes. La recherc
 for g in groups:
  rows=[r for r in a if r['group']==g]
  assert len(rows)==10
- n=score(rows,1)
+ n=score(rows,0)
  page+=f'<div>{h(g)} · {n}/10<br><progress value="{n}" max="10"></progress></div>'
-page+='</section><p>Cas complets avec recherche guidée par thème · 10 idées chacun</p><input id="q" placeholder="Rechercher une idée…" aria-label="Recherche"><select id="theme" aria-label="Thème"><option value="">Tous les thèmes</option>'+''.join('<option>'+h(g)+'</option>' for g in groups+['Formulations libres','Catalogue interne'])+'</select> <select id="etat" aria-label="Résultat"><option value="">Tous les résultats</option><option>Écart persistant</option><option>Récupéré</option><option>Complet dès le départ</option></select><p id="count" aria-live="polite"></p>'
+page+='</section><p>Cas complets dès les listes courtes par thème · 10 idées chacun</p><input id="q" placeholder="Rechercher une idée…" aria-label="Recherche"><select id="theme" aria-label="Thème"><option value="">100 idées CORDIS</option>'+''.join('<option>'+h(g)+'</option>' for g in groups+['Formulations libres','Catalogue interne'])+'</select> <select id="etat" aria-label="Résultat"><option value="">Tous les résultats</option><option>Écart persistant</option><option>Guidage nécessaire</option><option>Complet dès le départ</option></select><p id="count" aria-live="polite"></p>'
 with (out/'100-idees-2026.csv').open('w',encoding='utf-8-sig',newline='') as f:
  w=csv.writer(f,delimiter=';',lineterminator='\n')
  w.writerow(['N°','Thème','Idée','Domaine','Objet','Résultat','Données','Écarts courts','Écarts guidés','Premier essai observé','Critère proposé','Début','Projet original','CORDIS'])
@@ -45,8 +45,10 @@ with (out/'100-idees-2026.csv').open('w',encoding='utf-8-sig',newline='') as f:
   g=r.get('group','Formulations libres' if j<=115 else 'Catalogue interne')
   t=r['target']
   x,y=r['runs']
-  state='Écart persistant' if missing(r,1) else 'Récupéré' if missing(r,0) else 'Complet dès le départ'
+  state='Écart persistant' if missing(r,1) else 'Guidage nécessaire' if missing(r,0) else 'Complet dès le départ'
+  absent=' · '.join(t[k] for k in missing(r,0))
   page+=f'<details class="cas" data-g="{h(g)}" data-s="{state}"><summary><span>{j:03}　{h(g)}　 /　 {state}</span>{h(r["idea"])}</summary>'
+  if absent:page+='<p><b>Non retrouvés en parcours court</b><br>'+h(absent)+'</p>'
   if j<=100:
    url='https://cordis.europa.eu/project/id/'+r['id']+'/fr'
    page+=f'<p><a href="{url}">{h(r["title"])}</a> · {r["date"]}</p>'

@@ -72,4 +72,4 @@ body:has(.discovery-rail.rail-folded:not([hidden])) main{padding-inline-start:45
 .guest-map p{margin-block:4px 0}
 .guest-indicator{display:inline-block;padding:1px 5px;border:1px solid var(--line);border-radius:8px;font-size:.85em}
 
-.journey-graph{height:clamp(280px,55vh,620px);background:#121f2b;border:1px solid var(--line);border-radius:12px;margin-block:8px}
+.journey-graph{height:clamp(260px,36vh,390px);background:#121f2b;border:1px solid var(--line);border-radius:12px;margin-block:8px}

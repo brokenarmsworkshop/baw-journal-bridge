@@ -9,3 +9,5 @@ Vérifications : 186 tests Node et Firefox 140 hors ligne. Le scénario crée un
 Depuis un prochain geste lié à une décision validée, la carte prépare une consigne à relire et à copier. Elle reprend l’idée, la décision, la référence déclarée lorsqu’elle existe et l’action choisie. Une décision retirée reste visible dans la carte et sa consigne de reprise devient indisponible.
 
 Vérification de la consigne : 187 tests Node. Firefox 140 hors ligne avec le ZIP du commit `296c6a438ac0` : après réimport, ouverture du prochain geste, relecture du texte avec sa référence et confirmation de copie. Ouverture du ZIP et SHA-256 contrôlés.
+
+Deux dispositions sont proposées sur les mêmes données. La vue en branches réduit la hauteur du graphe et utilise des liens courbes. La vue circulaire place l’idée au centre, les branches sur un anneau et leurs preuves ou gestes sur l’anneau suivant, dans le même secteur. Firefox 140 hors ligne confirme le basculement des vues et la conservation de la sélection après réimport.

@@ -67,21 +67,44 @@ export function renderJourneyMap(container,draft){
  fit.textContent="Vue d’ensemble";
  const resume=document.createElement("button");
  resume.textContent="Aller au prochain geste";
- controls.append(fit,resume);
+ const orbit=document.createElement("button");
+ orbit.type="button";
+ orbit.textContent="Vue circulaire";
+ orbit.setAttribute("aria-pressed","false");
+ controls.append(fit,resume,orbit);
  container.append(controls,graph,detail,list);
 
+ const branches={name:"breadthfirst",directed:true,roots:"#idea",padding:24};
+ const branchesFromIdea=points.filter(point=>point.parent==="idea");
+ const orbitPositions={idea:{x:0,y:0}};
+ const angleStep=2*Math.PI/Math.max(1,branchesFromIdea.length);
+ const innerRadius=Math.max(112,branchesFromIdea.length*28);
+ const outerRadius=innerRadius+125;
+ function position(id,angle,radius){
+  orbitPositions[id]={x:Math.cos(angle)*radius,y:Math.sin(angle)*radius};
+ }
+ branchesFromIdea.forEach((branch,index)=>{
+  const angle=-Math.PI/2+index*angleStep;
+  position(branch.id,angle,innerRadius);
+  const children=points.filter(point=>point.parent===branch.id);
+  const spacing=Math.min(.57,angleStep/Math.max(1,children.length));
+  children.forEach((child,childIndex)=>{
+   position(child.id,angle+(childIndex-(children.length-1)/2)*spacing,outerRadius);
+  });
+ });
+ const circles={name:"preset",positions:orbitPositions,padding:24};
  const cy=globalThis.cytoscape({
   container:graph,
   elements:points.flatMap(({id,label,parent})=>[
-   {data:{id,label}},
+   {data:{id,label,branch:parent}},
    ...(parent?[{data:{id:"link-"+id,source:parent,target:id}}]:[])
   ]),
-  layout:{name:"breadthfirst",directed:true,roots:"#idea",padding:24},
+  layout:branches,
   autoungrabify:true,
   style:[
    {selector:"node",style:{label:"data(label)","text-valign":"center","text-wrap":"wrap","text-max-width":95,
     width:105,height:45,shape:"round-rectangle","background-color":"#24475e",color:"#fff","font-size":12}},
-   {selector:"edge",style:{"curve-style":"bezier","target-arrow-shape":"triangle","line-color":"#718b9b","target-arrow-color":"#718b9b"}},
+   {selector:"edge",style:{"curve-style":"unbundled-bezier","control-point-distances":[22,-22],"control-point-weights":[.30,.70],"target-arrow-shape":"triangle","line-color":"#718b9b","target-arrow-color":"#718b9b"}},
    {selector:".current",style:{"border-width":3,"border-color":"#78ded5"}}
   ]
  });
@@ -114,6 +137,12 @@ export function renderJourneyMap(container,draft){
  resume.disabled=!next;
  if(!next)resume.title="Ajoutez un prochain geste à une décision validée dans le journal.";
  resume.addEventListener("click",()=>select(next,true));
+ orbit.addEventListener("click",()=>{
+  const circular=orbit.getAttribute("aria-pressed")!=="true";
+  orbit.setAttribute("aria-pressed",String(circular));
+  orbit.textContent=circular?"Vue en branches":"Vue circulaire";
+  cy.layout(circular?circles:branches).run();
+ });
  fit.addEventListener("click",()=>cy.fit(cy.elements(),24));
  cy.on("tap","node",event=>select(byId.get(event.target.id())));
  select(points[0]);

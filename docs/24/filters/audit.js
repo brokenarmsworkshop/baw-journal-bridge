@@ -59,7 +59,7 @@ function auditTree(){
   node('Décisions et sorties',[
    node('Boucles de requalification',reviewRules.map(r=>node(labelsByKey[r.key],[node(r.help),...links(['Sans réponse → reprise facultative','Doute → préciser puis confirmer'],r.key)]))),
    node('Données à terme',[node('Sensibles ou inconnues',['Essais fictifs','Traitement local','Partage bloqué'].map(t=>node(t))),node('Autres données',[node('Vérifier le choix local et les exclusions avant tout partage')])]),
-   node('Hiérarchiser',[node('Sans étoile · hors du retrait'),node('1 à 3 étoiles · retrait',leaves(['Essentiel → axe prioritaire','Négociable → compromis','De côté → secondaire'])),node('Principe protégé → Constitution proposée')]),
+   node('Hiérarchiser',[node('Voir plus de critères',priorityLibrary().map(([name,words])=>node(name,leaves(words)))),node('Sans étoile · hors du retrait'),node('1 à 3 étoiles · retrait',leaves(['Essentiel → axe prioritaire','Négociable → compromis','De côté → secondaire'])),node('Principe protégé → Constitution proposée')]),
    node('Portrait',leaves(['Impression PDF','Fiche JSON','Révision des réponses','Premier essai → observation → acquis → prochaine action']))]),
   node('Dictionnaire',dictionary),
   node('Nuages thématiques',Object.entries(catalogue.themes).map(([name,words])=>node(name,leaves(words)))),

@@ -153,3 +153,9 @@ Le volet facultatif sépare le niveau d’exigence, la diffusion, l’intention 
 | Produit dérivé du savoir-faire d’un atelier | Plutôt professionnel | Activité complémentaire, commercialisation possible, revenu complémentaire |
 
 La valeur créée peut soutenir l’activité principale ou provenir d’une activité complémentaire. Seule la personne précise une éventuelle commercialisation.
+
+### Rattraper une priorité oubliée
+
+À « Qu’est-ce qui compte le plus ? », ouvrir « Voir plus de critères ». La liste reprend les réponses pertinentes, puis propose des changements, des critères de protection et de fiabilité, des valeurs et des bénéfices. Les libellés identiques sont présentés une seule fois. Une exclusion explicite reste écartée. Un principe protégé peut être étoilé et reste protégé.
+
+Ouvrir ou refermer la liste ne modifie pas le portrait. Les critères supplémentaires étoilés rejoignent la liste courte puis le jeu du retrait. Recliquer sur la même note annule l’ajout. Les changements initiaux restent inchangés. La liste élargie est une sélection thématique, sans obligation de remplir un quota.

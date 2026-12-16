@@ -1918,10 +1918,56 @@ function canRate(w){
 function priorities(){
  return picks.filter(w=>zone(w.relation)==='yes'&&canRate(w)&&w.stars>0).sort((a,b)=>b.stars-a.stars);
 }
+function priorityLibrary(){
+ const choices=k=>prompts.find(q=>q[0]===k)[3].split('|');
+ return [
+  ['Changements possibles',[...choices('change'),...catalogue.situations.flatMap(r=>r.changes)]],
+  ['Protection et fiabilité',['Sécuriser les données','Maîtriser les accès','Éviter les pertes de données','Vérifier le respect du guide','Assurer la traçabilité','Fiabiliser une pratique']],
+  ['Valeurs et principes',[...choices('values'),...choices('protect')]],
+  ['Bénéfices attendus',frameAxes.find(a=>a[0]==='benefit')[3]]
+ ];
+}
+function extraPriorities(host,visible){
+ const seen=new Set([...visible].map(w=>w.label));
+ const groups=[
+  ['Dans tes réponses',[...listFor('change'),...listFor('values'),...listFor('protect'),...listFor('benefit'),...listFor('goal'),...picks.filter(w=>w.axis==='Exigence').map(w=>w.label)]],
+  ...priorityLibrary()
+ ];
+ const sections=[];
+ for(const [name,labels] of groups){
+  const words=[];
+  for(const raw of labels){
+   const label=canonicalWord(raw);
+   if(seen.has(label)||listFor('exclude').includes(label))continue;
+   seen.add(label);
+   const item=picks.find(w=>w.label===label);
+   if(item&&(zone(item.relation)!=='yes'||!canRate(item)))continue;
+   words.push(item||{label,id:'priority:'+label,relation:'yes',axis:'Priorité',extraPriority:true});
+  }
+  if(words.length)sections.push([name,words]);
+ }
+ if(!sections.length)return;
+ const toggle=chip(host,expandedWords?'Revenir à la liste courte':'Voir plus de critères',()=>{expandedWords=!expandedWords;renderQuestions();byId('morePriorities')?.focus({preventScroll:true})});
+ toggle.id='morePriorities';toggle.setAttribute('aria-expanded',expandedWords);
+ if(!expandedWords)return;
+ writeLine(host,'small','Donne des étoiles à un critère pour le garder dans la liste courte. Les principes protégés restent non négociables.');
+ for(const [name,words] of sections){
+  writeLine(host,'h3',name);
+  for(const w of words)priorityRow(host,w);
+ }
+}
+function priorityRow(host,w){
+ const row=document.createElement('div');row.className='rankRow';host.append(row);
+ writeLine(row,'span',w.label+(listFor('protect').includes(w.label)?' · protégé':''));stars(row,w);
+}
 function stars(row,w){
  for(let n=1;n<=3;n++){
   const b=chip(row,n<=w.stars?'★':'☆',()=>{
    w.stars=w.stars===n?0:n;
+   if(w.extraPriority){
+    if(w.stars&&!picks.includes(w))picks.push(w);
+    if(!w.stars&&!coreFields.some(k=>listFor(k).includes(w.label)))picks=picks.filter(item=>item!==w);
+   }
    if(!listFor('protect').includes(w.label))delete w.decision;
    manual=dirty=true;markStep('Priorités évaluées');drawScope();refreshDraft();
   });
@@ -2059,13 +2105,9 @@ function renderQuestions(){
   const words=picks.filter(w=>zone(w.relation)==='yes'&&canRate(w)&&(!listFor('change').length||listFor('change').includes(w.label)||w.stars));
   const main=words.filter(w=>listFor('change').includes(w.label)||listFor('goal').includes(w.label)||listFor('values').includes(w.label)||
    (w.axis==='Exigence'&&!(w.label==='Sécurité'&&listFor('change').includes('Sécuriser les données'))));
-  const visible=new Set(main.slice(0,5));
-  for(const w of words){
-   if(!expandedWords&&!visible.has(w)&&!w.stars)continue;
-   const row=document.createElement('div');row.className='rankRow';host.append(row);
-   writeLine(row,'span',w.label);stars(row,w);
-  }
-  if(words.some(w=>!visible.has(w)&&!w.stars))chip(host,expandedWords?'Réduire':'Autres critères',()=>{expandedWords=!expandedWords;renderQuestions()});
+  const visible=new Set([...main.slice(0,5),...words.filter(w=>w.stars)]);
+  for(const w of visible)priorityRow(host,w);
+  extraPriorities(host,visible);
   if(!main.length&&!candidates.length)writeLine(host,'p','Tu peux aussi passer directement à la fiche.');
   back.onclick=()=>goQuestion('exclude');next.textContent=candidates.length?'Jouer au retrait':'Continuer sans priorité';
   next.onclick=()=>goQuestion('distill');
@@ -2597,7 +2639,7 @@ function auditTree(){
   node('Décisions et sorties',[
    node('Boucles de requalification',reviewRules.map(r=>node(labelsByKey[r.key],[node(r.help),...links(['Sans réponse → reprise facultative','Doute → préciser puis confirmer'],r.key)]))),
    node('Données à terme',[node('Sensibles ou inconnues',['Essais fictifs','Traitement local','Partage bloqué'].map(t=>node(t))),node('Autres données',[node('Vérifier le choix local et les exclusions avant tout partage')])]),
-   node('Hiérarchiser',[node('Sans étoile · hors du retrait'),node('1 à 3 étoiles · retrait',leaves(['Essentiel → axe prioritaire','Négociable → compromis','De côté → secondaire'])),node('Principe protégé → Constitution proposée')]),
+   node('Hiérarchiser',[node('Voir plus de critères',priorityLibrary().map(([name,words])=>node(name,leaves(words)))),node('Sans étoile · hors du retrait'),node('1 à 3 étoiles · retrait',leaves(['Essentiel → axe prioritaire','Négociable → compromis','De côté → secondaire'])),node('Principe protégé → Constitution proposée')]),
    node('Portrait',leaves(['Impression PDF','Fiche JSON','Révision des réponses','Premier essai → observation → acquis → prochaine action']))]),
   node('Dictionnaire',dictionary),
   node('Nuages thématiques',Object.entries(catalogue.themes).map(([name,words])=>node(name,leaves(words)))),

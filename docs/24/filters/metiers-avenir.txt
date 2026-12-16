@@ -1,0 +1,44 @@
+1.1|Données|Scientifique des données|Comparer des modèles sur des données de test|Repérer une fuite entre entraînement et évaluation
+1.2|Données|Responsable de la curation des données|Documenter la provenance d’un corpus|Définir des critères de sélection des sources
+1.3|Données|Analyste de données|Identifier un échantillon peu représentatif|Présenter une incertitude sur un indicateur
+1.4|Données|Ingénieur de données|Contrôler un flux de données|Versionner un schéma de données
+1.5|Données|Spécialiste de l’annotation pour l’IA|Rédiger un guide d’annotation|Mesurer les désaccords entre annotateurs
+1.6|Données|Analyste des besoins métier en IA|Distinguer un besoin métier d’une solution IA|Comparer un processus assisté au travail manuel
+2.1|Développement|Architecte de systèmes IA|Arbitrer entre modèle local et service distant|Cartographier les accès d’un assistant documentaire
+2.2|Développement|Concepteur de produits IA|Concevoir un parcours de correction des réponses|Rendre visible le caractère incertain d’une suggestion
+2.3|Développement|Ingénieur IA|Évaluer un modèle sur un corpus métier|Réduire le coût d’inférence
+2.4|Développement|Développeur d’applications IA|Relier un assistant à une base documentaire RAG|Prévoir une réponse lorsque les sources manquent
+2.5|Développement|Chercheur en IA|Concevoir une expérience reproductible|Isoler l’effet d’une modification du modèle
+2.6|Développement|Spécialiste de l’évaluation des IA|Construire un banc d’essai pour un LLM|Vérifier que les citations étayent les réponses
+2.7|Exploitation|Ingénieur de déploiement IA|Préparer une installation hors ligne|Tester le retour à une version antérieure
+2.8|Exploitation|Ingénieur MLOps|Associer une version de modèle à ses données|Automatiser les contrôles avant mise en production
+2.9|Exploitation|Ingénieur fiabilité des services IA|Définir un mode dégradé|Mesurer la disponibilité d’un service d’inférence
+2.10|Exploitation|Spécialiste de l’observabilité IA|Détecter une dérive de qualité|Surveiller la latence sans journaliser les requêtes sensibles
+2.11|Exploitation|Responsable des incidents IA|Qualifier la gravité d’une erreur de modèle|Organiser le signalement des incidents
+2.12|Exploitation|Ingénieur de plateforme IA|Dimensionner les ressources de calcul|Répartir la capacité entre plusieurs usages
+3.1|Support|Spécialiste de la sécurité des IA|Examiner les permissions d’un agent|Contrôler les accès aux documents indexés
+3.2|Support|Spécialiste support des services IA|Reproduire un dysfonctionnement sur un cas fictif|Distinguer erreur de modèle et erreur de source
+3.3|Accompagnement|Formateur aux usages de l’IA|Expliquer les limites d’un LLM à un débutant|Concevoir un exercice de vérification des réponses
+3.4|Accompagnement|Conseiller en IA|Évaluer l’intérêt d’une automatisation|Estimer le coût complet d’une solution IA
+3.5|Accompagnement|Spécialiste de la sûreté des IA|Définir des conditions d’arrêt pour un agent|Identifier les décisions nécessitant une validation humaine
+3.6|Accompagnement|Référent IA responsable|Examiner les effets d’une décision automatisée|Organiser une procédure de contestation
+3.7|Accompagnement|Responsable de la sobriété des IA|Comparer la consommation de deux modèles|Choisir un modèle proportionné à la tâche
+3.8|Accompagnement|Responsable des interactions humain-IA|Concevoir une reprise en main par l’utilisateur|Tester la compréhension des suggestions
+4.1|Pilotage|Responsable de la transformation par l’IA|Repérer les tâches transformées par l’IA|Préparer un plan d’accompagnement des équipes
+4.2|Pilotage|Directeur de l’IA|Définir les priorités d’investissement en IA|Attribuer les responsabilités de supervision
+4.3|Pilotage|Responsable technique IA|Arbitrer entre plusieurs architectures|Organiser une revue technique de modèles
+4.4|Pilotage|Manager d’équipe IA|Identifier les compétences manquantes de l’équipe|Répartir les responsabilités entre métiers et développeurs
+4.5|Pilotage|Responsable produit IA|Définir un indicateur d’utilité réelle|Prioriser les améliorations après une recette
+4.6|Pilotage|Responsable de l’exploitation IA|Planifier les mises à jour des modèles|Suivre les coûts de calcul en production
+4.7|Pilotage|Chef de projet IA|Cadrer un pilote sur données fictives|Définir les critères de passage en production
+5.1|Gouvernance|Responsable de la gouvernance IA|Tenir un registre des usages IA|Définir les règles de validation des nouveaux usages
+5.2|Gouvernance|Responsable conformité IA|Recenser les obligations applicables à un usage|Rassembler les preuves de conformité
+5.3|Gouvernance|Responsable des risques IA|Évaluer la gravité d’une réponse erronée|Tenir un registre de risques IA
+5.4|Gouvernance|Auditeur de systèmes IA|Relier une exigence à une preuve vérifiable|Contrôler la reproductibilité d’un essai
+FR|Simulation|Spécialiste en jumeau numérique|Relier un modèle virtuel à des mesures physiques|Quantifier les écarts entre simulation et réalité
+FR|Création audiovisuelle|Superviseur de production virtuelle|Coordonner décor numérique et prise de vue|Vérifier la continuité d’un décor virtuel
+FR|Cybersécurité|Expert en renseignement et investigation sur les cybermenaces|Qualifier la fiabilité d’une alerte|Rédiger une synthèse de risque pour un décideur
+WEF|Mobilité|Spécialiste des véhicules électriques et autonomes|Évaluer les besoins de recharge d’une flotte|Analyser les limites d’un système d’assistance
+WEF|Transition énergétique|Ingénieur en énergies renouvelables|Estimer la production énergétique d’un site|Comparer des scénarios de stockage
+WEF|Finance numérique|Ingénieur en technologies financières|Vérifier la cohérence de transactions fictives|Documenter un parcours de paiement
+WEF|Données massives|Spécialiste du traitement de données massives|Dimensionner un traitement distribué|Contrôler la qualité des données à grande échelle

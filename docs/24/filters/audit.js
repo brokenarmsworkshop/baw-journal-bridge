@@ -74,6 +74,7 @@ function auditTree(){
    node('Liens NAF → métiers · '+Object.values(rome.naf).flat().length),
    node('Liens métiers → compétences et savoirs · '+rome.links.length)
   ]),
+  node('IA et métiers émergents',futureRoles.map(([code,family,role,...examples])=>node(family+' › '+role,[node(futureSources[code.includes('.')?'CWA':code][0]+' '+code),...links([role],'job'),...links(examples,'skills'),...links(examples,'needs')]))),
   node('Conditions du moteur',[...logic.map(fn=>node(fn.name,[node(fn.toString())])),...contextualHints.map(r=>node(r.title,[node(r.test.toString())]))])
  ]);
 }

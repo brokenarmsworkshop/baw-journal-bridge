@@ -14,6 +14,7 @@ const normalLabels=rome.labels.map(searchKey);
 const normalAliases=new Map(Object.entries(rome.aliases).map(([id,a])=>[Number(id),searchKey(a.join(' '))]));
 const normalPaths=new Map(rome.groups.map(([,path])=>[path,searchKey(path)]));
 const scopeSelect=byId('directoryScope');
+scopeSelect.add(new Option('IA et métiers émergents','future'),1);
 for(const [key,name] of Object.entries(sourceTitles))scopeSelect.add(new Option(name,key));
 function directorySearch(query,host,offer){
  const scope=scopeSelect.value;
@@ -40,6 +41,26 @@ function directorySearch(query,host,offer){
   for(const k of Object.keys(topicFields)){
    for(const label of topicWords(t,k))route(k,label,t[1]);
   }
+ }
+ if(scope==='future'||(scope==='all'&&query)){
+  const profiles=futureRoles.filter(([code,...fields])=>contains(searchKey((code.includes('.')?'IA intelligence artificielle ':'')+fields.join(' '))));
+  if(profiles.length){
+   writeLine(host,'h3','IA et métiers émergents · '+profiles.length);
+   pages(profiles,([code,family,role,first,second])=>{
+    const button=chip(host,family+' › '+role,()=>{
+     host.replaceChildren();chip(host,'↶ Résultats',searchRoutes);
+     writeLine(host,'h3',role);
+     const [source,url]=futureSources[code.includes('.')?'CWA':code];
+     const link=writeLine(host,'a',source+(code.includes('.')?' '+code:'')+' ↗');
+     link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.color='var(--active)';
+     route('job',role,family);
+     writeLine(host,'small','Exemples proposés par Bridge. Choisis ce que tu sais faire ou ce pour quoi tu souhaites de l’aide.');
+     for(const label of [first,second])for(const field of ['skills','needs'])route(field,label,family);
+    });
+    button.dataset.future=code;
+   });
+  }
+  if(scope==='future')return;
  }
  const found=topics.filter(t=>contains(searchKey(t.flat().join(' '))));
  if((scope==='all'||scope==='topics')&&found.length){

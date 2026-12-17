@@ -2045,10 +2045,66 @@ function projectSheet(){
   hypotheses:labels('maybe'),exclusions:labels('no')
  };
 }
-function downloadSheet(){
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(projectSheet(),null,2)],{type:'application/json'}));
- a.download='Bridge-analyse-projet.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+// PDF A4 hors ligne. Le canevas conserve les étoiles et les alphabets du navigateur.
+function portraitPDF(paper){
+ const canvas=document.createElement('canvas');
+ canvas.width=1190;canvas.height=1684;
+ const ctx=canvas.getContext('2d'), pages=[];
+ let y;
+ function start(){
+  ctx.fillStyle='white';ctx.fillRect(0,0,1190,1684);
+  ctx.fillStyle='#096572';ctx.font='bold 22px sans-serif';
+  ctx.fillText('BRIDGE    /    PORTRAIT DU PROJET                                         '+(pages.length+1),82,90);
+  ctx.fillRect(82,110,1026,2);y=145;
+ }
+ function finish(){
+  const raw=atob(canvas.toDataURL('image/jpeg',.94).split(',')[1]);
+  pages.push(Uint8Array.from(raw,c=>c.charCodeAt(0)));
+ }
+ start();
+ function line(text,title){
+  if(y>(title?1460:1530)){finish();start()}
+  ctx.font=title?'bold 28px sans-serif':'26px sans-serif';
+  ctx.fillStyle=title?'#096572':'#162e43';
+  y+=title?52:38;ctx.fillText(text,82,y,1026);
+ }
+ line(paper.querySelector('small').textContent,false);
+ for(const block of paper.querySelectorAll('div')){
+  line(block.firstChild.textContent,true);
+  ctx.font='26px sans-serif';
+  let row='';
+  for(const word of block.lastChild.textContent.split(/\s+/u)){
+   if(ctx.measureText(row+' '+word).width>1026&&row){line(row,false);row=''}
+   if(row)row+=' ';
+   for(const c of word){
+    if(ctx.measureText(row+c).width>1026){line(row,false);row=''}
+    row+=c;
+   }
+  }
+  line(row,false);
+ }
+ finish();
+ // Structure PDF en ASCII, longueurs et décalages en octets.
+ const chunks=[],offsets=[0];let size=0;
+ function add(part){chunks.push(part);size+=part.length}
+ function obj(...parts){
+  add(offsets.length+' 0 obj\n');offsets.push(size-chunks.at(-1).length);
+  parts.forEach(add);add('\nendobj\n');
+ }
+ add('%PDF-1.4\n');
+ obj('<< /Type /Catalog /Pages 2 0 R >>');
+ obj('<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+ pages.forEach((bytes,i)=>{
+  const id=3+i*3,draw='q 595 0 0 842 0 0 cm /Sheet Do Q\n';
+  obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Sheet '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
+  obj('<< /Type /XObject /Subtype /Image /Width 1190 /Height 1684 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n',bytes,'\nendstream');
+  obj('<< /Length '+draw.length+' >>\nstream\n',draw,'endstream');
+ });
+ const xref=size;
+ add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+ for(const n of offsets.slice(1))add(String(n).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return new Blob(chunks,{type:'application/pdf'});
 }
 function renderQuestions(){
  if(!['order','distill','compass'].includes(stepKey)&&!activeQuestions().some(q=>q[0]===stepKey))stepKey='domain';
@@ -2202,7 +2258,7 @@ function renderQuestions(){
    for(const rule of sheet.nonNegociables)writeLine(principles,'p','◆ '+rule);
    writeLine(principles,'p','Ces pistes restent à valider. Les pactes se décident séparément. Ils précisent les compromis et les points de vigilance dans les limites de la Constitution. Aucun engagement ni droit d’accès n’est créé ici.');
   }
-  chip(host,'Imprimer / PDF',()=>{
+  function makePaper(){
    byId('printSheet')?.remove();
    const paper=document.createElement('div');paper.id='printSheet';document.body.append(paper);
    writeLine(paper,'h1','Portrait du projet');
@@ -2212,9 +2268,31 @@ function renderQuestions(){
     if(node.tagName==='H3')writeLine(paper,'div','');
     paper.lastChild.append(node.cloneNode(true));
    }
-   window.print();
-  });
-  chip(host,'Télécharger la fiche JSON',downloadSheet);
+   return paper;
+  }
+  function saveFile(ext,makeBlob){
+   const a=document.createElement('a');
+   try{
+    a.download='Bridge-analyse-projet.'+ext;
+    a.href=URL.createObjectURL(makeBlob());
+    document.body.append(a);a.click();
+    notice.textContent='Téléchargement demandé pour '+a.download+'. Vérifie tes téléchargements. Si rien ne se passe, ouvre la démo dans un onglet indépendant ou utilise les options ci-dessous.';
+   }catch{
+    notice.textContent='Export indisponible. Utilise Imprimer ou sélectionne le texte dans la fiche brute.';
+   }finally{
+    a.remove();if(a.href)setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   }
+  }
+  const raw=JSON.stringify(sheet,null,2);
+  chip(host,'Télécharger le PDF',()=>saveFile('pdf',()=>portraitPDF(makePaper())));
+  chip(host,'Télécharger la fiche JSON',()=>saveFile('json',()=>new Blob([raw],{type:'application/json'})));
+  const notice=writeLine(host,'small','');notice.setAttribute('role','status');
+  chip(host,'Imprimer',()=>{makePaper();window.print()});
+  const details=document.createElement('details');host.append(details);
+  writeLine(details,'summary','Voir et copier la fiche brute (JSON)');
+  const field=writeLine(details,'textarea',raw);field.readOnly=true;field.rows=8;
+  field.setAttribute('aria-label','Fiche brute');field.style.width='100%';
+  field.onfocus=()=>field.select();
   writeLine(host,'small','Fichier local sans récit ni profil personnel. Vérifie les mots libres avant tout partage.');
   const resources=flow.filter(([k])=>['why','skills','needs','partner','limits'].includes(k)&&listFor(k).length);
   if(resources.length){

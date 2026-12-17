@@ -1,5 +1,7 @@
 # Roadmap — arbitrage de référence du 13 décembre 2026
 
+[Exports du portrait et proposition de confort](docs/24/INTEGRATION-RECUEIL.md) · Essai des sceaux à arbitrer.
+
 [Fiche technique du recueil](docs/24/INTEGRATION-RECUEIL.md) · Intégration Firefox à qualifier.
 
 [Corpus de référence — audit et amendements](docs/24/recette/AUDIT.md) · Premier lot clos, revue qualitative à mener avant extension.

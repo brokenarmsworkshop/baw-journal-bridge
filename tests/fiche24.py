@@ -34,6 +34,13 @@ with sync_playwright() as pw:
   assert 'Les pactes se décident séparément' in p.inner_text('#compass')
   with p.expect_download() as downloaded:p.locator('#compass button',has_text='JSON').click()
   data=json.loads(downloaded.value.path().read_text())
+  p.locator('#compass summary',has_text='fiche brute').click()
+  assert json.loads(p.input_value('#compass textarea'))==data
+  with p.expect_download() as pdf:p.locator('#compass button',has_text='PDF').click()
+  assert pdf.value.suggested_filename=='Bridge-analyse-projet.pdf'
+  content=pdf.value.path().read_bytes()
+  assert content.startswith(b'%PDF-') and content.endswith(b'%%EOF\n')
+  assert 'Avis juridique' not in p.text_content('#printSheet')
   assert data['caracteristiques']['Niveau d’exigence']==['Très pointu']
   assert 'Intention commerciale' not in data['caracteristiques']
   assert data['caracteristiques']['Finalité']==['Recherche']

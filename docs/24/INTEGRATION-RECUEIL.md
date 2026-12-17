@@ -1,5 +1,7 @@
 # Bridge · Fiche technique du recueil et de la qualification de projet
 
+[Sceaux de confort](CONFORT.md) · Proposition à évaluer, observation désactivée.
+
 **Référence fonctionnelle** — branche `feat/24-univers`, commit [47508e0](https://github.com/brokenarmsworkshop/baw-journal-bridge/commit/47508e0), issue [#24](https://github.com/brokenarmsworkshop/baw-journal-bridge/issues/24). Premier corpus clos pour audit. Aucune fusion sans validation A00.
 
 **Destinataires** — coordination A00, développement de l’extension, conception de l’interface et recette.
@@ -59,7 +61,7 @@ Chaque élément contient `id`, `label`, `axis`, `relation` et `source`. La sour
 
 Dans la simulation, `dictionary()` ajoute les mots personnels au catalogue. `suggestWords()` met à jour `picks`. Les réponses par rubrique résident dans `profile`. `doubts` conserve les incertitudes. Le parcours avance vers `order`, `distill` et `compass`. Ces fonctions utilisent l’état de la page. Elles ne constituent pas une API publique autonome.
 
-**Frontière recommandée aujourd’hui** — transmettre au prochain composant une copie de la sortie de `projectSheet()` après revue. Pour un échange manuel, utiliser « Télécharger la fiche JSON » et le fichier `Bridge-analyse-projet.json`. Le PDF passe par la boîte de dialogue d’impression. Aucun import universel de fiche n’est établi dans cette version.
+**Frontière recommandée aujourd’hui** — transmettre au prochain composant une copie de la sortie de `projectSheet()` après revue. Pour un échange manuel, utiliser « Télécharger la fiche JSON » et le fichier `Bridge-analyse-projet.json`. Le téléchargement PDF produit des pages A4 en image. Pour du texte sélectionnable, utiliser Imprimer puis enregistrer en PDF. En cas de blocage du JSON, déplier la fiche brute et copier son contenu. Aucun import universel de fiche n’est établi dans cette version.
 
 | Champs de `bridge-analyse-v1` | Lecture par le composant destinataire |
 |---|---|

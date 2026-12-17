@@ -17,3 +17,17 @@ La disposition en branches suit désormais trois colonnes, avec l’idée à gau
 La fiche de reprise est maintenant à côté du graphe sur grand écran et au-dessus sur écran étroit. Elle réunit le geste, la décision et la preuve disponible. Les décisions affichent un extrait de leur texte sur le graphe. Les autres repères restent accessibles dans une liste repliable. Firefox 140 hors ligne a confirmé la disposition aux deux largeurs et la copie après réimport. Les 188 tests Node passent.
 
 Après revue du rendu, la carte revient à une seule disposition en arbre de haut en bas, avec des traits droits. La fiche de reprise reste à côté du graphe sur grand écran et au-dessus sur écran étroit. Firefox 140 hors ligne a confirmé la disposition et la copie après réimport. Les 187 tests restants passent.
+
+## Direction retenue et point de pause
+
+Une idée peut se ramifier avant d’avoir le moindre appui. Le prochain essai montrera une idée avec trois branches, dont une se divise, puis la même idée après l’ajout de deux appuis. Une piste peut reposer sur plusieurs appuis. Un appui apparaît quand un outil ou une ressource sert effectivement le projet.
+
+| Niveau | Ce qu’on doit pouvoir retrouver |
+|---|---|
+| Frise | L’ordre des événements, des premiers essais aux appuis confirmés. |
+| Vue d’ensemble | Les pistes et leurs dépendances. La vue technique garde les liens de la carte. La vue aventure les représente par une pousse ramifiée et des arches. |
+| Détail | La décision, sa preuve référencée et le prochain geste. |
+
+Les deux vues partageront les mêmes éléments et les mêmes relations. À la reprise, comparer les deux moments d’un même parcours et vérifier qu’un repère mène à la même fiche dans les deux vues. La frise, la pousse et les arches constituent une direction de conception à éprouver.
+
+Point de pause : le candidat de référence est l’arbre à traits droits et sa fiche de reprise, au commit `cd424832f28c`. Son ZIP et sa somme de contrôle sont dans [downloads](../downloads/). Ce lot de capitalisation porte sur la documentation.

@@ -71,3 +71,16 @@ body:has(.discovery-rail.rail-folded:not([hidden])) main{padding-inline-start:45
 .guest-map li[aria-current=step]{border-inline-start-color:var(--gold);background:var(--card)}
 .guest-map p{margin-block:4px 0}
 .guest-indicator{display:inline-block;padding:1px 5px;border:1px solid var(--line);border-radius:8px;font-size:.85em}
+
+.journey-graph{height:clamp(260px,36vh,390px);background:#121f2b;border:1px solid var(--line);border-radius:12px;margin-block:8px}
+
+.journey-map-controls{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+.journey-map-controls button{width:auto;margin:0}
+
+.journey-map-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:12px}
+.journey-map-layout .journey-graph,.journey-map-layout .journey-map-detail{margin:0;min-width:0}
+.journey-map-detail{overflow-wrap:anywhere}
+.journey-map-context{margin:10px 0;white-space:pre-wrap}
+.journey-map-context dt{font-weight:700}
+.journey-map-context dd{margin:2px 0 8px}
+@media(max-width:700px){.journey-map-layout{grid-template-columns:minmax(0,1fr)}.journey-map-layout .journey-map-detail{grid-row:1}}

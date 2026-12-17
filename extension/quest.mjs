@@ -167,6 +167,7 @@ async function openDiscovery(space,automatic=false){
  }catch{feedback("Nouvel espace non ouvert. Utilisez son accès latéral pour réessayer.");}})();
  try{await discoveryOpening;}finally{discoveryOpening=null;}
 }
+for(const id of ["open-journey-map","note-map"])$(id).addEventListener("click",()=>void openDiscovery("map"));
 $("nav-quests").addEventListener("click",()=>void openDiscovery("quests"));
 $("nav-library").addEventListener("click",()=>void openDiscovery("library"));
 $("rail-fold").addEventListener("click",()=>{const n=$("quest-nav"),collapsed=n.classList.toggle("rail-folded");$("rail-fold").setAttribute("aria-expanded",String(!collapsed));$("rail-fold").setAttribute("aria-label",collapsed?"Déployer les accès":"Replier les accès");$("rail-fold").textContent=collapsed?"›":"‹";});
@@ -212,7 +213,7 @@ function renderJournal(){
  show("journal-panel",journalEnabled);const root=$("journal-entries");root.replaceChildren();
  for(const entry of entries){
   const item=document.createElement("details"),summary=document.createElement("summary"),p=document.createElement("p"),history=document.createElement("p"),button=document.createElement("button");
-  const state=entry.events.at(-1).state;summary.textContent=(state==="validé"?"Validé · ":"Retiré · ")+entry.text.slice(0,80);p.textContent=entry.text;
+  const state=entry.events.at(-1).state;summary.textContent=(state==="validé"?"Validé · ":"Retiré · ")+entry.text.slice(0,80);p.textContent=[entry.text,entry.evidence?"Preuve renseignée : "+entry.evidence:"",entry.nextAction?"Prochain geste : "+entry.nextAction:""].filter(Boolean).join("\n\n");p.className="history";
   history.textContent=entry.events.map(e=>e.at+" — "+e.state).join("\n");history.className="history";
   button.textContent=state==="validé"?"Retirer la validation":"Réactiver";button.className="secondary";button.disabled=entry.events.length>=100;
   button.addEventListener("click",()=>{if(entry.events.length>=100)return;entry.events.push({state:state==="validé"?"retiré":"validé",at:new Date().toISOString()});renderJournal();saveDraft()});
@@ -222,8 +223,8 @@ function renderJournal(){
 $("new-jump").addEventListener("click",()=>{show("new-jump",false);$("progress-fold").open=true;$("progress-panel").scrollIntoView({block:"start",behavior:"auto"});$("progress-fold").querySelector("summary").focus()});
 $("restore-topics").addEventListener("click",()=>{dismissed=[];renderTopics();saveDraft()});
 $("journal-enable").addEventListener("click",()=>{journalEnabled=true;renderJournal();$("journal-fold").open=true;$("journal-panel").scrollIntoView({block:"start",behavior:"auto"});saveDraft()});
-$("note-add").addEventListener("click",()=>{const text=$("note-text").value.trim();if(!text||entries.length>=30){feedback("Note vide ou limite de 30 notes atteinte ; exportez le journal.");return;}entries.push({text,events:[{state:"validé",at:new Date().toISOString()}]});$("note-text").value="";renderJournal();living.effect("success");saveDraft()});
-$("journal-export").addEventListener("click",()=>{const body=entries.map(e=>"## "+e.events.at(-1).state+"\n\n"+e.text+"\n\n"+e.events.map(x=>"- "+x.at+" — "+x.state).join("\n")).join("\n\n");if(!body)return;const url=URL.createObjectURL(new Blob(["# Journal de progression\n\n"+body],{type:"text/markdown;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="journal-progression.md";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)});
+$("note-add").addEventListener("click",()=>{const text=$("note-text").value.trim();if(!text||entries.length>=30){feedback("Note vide ou limite de 30 notes atteinte ; exportez le journal.");return;}entries.push({text,evidence:$("note-evidence").value.trim(),nextAction:$("note-next").value.trim(),events:[{state:"validé",at:new Date().toISOString()}]});$("note-text").value="";$("note-evidence").value="";$("note-next").value="";renderJournal();living.effect("success");saveDraft()});
+$("journal-export").addEventListener("click",()=>{const body=entries.map(e=>"## "+e.events.at(-1).state+"\n\n"+e.text+(e.evidence?"\n\nPreuve : "+e.evidence:"")+(e.nextAction?"\n\nProchain geste : "+e.nextAction:"")+"\n\n"+e.events.map(x=>"- "+x.at+" — "+x.state).join("\n")).join("\n\n");if(!body)return;const url=URL.createObjectURL(new Blob(["# Journal de progression\n\n"+body],{type:"text/markdown;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="journal-progression.md";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)});
 $("keywords").addEventListener("change",()=>{if(!$("keywords").checked){topics=[];dismissed=[];renderTopics()}saveDraft();if(observing)refreshEnvironment()});
 $("sparkle-mode").addEventListener("change",()=>{document.documentElement.dataset.sparkle=$("sparkle-mode").value;browser.storage.local.set({questSparkleMode:$("sparkle-mode").value}).catch(()=>{})});
 function diagnostic(code,detail=""){const node=$("launch-diagnostic");node.textContent=code+(detail?" · "+detail:"");show("diagnostic-panel");}
@@ -397,7 +398,7 @@ $("forget-idea").addEventListener("click",async()=>{
  if(!ready||privateWindow||launching)return;
  const forgottenRoute=currentRoute(),consent=unboundConsent;
  unboundConsent=null;ideaEditRevision=null;titleEditBase=null;draftConflicts.clear();
- hideSparkieLocal();halt();ownedTabId=null;prompt="";restoredReviewedJourney=false;$("guest-access").value="";renderGuestJourney();started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;observedPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";
+ hideSparkieLocal();halt();ownedTabId=null;prompt="";restoredReviewedJourney=false;$("guest-access").value="";renderGuestJourney();started=null;replyChars=null;replySeen=false;turn=0;opportunity=null;topics=[];dismissed=[];boundPath=null;observedPath=null;entries=[];journalEnabled=false;quest=null;renderQuest();renderTopics();renderJournal();show("new-jump",false);show("resume-observe",false);$("note-text").value="";$("note-evidence").value="";$("note-next").value="";
  $("idea").value="";$("dialogue-name").value="";refreshIdeaExcerpt();$("preview").value="";$("cadrage").value="";$("acceptance").value="";$("metrics").checked=false;$("persist-idea").checked=false;
  living.stage("seed");living.clear();reviewOfferedFor=null;show("idea-panel");setIdeaOpen(true);setListenerPanel(false);for(const id of ["preview-panel","env-panel","progress-panel","metrics-panel","diagnostic-panel"])show(id,false);
  await saveQueue.catch(()=>{});

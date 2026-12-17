@@ -1,4 +1,5 @@
 # Project journal
+- [#24 · Fiche technique et reprise du recueil](../docs/24/INTEGRATION-RECUEIL.md)
 - [Revue des 512 scénarios — clôture de la première phase](../docs/24/recette/AUDIT.md)
 - [2026-12-14 — Trois univers, carte d’audit avec renvois, répertoire croisé et métiers émergents, portrait par cadre et orientation, guidé du besoin au résultat vérifiable, étoiles et critères supplémentaires, impression A4, premier essai, gouvernance et comparaison Sobre et Standard #24](2026-12-14-univers.md) · [Recette 2026](../docs/24/recette/PROTOCOLE.md) · [Après correction](../docs/24/recette/COMPARAISON.md) · [Associations](../docs/24/recette/ASSOCIATIONS.md) · [Diagnostic](../docs/24/recette/DIAGNOSTIC.md) · Extension aux thèmes humains et naturels. · [200 initiatives](../tests/parcours24/solidarites.json) · [Résultats sociaux et environnementaux](../docs/24/recette/INITIATIVES.md) · Vivre ensemble, citoyenneté, éducation aux médias et souveraineté numérique.
 - [2026-12-13 — Livret V0.5](2026-12-13-livret.md)

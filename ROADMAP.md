@@ -1,5 +1,7 @@
 # Roadmap — arbitrage de référence du 13 décembre 2026
 
+[Fiche technique du recueil](docs/24/INTEGRATION-RECUEIL.md) · Intégration Firefox à qualifier.
+
 [Corpus de référence — audit et amendements](docs/24/recette/AUDIT.md) · Premier lot clos, revue qualitative à mener avant extension.
 
 [#24 · Choisir son univers et déplier les textes](docs/24/README.md) — alignement Technique, décor validé et lot 01, repli SVG, visite animée, confirmation et [recueil, [carte d’audit avec renvois](docs/24/Rencontre.html#audit), [répertoire croisé et métiers émergents](docs/24/filters/README.md), portrait par cadre et orientation, guidé du besoin au résultat vérifiable, étoiles et critères supplémentaires, impression A4, premier essai et bilan de séance](docs/24/RECUEIL.md), rappel contextuel, retour après cinq secondes hors champ et [comparateur Sobre et Standard](docs/24/Comparaison.html) à qualifier, sans fusion. [Recette sur 100 idées 2026](docs/24/recette/PROTOCOLE.md). [Écarts et corrections](docs/24/recette/COMPARAISON.md). [Essai des associations](docs/24/recette/ASSOCIATIONS.md). [Diagnostic du parcours court](docs/24/recette/DIAGNOSTIC.md). · Couverture des 100 idées et préparation du lot social et environnemental. [Corpus de 200 initiatives](tests/parcours24/solidarites.json). · [Mesures et sources du lot 02](docs/24/recette/INITIATIVES.md). · [Vivre ensemble et citoyenneté](docs/24/recette/INITIATIVES.md#passe-vivre-ensemble).

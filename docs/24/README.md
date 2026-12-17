@@ -1,5 +1,7 @@
 # Trois univers · recette 0.2.7
 
+[Fiche technique du recueil autonome](INTEGRATION-RECUEIL.md) · [Exemple JSON](recette/exemple-L01.json) · Le recueil reste distinct du paquet Firefox 0.2.7.
+
 [Extension Firefox temporaire](Bridge-0.2.7-08038a2.zip) · [SHA-256](Bridge-0.2.7-08038a2.zip.sha256) · [HTML tactile autonome](Univers.html) · [Journal](../../journal/2026-12-14-univers.md)
 
 Source 08038a2 dans prologue/. Décompresser le ZIP puis charger manifest.json depuis about:debugging#/runtime/this-firefox. Utiliser un profil temporaire. Le HTML autonome s’ouvre dans un navigateur et ne fournit pas de panneau natif.

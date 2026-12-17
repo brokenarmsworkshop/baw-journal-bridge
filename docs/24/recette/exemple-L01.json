@@ -1,0 +1,44 @@
+{
+  "format": "bridge-analyse-v1",
+  "caracteristiques": {
+    "Domaine": [
+      "Justice"
+    ],
+    "Métier ou rôle": [
+      "Experte judiciaire"
+    ],
+    "Objet": [
+      "Environnement de travail"
+    ],
+    "Point de départ": [
+      "Je ne sais pas comment appliquer un guide"
+    ],
+    "Résultat attendu": [
+      "Une procédure qui permet de vérifier une règle du guide"
+    ],
+    "Données à terme": [
+      "Dossiers confidentiels"
+    ],
+    "Moyens": [
+      "En local"
+    ]
+  },
+  "pointsOuverts": [],
+  "importance": {
+    "Rendre le guide applicable": 3
+  },
+  "essaiPropose": "Choisis une règle du guide. Invente deux dossiers, un qui respecte la règle et un qui ne la respecte pas.",
+  "criterePropose": "La procédure distingue les deux cas et indique la règle à vérifier.",
+  "recommandationEssais": "Pour le développement et les premiers essais, crée des dossiers entièrement fictifs sur ton appareil. Aucun dossier réel.",
+  "vigilance": "Précautions renforcées",
+  "traitement": "Local uniquement",
+  "compromis": [],
+  "nonNegociables": [],
+  "axesPrioritaires": [
+    "Rendre le guide applicable"
+  ],
+  "aExaminer": [],
+  "secondaires": [],
+  "hypotheses": [],
+  "exclusions": []
+}

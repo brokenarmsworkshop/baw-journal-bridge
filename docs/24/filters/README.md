@@ -66,3 +66,17 @@ Les couples de contextualPairs utilisent deux indices dans un même segment, apr
 ## Dimensions sociales et milieux naturels
 
 Le [second corpus](../recette/INITIATIVES.md) distingue les besoins d’accompagnement, les lieux, les formes de participation et les supports de sensibilisation. Une association de mots propose une piste dans la rubrique concernée. Elle ne renseigne ni handicap, ni origine, ni état de santé dans le profil. Le lexique de recherche comprend aussi les métiers et publics de terrain. Le résultat guidé traduit la disponibilité des termes dans le répertoire.
+
+## Vivre ensemble et citoyenneté
+
+Les indices de voisinage sont croisés avec l’action envisagée. Un café géré avec des habitants, une permanence de médiation et un réseau de services entre voisins donnent des pistes distinctes. Les expressions « sans domicile », « sans abri » et « sans logement » ne doivent pas exclure la suite du récit.
+
+| Domaine | Exemple de besoin | Pistes à confirmer |
+|---|---|---|
+| Citoyenneté | Faire comprendre le vote au conseil municipal | Débat public, jeu de rôle, consultation locale |
+| Éducation aux médias et à l’information | Vérifier une rumeur et recouper des sources | Atelier de vérification des sources, grille d’analyse des médias |
+| Souveraineté numérique | Reprendre la maîtrise de ses données | Choix d’hébergement, plan de continuité numérique, migration vers des logiciels libres |
+
+La recherche volontaire connaît notamment « civisme », « EMI » et « indépendance numérique ». La souveraineté peut aussi être une valeur. Une personne peut choisir le domaine ou préciser un moyen plus tard. Aucun changement de fournisseur ou transfert de données ne résulte de ces propositions.
+
+Pour vérifier les scénarios complémentaires sur les deux navigateurs, exécuter `python3 tests/parcours24/citoyennete.py`. Les six cas positifs et les six contre-exemples restent séparés du score du corpus.

@@ -7,6 +7,9 @@ if kind=='catalogue':
  rows=list(csv.reader(open('docs/24/filters/projets-bridge.csv',encoding='utf-8-sig'),delimiter=';'))[1:]
  cases=[dict(id=str(n),idea='Je voudrais réaliser ce projet : '+r[2],target=dict(domain=r[1],what=r[2]),query={}) for n,r in enumerate(rows,1)]
 else:cases=json.loads((base/(kind+'.json')).read_text())
+if len(sys.argv)>3:
+ cases=[case for case in cases if case.get('group')==sys.argv[3]]
+ assert cases,'Groupe inconnu'
 html=Path('docs/24/Rencontre.html').read_text()
 with sync_playwright() as pw:
  b=pw.firefox.launch() if engine=='firefox' else pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])

@@ -7,3 +7,8 @@ assert.deepEqual(read('🚫cloud + application'),[['Cloud','no'],['Application',
 assert.deepEqual(read('cloud 🚫 cloud'),[['Cloud','maybe']]);
 assert.deepEqual(read('application ou logiciel').map(x=>x[1]),['or','or']);
 for(const term of ['C++','+33','+2'])assert.deepEqual(read('sans '+term+' cloud'),[['Cloud','no']]);
+for(const word of ['domicile','abri','logement']){
+ const list=read('Les personnes sans '+word+' veulent créer une association sans cloud');
+ assert(list.some(([label,r])=>label==='Associatif'&&r==='yes'));
+ assert(list.some(([label,r])=>label==='Cloud'&&r==='no'));
+}

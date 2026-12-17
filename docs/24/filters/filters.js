@@ -28,6 +28,8 @@ function filterIdea(text,catalogue){
     if(match)break;
    }
    if(!match){
+    // « sans domicile » décrit une situation, la suite reste une intention.
+    if(word==='sans'&&['abri','domicile','logement'].includes(words[i+1]))continue;
     if(['sans','ni','exclure','sauf'].includes(word)||word==='pas'&&words[i+1]!=='quoi')relation='no';
     if(word==='mais')relation='but';
     if(word==='et'&&relation!=='no')relation='and';

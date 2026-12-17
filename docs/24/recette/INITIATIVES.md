@@ -33,7 +33,7 @@ Trois publications du Défenseur des droits apportent des situations et des dist
 
 Le commit a451379 fige la version issue des 100 innovations. Le commit 301d26c ajoute les 200 idées et cibles avant la première simulation. Le pilote Chromium teste deux chemins par idée, avant puis après extension du dictionnaire. Le mode court cherche les libellés exacts parmi les premiers boutons. Le guidé connaît les réponses et recourt aux options étendues et à la recherche. Un cas complet exige les trois libellés de domaine, objet et résultat dans leurs rubriques. Les choix proposés en trop ne sont pas pénalisés. Aucun diagnostic individuel ni aucune qualification juridique ne peuvent être déduits de ce test.
 
-Pour reproduire, utiliser le même environnement que dans le [protocole](PROTOCOLE.md). Lancer la première commande sur 301d26c et la deuxième sur la version enrichie en conservant le même dossier temporaire. La troisième régénère les livrables.
+Pour reproduire, utiliser le même environnement que dans le [protocole](PROTOCOLE.md). Pour le comparatif courant, lancer la première commande sur 2b74666 et la deuxième sur la version enrichie en conservant le même dossier temporaire. La troisième régénère les livrables. Pour la toute première mesure, utiliser 301d26c puis 2b74666.
 
 ```sh
 python3 tests/parcours24/run.py solidarites chromium > "$D/avant.jsonl"
@@ -54,3 +54,25 @@ python3 tests/parcours24/rapport_social.py "$D/avant.jsonl" "$D/apres.jsonl"
 Dans les listes courtes, les 157 écarts restants incluent 128 objets et 108 domaines manquants, avec 79 cas où les deux manquent. Aucune fiche complète perdue. Seul le résultat initial mesure le transfert vers ce nouveau corpus. Le second passage inclut les libellés attendus dans le répertoire.
 
 La page générale de la projetothèque renvoyait HTTP 503 au contrôle final. Les 49 pages individuelles ont été consultées pendant la sélection. Utiliser leurs liens dans le rapport ou le [plan du site](https://www.adaptation-changement-climatique.gouv.fr/sitemap.xml). Les adaptations du rapport sont accessibles sans requête externe tant qu’on n’ouvre pas un lien source.
+
+## Passe « Vivre ensemble »
+
+La référence est 2b74666. Parmi les 44 cas incomplets en court, 21 ne retrouvaient ni le domaine ni l’objet, 12 manquaient seulement du domaine et 11 seulement de l’objet. Les cibles des 50 fiches S051 à S100 restent identiques. La comparaison de la liste de choix et du portrait s’appuie sur les mêmes deux parcours par fiche.
+
+| Sur 50 | Avant | Après |
+|---|---:|---:|
+| Domaine exact en court | 17 | 49 |
+| Objet exact en court | 18 | 50 |
+| Fiche complète en court | 6 | 49 |
+| Fiche complète en guidé | 50 | 50 |
+
+Les 100 traces de ce groupe concordent entre Firefox et Chromium. Le score mesure la disponibilité de choix précis après ajustement sur ces exemples, sans mesurer la facilité d’usage pour une personne qui découvre le sujet. L’unique écart S083 concerne un café de quartier visant à rompre la solitude des aînés. Les réponses « Lien social » et « Vie de quartier » sont cohérentes. La cible « Lien intergénérationnel » gagnerait à être confirmée en demandant qui fréquente le café.
+
+Les cas complémentaires de citoyenneté, de souveraineté numérique et d’éducation aux médias ont leur propre contrôle. Ils ne modifient pas les 200 cibles.
+
+```sh
+python3 tests/parcours24/run.py solidarites firefox 'Vivre ensemble' > "$D/vivre-firefox.jsonl"
+python3 tests/parcours24/citoyennete.py
+python3 tests/parcours24/indices.py
+node tests/parcours24/connecteurs.cjs
+```

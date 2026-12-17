@@ -25,44 +25,6 @@ export function journeyHandoff(idea,entry){
  ].join("\n\n");
 }
 
-export function branchPositions(points){
- const positions={};
- const branches=points.filter(point=>point.parent==="idea");
- let row=0;
- for(const branch of branches){
-  const children=points.filter(point=>point.parent===branch.id);
-  const height=Math.max(1,children.length);
-  positions[branch.id]={x:170,y:(row+(height-1)/2)*70};
-  children.forEach((child,index)=>{
-   positions[child.id]={x:350,y:(row+index)*70};
-  });
-  row+=height;
- }
- positions.idea={x:0,y:Math.max(0,row-1)*35};
- return positions;
-}
-
-export function orbitalPositions(points){
- const positions={idea:{x:0,y:0}};
- const branches=points.filter(point=>point.parent==="idea");
- const angleStep=2*Math.PI/Math.max(1,branches.length);
- const innerRadius=Math.max(126,branches.length*32);
- const outerRadius=innerRadius+155;
- function position(id,angle,radius){
-  positions[id]={x:Math.cos(angle)*radius,y:Math.sin(angle)*radius};
- }
- branches.forEach((branch,index)=>{
-  const angle=index*angleStep;
-  position(branch.id,angle,innerRadius);
-  const children=points.filter(point=>point.parent===branch.id);
-  const spacing=Math.min(.70,angleStep/Math.max(1,children.length));
-  children.forEach((child,childIndex)=>{
-   position(child.id,angle+(childIndex-(children.length-1)/2)*spacing,outerRadius);
-  });
- });
- return positions;
-}
-
 export function renderJourneyMap(container,draft){
  const points=journeyPoints(draft);
  if(!points.length){container.textContent="Aucune idée sauvegardée dans cette fenêtre.";return ()=>{};}
@@ -115,28 +77,22 @@ export function renderJourneyMap(container,draft){
  fit.textContent="Vue d’ensemble";
  const resume=document.createElement("button");
  resume.textContent="Aller au prochain geste";
- const orbit=document.createElement("button");
- orbit.type="button";
- orbit.textContent="Vue circulaire";
- orbit.setAttribute("aria-pressed","false");
- controls.append(fit,resume,orbit);
+ controls.append(fit,resume);
  layout.append(graph,detail);
  container.append(controls,layout,listFold);
 
- const branches={name:"preset",positions:branchPositions(points),padding:24};
- const circles={name:"preset",positions:orbitalPositions(points),padding:24};
  const cy=globalThis.cytoscape({
   container:graph,
   elements:points.flatMap(({id,label,parent,text})=>[
-   {data:{id,label:parent==="idea"&&id.startsWith("decision-")?excerpt(text):label,branch:parent}},
+   {data:{id,label:parent==="idea"&&id.startsWith("decision-")?excerpt(text):label}},
    ...(parent?[{data:{id:"link-"+id,source:parent,target:id}}]:[])
   ]),
-  layout:branches,
+  layout:{name:"breadthfirst",directed:true,roots:"#idea",padding:24},
   autoungrabify:true,
   style:[
    {selector:"node",style:{label:"data(label)","text-valign":"center","text-wrap":"wrap","text-max-width":95,
     width:105,height:45,shape:"round-rectangle","background-color":"#24475e",color:"#fff","font-size":12}},
-   {selector:"edge",style:{"curve-style":"unbundled-bezier","control-point-distances":[22,-22],"control-point-weights":[.30,.70],"target-arrow-shape":"triangle","line-color":"#718b9b","target-arrow-color":"#718b9b"}},
+   {selector:"edge",style:{"curve-style":"straight","target-arrow-shape":"triangle","line-color":"#718b9b","target-arrow-color":"#718b9b"}},
    {selector:".current",style:{"border-width":3,"border-color":"#78ded5"}}
   ]
  });
@@ -187,12 +143,6 @@ export function renderJourneyMap(container,draft){
  resume.disabled=!next;
  if(!next)resume.title="Ajoutez un prochain geste à une décision validée dans le journal.";
  resume.addEventListener("click",()=>select(next,true));
- orbit.addEventListener("click",()=>{
-  const circular=orbit.getAttribute("aria-pressed")!=="true";
-  orbit.setAttribute("aria-pressed",String(circular));
-  orbit.textContent=circular?"Vue en branches":"Vue circulaire";
-  cy.layout(circular?circles:branches).run();
- });
  fit.addEventListener("click",()=>cy.fit(cy.elements(),24));
  cy.on("tap","node",event=>select(byId.get(event.target.id())));
  select(next||points[0]);

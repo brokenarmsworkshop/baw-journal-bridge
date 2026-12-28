@@ -4,6 +4,8 @@
 
 Sparkie est un personnage original en conception. Il incarne la curiosité, l'humour et la transmission, non une intelligence omnisciente. Il ne dispose pas de pouvoirs informatiques indépendants du Bridge.
 
+Le visuel du feu follet bleu est une création de Broken Arms Workshop générée par IA. [Crédits graphiques](../../CREDITS.md).
+
 ## La rencontre
 À la première ouverture, le Bridge doit être utilisable immédiatement. Après environ dix secondes, une lumière bleue anime le logo interne. Sparkie s'extrait du pont, bondit sur le côté et s'y accroche avec ses mains flottantes. Il explique les trois univers : « Dans les deux autres univers, je laisse la place à d'autres formes d'information. Ton projet et tes outils restent les mêmes. »
 

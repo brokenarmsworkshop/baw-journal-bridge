@@ -101,3 +101,5 @@ La fiche présente le pont qui se construit autour de l’idée, l’accompagnem
 [État public au 12 décembre](journal/2026-12-12-etat-public-bridge.md) : archive de l’extension, correctifs en validation et prototypes de laboratoire, avec des preuves et limites distinctes.
 
 [Logo public Sparkie](journal/2026-12-12-logo-public-sparkie.md) : le feu follet bleu introduit les README français et anglais.
+
+Suivi éditorial du 28 décembre — [Provenance des créations graphiques et crédits IA](journal/2026-12-28-credits-visuels.md).

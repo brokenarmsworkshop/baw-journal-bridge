@@ -15,6 +15,8 @@ Nous souhaitons la rendre disponible dès que possible, après les vérification
 
 L'univers Aventurier bénéficie d'une attention artistique particulière : une identité lumineuse, une animation expressive et un personnage qui interagit avec les éléments de l'interface. Les autres univers doivent être tout aussi soignés et pleinement utilisables.
 
+Les illustrations originales de la démonstration sont générées par IA pour Broken Arms Workshop. Les captures de recette montrent le panneau exécuté sous Firefox Linux. [Crédits et provenance](../../CREDITS.md).
+
 ## Ce qui sera vérifié avant livraison
 Une extension Firefox installable temporairement, identifiée par version, commit et somme SHA256 ; des captures des trois rendus et du prologue ; des tests de bascule, de saisie, de clavier et de mouvement réduit ; un compte rendu distinguant les tests réels et ceux restant à effectuer. Linux et Windows seront qualifiés séparément.
 

@@ -1,0 +1,57 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sparkie · Sortie de l’arche</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#11374a,#070f1c 75%);min-height:100vh;color:#ecfcff;font:16px/1.5 system-ui;margin:0;padding:6vh 5vw}
+main{max-width:860px;margin:auto}small,a{color:#7de8ff}small{letter-spacing:.16em}h1{font:normal clamp(30px,5vw,52px) Georgia;margin:.4em 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px;margin:26px 0}
+article{border:1px solid #33586b;border-radius:20px;overflow:hidden;background:#102234}iframe{display:block;width:100%;height:160px;border:none;pointer-events:none}
+footer{padding:14px 18px;font-size:14px;color:#b1ccdb}strong{color:white;display:block;font-size:18px}
+button{color:white;background:#19334b;border:1px solid #43637d;padding:10px 15px;border-radius:22px;font:inherit;cursor:pointer;margin:4px 0}button:hover,#play{background:#89ebff;color:#092135}
+input{width:100%;accent-color:#89ebff}output{float:right;font-variant-numeric:tabular-nums}p{color:#bdd6e6}
+</style>
+<main><small>BRIDGE　 /　 SPARKIE　 01</small><h1>La sortie de l’arche</h1>
+<p>Suivez les mains de Sparkie. Arrêtez la scène pour comparer les deux rendus au même instant.</p>
+<section>
+<article><iframe inert title="Sobre" src="Rencontre.html?temoin#natif"></iframe><footer><strong>Sobre</strong>Arche, gestes et ondes lumineuses</footer></article>
+<article><iframe inert title="Standard" src="Rencontre.html?temoin"></iframe><footer><strong>Standard</strong><span id="status">Halo, étincelles et sillage en supplément</span></footer></article>
+</section>
+<fieldset disabled style="border:0;padding:0;margin:0"><label for="time">Chronologie</label><output>0,00 s</output>
+<input id="time" type="range" min="0" max="5150" step="1" value="0">
+<button id="play">Lire</button> <button data-t="1350">Prise</button> <button data-t="2624">Effort</button> <button data-t="3540">Appui</button> <button data-t="4500">Envol</button></fieldset>
+<p><a href="Rencontre.html#rencontre">Voir la rencontre complète →</a></p></main>
+<script>
+const framesList=[...document.querySelectorAll('iframe')].map(f=>f.contentWindow);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const range=document.querySelector('input'),btn=document.querySelector('#play');
+let id;
+function stop(){cancelAnimationFrame(id);id=0;btn.textContent=range.value===range.max?'Rejouer':'Lire'}
+function draw(t){
+ range.value=t;
+ document.querySelector('output').value=(range.value/1000).toFixed(2).replace('.',',')+' s';
+ for(const f of framesList)f.pose(+range.value);
+ if(!framesList[1].sparkFX)document.querySelector('#status').textContent='Repli actif sur le rendu Sobre';
+}
+function run(){
+ if(id)return stop();
+ const start=performance.now()-(range.value===range.max?0:+range.value);
+ function tick(now){
+  draw(Math.max(0,now-start));
+  if(range.value===range.max)return stop();
+  id=requestAnimationFrame(tick);
+ }
+ btn.textContent='Pause';
+ id=requestAnimationFrame(tick);
+}
+function init(){
+ stop();
+ document.querySelector('fieldset').disabled=reduced.matches;
+ if(reduced.matches)document.querySelector('output').value='Mouvement réduit';
+ else draw(0);
+}
+window.onload=()=>{init();if(!reduced.matches)run()};
+reduced.onchange=init;
+document.onvisibilitychange=stop;
+btn.onclick=run;
+range.oninput=()=>{stop();draw(+range.value)};
+for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{stop();draw(+b.dataset.t)};
+</script></html>

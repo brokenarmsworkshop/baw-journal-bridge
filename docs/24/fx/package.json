@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "esbuild": "^0.25.12",
+    "simplex-noise": "^4.0.3"
+  }
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal Bridge · Univers</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header><button id="cycle"><img width="42" height="42" alt=""></button>
+<div><strong>Journal Bridge</strong><small id="mode"></small></div>
+</header>
+<div id="sky" aria-hidden="true">
+<svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<image id="sheet" href="esprits.png" width="2172" height="724"/>
+<clipPath id="rock"><path d="M330 30H396V95L376 95 346 104H330Z"/></clipPath>
+<linearGradient id="sun"><stop stop-color="#fffba4"/><stop offset="1" stop-color="#ffae00"/></linearGradient>
+</defs>
+<image href="pont.png" width="400" height="180"/>
+<defs>
+<clipPath id="distance"><path d="M92 0H310V105L289 90Q199 9 109 90L92 103Z M139 126C159 50 238 50 259 126Z"/></clipPath>
+<filter id="haze" x="-35%" y="-30%" width="170%" height="160%"><feGaussianBlur stdDeviation="1.25"/></filter>
+<linearGradient id="veil" x2="0" y2="1"><stop stop-color="white"/><stop offset=".65" stop-color="white" stop-opacity=".85"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<mask id="mist" maskUnits="userSpaceOnUse" x="90" y="0" width="220" height="128"><rect x="90" width="220" height="125" fill="url(#veil)"/></mask>
+</defs>
+<g clip-path="url(#distance)" mask="url(#mist)">
+<g id="giant" filter="url(#haze)" fill="#001526">
+ <g stroke="#001526" stroke-linecap="round" fill="none">
+  <path class="step" stroke-width="8" d="M-5 86L-6 103L-8 122h5"/>
+  <path class="step other" stroke-width="8" d="M4 86L6 102L5 122h5"/>
+ </g>
+ <g class="shoulders">
+  <path class="reach" d="M-8 50Q-22 60 -21 74L-25 94Q-24 101 -20 98L-15 77 -4 57Z"/>
+  <path class="reach other" d="M8 50Q21 60 20 73L24 94Q23 100 19 96L14 75 4 57Z"/>
+  <path d="M-6 34Q-3 45 -10 54Q-7 70 -13 87Q-2 95 11 89Q6 77 10 54Q5 48 7 34Z"/>
+  <path fill="#30788a" d="M-34 40C-27 36 -24 22 -6 19C13 14 18 29 32 34Q35 38 25 39Q-3 45 -31 43Z"/>
+  <path fill="#124b60" d="M-29 41Q1 35 29 36Q21 42 -6 43Z"/>
+ </g>
+</g></g><g class="dust" fill="#abfff9"><circle cx="126" cy="56" r=".7"/><circle cx="246" cy="39" r=".6"/><circle cx="98" cy="89" r=".6"/></g>
+<g clip-path="url(#rock)">
+ <g id="rabbit" class="visitor">
+  <svg class="shape" x="347" y="65" width="32" height="48" viewBox="440 0 400 600"><use href="#sheet"/></svg>
+  <g id="eyes" class="gaze"><ellipse cx="364.6" cy="93.5" rx="1.2" ry="1.8"/><ellipse cx="368.7" cy="92.9" rx="1.2" ry="1.8"/></g>
+ </g>
+</g>
+<g id="canopyEyes" fill="#ffe8a6"><ellipse cx="56" cy="11" rx=".95" ry="1.45"/><ellipse cx="61" cy="11" rx=".95" ry="1.45"/></g>
+<g id="leavesEyes" fill="#ffe8a6"><ellipse cx="22" cy="93" rx=".95" ry="1.45"/><ellipse cx="27" cy="93" rx=".95" ry="1.45"/></g>
+<g id="reflection" fill="none" stroke="#78eaff" stroke-linecap="round">
+<path d="M-15 0q8 -1 15 0t14 0M-8 3h12M-4 6h4"/>
+</g>
+<radialGradient id="glint"><stop stop-color="#a8ffff" stop-opacity=".85"/><stop offset="1" stop-color="#1ccdff" stop-opacity="0"/></radialGradient>
+<g id="shoal" opacity="0"><ellipse rx="39" ry="11" fill="url(#glint)"/><g transform="rotate(52)" opacity=".55"><svg x="-7" y="-10" width="14" height="20" viewBox="1740 90 420 588"><use href="#sheet"/></svg></g></g>
+<g id="jump">
+<clipPath id="surface"><rect width="400" height="139"/></clipPath>
+<g clip-path="url(#surface)"><g id="spirit">
+<g transform="rotate(47)"><svg x="-15" y="-21" width="30" height="42" viewBox="1740 90 420 588"><use href="#sheet"/></svg></g>
+</g>
+</g>
+<g fill="none" stroke="#81eaff" stroke-width="1">
+<ellipse class="ring" cx="173" cy="139" rx="14" ry="2"/>
+<ellipse class="ring" cx="227" cy="139" rx="14" ry="2"/>
+</g>
+</g>
+<path id="water" fill="transparent" d="M0 132L140 128H255L400 141V180H0Z"/>
+<g fill="transparent"><ellipse data-hideout="rabbit" cx="365" cy="93" rx="33" ry="26"/></g>
+<g id="butterfly">
+<g class="wings" fill="url(#sun)" stroke="#fff9ab" stroke-width=".6">
+<path d="M0 1C-14 -18 -14 -1 -6 1C-12 9 -3 10 0 1M0 1C14 -18 14 -1 6 1C12 9 3 10 0 1"/>
+</g>
+<path d="M0 4V-2L3 -5M0 -2L-3 -5" fill="none" stroke="#fff"/>
+</g>
+</svg></div>
+<article>
+<small id="tag"></small><h1 id="heading"></h1>
+<div class="zone">
+<button id="lead" aria-controls="lead-more" aria-expanded="false">
+<svg aria-hidden="true" viewBox="0 0 168 36" width="168" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H39M24 5L39 18 24 31M16 7L5 18 16 29 M62 18L84 3 106 18 84 33Z M84 3V33 M126 18H162M144 3V33M132 9L144 18 156 9"/></svg>
+<span></span></button><p hidden id="lead-more"></p></div>
+<div id="choices" role="group" aria-label="Choisir un univers"></div>
+<div class="zone">
+<button id="hint" aria-controls="hint-more" aria-expanded="false">
+<svg aria-hidden="true" viewBox="0 0 168 36" width="168" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 23Q23 -7 42 23M23 10V32 M68 9H100L90 2M100 27H68L78 34 M130 5L145 18 160 5M145 18V32M130 32L145 18 160 32"/></svg>
+<span></span></button><p hidden id="hint-more"></p></div>
+<p id="legend">Touchez les runes pour les traduire · Écriture expérimentale</p>
+<button id="keep"></button>
+<p id="status" role="status"></p>
+<details><summary>Activité locale</summary><p>Actions du panneau depuis son ouverture. Aucun contenu saisi.</p><ol></ol></details>
+</article></main><div role="tooltip" id="tip" hidden></div>
+<script src="panel.js"></script>
+</html>

@@ -1,0 +1,1519 @@
+[
+ {
+  "group": "IA et données",
+  "id": "101310870",
+  "date": "2026-07-01",
+  "title": "MEDIQ Index - Local Clinical AI assistant for Real-Time Patient Summarization and Query",
+  "idea": "Résumer sur mon poste des dossiers patients fictifs avec une IA locale",
+  "accept": "Conserver trois faits du dossier sans inventer de diagnostic",
+  "target": {
+   "domain": "Santé",
+   "what": "Assistant local",
+   "goal": "Un prototype",
+   "data": "Exemples fictifs uniquement"
+  },
+  "query": {},
+  "number": 1
+ },
+ {
+  "group": "IA et données",
+  "id": "101292886",
+  "date": "2026-10-01",
+  "title": "AI Readiness for Social Impact",
+  "idea": "Évaluer si une association est prête à utiliser l’IA",
+  "accept": "Repérer un obstacle organisationnel et un risque de confidentialité",
+  "target": {
+   "domain": "Solidarité",
+   "what": "Grille d’évaluation",
+   "goal": "Une méthode fiable"
+  },
+  "query": {},
+  "number": 2
+ },
+ {
+  "group": "IA et données",
+  "id": "101312954",
+  "date": "2026-07-01",
+  "title": "CLINICCARDS: Voxel-Based AI for 3D Dental Diagnostics",
+  "idea": "Présenter des images dentaires 3D fictives avec annotations IA",
+  "accept": "Superposer deux annotations sans perdre leur origine",
+  "target": {
+   "domain": "Santé",
+   "what": "Application",
+   "goal": "Un prototype",
+   "data": "Exemples fictifs uniquement"
+  },
+  "query": {},
+  "number": 3
+ },
+ {
+  "group": "IA et données",
+  "id": "101276295",
+  "date": "2026-06-01",
+  "title": "Wave-based Integrated Nonlinear Generative System for Artificial Intelligence",
+  "idea": "Simuler un calcul optique pour une IA à faible consommation",
+  "accept": "Comparer une sortie simulée à une référence",
+  "target": {
+   "domain": "Photonique",
+   "what": "Simulateur",
+   "goal": "Une preuve de faisabilité"
+  },
+  "query": {},
+  "number": 4
+ },
+ {
+  "group": "IA et données",
+  "id": "101334408",
+  "date": "2026-09-01",
+  "title": "INTERCITY-EVOPT: Driving the Green Transition: AI Framework for EV Corridor Charging",
+  "idea": "Prévoir les besoins de recharge électrique sur un trajet interurbain",
+  "accept": "Signaler un tronçon sans borne accessible",
+  "target": {
+   "domain": "Mobilité",
+   "what": "Carte interactive",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 5
+ },
+ {
+  "group": "IA et données",
+  "id": "101298951",
+  "date": "2026-06-01",
+  "title": "FRAME: A Model-Based Foundry for Engineering, Adapting, and Assuring the Quality of AI Agents",
+  "idea": "Comparer la fiabilité de deux agents IA sur des tâches fictives",
+  "accept": "Reproduire un échec et identifier l’étape concernée",
+  "target": {
+   "domain": "Agents IA",
+   "what": "Banc de test",
+   "goal": "Une méthode fiable",
+   "data": "Exemples fictifs uniquement"
+  },
+  "query": {},
+  "number": 6
+ },
+ {
+  "group": "IA et données",
+  "id": "101220528",
+  "date": "2026-02-01",
+  "title": "Scalable AI-driven Framework for Comprehensive Gameplay Characterization",
+  "idea": "Visualiser les endroits où les joueurs abandonnent une partie fictive",
+  "accept": "Retrouver le niveau qui concentre les abandons",
+  "target": {
+   "domain": "Jeu vidéo",
+   "what": "Tableau de bord",
+   "goal": "Un prototype",
+   "data": "Exemples fictifs uniquement"
+  },
+  "query": {},
+  "number": 7
+ },
+ {
+  "group": "IA et données",
+  "id": "101319251",
+  "date": "2026-10-01",
+  "title": "Quantum & AI Investor Connectivity Mechanism",
+  "idea": "Relier investisseurs et jeunes entreprises du quantique à partir de données publiques",
+  "accept": "Trouver deux financeurs adaptés à un projet",
+  "target": {
+   "domain": "Finance",
+   "what": "Annuaire",
+   "goal": "Un service utilisable",
+   "data": "Données publiques"
+  },
+  "query": {},
+  "number": 8
+ },
+ {
+  "group": "IA et données",
+  "id": "101205368",
+  "date": "2026-04-01",
+  "title": "AI-enhanced digital twins for real-time assessment of wheel-rail contact conditions exposed to climate change impacts",
+  "idea": "Visualiser les effets du climat sur les rails grâce à un jumeau numérique",
+  "accept": "Comparer deux scénarios de température",
+  "target": {
+   "domain": "Transport ferroviaire",
+   "what": "Jumeau numérique",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 9
+ },
+ {
+  "group": "IA et données",
+  "id": "101351469",
+  "date": "2026-06-01",
+  "title": "AI IN SCIENCE SUMMIT 2026",
+  "idea": "Organiser une rencontre sur les usages de l’IA en recherche",
+  "accept": "Recueillir les questions du public lors d’une séance pilote",
+  "target": {
+   "domain": "Médiation scientifique",
+   "what": "Événement",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 10
+ },
+ {
+  "group": "Fabrication",
+  "id": "101227691",
+  "date": "2026-01-01",
+  "title": "Scientific basis for tungsten and tungsten alloys tailored for electron beam additive manufacturing",
+  "idea": "Classer les études publiques sur l’impression 3D de pièces en tungstène",
+  "accept": "Retrouver une étude par matériau et procédé",
+  "target": {
+   "domain": "Fabrication additive",
+   "what": "Base de connaissances",
+   "goal": "Un service utilisable"
+  },
+  "query": {},
+  "number": 11
+ },
+ {
+  "group": "Fabrication",
+  "id": "101310224",
+  "date": "2026-07-01",
+  "title": "DaLab TrueCold™ Laser Platform for Breakthrough Microfabrication",
+  "idea": "Décrire les usages de la microfabrication laser pour débutants",
+  "accept": "Associer trois usages à leurs contraintes",
+  "target": {
+   "domain": "Microfabrication",
+   "what": "Guide pratique",
+   "goal": "Une méthode fiable"
+  },
+  "query": {},
+  "number": 12
+ },
+ {
+  "group": "Fabrication",
+  "id": "101306896",
+  "date": "2026-09-01",
+  "title": "ROBOtic stereoTOMY",
+  "idea": "Montrer la découpe robotisée de blocs sur une maquette virtuelle",
+  "accept": "Assembler trois blocs virtuels sans chevauchement",
+  "target": {
+   "domain": "Architecture",
+   "what": "Maquette",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 13
+ },
+ {
+  "group": "Fabrication",
+  "id": "101307035",
+  "date": "2026-10-01",
+  "title": "Swarm robotic Intelligence for TimbEr Building On-site Technologies",
+  "idea": "Simuler des robots coordonnés sur un chantier bois",
+  "accept": "Détecter un conflit de calendrier entre deux robots",
+  "target": {
+   "domain": "Construction bois",
+   "what": "Simulateur",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 14
+ },
+ {
+  "group": "Fabrication",
+  "id": "101343678",
+  "date": "2026-11-01",
+  "title": "Human-Centric Robotics & Digital Upskilling for Europe’s Agricultural Workforce",
+  "idea": "Initier des agriculteurs aux robots de terrain",
+  "accept": "Faire reconnaître une tâche à garder sous supervision",
+  "target": {
+   "domain": "Agriculture",
+   "what": "Atelier",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 15
+ },
+ {
+  "group": "Fabrication",
+  "id": "101330983",
+  "date": "2026-12-01",
+  "title": "Enabling the Next Generation of Battery Manufacturing through Multilayer, High-Speed Electrode Coating",
+  "idea": "Comparer des lots fictifs de fabrication de batteries",
+  "accept": "Repérer une irrégularité dans une série de mesures",
+  "target": {
+   "domain": "Énergie",
+   "what": "Tableau de bord",
+   "goal": "Un prototype",
+   "data": "Exemples fictifs uniquement"
+  },
+  "query": {},
+  "number": 16
+ },
+ {
+  "group": "Fabrication",
+  "id": "101231554",
+  "date": "2026-08-01",
+  "title": "Artificial Cellulose Synthesizing Machinery for Bottom-up Nanocellulose Manufacturing",
+  "idea": "Expliquer au public les usages de la nanocellulose",
+  "accept": "Distinguer deux matériaux par leurs usages",
+  "target": {
+   "domain": "Matériaux",
+   "what": "Exposition",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 17
+ },
+ {
+  "group": "Fabrication",
+  "id": "101296768",
+  "date": "2026-10-01",
+  "title": "Resilient Efficient Soft and Sustainable Optimized Robotics Technology",
+  "idea": "Évaluer la durabilité d’un robot souple",
+  "accept": "Comparer deux variantes sur le même cycle d’usage",
+  "target": {
+   "domain": "Robotique",
+   "what": "Prototype",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 18
+ },
+ {
+  "group": "Fabrication",
+  "id": "101252456",
+  "date": "2026-05-01",
+  "title": "Revitalizing European Semiconductor Industry Through Data-enhanced Manufacturing",
+  "idea": "Analyser les défauts de fabrication de puces sur des données fictives",
+  "accept": "Isoler le lot affichant le plus de rejets",
+  "target": {
+   "domain": "Microélectronique",
+   "what": "Logiciel",
+   "goal": "Un prototype",
+   "data": "Exemples fictifs uniquement"
+  },
+  "query": {},
+  "number": 19
+ },
+ {
+  "group": "Fabrication",
+  "id": "101209650",
+  "date": "2026-01-01",
+  "title": "Biohydrogel 3D printing: a feasible circular economy strategy for eco-friendly cellulose obtention from olive waste and its application in various fields",
+  "idea": "Étudier un objet imprimé en 3D à partir de résidus d’olive",
+  "accept": "Dresser le bilan matière d’un objet",
+  "target": {
+   "domain": "Économie circulaire",
+   "what": "Maquette",
+   "goal": "Une preuve de faisabilité"
+  },
+  "query": {},
+  "number": 20
+ },
+ {
+  "group": "Nature",
+  "id": "101218971",
+  "date": "2026-03-01",
+  "title": "Global status, trends, drivers and impacts of non-native plant species in mountain ecosystems",
+  "idea": "Repérer les plantes introduites en montagne avec des relevés publics",
+  "accept": "Retrouver une espèce par massif",
+  "target": {
+   "domain": "Biodiversité",
+   "what": "Atlas",
+   "goal": "Un prototype",
+   "data": "Données publiques"
+  },
+  "query": {},
+  "number": 21
+ },
+ {
+  "group": "Nature",
+  "id": "101288886",
+  "date": "2026-10-01",
+  "title": "Biodiversity methods for advanced monitoring at large scales (BEAGLE)",
+  "idea": "Suivre les espèces observées sur plusieurs territoires",
+  "accept": "Comparer deux relevés de même durée",
+  "target": {
+   "domain": "Sciences naturalistes",
+   "what": "Observatoire",
+   "goal": "Un service utilisable"
+  },
+  "query": {},
+  "number": 22
+ },
+ {
+  "group": "Nature",
+  "id": "101273703",
+  "date": "2026-06-01",
+  "title": "Dynamics and microbial mechanisms of soil organic carbon during long-term forest succession after reforestation",
+  "idea": "Suivre le carbone des sols après reboisement",
+  "accept": "Afficher deux années comparables",
+  "target": {
+   "domain": "Écologie forestière",
+   "what": "Tableau de bord",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 23
+ },
+ {
+  "group": "Nature",
+  "id": "101277689",
+  "date": "2026-06-01",
+  "title": "A Sight for sore Eyes: BRidging PeOple and PollinaTors ThrOugh PolliNator monItoriNg",
+  "idea": "Faire compter les pollinisateurs par les habitants",
+  "accept": "Comparer deux comptages sans doublon",
+  "target": {
+   "domain": "Sciences naturalistes",
+   "what": "Carnet de suivi",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 24
+ },
+ {
+  "group": "Nature",
+  "id": "101206173",
+  "date": "2026-09-01",
+  "title": "Disentangling and enhancing the central role of predatory arthropods in trophic webs within African cacao agroforestry through ecological intensification",
+  "idea": "Illustrer les relations entre insectes dans les cultures de cacao",
+  "accept": "Relier trois espèces à leur fonction",
+  "target": {
+   "domain": "Agroforesterie",
+   "what": "Guide pratique",
+   "goal": "Une méthode fiable"
+  },
+  "query": {},
+  "number": 25
+ },
+ {
+  "group": "Nature",
+  "id": "101290137",
+  "date": "2026-12-01",
+  "title": "RESTORATION OF FOREST LANDSCAPES SUPPORTED BY INNOVATIVE MODELLING AND ASSESSMENT OF DYNAMIC FOREST CONDITION AND RESTORATION PATHWAYS",
+  "idea": "Comparer des scénarios de restauration d’une forêt",
+  "accept": "Repérer une parcelle prioritaire",
+  "target": {
+   "domain": "Écologie forestière",
+   "what": "Carte interactive",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 26
+ },
+ {
+  "group": "Nature",
+  "id": "101272155",
+  "date": "2026-11-01",
+  "title": "Dysbiosis in mountain lakes and their health-related consequences.",
+  "idea": "Suivre les variations de qualité des lacs de montagne",
+  "accept": "Indiquer une mesure manquante",
+  "target": {
+   "domain": "Eau et milieux aquatiques",
+   "what": "Observatoire",
+   "goal": "Un service utilisable"
+  },
+  "query": {},
+  "number": 27
+ },
+ {
+  "group": "Nature",
+  "id": "101275511",
+  "date": "2026-10-26",
+  "title": "Tuning into Fennoscandian forests: using bioacoustics to improve forest management for wildlife conservation",
+  "idea": "Créer une bibliothèque de sons de la forêt pour le suivi des oiseaux",
+  "accept": "Retrouver deux enregistrements d’une même espèce",
+  "target": {
+   "domain": "Écologie forestière",
+   "what": "Bibliothèque",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 28
+ },
+ {
+  "group": "Nature",
+  "id": "101286168",
+  "date": "2026-09-01",
+  "title": "Relational Biodiversity Economics Approach for Assessing, Weaving and Scaling Socio-Economic Models for Biodiversity Restoration, and Community Resilience To Climate Change and Wellbeing",
+  "idea": "Évaluer l’effet d’activités économiques sur la biodiversité",
+  "accept": "Comparer deux activités sur un indicateur partagé",
+  "target": {
+   "domain": "Économie",
+   "what": "Grille d’évaluation",
+   "goal": "Une méthode fiable"
+  },
+  "query": {},
+  "number": 29
+ },
+ {
+  "group": "Nature",
+  "id": "101267067",
+  "date": "2026-10-01",
+  "title": "Biodiversity in Fiction",
+  "idea": "Explorer la biodiversité dans la littérature avec un club de lecture",
+  "accept": "Faire comparer deux représentations de la nature",
+  "target": {
+   "domain": "Culture",
+   "what": "Club de lecture",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 30
+ },
+ {
+  "group": "Eau",
+  "id": "101230897",
+  "date": "2026-10-01",
+  "title": "Small Differences, Big Impact: Achieving Effective Selective Separations from Water by Tuning Ion Transport Processes",
+  "idea": "Illustrer le principe de séparation de composés dans l’eau",
+  "accept": "Montrer une différence mesurable entre deux scénarios",
+  "target": {
+   "domain": "Eau et milieux aquatiques",
+   "what": "Simulateur",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 31
+ },
+ {
+  "group": "Eau",
+  "id": "101283742",
+  "date": "2026-04-15",
+  "title": "Synoptic Drought Monitoring: A Multivariable Framework for Water Cycle and Impact Integration",
+  "idea": "Alerter sur les sécheresses avec des données publiques",
+  "accept": "Rejouer une période historique connue",
+  "target": {
+   "domain": "Climat",
+   "what": "Observatoire",
+   "goal": "Un service utilisable",
+   "data": "Données publiques"
+  },
+  "query": {},
+  "number": 32
+ },
+ {
+  "group": "Eau",
+  "id": "101275251",
+  "date": "2026-08-01",
+  "title": "Measurement And Reporting for responsible marine CO2 removal",
+  "idea": "Documenter les mesures de carbone retiré en mer",
+  "accept": "Retrouver la preuve associée à un chiffre",
+  "target": {
+   "domain": "Environnement",
+   "what": "Registre",
+   "goal": "Une méthode fiable"
+  },
+  "query": {},
+  "number": 33
+ },
+ {
+  "group": "Eau",
+  "id": "101201007",
+  "date": "2026-01-01",
+  "title": "Diversification of the Eukaryotic Plankton in the Sunlit Ocean",
+  "idea": "Illustrer la diversité du plancton marin",
+  "accept": "Identifier un groupe par un caractère visible",
+  "target": {
+   "domain": "Sciences naturalistes",
+   "what": "Atlas",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 34
+ },
+ {
+  "group": "Eau",
+  "id": "101204026",
+  "date": "2026-01-01",
+  "title": "Tracking and quantifying the dynamics of tree water storage under future climate change (CapaciTree)",
+  "idea": "Suivre les réserves en eau des arbres à différentes saisons",
+  "accept": "Comparer un même arbre à deux dates",
+  "target": {
+   "domain": "Écologie forestière",
+   "what": "Carnet de suivi",
+   "goal": "Une méthode fiable"
+  },
+  "query": {},
+  "number": 35
+ },
+ {
+  "group": "Eau",
+  "id": "101271904",
+  "date": "2026-05-01",
+  "title": "Modelling water splitting reactions at the electrochemical interface under operating conditions",
+  "idea": "Illustrer la décomposition de l’eau dans un cours de physique",
+  "accept": "Faire identifier les transformations représentées",
+  "target": {
+   "domain": "Énergie",
+   "what": "Animation",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 36
+ },
+ {
+  "group": "Eau",
+  "id": "101291975",
+  "date": "2026-09-01",
+  "title": "Tracking marine pollutant cocktails and their ecological impact with advanced analytical, technological and toxicological tools",
+  "idea": "Cartographier la présence simultanée de polluants marins",
+  "accept": "Trouver un secteur concerné par deux polluants",
+  "target": {
+   "domain": "Eau et milieux aquatiques",
+   "what": "Tableau de bord",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 37
+ },
+ {
+  "group": "Eau",
+  "id": "101123972",
+  "date": "2026-01-01",
+  "title": "Global Hydroconnectivities beyond Oceans, Seas and Rivers",
+  "idea": "Montrer les liens entre rivières et océans",
+  "accept": "Suivre un cours d’eau jusqu’à son embouchure",
+  "target": {
+   "domain": "Géographie",
+   "what": "Carte interactive",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 38
+ },
+ {
+  "group": "Eau",
+  "id": "101314020",
+  "date": "2026-01-01",
+  "title": "Start-up Plan proposal for EIT Water",
+  "idea": "Évaluer le démarrage d’une activité d’innovation dans l’eau",
+  "accept": "Identifier un client potentiel et un coût fixe",
+  "target": {
+   "domain": "Entrepreneuriat",
+   "what": "Plan d’affaires",
+   "goal": "Une preuve de faisabilité"
+  },
+  "query": {},
+  "number": 39
+ },
+ {
+  "group": "Eau",
+  "id": "101295888",
+  "date": "2026-09-01",
+  "title": "INTEGRATED TERRESTRIAL AND MARINE DECISION SUPPORT TOOL FOR THE ASSESSMENT OF RESOURCE USE TRADE-OFFS IN EUROPE",
+  "idea": "Arbitrer des usages concurrents du littoral",
+  "accept": "Expliciter le compromis entre deux scénarios",
+  "target": {
+   "domain": "Environnement",
+   "what": "Outil interne",
+   "goal": "Une décision éclairée"
+  },
+  "query": {},
+  "number": 40
+ },
+ {
+  "group": "Énergie",
+  "id": "101312980",
+  "date": "2026-08-01",
+  "title": "Affordable and Reliable Membranes for the Iron Flow Batteries",
+  "idea": "Comparer des membranes pour batteries stationnaires sur données publiques",
+  "accept": "Classer deux solutions par coût et durée de vie",
+  "target": {
+   "domain": "Énergie",
+   "what": "Grille d’évaluation",
+   "goal": "Une méthode fiable",
+   "data": "Données publiques"
+  },
+  "query": {},
+  "number": 41
+ },
+ {
+  "group": "Énergie",
+  "id": "101206524",
+  "date": "2026-04-01",
+  "title": "Sustainable and Intelligent Installation of Anchor Piles for Floating Offshore Wind Energy",
+  "idea": "Expliquer les ancrages d’éoliennes flottantes par une maquette",
+  "accept": "Distinguer les éléments fixes et mobiles",
+  "target": {
+   "domain": "Énergie",
+   "what": "Maquette",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 42
+ },
+ {
+  "group": "Énergie",
+  "id": "101207694",
+  "date": "2026-01-01",
+  "title": "Prussian Blue Analogues for K-ion batteries",
+  "idea": "Répertorier des matériaux pour batteries au potassium",
+  "accept": "Retrouver la source de chaque performance",
+  "target": {
+   "domain": "Matériaux",
+   "what": "Base de connaissances",
+   "goal": "Un service utilisable"
+  },
+  "query": {},
+  "number": 43
+ },
+ {
+  "group": "Énergie",
+  "id": "101288697",
+  "date": "2026-09-01",
+  "title": "Flexible, Low-Energy, and Renewable-Integrated Production Systems for Resilient Bio-Based Industries",
+  "idea": "Décaler une production selon l’électricité renouvelable disponible",
+  "accept": "Réduire un pic sans réduire la production totale",
+  "target": {
+   "domain": "Industrie",
+   "what": "Logiciel",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 44
+ },
+ {
+  "group": "Énergie",
+  "id": "101265485",
+  "date": "2026-04-01",
+  "title": "SUPPORT TO THE SOLAR PHOTOVOLTAIC RESEARCH AND INNOVATION COMMUNITY TOWARDS THE IMPLEMENTATION OF THE SET PLAN BY THE ETIP PV SECRETARIAT",
+  "idea": "Mettre en relation des équipes de recherche solaire",
+  "accept": "Trouver une équipe par spécialité",
+  "target": {
+   "domain": "Énergie",
+   "what": "Annuaire",
+   "goal": "Un service utilisable"
+  },
+  "query": {},
+  "number": 45
+ },
+ {
+  "group": "Énergie",
+  "id": "101268573",
+  "date": "2026-05-01",
+  "title": "Range-Improved Vessel with high EneRgy density swappable Batteries Optimized fOr Sustainable Transport",
+  "idea": "Comparer les escales de bateaux à batteries échangeables",
+  "accept": "Vérifier l’autonomie sur deux parcours",
+  "target": {
+   "domain": "Transport maritime",
+   "what": "Simulateur",
+   "goal": "Une preuve de faisabilité"
+  },
+  "query": {},
+  "number": 46
+ },
+ {
+  "group": "Énergie",
+  "id": "101266587",
+  "date": "2026-05-01",
+  "title": "INverter Systems for Power Integration and Resilient Energy Systems",
+  "idea": "Suivre la stabilité d’un réseau alimenté par du solaire",
+  "accept": "Repérer une interruption simulée",
+  "target": {
+   "domain": "Énergie",
+   "what": "Tableau de bord",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 47
+ },
+ {
+  "group": "Énergie",
+  "id": "101271592",
+  "date": "2026-09-01",
+  "title": "From Sunlight to Heat on Demand: Azo-Switches for Efficient and Robust Molecular Solar Thermal Fiber",
+  "idea": "Montrer la restitution de chaleur solaire à la demande",
+  "accept": "Comparer énergie stockée et restituée",
+  "target": {
+   "domain": "Énergie",
+   "what": "Démonstrateur",
+   "goal": "Une preuve de faisabilité"
+  },
+  "query": {},
+  "number": 48
+ },
+ {
+  "group": "Énergie",
+  "id": "101290531",
+  "date": "2026-05-01",
+  "title": "Capattery ion gradient based bioelectrochemical energy storage system",
+  "idea": "Expliquer le stockage d’énergie lié aux écarts de salinité",
+  "accept": "Vérifier la compréhension avec un exemple",
+  "target": {
+   "domain": "Énergie",
+   "what": "Exposition",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 49
+ },
+ {
+  "group": "Énergie",
+  "id": "101318949",
+  "date": "2026-10-01",
+  "title": "Icing Control through Energy-efficient Smart Materials and Advanced Responsive Technologies",
+  "idea": "Comparer des matériaux limitant le givrage",
+  "accept": "Sélectionner un matériau selon deux contraintes",
+  "target": {
+   "domain": "Matériaux",
+   "what": "Guide pratique",
+   "goal": "Une décision éclairée"
+  },
+  "query": {},
+  "number": 50
+ },
+ {
+  "group": "Mobilité",
+  "id": "101269286",
+  "date": "2026-09-01",
+  "title": "Next-Generation ATS Platform for Innovative, Climate-Conscious, and Secure Air Traffic Management",
+  "idea": "Comparer l’empreinte climatique de trajets aériens fictifs",
+  "accept": "Mesurer un écart entre deux itinéraires",
+  "target": {
+   "domain": "Mobilité",
+   "what": "Simulateur",
+   "goal": "Un prototype",
+   "data": "Exemples fictifs uniquement"
+  },
+  "query": {},
+  "number": 51
+ },
+ {
+  "group": "Mobilité",
+  "id": "101297585",
+  "date": "2026-06-01",
+  "title": ": SecureCharge FLEX: Offline, smart and inclusive EV charging propelling the electric mobility transition",
+  "idea": "Permettre de repérer des bornes de recharge hors connexion",
+  "accept": "Trouver une borne en mode avion",
+  "target": {
+   "domain": "Mobilité",
+   "what": "Application",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 52
+ },
+ {
+  "group": "Mobilité",
+  "id": "101319000",
+  "date": "2026-10-01",
+  "title": "Materials and Technologies for Enduring, Resilient, and Sustainable Transport Infrastructure",
+  "idea": "Suivre le vieillissement des matériaux des infrastructures de transport",
+  "accept": "Repérer une inspection en retard",
+  "target": {
+   "domain": "Bâtiment",
+   "what": "Carnet de suivi",
+   "goal": "Une méthode fiable"
+  },
+  "query": {},
+  "number": 53
+ },
+ {
+  "group": "Mobilité",
+  "id": "101271110",
+  "date": "2026-06-01",
+  "title": "Efficient Wireless Stationary Bidirectional Charging Solutions for Light-Duty Vehicles",
+  "idea": "Présenter le partage d’énergie entre véhicule et bâtiment",
+  "accept": "Visualiser les deux sens de transfert",
+  "target": {
+   "domain": "Mobilité",
+   "what": "Maquette",
+   "goal": "Une preuve de faisabilité"
+  },
+  "query": {},
+  "number": 54
+ },
+ {
+  "group": "Mobilité",
+  "id": "101269525",
+  "date": "2026-01-01",
+  "title": "EIT Urban Mobility Business Plan 2026-2028",
+  "idea": "Choisir des investissements en mobilité urbaine",
+  "accept": "Comparer trois options à budget constant",
+  "target": {
+   "domain": "Urbanisme",
+   "what": "Plan d’action",
+   "goal": "Une décision éclairée"
+  },
+  "query": {},
+  "number": 55
+ },
+ {
+  "group": "Mobilité",
+  "id": "101288550",
+  "date": "2026-07-01",
+  "title": "SCAN: Reviewing, Adapting and Developing CNS Infrastructure and Services to Ensure the Safe Integration of HAO And STO Vehicles",
+  "idea": "Expliquer au public la coexistence des usages de l’espace aérien",
+  "accept": "Faire distinguer deux catégories d’usage",
+  "target": {
+   "domain": "Aéronautique",
+   "what": "Carte interactive",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 56
+ },
+ {
+  "group": "Mobilité",
+  "id": "101298471",
+  "date": "2026-06-01",
+  "title": "The most compact, efficient and lowest cost electric drive unit to accelerate adoption of electric vehicles",
+  "idea": "Comparer encombrement et coût des moteurs électriques",
+  "accept": "Identifier deux modèles répondant au cahier des charges",
+  "target": {
+   "domain": "Mobilité",
+   "what": "Grille d’évaluation",
+   "goal": "Une méthode fiable"
+  },
+  "query": {},
+  "number": 57
+ },
+ {
+  "group": "Mobilité",
+  "id": "101289316",
+  "date": "2026-06-01",
+  "title": "Seismic Traffic Awareness",
+  "idea": "Estimer la circulation à partir de vibrations du sol",
+  "accept": "Confronter une estimation à un comptage manuel",
+  "target": {
+   "domain": "Mobilité",
+   "what": "Observatoire",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 58
+ },
+ {
+  "group": "Mobilité",
+  "id": "101192612",
+  "date": "2026-01-01",
+  "title": "Optimised DYnamics of high voltage powertrains: developing Sustainable Systems for Electric Vehicles",
+  "idea": "Illustrer les pertes énergétiques de la propulsion électrique",
+  "accept": "Comparer deux profils de circulation",
+  "target": {
+   "domain": "Mobilité",
+   "what": "Simulateur",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 59
+ },
+ {
+  "group": "Mobilité",
+  "id": "101210698",
+  "date": "2026-02-01",
+  "title": "MXene-Driven Sodium Sulfur Batteries for Next-Generation Electric Vehicles",
+  "idea": "Évaluer l’intérêt de batteries sodium-soufre pour la mobilité",
+  "accept": "Documenter un avantage et une limite",
+  "target": {
+   "domain": "Énergie",
+   "what": "Guide pratique",
+   "goal": "Une décision éclairée"
+  },
+  "query": {},
+  "number": 60
+ },
+ {
+  "group": "Santé",
+  "id": "101287270",
+  "date": "2026-10-01",
+  "title": "6G-enabled Connected and Autonomous Response for eHealth",
+  "idea": "Simuler une téléconsultation sur un réseau mobile instable avec un patient fictif",
+  "accept": "Préserver le fil de la consultation après une coupure",
+  "target": {
+   "domain": "Santé",
+   "what": "Maquette",
+   "goal": "Un prototype",
+   "data": "Exemples fictifs uniquement"
+  },
+  "query": {},
+  "number": 61
+ },
+ {
+  "group": "Santé",
+  "id": "101284129",
+  "date": "2026-09-01",
+  "title": "COMpassionate leadership PAthways for Skills and Systemic impact in Healthcare",
+  "idea": "Former des responsables de soins à l’écoute de leurs équipes",
+  "accept": "Rejouer une situation de désaccord",
+  "target": {
+   "domain": "Santé",
+   "what": "Formation",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 62
+ },
+ {
+  "group": "Santé",
+  "id": "101231321",
+  "date": "2026-09-01",
+  "title": "Bridging Minds: Disability and Friendship since the 1960s from a Transnational Moral History Perspective",
+  "idea": "Présenter des récits publics d’amitié et de handicap depuis 1960",
+  "accept": "Relier un témoignage à chaque décennie représentée",
+  "target": {
+   "domain": "Histoire locale",
+   "what": "Exposition",
+   "goal": "Un premier événement",
+   "data": "Données publiques"
+  },
+  "query": {},
+  "number": 63
+ },
+ {
+  "group": "Santé",
+  "id": "101287389",
+  "date": "2026-09-01",
+  "title": "SUPPORTING THE MENTAL HEALTH OF YOUTH IN EDUCATION, TRAINING AND WORK",
+  "idea": "Orienter les jeunes vers les services de soutien psychologique",
+  "accept": "Trouver un service accessible sans prescription",
+  "target": {
+   "domain": "Santé",
+   "what": "Annuaire",
+   "goal": "Un service utilisable"
+  },
+  "query": {},
+  "number": 64
+ },
+ {
+  "group": "Santé",
+  "id": "101253264",
+  "date": "2026-03-01",
+  "title": "Cardio-Oncology Multidisciplinary Patient ASsistance Solution",
+  "idea": "Aider un patient fictif à coordonner plusieurs rendez-vous spécialisés",
+  "accept": "Détecter un chevauchement de rendez-vous",
+  "target": {
+   "domain": "Santé",
+   "what": "Agenda",
+   "goal": "Un prototype",
+   "data": "Exemples fictifs uniquement"
+  },
+  "query": {},
+  "number": 65
+ },
+ {
+  "group": "Santé",
+  "id": "101219235",
+  "date": "2026-01-01",
+  "title": "Strategic Care in Activism: Mental Health Across Scales of Social Change",
+  "idea": "Aider les bénévoles à préserver leur santé mentale",
+  "accept": "Retrouver une ressource d’aide en deux étapes",
+  "target": {
+   "domain": "Santé",
+   "what": "Guide pratique",
+   "goal": "Une méthode fiable"
+  },
+  "query": {},
+  "number": 66
+ },
+ {
+  "group": "Santé",
+  "id": "101248649",
+  "date": "2026-03-01",
+  "title": "Combining Shape-change and Biofeedback to Improve Mental Health Delivery",
+  "idea": "Tester une interface tactile de retour sensoriel sur données fictives",
+  "accept": "Permettre l’arrêt immédiat du retour tactile",
+  "target": {
+   "domain": "Santé",
+   "what": "Interface",
+   "goal": "Un prototype",
+   "data": "Exemples fictifs uniquement"
+  },
+  "query": {},
+  "number": 67
+ },
+ {
+  "group": "Santé",
+  "id": "101207146",
+  "date": "2026-01-01",
+  "title": "Exploring the impact of Time-Restricted Eating and Exercise interventions on Gut microbiome of patients with hepatic steatosis and obesity – TREEGut",
+  "idea": "Simuler un carnet de repas et d’activité physique sur données fictives",
+  "accept": "Identifier un jour incomplet",
+  "target": {
+   "domain": "Santé",
+   "what": "Carnet de suivi",
+   "goal": "Un prototype",
+   "data": "Exemples fictifs uniquement"
+  },
+  "query": {},
+  "number": 68
+ },
+ {
+  "group": "Santé",
+  "id": "101251281",
+  "date": "2026-09-01",
+  "title": "Driving Sustainable Innovation to Minimise PFAS in European Healthcare",
+  "idea": "Repérer les fournitures de soin contenant des PFAS",
+  "accept": "Identifier un remplacement documenté",
+  "target": {
+   "domain": "Santé",
+   "what": "Inventaire",
+   "goal": "Une décision éclairée"
+  },
+  "query": {},
+  "number": 69
+ },
+ {
+  "group": "Santé",
+  "id": "101299356",
+  "date": "2026-10-01",
+  "title": "A Holistic Neuroarchitectural Approach to Child-Centred Healthcare Design: A Multimodal Framework Using Mixed Reality and Artificial Intelligence",
+  "idea": "Faire visiter en réalité virtuelle un service de soins adapté aux enfants",
+  "accept": "Repérer les zones difficiles à comprendre",
+  "target": {
+   "domain": "Architecture",
+   "what": "Maquette",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 70
+ },
+ {
+  "group": "Éducation",
+  "id": "101305179",
+  "date": "2026-04-01",
+  "title": "European Researchers´ Night and Researchers at Schools 2026-2027 in Slovakia",
+  "idea": "Inviter des chercheurs dans une école pour une soirée scientifique",
+  "accept": "Obtenir une question de chaque groupe d’élèves",
+  "target": {
+   "domain": "Médiation scientifique",
+   "what": "Événement",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 71
+ },
+ {
+  "group": "Éducation",
+  "id": "101281065",
+  "date": "2026-10-01",
+  "title": "Atlas for Spatial Education and Environmental Narratives",
+  "idea": "Associer des récits environnementaux à des lieux sur une carte",
+  "accept": "Ouvrir un récit depuis le lieu correspondant",
+  "target": {
+   "domain": "Éducation à l’environnement",
+   "what": "Atlas",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 72
+ },
+ {
+  "group": "Éducation",
+  "id": "101305378",
+  "date": "2026-05-01",
+  "title": "Bridges for Science: Engaging Researchers, Schools, and Citizens for a Sustainable Future in Europe",
+  "idea": "Réunir chercheurs, élèves et habitants autour du climat",
+  "accept": "Coanimer une première séance",
+  "target": {
+   "domain": "Médiation scientifique",
+   "what": "Club de sciences intergénérationnel",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 73
+ },
+ {
+  "group": "Éducation",
+  "id": "101283632",
+  "date": "2026-09-01",
+  "title": "Verse, Grammar, Pedagogy: The Gaṇapāṭhavivṛti, a Ninth-Century Kashmiri Teaching Text on Pāṇini’s Lists",
+  "idea": "Créer une édition commentée de textes anciens de grammaire",
+  "accept": "Relier une règle à un exemple annoté",
+  "target": {
+   "domain": "Éducation",
+   "what": "Livre",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 74
+ },
+ {
+  "group": "Éducation",
+  "id": "101305606",
+  "date": "2026-05-01",
+  "title": "European Co-organisation of the International HPC Summer Schools 2026-29",
+  "idea": "Monter une école d’été sur le calcul haute performance",
+  "accept": "Faire terminer un exercice à un groupe débutant",
+  "target": {
+   "domain": "Informatique",
+   "what": "Formation",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 75
+ },
+ {
+  "group": "Éducation",
+  "id": "101278312",
+  "date": "2026-10-19",
+  "title": "Unpacking Networks in Forced Displacement and Education",
+  "idea": "Cartographier les relais scolaires pour les familles déplacées",
+  "accept": "Retrouver une structure d’accueil par secteur",
+  "target": {
+   "domain": "Éducation",
+   "what": "Carte interactive",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 76
+ },
+ {
+  "group": "Éducation",
+  "id": "101229912",
+  "date": "2026-08-01",
+  "title": "The Vicious Cycle of Inequality: How Economic Inequality Perpetuates Itself by Creating a Culture of Competitiveness in Schools",
+  "idea": "Simuler les effets des inégalités dans une classe",
+  "accept": "Comparer deux parties avec des ressources différentes",
+  "target": {
+   "domain": "Éducation",
+   "what": "Jeu de société",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 77
+ },
+ {
+  "group": "Éducation",
+  "id": "101300128",
+  "date": "2026-06-01",
+  "title": "Promoting Education and Active Citizenship for Europe through Peace",
+  "idea": "Animer un atelier citoyen sur la résolution pacifique des désaccords",
+  "accept": "Faire formuler une décision collective",
+  "target": {
+   "domain": "Éducation",
+   "what": "Atelier",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 78
+ },
+ {
+  "group": "Éducation",
+  "id": "101288610",
+  "date": "2026-09-01",
+  "title": "From Lab to School: Helping Children with Developmental Coordination Disorder",
+  "idea": "Adapter des exercices scolaires à des enfants ayant des difficultés de coordination",
+  "accept": "Tester une variante sans geste fin",
+  "target": {
+   "domain": "Accessibilité cognitive",
+   "what": "Kit pédagogique",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 79
+ },
+ {
+  "group": "Éducation",
+  "id": "101222486",
+  "date": "2026-02-01",
+  "title": "Solidarity Lost in Implementation? Social Mobility and Belief in Meritocracy Shaped by School Choice Policies.",
+  "idea": "Comparer des politiques de choix scolaire sur données agrégées",
+  "accept": "Visualiser un écart d’accès entre quartiers",
+  "target": {
+   "domain": "Éducation",
+   "what": "Tableau de bord",
+   "goal": "Une décision éclairée"
+  },
+  "query": {},
+  "number": 80
+ },
+ {
+  "group": "Culture",
+  "id": "101267390",
+  "date": "2026-09-01",
+  "title": "Reconstructing Archaeology in Conflict-affected Territories: an interdisciplinary approach from Cyprus",
+  "idea": "Reconstituer l’évolution de sites archéologiques endommagés à partir d’archives",
+  "accept": "Distinguer ce qui est documenté et ce qui est reconstitué",
+  "target": {
+   "domain": "Patrimoine",
+   "what": "Atlas",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 81
+ },
+ {
+  "group": "Culture",
+  "id": "101263918",
+  "date": "2026-09-01",
+  "title": "Researching European Legacy in ‘Cultural Sanctum’: Digitally Preserving Neglected 19th-Century Missionary Congregations’ Architecture and Its Transcultural Heritage in Sri Lanka.",
+  "idea": "Numériser et classer un fonds historique du XIXe siècle",
+  "accept": "Retrouver une archive à partir de sa date",
+  "target": {
+   "domain": "Bibliothèques et archives",
+   "what": "Inventaire",
+   "goal": "Un service utilisable"
+  },
+  "query": {},
+  "number": 82
+ },
+ {
+  "group": "Culture",
+  "id": "101287666",
+  "date": "2026-09-01",
+  "title": "LIVING CULTURAL LABS: EMPOWERING COMMUNITIES THROUGH INTERCULTURAL ENCOUNTERS IN VIRTUAL WORLDS",
+  "idea": "Organiser une rencontre interculturelle dans un espace virtuel",
+  "accept": "Accueillir deux groupes à distance",
+  "target": {
+   "domain": "Culture",
+   "what": "Galerie virtuelle",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 83
+ },
+ {
+  "group": "Culture",
+  "id": "101268514",
+  "date": "2026-04-01",
+  "title": "Political Elites and Music Industry in Côte d'Ivoire",
+  "idea": "Raconter les liens entre industrie musicale et politique en Côte d’Ivoire",
+  "accept": "Relier chaque extrait à une source autorisée",
+  "target": {
+   "domain": "Musique et création sonore",
+   "what": "Podcast",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 84
+ },
+ {
+  "group": "Culture",
+  "id": "101275876",
+  "date": "2026-12-01",
+  "title": "Expanding Musical Interactions with a Digital Ambimodal Synthesiser",
+  "idea": "Imaginer un synthétiseur contrôlé à deux mains",
+  "accept": "Produire deux variations avec le même geste",
+  "target": {
+   "domain": "Musique et création sonore",
+   "what": "Instrument de musique électronique",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 85
+ },
+ {
+  "group": "Culture",
+  "id": "101334332",
+  "date": "2026-09-01",
+  "title": "Integrating Cultural And Natural Values in reimagining Urban WaterscapE Futures",
+  "idea": "Faire découvrir le patrimoine des canaux urbains en promenade",
+  "accept": "Relier trois étapes accessibles à pied",
+  "target": {
+   "domain": "Urbanisme",
+   "what": "Parcours",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 86
+ },
+ {
+  "group": "Culture",
+  "id": "101284239",
+  "date": "2026-09-01",
+  "title": "The Transmission of Early Farmers Ceramic Traditions towards the Atlantic: Modelling Cultural Interactions through Artefact Geometry and Computational Networks",
+  "idea": "Montrer la transmission des techniques anciennes de céramique",
+  "accept": "Comparer deux traditions sur des répliques",
+  "target": {
+   "domain": "Artisanat",
+   "what": "Exposition",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 87
+ },
+ {
+  "group": "Culture",
+  "id": "101271732",
+  "date": "2026-10-01",
+  "title": "Sasanian Investment from Birthplace to Empire: A Comparative Archaeological Data Analysis of the Pars with Other Regions",
+  "idea": "Comparer des objets archéologiques issus de plusieurs régions",
+  "accept": "Retrouver un objet par région et période",
+  "target": {
+   "domain": "Archéologie",
+   "what": "Base de connaissances",
+   "goal": "Un service utilisable"
+  },
+  "query": {},
+  "number": 88
+ },
+ {
+  "group": "Culture",
+  "id": "101272978",
+  "date": "2026-04-01",
+  "title": "GreenTech Solutions for Sustainable Cultural Heritage",
+  "idea": "Choisir des solutions sobres pour conserver une collection",
+  "accept": "Comparer consommation et qualité de conservation",
+  "target": {
+   "domain": "Patrimoine",
+   "what": "Guide pratique",
+   "goal": "Une décision éclairée"
+  },
+  "query": {},
+  "number": 89
+ },
+ {
+  "group": "Culture",
+  "id": "101282912",
+  "date": "2026-09-01",
+  "title": "Decoding Ancient Flames: Chemical Fingerprinting and Innovative Cleaning of Archaeological Soot Deposits",
+  "idea": "Documenter les traces de suie sur les vestiges anciens",
+  "accept": "Associer une observation à son contexte",
+  "target": {
+   "domain": "Archéologie",
+   "what": "Catalogue",
+   "goal": "Une méthode fiable"
+  },
+  "query": {},
+  "number": 90
+ },
+ {
+  "group": "Territoires",
+  "id": "101208357",
+  "date": "2026-01-01",
+  "title": "Photonic Lantern-Based LiDAR systems for future climate-neutral and smart-cities",
+  "idea": "Visualiser des relevés lidar pour repérer les îlots de chaleur",
+  "accept": "Identifier une zone à végétaliser",
+  "target": {
+   "domain": "Urbanisme",
+   "what": "Carte interactive",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 91
+ },
+ {
+  "group": "Territoires",
+  "id": "101230437",
+  "date": "2026-09-01",
+  "title": "Blueprints of Change: large-scale demolitions and the search for urban alternatives",
+  "idea": "Comparer rénovation et démolition d’un quartier",
+  "accept": "Présenter deux scénarios aux habitants",
+  "target": {
+   "domain": "Urbanisme",
+   "what": "Maquette",
+   "goal": "Une décision éclairée"
+  },
+  "query": {},
+  "number": 92
+ },
+ {
+  "group": "Territoires",
+  "id": "101270783",
+  "date": "2026-05-01",
+  "title": "The Federated Universe of AI-Enhanced Digital Twins to Achieve Climate Neutrality of Urban Environments",
+  "idea": "Relier les maquettes numériques de quartiers pour estimer les émissions",
+  "accept": "Agréger deux quartiers sans double comptage",
+  "target": {
+   "domain": "Urbanisme",
+   "what": "Jumeau numérique",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 93
+ },
+ {
+  "group": "Territoires",
+  "id": "101276567",
+  "date": "2026-07-01",
+  "title": "Empowering Diverse Food-Climate Experiments for Sustainability in European Cities",
+  "idea": "Organiser des expériences citoyennes sur alimentation et climat en ville",
+  "accept": "Comparer deux menus avec leurs hypothèses",
+  "target": {
+   "domain": "Alimentation",
+   "what": "Atelier",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 94
+ },
+ {
+  "group": "Territoires",
+  "id": "101305255",
+  "date": "2026-04-01",
+  "title": "Sparking Curiosity in Citizens and the Next Generation of Scientists",
+  "idea": "Créer un festival de découverte scientifique pour toutes les générations",
+  "accept": "Faire participer enfants et adultes à la même activité",
+  "target": {
+   "domain": "Médiation scientifique",
+   "what": "Festival scientifique",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 95
+ },
+ {
+  "group": "Territoires",
+  "id": "101269359",
+  "date": "2026-11-16",
+  "title": "When the lights go out: Sex work(ers) in the decay of urban entertainment",
+  "idea": "Documenter les transformations du travail nocturne en ville sans identifier les personnes",
+  "accept": "Produire une synthèse sans témoignage identifiable",
+  "target": {
+   "domain": "Sciences humaines",
+   "what": "Étude",
+   "goal": "Une méthode fiable"
+  },
+  "query": {},
+  "number": 96
+ },
+ {
+  "group": "Territoires",
+  "id": "101270173",
+  "date": "2026-06-01",
+  "title": "Generative Agentic AI and Explainable Digital Twins for Climate-Neutral Cities",
+  "idea": "Expliquer les recommandations d’agents IA pour un quartier bas carbone",
+  "accept": "Retrouver la justification d’une recommandation",
+  "target": {
+   "domain": "Urbanisme",
+   "what": "Outil interne",
+   "goal": "Un prototype"
+  },
+  "query": {},
+  "number": 97
+ },
+ {
+  "group": "Territoires",
+  "id": "101302215",
+  "date": "2026-06-01",
+  "title": "Science & Future Night: Engaging Researchers and Citizens in Climate, Health and Digital Transitions in Türkiye",
+  "idea": "Réunir les habitants pour une nuit des sciences sur les transitions numériques et climatiques",
+  "accept": "Tester deux activités avec des publics différents",
+  "target": {
+   "domain": "Médiation scientifique",
+   "what": "Événement",
+   "goal": "Un premier événement"
+  },
+  "query": {},
+  "number": 98
+ },
+ {
+  "group": "Territoires",
+  "id": "101204042",
+  "date": "2026-07-01",
+  "title": "Urban Phenology and Anthropogenic Climate Effects: getting the timing right in a warmer and more urban world",
+  "idea": "Comparer les dates de floraison entre ville et campagne",
+  "accept": "Afficher l’écart de floraison pour une espèce",
+  "target": {
+   "domain": "Biodiversité",
+   "what": "Observatoire",
+   "goal": "Un service utilisable"
+  },
+  "query": {},
+  "number": 99
+ },
+ {
+  "group": "Territoires",
+  "id": "101284681",
+  "date": "2026-11-30",
+  "title": "Machine Learning for Detection and Forecasting of Aerosol Events Using Long-Term Aerosol Measurements from Coastal, Rural and Urban Environments",
+  "idea": "Anticiper les pics d’aérosols avec un modèle entraîné sur des relevés publics",
+  "accept": "Comparer une prévision à une mesure historique",
+  "target": {
+   "domain": "Climat",
+   "what": "Tableau de bord",
+   "goal": "Un prototype",
+   "data": "Données publiques"
+  },
+  "query": {},
+  "number": 100
+ }
+]

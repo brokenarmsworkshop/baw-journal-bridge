@@ -1,0 +1,77 @@
+[
+  [
+    "Randonnée",
+    "Créer une application de randonnée pour téléphone, avec cartes hors ligne et sentiers accessibles.",
+    "randonnée|application|mobile|hors ligne|cartographie|accessibilité"
+  ],
+  [
+    "Encyclopédie",
+    "Créer une encyclopédie personnelle pour relier mes connaissances et citer mes sources.",
+    "encyclopédie|personnel|connaissances|sources|liens"
+  ],
+  [
+    "Bibliothèque",
+    "Classer ma bibliothèque de livres papier, suivre les prêts et retrouver les ouvrages par auteur.",
+    "classement|bibliothèque|livres|prêts|auteur"
+  ],
+  [
+    "Agenda",
+    "Créer un agenda pour les personnes avec un TDAH, avec rappels et routines simples, sans diagnostic.",
+    "agenda|tdah|rappels|routines|diagnostic"
+  ],
+  [
+    "Jardin",
+    "Un jardin partagé dans mon village, pour cultiver des légumes et partager l’eau entre voisins.",
+    "jardin partagé|village|agriculture|eau|voisinage"
+  ],
+  [
+    "Club",
+    "Créer un club de sciences intergénérationnel pour faire des expériences entre enfants et retraités.",
+    "club|sciences|intergénérationnel|expériences|enfants|retraités"
+  ],
+  [
+    "Expertise",
+    "Un environnement de travail sécurisé en local pour une experte judiciaire, appliquer un guide, protéger les données, avec un LLM peut-être.",
+    "environnement de travail|sécurité|en local|expertise judiciaire|guide à appliquer|données|modèle de langage (llm)"
+  ],
+  [
+    "Musique",
+    "Transmettre des chants traditionnels en breton avec des enregistrements et le consentement des interprètes.",
+    "musique|patrimoine|langues|enregistrement|consentement"
+  ],
+  [
+    "Réparation",
+    "Monter un atelier de réparation de vélos itinérant et rentable, avec des pièces de réemploi.",
+    "atelier|réparation|vélo|itinérance|rentabilité|réemploi"
+  ],
+  [
+    "Littoral",
+    "Mesurer l’érosion du littoral avec des capteurs et publier une carte ouverte des relevés.",
+    "érosion|littoral|capteurs|cartographie|données ouvertes"
+  ],
+  [
+    "Jeu vidéo",
+    "Créer un jeu vidéo narratif en 2D pour ordinateur, en solo, sans publicité.",
+    "jeu vidéo|narration|2d|ordinateur|solo|publicité"
+  ],
+  [
+    "Jeu de cartes",
+    "Créer un jeu de société coopératif avec des cartes à imprimer pour les familles.",
+    "jeu de société|cartes à jouer|coopération|impression|familles"
+  ],
+  [
+    "Guide éditorial",
+    "Rédaction d’un guide éditorial pour faire des livres sur les différents métiers de la fonction publique.",
+    "guide éditorial|rédaction|livres|métiers|fonction publique"
+  ],
+  [
+    "Foyer rural",
+    "Améliorer le fonctionnement du foyer rural d’Allenc en Lozère avec l’IA.",
+    "foyer rural|allenc|lozère|amélioration|intelligence artificielle"
+  ],
+  [
+    "Association",
+    "Gérer mon association d’accompagnement de jeunes adultes autistes dans l’Hérault.",
+    "gestion|associatif|accompagnement|jeunes adultes|autisme|hérault"
+  ]
+]

@@ -11,3 +11,5 @@ La documentation est un livrable du même niveau que le code. Le dépôt public 
 8. En publication, préciser version, statut alpha/bêta/stable, changements, problèmes connus, mise à niveau et retour arrière. Les changements de sécurité sont traités prioritairement.
 
 Les informations internes BAW, identifiants personnels, URLs de conversation, dossiers réels et secrets restent hors du dépôt public. L'ouverture du processus n'est pas l'ouverture des données. 
+
+Les règles de sauvegarde et de reprise, ainsi que la conduite à tenir en cas d’indisponibilité du fournisseur, sont décrites dans [Continuité et pérennité des productions](CONTINUITE-PRODUCTIONS.md).

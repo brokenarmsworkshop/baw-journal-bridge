@@ -79,3 +79,35 @@ Le retour utilisateur confirme la visualisation du contexte associatif et de la 
 
 ## 0.6.11 REC-000
 Profil Firefox neuf sans Sync ni sessions fournisseur. Charger édition laboratoire, vérifier aucun projet sélectionné, Git facultatif, idée vide, copie manuelle et ouverture ChatGPT, panneau IA distinct, choix déclarés, bouton déconnexion, conservation du profil standard. Tester déconnexion et arrêt surveillance. Tests Node ajoutés/adaptés, non exécutés ici. Ne pas annoncer une recette complète.
+
+## 0.6.12 candidate Q-000
+Lancer node --test tests/test_quest_core.mjs tests/test_quest_ui.mjs puis suite complète et node --check. Vérifier Firefox Linux/Windows : profil normal vierge, permissions refusées puis accordées, nouvel onglet uniquement, champ vide, jamais d'envoi automatique, changement d'URL, brouillon existant, fermeture, arrêt observation, réponse non liée, lecture volontaire, export, animation réduite, reprise profil standard. Le nouveau panneau n'altère pas les données historiques. Recette réelle non effectuée dans ce lot.
+
+Revue Q-000 : 19 assertions moteur + 78 références HTML contrôlées + 36 assertions DOM/Firefox simulés sur commit 86ef351. Ces contrôles ne remplacent ni les tests Node ni la recette réelle. Vérifier également le passage manuel et la révocation, le texte de consentement et l'arrêt des animations.
+
+## 0.6.13 — REC-005 / REC-006
+Retour utilisateur 0.6.12 : nouvel onglet ouvert mais pas de préremplissage ; temps et tokens estimés affichés ; idée perdue au retour. Recharger le panneau, vérifier reprise du brouillon, de la consigne et du cadrage dans la même fenêtre. Fermer Firefox puis vérifier idée seule si option locale activée. Oublier et vérifier suppression. Refuser accès puis réessayer dans onglet racine actif : diagnostic précis, champ unique, aucun écrasement, aucun envoi. Tester notamment interface sans compte. Aucune reprise d'observation automatique au rechargement. Comparer les compteurs uniquement comme estimations visibles.
+
+Vérifier aussi qu'un formulaire non reconnu ne reçoit aucun texte, et qu'une fenêtre non persistante n'efface pas la copie durable existante. Stockage durable unique au profil, non synchronisé.
+
+## 0.6.14 — REC-007/008
+Vérifier sur Firefox réel : démarrage compact, aperçu et consentement, préremplissage inchangé, balise CONTINUER puis EXPORT sur tour suivant, absence de balise et DOM alternatif, reprise explicite après fermeture panneau, arrêt si autre conversation, consentement mots-clés, différences de pistes, aucun nouveau droit, onglets accessibles, modes Sparkle et mouvement réduit, notes validées/retirées/réactivées et export sans Git, compte et alternatives non imposés. Suite Node non exécutée ici.
+
+0.6.14 : 10 assertions moteur + 199 contrôles statiques/ciblés + 33 assertions DOM/API simulées avant dernier delta ; dernier delta 193 références et syntaxe vérifiées. Vérifier la lisibilité du statut sans ouvrir le diagnostic, le repli après reprise, le journal et les trois modes d'effets. Aucun test de rendu ou navigateur réel.
+
+## 0.6.15 — recette hublot
+Vérifier nouvelle installation laboratoire, reprise 0.6.14, écrans étroits et clavier, modes sans/discret/ludique et mouvement réduit, animation finie, panneau caché, préremplissage et secours, signal CONTINUER/EXPORT/PROJET, apparition contextuelle et report, journal sans perte, métriques désactivées et bilan après deux heures écoulées consenties. 290 contrôles V8 + 13 assertions DOM simulé du Living Engine réussis. Nouveau test Node à exécuter. Suite Node et recette réelle non exécutées.
+
+## 0.6.23 — registre et navigation
+9 tests registre + 18 tests intégration simulée/structure exécutés dans V8 ; fichiers tests/dialogue-registry.test.mjs et tests/dialogue-sidebar-integration.test.mjs. DOM, stockage, onglets et permissions simulés, pas de qualification Firefox. Git direct DNS indisponible, suite Node complète non exécutée. Recette prioritaire et limites : [journal 0.6.23](../journal/2026-12-09-lab-0623.md).
+
+## Qualification indépendante
+Le workflow Bridge QA vérifie syntaxe et suite Node complète sur le SHA exact de la branche de correction. Il ne valide ni le DOM de ChatGPT ni la persistance réelle de Firefox. Tout échec est bloquant ; ne pas modifier les assertions pour faire passer une régression. Recette réelle et revue requises avant promotion.
+
+## Banc Firefox hors ligne du registre — BJB-FIX-0001
+
+Dans un profil temporaire local, lancer geckodriver avec `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 geckodriver --port 4444`. Depuis le dépôt, exécuter `python3 tests/firefox-dialogue-smoke.py`. Le script installe le module temporairement, utilise des associations synthétiques et passe Firefox hors ligne avant le scénario. L'option `--firefox` sélectionne le binaire et `--driver` l'adresse du serveur WebDriver. Le test vérifie les API et le rendu du panneau sans compte. Pour la couverture, les échecs et les limites observés, voir le [journal du correctif](../journal/2026-12-09-dialogue-stabilisation.md).
+
+## Issue nº 4 · Registre des dialogues
+
+Lancer `node --test tests/*.mjs` et `node scripts/build-bjb.mjs --check`. Le banc Firefox hors ligne couvre aussi la route de projet, une sonde sur DOM synthétique et la propagation du retrait entre fenêtres. [Scénarios, preuves et recette fournisseur](../journal/2026-12-10-issue-4-dialogues.md)

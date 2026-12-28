@@ -4,7 +4,7 @@
 
 *Le sérieux d’un outil, le plaisir d’une aventure, la liberté de choisir.*
 
-Un projet indépendant de [Broken Arms Workshop](https://github.com/brokenarmsworkshop), destiné aux particuliers, indépendants, associations et petites structures, notamment françaises et européennes.
+Un projet porté par [Broken Arms Workshop](https://github.com/brokenarmsworkshop), destiné aux particuliers, indépendants, associations et petites structures, notamment françaises et européennes.
 
 [English](../README.md) · [Vision et livret](LIVRET-REFERENCE.md) · [Roadmap](../ROADMAP.md) · [Contribuer](../CONTRIBUTING.md)
 

@@ -4,7 +4,7 @@
 
 *The rigor of a tool, the joy of an adventure, the freedom to choose.*
 
-An independent [Broken Arms Workshop](https://github.com/brokenarmsworkshop) project for individuals, independent professionals, associations and small organizations, initially with a French and European focus.
+[Broken Arms Workshop](https://github.com/brokenarmsworkshop) leads this project for individuals, independent professionals, associations and small organizations, initially with a French and European focus.
 
 [Français](docs/README.fr.md) · [Vision and reference booklet](docs/LIVRET-REFERENCE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 

@@ -1,4 +1,5 @@
 # Project journal
+- [2027-01-02 — Candidat #20](2027-01-02-candidat-20.md)
 - [2027-01-02 — Tri des PR #29](2027-01-02-tri-29.md)
 - [2027-01-02 — Archivage #37](2027-01-02-archivage-37.md)
 - [2027-01-02 — Hygiène des branches #28](2027-01-02-hygiene-branches.md)

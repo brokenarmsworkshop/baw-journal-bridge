@@ -1,5 +1,7 @@
 # Roadmap — arbitrage A00 du 15 décembre 2026
 
+[Session #20](docs/SESSION-20.md) · 02/01/2027 — Reprise de #22 et contrôle R13. Canal à arbitrer, R06 Windows non qualifié. J0 reste différé.
+
 [Tri #29](docs/TRI-FILE-29.md) du 02/01/2027 — Qualifier 0.6.23 (#20) avant J0 (#24). Revoir les PR chaque semaine et à chaque jalon. Seuil proposé à arbitrer avant ouverture de la candidate.
 
 Suivi du 02/01/2027 — [Archivage #37](docs/ARCHIVAGE-37.md) réalisé sans suppression. Revue en attente.

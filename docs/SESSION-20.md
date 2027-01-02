@@ -44,3 +44,13 @@ L’export de l’acquis seul reste limité à la copie courante. L’export du 
 ## Vérification avant décision
 
 Exécuter la suite Node et le contrôle syntaxique du workflow Bridge QA. Sur profil synthétique neuf avec geckodriver local et Firefox, lancer `python3 tests/firefox-dialogue-smoke.py --guest --archive CHEMIN_ZIP` puis le même essai sans --guest. Contrôler aussi le redémarrage complet, la reprise, l’absence de doublons et les permissions selon [INFRA-DEV](INFRA-DEV.md). R06 reste au propriétaire sous Windows sur une route autorisée, avec vérification de la connexion effective puis désactivation. Ne joindre aucun contenu de conversation. Toute modification du produit exige une nouvelle empreinte et une nouvelle recette.
+
+## Artefact de recette unique · laboratoire 0.6.23
+
+- Commit produit `cf0e1bf3c26806925bacf56353eab787eb4d0518`. Les ajouts documentaires ultérieurs ne changent pas le paquet.
+- `BAW-Journal-Bridge-0.6.23-laboratoire-cf0e1bf3c268.zip` hors Git.
+- SHA-256 `548c3a0b687824274778b195874b3c45dcc3dc319b9d33e771e3fc1291e478d9`.
+- Reproduire avec `python3 scripts/package-lab.py cf0e1bf3c26806925bacf56353eab787eb4d0518 ../artefact20`, puis vérifier dans le dossier cible avec `sha256sum -c *.sha256`. Deux constructions locales identiques et contrôle ZIP réussi.
+- Linux local, Node 24.22.3, 193 tests sur 193 réussis. Syntaxe des modules et compilation du banc Python vérifiées. Firefox et geckodriver indisponibles localement. Le contrôle GitHub Actions utilise Node 22. Consulter le résultat attaché à la PR avant toute décision.
+
+Le seuil de neuf concerne les sources retenues pour #20. Les cinq reports restent ouverts hors séquence. Aucune clôture effectuée.

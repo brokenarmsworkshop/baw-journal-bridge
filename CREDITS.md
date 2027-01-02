@@ -3,6 +3,21 @@
 ## Code / Software
 BAW Journal Bridge — Broken Arms Workshop, 2026. Code sous [licence MIT](LICENSE). Les ressources externes conservent leurs licences propres ; la licence MIT du code ne relicencie pas ces ressources.
 
+## Créations graphiques du Bridge
+
+**Créations graphiques originales de Broken Arms Workshop pour le Bridge — générées par IA.** Origine confirmée par le responsable du projet le 28 décembre 2026. Les ressources tierces et leurs adaptations sont attribuées dans l’inventaire ci-dessous.
+
+| Visuel | Trace de production connue |
+|---|---|
+| [Sparkie bleu](docs/assets/sparkie-blue.png) | PNG repris à l’identique du laboratoire. [Journal de publication](journal/2026-12-12-logo-public-sparkie.md). |
+| Couverture du livret V0.5 et planches des pages 35 et 36 | Illustrations intégrées au PDF transmis par le responsable du projet. Les empreintes identifient les éditions PDF et Markdown. [Fiche du livret](docs/LIVRET-REFERENCE.md). |
+| Illustrations de recherche de la démo des facettes | Le [README du laboratoire](https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/lab-sparkie-facettes/lab/sparkie-facettes/README.md) documente la génération des visuels pour la maquette et leur intégration locale. |
+| Captures des trois univers | La [fiche de recette](https://github.com/brokenarmsworkshop/baw-journal-bridge/blob/feat/24-univers/docs/24/README.md) identifie `0.png`, `1.png` et `2.png` comme des captures du panneau sous Firefox Linux. La mention IA concerne les créations graphiques BAW visibles dans le panneau. |
+
+Pour chaque création, conserver avec le fichier ou son crédit les moyens connus : outil, modèle ou version, retouches et référence de production, selon les informations disponibles. Les sources citées ici ne précisent pas le générateur des illustrations.
+
+*Original Bridge artwork by Broken Arms Workshop is AI-generated.*
+
 ## Inventaire des ressources graphiques
 | Ressource | Auteur / origine | Licence | État |
 |---|---|---|---|

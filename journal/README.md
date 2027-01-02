@@ -1,4 +1,5 @@
 # Project journal
+- [2026-12-28 — Crédits graphiques et moyens connus](2026-12-28-credits-visuels.md)
 - [2026-12-13 — Livret V0.5](2026-12-13-livret.md)
 - [2026-12-12 — Logo Sparkie en tête de la fiche publique](2026-12-12-logo-public-sparkie.md)
 - [2026-12-12 — État d’avancement public du Bridge](2026-12-12-etat-public-bridge.md)

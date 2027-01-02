@@ -1,0 +1,45 @@
+name: Bridge QA
+on:
+  push:
+    branches:
+      - main
+      - 'candidate-*'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  node-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Record exact revision and runtime
+        run: |
+          git rev-parse HEAD
+          node --version
+      - name: Syntax
+        run: |
+          find extension scripts tests -type f -name '*.mjs' -print0 | xargs -0 -r -n1 node --check
+      - name: Complete regression suite
+        run: node --test tests/*.mjs
+      - name: Package the exact extension revision
+        if: github.event_name == 'push'
+        run: |
+          source_sha=$(git log -1 --format=%H -- extension)
+          git diff --exit-code "$source_sha" HEAD -- extension
+          python3 scripts/package-lab.py "$source_sha" dist
+          (cd dist && sha256sum -c *.sha256)
+          echo "artifact=Bridge-$(node -p "require('./extension/manifest.json').version")-${source_sha:0:12}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: ${{ env.artifact }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,5 +1,7 @@
 # Roadmap — arbitrage A00 du 15 décembre 2026
 
+Suivi du 02/01/2027 — [Inventaire #28](docs/HYGIENE-BRANCHES.md) pour revue. Arbitrage des PR en #29.
+
 ## Priorités actives — complément du 15 décembre 2026
 
 Introduction terminée selon le porteur ; qualification complète non vérifiée. J1 en cours avec sas local préalable, Atelier éditorial A05 prioritaire en parallèle et Relais documentaire. Voir [arbitrage détaillé](docs/ROADMAP-BOUCLES-CAPITALISATION.md) et [mandat A05](agents/A05-ATELIER-EDITORIAL.md). Les anciennes priorités contradictoires sont historiques. Diagrammes non validés.

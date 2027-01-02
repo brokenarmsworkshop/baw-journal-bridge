@@ -1,5 +1,7 @@
 # Roadmap — arbitrage A00 du 15 décembre 2026
 
+[Tri #29](docs/TRI-FILE-29.md) du 02/01/2027 — Qualifier 0.6.23 (#20) avant J0 (#24). Revoir les PR chaque semaine et à chaque jalon. Seuil proposé à arbitrer avant ouverture de la candidate.
+
 Suivi du 02/01/2027 — [Archivage #37](docs/ARCHIVAGE-37.md) réalisé sans suppression. Revue en attente.
 
 Suivi du 02/01/2027 — [Inventaire #28](docs/HYGIENE-BRANCHES.md) pour revue. Arbitrage des PR en #29.

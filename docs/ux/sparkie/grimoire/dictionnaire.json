@@ -1,0 +1,583 @@
+{
+  "version": "0.1.0",
+  "status": "experimental",
+  "roots": [
+    {
+      "id": "R01",
+      "label": "ETRE",
+      "family": "existence",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R02",
+      "label": "CREER",
+      "family": "existence",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R03",
+      "label": "DISPARAITRE",
+      "family": "existence",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R04",
+      "label": "ICI",
+      "family": "existence",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R05",
+      "label": "AILLEURS",
+      "family": "existence",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R06",
+      "label": "LIMITE",
+      "family": "existence",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R07",
+      "label": "SOI",
+      "family": "relations",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R08",
+      "label": "AUTRE",
+      "family": "relations",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R09",
+      "label": "HUMAIN",
+      "family": "relations",
+      "visualStatus": "historical-candidate-review",
+      "historicalCandidate": [
+        "ᛗ",
+        "mann",
+        "humain"
+      ]
+    },
+    {
+      "id": "R10",
+      "label": "RELIER",
+      "family": "relations",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R11",
+      "label": "SEPARER",
+      "family": "relations",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R12",
+      "label": "PARTAGER",
+      "family": "relations",
+      "visualStatus": "historical-candidate-review",
+      "historicalCandidate": [
+        "ᚷ",
+        "gyfu",
+        "don"
+      ]
+    },
+    {
+      "id": "R13",
+      "label": "APPELER",
+      "family": "actions",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R14",
+      "label": "TRANSMETTRE",
+      "family": "actions",
+      "visualStatus": "historical-candidate-review",
+      "historicalCandidate": [
+        "ᚱ",
+        "rad",
+        "chevauchée"
+      ]
+    },
+    {
+      "id": "R15",
+      "label": "RECEVOIR",
+      "family": "actions",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R16",
+      "label": "TRANSFORMER",
+      "family": "actions",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R17",
+      "label": "CONSTRUIRE",
+      "family": "actions",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R18",
+      "label": "INTERROMPRE",
+      "family": "actions",
+      "visualStatus": "historical-candidate-review",
+      "historicalCandidate": [
+        "ᛁ",
+        "is",
+        "glace"
+      ]
+    },
+    {
+      "id": "R19",
+      "label": "INFORMATION",
+      "family": "savoir",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R20",
+      "label": "COMPRENDRE",
+      "family": "savoir",
+      "visualStatus": "historical-candidate-review",
+      "historicalCandidate": [
+        "ᚲ",
+        "cen",
+        "torche (tradition vieil-anglaise; graphie exacte à revoir)"
+      ]
+    },
+    {
+      "id": "R21",
+      "label": "APPRENDRE",
+      "family": "savoir",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R22",
+      "label": "CONSERVER",
+      "family": "savoir",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R23",
+      "label": "RETROUVER",
+      "family": "savoir",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R24",
+      "label": "OUBLIER",
+      "family": "savoir",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R25",
+      "label": "LOI",
+      "family": "gouvernance",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R26",
+      "label": "ENGAGEMENT",
+      "family": "gouvernance",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R27",
+      "label": "AUTORISATION",
+      "family": "gouvernance",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R28",
+      "label": "INTERDICTION",
+      "family": "gouvernance",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R29",
+      "label": "PROTECTION",
+      "family": "gouvernance",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R30",
+      "label": "VERIFICATION",
+      "family": "gouvernance",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R31",
+      "label": "ENERGIE",
+      "family": "ressources-temps",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R32",
+      "label": "RESSOURCE",
+      "family": "ressources-temps",
+      "visualStatus": "historical-candidate-review",
+      "historicalCandidate": [
+        "ᚠ",
+        "feoh",
+        "richesse/bétail"
+      ]
+    },
+    {
+      "id": "R33",
+      "label": "CAPACITE",
+      "family": "ressources-temps",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R34",
+      "label": "AVANT",
+      "family": "ressources-temps",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R35",
+      "label": "MAINTENANT",
+      "family": "ressources-temps",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    },
+    {
+      "id": "R36",
+      "label": "APRES",
+      "family": "ressources-temps",
+      "visualStatus": "unassigned",
+      "historicalCandidate": null
+    }
+  ],
+  "operators": [
+    {
+      "label": "OUI",
+      "family": "logic"
+    },
+    {
+      "label": "NON",
+      "family": "logic"
+    },
+    {
+      "label": "ET",
+      "family": "logic"
+    },
+    {
+      "label": "OU",
+      "family": "logic"
+    },
+    {
+      "label": "XOR",
+      "family": "logic"
+    },
+    {
+      "label": "MAIS",
+      "family": "logic"
+    },
+    {
+      "label": "SAUF",
+      "family": "logic"
+    },
+    {
+      "label": "NI",
+      "family": "logic"
+    },
+    {
+      "label": "CONTRAIRE",
+      "family": "logic"
+    },
+    {
+      "label": "ALTERNANCE",
+      "family": "logic"
+    },
+    {
+      "label": "MALGRE",
+      "family": "logic"
+    },
+    {
+      "label": "POSSIBLE",
+      "family": "certainty"
+    },
+    {
+      "label": "PROBABLE",
+      "family": "certainty"
+    },
+    {
+      "label": "CERTAIN",
+      "family": "certainty"
+    },
+    {
+      "label": "INCONNU",
+      "family": "certainty"
+    },
+    {
+      "label": "VERIFIE",
+      "family": "certainty"
+    },
+    {
+      "label": "NON_VERIFIE",
+      "family": "certainty"
+    },
+    {
+      "label": "IMPOSSIBLE",
+      "family": "certainty"
+    },
+    {
+      "label": "EGAL",
+      "family": "comparison"
+    },
+    {
+      "label": "EQUIVALENT",
+      "family": "comparison"
+    },
+    {
+      "label": "APPROX",
+      "family": "comparison"
+    },
+    {
+      "label": "SIMILAIRE",
+      "family": "comparison"
+    },
+    {
+      "label": "DIFFERENT",
+      "family": "comparison"
+    },
+    {
+      "label": "SUPERIEUR",
+      "family": "comparison"
+    },
+    {
+      "label": "INFERIEUR",
+      "family": "comparison"
+    },
+    {
+      "label": "PLUS",
+      "family": "comparison"
+    },
+    {
+      "label": "MOINS",
+      "family": "comparison"
+    },
+    {
+      "label": "ENTRE",
+      "family": "comparison"
+    },
+    {
+      "label": "SI",
+      "family": "condition"
+    },
+    {
+      "label": "ALORS",
+      "family": "condition"
+    },
+    {
+      "label": "SINON",
+      "family": "condition"
+    },
+    {
+      "label": "CAUSE",
+      "family": "condition"
+    },
+    {
+      "label": "DONC",
+      "family": "condition"
+    },
+    {
+      "label": "SEULEMENT_SI",
+      "family": "condition"
+    },
+    {
+      "label": "JUSQUA",
+      "family": "condition"
+    },
+    {
+      "label": "TANT_QUE",
+      "family": "condition"
+    },
+    {
+      "label": "POUR",
+      "family": "condition"
+    },
+    {
+      "label": "PENDANT",
+      "family": "time"
+    },
+    {
+      "label": "DEPUIS",
+      "family": "time"
+    },
+    {
+      "label": "ENCORE",
+      "family": "time"
+    },
+    {
+      "label": "DEJA",
+      "family": "time"
+    },
+    {
+      "label": "PAS_ENCORE",
+      "family": "time"
+    },
+    {
+      "label": "TOUJOURS",
+      "family": "time"
+    },
+    {
+      "label": "JAMAIS",
+      "family": "time"
+    },
+    {
+      "label": "PARFOIS",
+      "family": "time"
+    },
+    {
+      "label": "REPETER",
+      "family": "time"
+    },
+    {
+      "label": "AUCUN",
+      "family": "quantity"
+    },
+    {
+      "label": "UN",
+      "family": "quantity"
+    },
+    {
+      "label": "PLUSIEURS",
+      "family": "quantity"
+    },
+    {
+      "label": "TOUS",
+      "family": "quantity"
+    },
+    {
+      "label": "CERTAINS",
+      "family": "quantity"
+    },
+    {
+      "label": "BEAUCOUP",
+      "family": "quantity"
+    },
+    {
+      "label": "PEU",
+      "family": "quantity"
+    },
+    {
+      "label": "AU_MOINS",
+      "family": "quantity"
+    },
+    {
+      "label": "AU_PLUS",
+      "family": "quantity"
+    },
+    {
+      "label": "CHAQUE",
+      "family": "quantity"
+    },
+    {
+      "label": "VERS",
+      "family": "syntax"
+    },
+    {
+      "label": "SOURCE",
+      "family": "syntax"
+    },
+    {
+      "label": "DANS",
+      "family": "syntax"
+    },
+    {
+      "label": "HORS_DE",
+      "family": "syntax"
+    },
+    {
+      "label": "GROUPE",
+      "family": "syntax"
+    },
+    {
+      "label": "INTENSIFIER",
+      "family": "syntax"
+    },
+    {
+      "label": "QUESTION",
+      "family": "speech"
+    },
+    {
+      "label": "PROPOSITION",
+      "family": "speech"
+    },
+    {
+      "label": "DEMANDE",
+      "family": "speech"
+    },
+    {
+      "label": "DECLARATION",
+      "family": "speech"
+    },
+    {
+      "label": "OBSERVATION",
+      "family": "speech"
+    },
+    {
+      "label": "RESULTAT",
+      "family": "speech"
+    },
+    {
+      "label": "DOIT",
+      "family": "modal"
+    },
+    {
+      "label": "PEUT",
+      "family": "modal"
+    },
+    {
+      "label": "VEUT",
+      "family": "modal"
+    }
+  ],
+  "extensions": [
+    "UNITE",
+    "JOUR",
+    "SECONDE",
+    "ECHEC",
+    "SUCCES",
+    "ERREUR",
+    "DUREE",
+    "IDENTITE",
+    "CRITERE",
+    "PREUVE",
+    "OUTIL",
+    "CONTEXTE"
+  ],
+  "note": "Extensions à éprouver, non racines validées. Aucun symbole historique n'est adopté sans revue."
+}

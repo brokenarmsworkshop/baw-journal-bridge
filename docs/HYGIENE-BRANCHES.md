@@ -1,5 +1,7 @@
 # Hygiène des branches · issue #28
 
+**Suivi du 02/01/2027 · #37.** Les lignes 04, 05, 08, 16, 28, 29, 30, 41 et 43 ont été [archivées sans suppression](ARCHIVAGE-37.md). Le tableau conserve le relevé initial de #28.
+
 Relevé public du **2 janvier 2027, 08 h 48 UTC**, avant création de `docs/28-hygiene-branches` (à conserver pour la présente PR jusqu’à décision du propriétaire). Référence `main` à `8e69ebb043ce4fd4cc153f2efb4884c0325835f1`. Application de [INFRA-DEV](INFRA-DEV.md).
 
 **46 branches, 20 PR dont 14 ouvertes.** Aucune paire de têtes identiques, même en comparant les arbres Git. Les trois candidates concernent trois versions différentes. Aucune branche nommée candidate pour 0.6.23. La qualification du candidat unifié reste en #20.

@@ -1,4 +1,5 @@
 # Project journal
+- [2027-01-02 — Archivage #37](2027-01-02-archivage-37.md)
 - [2027-01-02 — Hygiène des branches #28](2027-01-02-hygiene-branches.md)
 - [2026-12-28 — Crédits graphiques et moyens connus](2026-12-28-credits-visuels.md)
 - [2026-12-13 — Livret V0.5](2026-12-13-livret.md)

@@ -1,5 +1,7 @@
 # Roadmap — arbitrage A00 du 15 décembre 2026
 
+Suivi du 02/01/2027 — [Archivage #37](docs/ARCHIVAGE-37.md) réalisé sans suppression. Revue en attente.
+
 Suivi du 02/01/2027 — [Inventaire #28](docs/HYGIENE-BRANCHES.md) pour revue. Arbitrage des PR en #29.
 
 ## Priorités actives — complément du 15 décembre 2026
